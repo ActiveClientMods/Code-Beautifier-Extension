@@ -47,7 +47,7 @@
     <link href="https://notes.example.org/2026/11/escaping"/>
     <id>tag:notes.example.org,2026-11-20:/escaping</id>
     <updated>2026-11-20T12:00:00Z</updated>
-    <content type="html">&lt;p&gt;In XML text you must escape &lt;code&gt;&amp;lt;&lt;/code&gt; and &lt;code&gt;&amp;amp;&lt;/code&gt;; in attributes also the quote you used.&lt;/p&gt;</content>
+    <content type="html">&lt;p&gt;In XML text you must escape &lt;code&gt;&amp;lt;&lt;/code&gt; and &lt;code&gt;&amp;amp;&lt;/code&gt;, and in attributes also the quote you used.&lt;/p&gt;</content>
   </entry>
 
   <entry>
@@ -55,6 +55,6 @@
     <link href="https://notes.example.org/2026/11/short"/>
     <id>tag:notes.example.org,2026-11-02:/short</id>
     <updated>2026-11-02T08:00:00Z</updated>
-    <content type="text">Indentation is free; whitespace inside xml:space="preserve" is not.</content>
+    <content type="text">Indentation is free, but whitespace inside xml:space="preserve" is not.</content>
   </entry>
 </feed>

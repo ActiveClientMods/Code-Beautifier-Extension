@@ -8,7 +8,7 @@
   on such a page, so the tab stays blank.
 
   Workarounds: remove the <?xml-stylesheet type="text/xsl" ...?> line, or open
-  a copy without it. Edge has deprecated XSLT and plans to remove it; once that
+  a copy without it. Edge has deprecated XSLT and plans to remove it. Once that
   happens this file is shown like any other.
 -->
 <report generated="2026-12-04">

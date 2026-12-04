@@ -1,0 +1,5 @@
+dist/
+tests/out/
+samples/
+package-lock.json
+*.md

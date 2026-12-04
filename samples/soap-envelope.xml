@@ -55,7 +55,7 @@
         <Line number="3">
           <Sku>CB-05</Sku>
           <Quantity unit="m" xsi:type="xs:decimal">3.5</Quantity>
-          <Remark><![CDATA[Cut to length; label each piece "<= 1m" & bag separately.]]></Remark>
+          <Remark><![CDATA[Cut to length, label each piece "<= 1m" & bag separately.]]></Remark>
         </Line>
       </Lines>
       <!-- Elements from here on are in no namespace: the default is undeclared. -->

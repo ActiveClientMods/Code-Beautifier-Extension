@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Broken on purpose: a bare "&" on line 27, deep inside the file.
-     Everything before it is shown; the open elements around it are marked
+     Everything before it is shown, and the open elements around it are marked
      as possibly missing their closing tags. -->
 <catalog>
   <category name="Kitchen">

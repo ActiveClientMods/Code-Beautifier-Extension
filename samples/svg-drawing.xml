@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- An SVG image saved as .xml. Without the extension, Edge draws the picture;
-     with it, you see the markup. Also exercises the xlink: prefix, inline CSS
+<!-- An SVG image saved as .xml. Without the extension, Edge draws the picture.
+     With it, you see the markup. Also exercises the xlink: prefix, inline CSS
      inside CDATA, a <foreignObject> with XHTML and long path data. -->
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="320" height="200" viewBox="0 0 320 200" role="img" aria-labelledby="t d">
   <title id="t">Bar chart</title>

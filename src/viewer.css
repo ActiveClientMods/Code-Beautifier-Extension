@@ -21,12 +21,14 @@
   --pi: #8250df;
   --cdata: #8c959f;
   --hl: #fff1b8;
-  --hl-kids: rgba(255, 213, 79, .08);
+  --hl-kids: rgba(255, 213, 79, 0.08);
   --sel: #dbeeff;
-  --sel-kids: rgba(84, 174, 255, .06);
+  --sel-kids: rgba(84, 174, 255, 0.06);
   --err-bg: #ffebe9;
   --err-fg: #82071e;
   --err-border: #ff8182;
+  --hit: #fff8c5;
+  --hit-current: #ffb54d;
   /* indent-guide colours, one per nesting level (repeating) */
   --g0: #0969da;
   --g1: #8250df;
@@ -55,13 +57,15 @@
     --comment: #8b949e;
     --pi: #d2a8ff;
     --cdata: #6e7681;
-    --hl: rgba(210, 153, 34, .28);
-    --hl-kids: rgba(210, 153, 34, .06);
-    --sel: rgba(56, 139, 253, .25);
-    --sel-kids: rgba(56, 139, 253, .05);
-    --err-bg: rgba(248, 81, 73, .12);
+    --hl: rgba(210, 153, 34, 0.28);
+    --hl-kids: rgba(210, 153, 34, 0.06);
+    --sel: rgba(56, 139, 253, 0.25);
+    --sel-kids: rgba(56, 139, 253, 0.05);
+    --err-bg: rgba(248, 81, 73, 0.12);
     --err-fg: #ffa198;
-    --err-border: rgba(248, 81, 73, .5);
+    --err-border: rgba(248, 81, 73, 0.5);
+    --hit: rgba(187, 128, 9, 0.35);
+    --hit-current: rgba(255, 166, 0, 0.7);
     --g0: #58a6ff;
     --g1: #bc8cff;
     --g2: #3fb950;
@@ -72,14 +76,21 @@
   }
 }
 
-html.xb-root, .xb-root body {
+html.xb-root,
+.xb-root body {
   margin: 0;
   background: var(--bg);
   color: var(--fg);
 }
 
 .xb-root body {
-  font: 13px/1.55 "Cascadia Mono", "Cascadia Code", Consolas, "SF Mono", Menlo, monospace;
+  font:
+    13px/1.55 "Cascadia Mono",
+    "Cascadia Code",
+    Consolas,
+    "SF Mono",
+    Menlo,
+    monospace;
   padding-bottom: 40px;
 }
 
@@ -99,7 +110,10 @@ html.xb-root, .xb-root body {
   padding: 7px 14px;
   background: var(--bar);
   border-bottom: 1px solid var(--border);
-  font: 12.5px/1.4 system-ui, "Segoe UI", sans-serif;
+  font:
+    12.5px/1.4 system-ui,
+    "Segoe UI",
+    sans-serif;
 }
 
 .xb-file {
@@ -136,7 +150,7 @@ html.xb-root, .xb-root body {
 }
 
 .xb-btn:disabled {
-  opacity: .45;
+  opacity: 0.45;
   cursor: default;
 }
 
@@ -149,7 +163,7 @@ html.xb-root, .xb-root body {
   border-radius: 0;
 }
 
-.xb-seg .xb-btn+.xb-btn {
+.xb-seg .xb-btn + .xb-btn {
   margin-left: -1px;
 }
 
@@ -161,12 +175,65 @@ html.xb-root, .xb-root body {
   border-radius: 0 6px 6px 0;
 }
 
-.xb-seg .xb-btn:hover, .xb-seg .xb-btn[aria-pressed="true"] {
+.xb-seg .xb-btn:hover,
+.xb-seg .xb-btn[aria-pressed="true"] {
   position: relative;
 }
 
-.xb-in-source .xb-foldctl {
+.xb-in-source .xb-pretty-only {
   display: none;
+}
+
+/* ---- Search ---- */
+.xb-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.xb-search-input {
+  width: 12ch;
+  font: inherit;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 3px 8px;
+  outline: none;
+}
+
+.xb-search-input:focus {
+  border-color: var(--g0);
+  width: 20ch;
+}
+
+.xb-no-match .xb-search-input {
+  border-color: var(--err-border);
+  background: var(--err-bg);
+}
+
+.xb-count {
+  color: var(--muted);
+  min-width: 2ch;
+  white-space: nowrap;
+}
+
+.xb-search .xb-btn {
+  padding: 3px 7px;
+}
+
+.xb-line.xb-current {
+  background: var(--hl);
+}
+
+::highlight(xb-hit) {
+  background-color: var(--hit);
+  color: inherit;
+}
+
+::highlight(xb-hit-current) {
+  background-color: var(--hit-current);
+  color: inherit;
 }
 
 /* ---- Error banner ---- */
@@ -177,7 +244,10 @@ html.xb-root, .xb-root body {
   border: 1px solid var(--err-border);
   background: var(--err-bg);
   color: var(--err-fg);
-  font: 13px/1.5 system-ui, "Segoe UI", sans-serif;
+  font:
+    13px/1.5 system-ui,
+    "Segoe UI",
+    sans-serif;
 }
 
 .xb-error pre {
@@ -187,7 +257,10 @@ html.xb-root, .xb-root body {
   border-radius: 4px;
   background: var(--bg);
   color: var(--fg);
-  font: 12.5px/1.5 "Cascadia Mono", Consolas, monospace;
+  font:
+    12.5px/1.5 "Cascadia Mono",
+    Consolas,
+    monospace;
 }
 
 .xb-note {
@@ -212,7 +285,8 @@ html.xb-root, .xb-root body {
   border-radius: 3px;
 }
 
-.xb-nowrap .xb-line, .xb-nowrap .xb-source {
+.xb-nowrap .xb-line,
+.xb-nowrap .xb-source {
   white-space: pre;
   overflow-wrap: normal;
 }
@@ -225,8 +299,8 @@ html.xb-root, .xb-root body {
 /* children sit in a box whose left border is the indent guide */
 .xb-kids {
   --g: var(--g0);
-  margin-left: .5ch;
-  padding-left: calc(var(--ind) - .5ch - 1px);
+  margin-left: 0.5ch;
+  padding-left: calc(var(--ind) - 0.5ch - 1px);
   border-left: 1px solid color-mix(in srgb, var(--g) var(--guide-mix), transparent);
 }
 
@@ -266,7 +340,7 @@ html.xb-root, .xb-root body {
   content: "\25BE";
 }
 
-.xb-folded>.xb-open>.xb-fold::before {
+.xb-folded > .xb-open > .xb-fold::before {
   content: "\25B8";
 }
 
@@ -274,21 +348,24 @@ html.xb-root, .xb-root body {
   color: var(--fg);
 }
 
-.xb-folded>.xb-kids, .xb-folded>.xb-close {
+.xb-folded > .xb-kids,
+.xb-folded > .xb-close {
   display: none;
 }
 
-.xb-more, .xb-inclose {
+.xb-more,
+.xb-inclose {
   display: none;
 }
 
-.xb-folded>.xb-open .xb-more, .xb-folded>.xb-open .xb-inclose {
+.xb-folded > .xb-open .xb-more,
+.xb-folded > .xb-open .xb-inclose {
   display: inline;
 }
 
 .xb-more {
-  margin: 0 .3ch;
-  padding: 0 .5ch;
+  margin: 0 0.3ch;
+  padding: 0 0.5ch;
   border-radius: 4px;
   cursor: pointer;
   background: var(--bar);
@@ -349,28 +426,32 @@ html.xb-root, .xb-root body {
 }
 
 /* selected element (click) and matching tags of the hovered element */
-.xb-el.xb-sel>.xb-open, .xb-el.xb-sel>.xb-close {
+.xb-el.xb-sel > .xb-open,
+.xb-el.xb-sel > .xb-close {
   background: var(--sel);
 }
 
-.xb-el.xb-sel>.xb-kids {
+.xb-el.xb-sel > .xb-kids {
   background: var(--sel-kids);
 }
 
-.xb-el.xb-hl>.xb-open, .xb-el.xb-hl>.xb-close {
+.xb-el.xb-hl > .xb-open,
+.xb-el.xb-hl > .xb-close {
   background: var(--hl);
 }
 
-.xb-el.xb-hl>.xb-kids {
+.xb-el.xb-hl > .xb-kids {
   background: var(--hl-kids);
 }
 
-.xb-el.xb-hl>.xb-kids, .xb-el.xb-sel>.xb-kids {
+.xb-el.xb-hl > .xb-kids,
+.xb-el.xb-sel > .xb-kids {
   border-left-color: var(--g);
   box-shadow: -1px 0 0 var(--g);
 }
 
-.xb-open, .xb-close {
+.xb-open,
+.xb-close {
   cursor: default;
 }
 
@@ -396,7 +477,10 @@ html.xb-root, .xb-root body {
   padding: 5px 14px;
   background: var(--bar);
   border-top: 1px solid var(--border);
-  font: 12px/1.5 system-ui, "Segoe UI", sans-serif;
+  font:
+    12px/1.5 system-ui,
+    "Segoe UI",
+    sans-serif;
 }
 
 .xb-crumbs {
@@ -423,7 +507,7 @@ html.xb-root, .xb-root body {
 
 .xb-sep {
   color: var(--muted);
-  margin: 0 .5em;
+  margin: 0 0.5em;
 }
 
 .xb-hint {
@@ -435,8 +519,9 @@ html.xb-root, .xb-root body {
 }
 
 /* ---- Broken files ---- */
-.xb-unsure>.xb-close .xb-endtag, .xb-unsure.xb-leaf .xb-endtag {
-  opacity: .5;
+.xb-unsure > .xb-close .xb-endtag,
+.xb-unsure.xb-leaf .xb-endtag {
+  opacity: 0.5;
   text-decoration: underline dashed var(--err-border);
   text-underline-offset: 3px;
 }

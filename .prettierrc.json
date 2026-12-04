@@ -1,0 +1,5 @@
+{
+  "semi": false,
+  "printWidth": 120,
+  "overrides": [{ "files": "*.css", "options": { "printWidth": 100 } }]
+}

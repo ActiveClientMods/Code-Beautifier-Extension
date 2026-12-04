@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Generated catalogue: 3500 products, about 24,000 elements (~1 MB).
-     Opens partly folded to stay fast; "Expand all" draws everything. -->
+     Opens partly folded to stay fast. "Expand all" draws everything. -->
 <catalog xmlns="urn:example:catalog" generated="2026-12-04T00:00:00Z" count="3500">
   <product id="P00001" category="Toys" active="true">
     <name>Delta Alpha Xray India</name>

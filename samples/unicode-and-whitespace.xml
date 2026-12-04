@@ -10,8 +10,8 @@
   <!-- Non-ASCII element and attribute names -->
   <Straße länge="1,2 km" größe="XL">Hauptstraße 5</Straße>
   <多:数据 多:类型="文字">中文、日本語、한국어</多:数据>
-  <نص dir="rtl">مرحبا بالعالم — RTL text with numbers 123 and English words.</نص>
-  <emoji set="astral">🦊 🧪 👩🏽‍💻 🇩🇪 — four astral chars incl. ZWJ sequence and flag</emoji>
+  <نص dir="rtl">مرحبا بالعالم: RTL text with numbers 123 and English words.</نص>
+  <emoji set="astral">🦊 🧪 👩🏽‍💻 🇩🇪 (four astral chars incl. ZWJ sequence and flag)</emoji>
   <combining>e&#x301; vs é · A&#x30A; vs Å · non&#xA0;breaking&#xA0;space · zero&#x200B;width</combining>
 
   <!-- Whitespace handling -->
@@ -43,7 +43,7 @@
 
   <!-- Mixed content and CDATA in different places -->
   <para>Plain text, <b>bold</b>, <i>italic <u>and underlined</u></i>, then more text &amp; an entity.</para>
-  <script><![CDATA[if (a < b && b > c) { console.log("]]]]><![CDATA[>"); }]]></script>
+  <script><![CDATA[if (a < b && b > c) { console.log("]]]]><![CDATA[>") }]]></script>
   <mixed>before <![CDATA[<raw/>]]> after</mixed>
 
   <!-- Attribute edge cases -->
