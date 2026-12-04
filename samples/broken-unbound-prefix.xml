@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Broken on purpose: the "cfg:" prefix on line 9 was never declared. -->
+<settings xmlns="urn:example:settings">
+  <group name="network">
+    <option key="proxy">none</option>
+    <option key="timeout">30</option>
+  </group>
+  <group name="ui">
+    <cfg:option key="theme">dark</cfg:option>
+  </group>
+</settings>

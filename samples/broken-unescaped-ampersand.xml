@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Broken on purpose: a bare "&" on line 27, deep inside the file.
+     Everything before it is shown; the open elements around it are marked
+     as possibly missing their closing tags. -->
+<catalog>
+  <category name="Kitchen">
+    <product id="k-1">
+      <name>Chef's knife</name>
+      <price currency="EUR">49.00</price>
+    </product>
+    <product id="k-2">
+      <name>Cutting board</name>
+      <price currency="EUR">19.50</price>
+    </product>
+  </category>
+  <category name="Garden">
+    <product id="g-1">
+      <name>Hose, 25 m</name>
+      <price currency="EUR">29.99</price>
+      <tags>
+        <tag>outdoor</tag>
+        <tag>water</tag>
+      </tags>
+    </product>
+    <product id="g-2">
+      <name>Seeds</name>
+      <description>Salt & pepper herb mix</description>
+      <price currency="EUR">3.20</price>
+    </product>
+  </category>
+</catalog>

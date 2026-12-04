@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+
+# Build output (load this folder in Edge, but build it with npm run build)
+dist/
+
+# Test output
+tests/out/
+
+# Logs and caches
+*.log
+npm-debug.log*
+*.tsbuildinfo
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

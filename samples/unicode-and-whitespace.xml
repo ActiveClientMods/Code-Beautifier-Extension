@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?app-config version="3" mode='strict'?>
+<!--
+    Multi-line comment with its own indentation:
+        - nested bullet
+        - another one
+    It should keep its shape (relative indentation) when beautified.
+-->
+<données xmlns:多="urn:example:multilingual" lang="mul" note="attribute with&#9;tab,&#10;newline and&#13;carriage return">
+  <!-- Non-ASCII element and attribute names -->
+  <Straße länge="1,2 km" größe="XL">Hauptstraße 5</Straße>
+  <多:数据 多:类型="文字">中文、日本語、한국어</多:数据>
+  <نص dir="rtl">مرحبا بالعالم — RTL text with numbers 123 and English words.</نص>
+  <emoji set="astral">🦊 🧪 👩🏽‍💻 🇩🇪 — four astral chars incl. ZWJ sequence and flag</emoji>
+  <combining>e&#x301; vs é · A&#x30A; vs Å · non&#xA0;breaking&#xA0;space · zero&#x200B;width</combining>
+
+  <!-- Whitespace handling -->
+  <untouched xml:space="preserve">  two leading spaces, three trailing   </untouched>
+  <code xml:space="preserve" language="python">def greet(name):
+    if not name:
+        return "Hello, world"
+    return f"Hello, {name} &lt;3"
+</code>
+  <ascii-art xml:space="preserve">
+   /\_/\
+  ( o.o )
+   > ^ &lt;    meow
+</ascii-art>
+  <preserveInherited xml:space="preserve"><line>  indented child text  </line><line>	tab-indented</line></preserveInherited>
+  <normal>  surrounding   whitespace is not significant here  </normal>
+  <onlySpace>   </onlySpace>
+  <empty></empty>
+  <selfClosed/>
+
+  <!-- Text length: up to 80 characters stays on the tag's line, longer text moves below -->
+  <short>Exactly a short line.</short>
+  <long>This text is deliberately longer than eighty characters, so the beautifier puts it on its own indented line under the tag.</long>
+  <multiline>
+    First line of a multi-line text node.
+      Second line, indented two more.
+    Third line.
+  </multiline>
+
+  <!-- Mixed content and CDATA in different places -->
+  <para>Plain text, <b>bold</b>, <i>italic <u>and underlined</u></i>, then more text &amp; an entity.</para>
+  <script><![CDATA[if (a < b && b > c) { console.log("]]]]><![CDATA[>"); }]]></script>
+  <mixed>before <![CDATA[<raw/>]]> after</mixed>
+
+  <!-- Attribute edge cases -->
+  <quotes single="it's" double='say "hi"' both="&apos;&quot;" lt="a &lt; b" gt="a > b" amp="R&amp;D"/>
+  <manyAttributes alpha="1" bravo="2" charlie="3" delta="4" echo="5" foxtrot="6" golf="7" hotel="8" india="9" juliett="10" kilo="11"/>
+  <longValue href="https://example.com/a/very/long/path/that/keeps/going/and/going/until/it/wraps/around/the/viewport/somewhere/near/here?query=string&amp;with=parameters#fragment"/>
+  <?pi-inside-element with some data ?>
+</données>
+<!-- Trailing comment after the root element -->
+<?trailing-pi done?>

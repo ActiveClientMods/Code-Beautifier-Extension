@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "Local XML Beautifier",
+  "version": "1.0.0",
+  "description": "Shows local .xml files with syntax highlighting, indent guides, folding and matching-tag highlight. No network access, no storage.",
+  "content_scripts": [
+    {
+      "matches": ["file:///*.xml", "file:///*.XML"],
+      "js": ["content.js"],
+      "css": ["viewer.css"],
+      "run_at": "document_end"
+    }
+  ]
+}

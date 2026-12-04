@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- An XSLT stylesheet *as data* (it is not applied to anything). Its literal
+     result elements are XHTML, so Edge skips its own XML viewer here.
+     XPath expressions contain escaped < and &, attribute value templates {…}
+     and a disable-output-escaping text node. -->
+<xsl:stylesheet version="1.0"
+    xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
+    xmlns="http://www.w3.org/1999/xhtml"
+    xmlns:ord="urn:example:orders"
+    exclude-result-prefixes="ord">
+
+  <xsl:output method="html" indent="yes" encoding="UTF-8" doctype-system="about:legacy-compat"/>
+  <xsl:strip-space elements="*"/>
+  <xsl:param name="threshold" select="100"/>
+  <xsl:key name="by-status" match="ord:order" use="@status"/>
+
+  <xsl:template match="/">
+    <html lang="en">
+      <head>
+        <title>Orders (<xsl:value-of select="count(//ord:order)"/>)</title>
+        <style>
+          td.num { text-align: right; }
+          tr.big &gt; td { font-weight: bold; }
+        </style>
+      </head>
+      <body>
+        <h1>Orders exported <xsl:value-of select="substring(ord:orders/@exported, 1, 10)"/></h1>
+        <xsl:apply-templates select="ord:orders"/>
+      </body>
+    </html>
+  </xsl:template>
+
+  <xsl:template match="ord:orders">
+    <table>
+      <thead><tr><th>ID</th><th>Customer</th><th>Total</th><th>Status</th></tr></thead>
+      <tbody>
+        <xsl:for-each select="ord:order[count(. | key('by-status', @status)[1]) = 1 or true()]">
+          <xsl:sort select="sum(items/item/price * items/item/@qty)" data-type="number" order="descending"/>
+          <xsl:variable name="total" select="sum(items/item/price * items/item/@qty)"/>
+          <tr id="order-{@id}" class="{@status}{substring(' big', 1, 4 * ($total &gt; $threshold))}">
+            <td><a href="#detail-{translate(@id, '-', '_')}"><xsl:value-of select="@id"/></a></td>
+            <td><xsl:value-of select="customer/name"/></td>
+            <td class="num"><xsl:value-of select="format-number($total, '#,##0.00')"/></td>
+            <td>
+              <xsl:choose>
+                <xsl:when test="@status = 'shipped' and $total &lt; $threshold">small, shipped</xsl:when>
+                <xsl:when test="@status = 'pending' or @status = 'on-hold'">⏳ waiting</xsl:when>
+                <xsl:otherwise><xsl:value-of select="@status"/></xsl:otherwise>
+              </xsl:choose>
+            </td>
+          </tr>
+        </xsl:for-each>
+      </tbody>
+    </table>
+    <xsl:if test="not(ord:order[@status != 'shipped'])">
+      <p class="note">All orders shipped &amp; invoiced.</p>
+    </xsl:if>
+    <xsl:text disable-output-escaping="yes">&lt;!-- generated --&gt;</xsl:text>
+  </xsl:template>
+
+  <xsl:template match="text()[normalize-space() = '']"/>
+</xsl:stylesheet>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<config>
+  <server host="localhost" port="8080">
+    <timeout>30</timeout>
+    <retries>3</retry>
+  </server>
+  <logging level="debug"/>
+</config>

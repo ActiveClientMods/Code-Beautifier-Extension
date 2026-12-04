@@ -1,0 +1,12 @@
+{
+  "name": "xml-beautifier-tests",
+  "private": true,
+  "type": "module",
+  "description": "Drives Microsoft Edge (headless) with the extension loaded and checks every file in ../samples.",
+  "scripts": {
+    "test": "node run.mjs"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^24.0.0"
+  }
+}

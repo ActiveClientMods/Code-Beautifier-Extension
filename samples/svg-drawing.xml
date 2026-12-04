@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- An SVG image saved as .xml. Without the extension, Edge draws the picture;
+     with it, you see the markup. Also exercises the xlink: prefix, inline CSS
+     inside CDATA, a <foreignObject> with XHTML and long path data. -->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="320" height="200" viewBox="0 0 320 200" role="img" aria-labelledby="t d">
+  <title id="t">Bar chart</title>
+  <desc id="d">Three bars with a gradient, a label and a reused marker.</desc>
+  <defs>
+    <style><![CDATA[
+      .bar { fill: url(#g); stroke: #333; stroke-width: .5 }
+      .bar:hover { fill-opacity: .8 }
+      text { font: 12px system-ui, sans-serif }
+    ]]></style>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#58a6ff"/>
+      <stop offset="100%" stop-color="#0969da"/>
+    </linearGradient>
+    <symbol id="dot" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4"/></symbol>
+  </defs>
+  <g transform="translate(20 20)">
+    <rect class="bar" x="10" y="80" width="50" height="80"/>
+    <rect class="bar" x="80" y="40" width="50" height="120"/>
+    <rect class="bar" x="150" y="100" width="50" height="60"/>
+    <use xlink:href="#dot" x="30" y="70" width="10" height="10"/>
+    <path d="M0 160 H280 M0 160 V0 M0 120 h-4 M0 80 h-4 M0 40 h-4 M10 60 C 40 10, 65 10, 95 60 S 150 110, 175 60 Q 200 20 230 40 T 270 30" fill="none" stroke="#999" stroke-dasharray="4 2"/>
+    <text x="175" y="95" text-anchor="middle">Q3 &#8722; dip</text>
+  </g>
+  <foreignObject x="220" y="150" width="100" height="40">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="font: 11px sans-serif">HTML <b>inside</b> SVG</div>
+  </foreignObject>
+</svg>

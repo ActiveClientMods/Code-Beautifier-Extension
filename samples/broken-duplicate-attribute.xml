@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Broken on purpose: the <user> on line 6 has the "role" attribute twice. -->
+<users>
+  <user id="1" role="admin">Ana</user>
+  <user id="2" role="editor">Bo</user>
+  <user id="3" role="viewer" active="true" role="editor">Chen</user>
+  <user id="4" role="viewer">Dee</user>
+</users>

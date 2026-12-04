@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Broken on purpose: a well-formed document has exactly one root element.
+     This looks like two files pasted together. -->
+<log day="2026-12-03">
+  <entry level="info">Service started</entry>
+  <entry level="warn">Disk 81% full</entry>
+</log>
+<log day="2026-12-04">
+  <entry level="info">Service started</entry>
+</log>

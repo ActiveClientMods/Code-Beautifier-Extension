@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Broken on purpose: the file ends in the middle of the document, as if a
+     download or a log rotation cut it off. All the closing tags are missing. -->
+<events source="sensor-gateway" xmlns="urn:example:telemetry">
+  <event seq="1" ts="2026-12-04T10:00:00Z"><temperature unit="C">21.4</temperature></event>
+  <event seq="2" ts="2026-12-04T10:00:05Z"><temperature unit="C">21.5</temperature></event>
+  <event seq="3" ts="2026-12-04T10:00:10Z">
+    <temperature unit="C">21.5</temperature>
+    <humidity unit="%">40</humidity>
+    <batch>
+      <reading sensor="a">1</reading>
+      <reading sensor="b">2</reading>
+      <reading sensor="c">3</re

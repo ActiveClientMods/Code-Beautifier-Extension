@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/css" href="orders.css"?>
+<!-- Order export, generated nightly -->
+<ord:orders xmlns:ord="urn:example:orders" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="urn:example:orders orders.xsd" exported="2026-12-03T22:00:00Z"><ord:order id="A-1001" status="shipped"><customer><name>Jane &amp; John Doe</name><email>jane@example.com</email><address type="shipping" street="12 Long Street Name That Goes On" city="Springfield" postcode="12345" country="US"/></customer><items><item sku="KB-01" qty="1"><title>Mechanical keyboard</title><price currency="EUR">89.90</price></item><item sku="MS-22" qty="2"><title>Mouse</title><price currency="EUR">19.50</price><note><![CDATA[Customer asked: "is <wireless> available?"]]></note></item></items><notes>
+      Leave at the back door.
+        Ring twice if nobody answers.
+    </notes></ord:order><ord:order id="A-1002" status="pending"><customer><name>Max Mustermann</name><email/></customer><items><item sku="CB-05" qty="3"><title>USB-C cable &lt;1m&gt;</title><price currency="EUR">7.00</price></item></items><!-- awaiting payment --></ord:order><empty></empty></ord:orders>

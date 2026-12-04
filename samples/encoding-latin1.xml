@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!-- Saved as ISO-8859-1 (Latin-1), not UTF-8: the bytes for ä, ß, é, ñ, ©, ½ are
+     single bytes here. Edge decodes them using the encoding in the declaration. -->
+<adressbuch land="Österreich">
+  <eintrag id="1">
+    <name>Jürgen Weiß</name>
+    <straße>Mariahilfer Straße 1½</straße>
+    <ort plz="1060">Wien</ort>
+    <notiz>Café-Besitzer · Größe: 1,85 m · «Grüß Gott» · © 2026</notiz>
+  </eintrag>
+  <eintrag id="2">
+    <name>José Núñez</name>
+    <ort plz="28013">Madrid</ort>
+    <notiz>¿Señor? ¡Sí! Preis: 15 £ / 17 &#8364; (&#8364; is not in Latin-1, so it is a character reference)</notiz>
+  </eintrag>
+</adressbuch>

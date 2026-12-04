@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- XML Schema (saved as .xml so the extension picks it up) with nested
+     anonymous types, multi-line documentation, regex facets that contain
+     characters that need escaping, and keys/keyrefs with XPath selectors. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           xmlns:inv="urn:example:invoice:3"
+           targetNamespace="urn:example:invoice:3"
+           elementFormDefault="qualified"
+           attributeFormDefault="unqualified"
+           version="3.2.0">
+
+  <xs:annotation>
+    <xs:documentation xml:lang="en">
+      Invoice exchange format, version 3.
+
+      Changes since 2.x:
+        * amounts are xs:decimal with at most 2 fraction digits
+        * the &lt;inv:Payment&gt; block is optional
+        * line IDs must be unique per invoice (see inv:LineKey)
+    </xs:documentation>
+  </xs:annotation>
+
+  <xs:element name="Invoice">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="Header" type="inv:HeaderType"/>
+        <xs:element name="Lines">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="Line" type="inv:LineType" maxOccurs="unbounded"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="Payment" type="inv:PaymentType" minOccurs="0"/>
+        <xs:any namespace="##other" processContents="lax" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+      <xs:attribute name="id" type="inv:InvoiceId" use="required"/>
+      <xs:attribute name="currency" type="inv:CurrencyCode" default="EUR"/>
+    </xs:complexType>
+    <xs:key name="LineKey">
+      <xs:selector xpath="inv:Lines/inv:Line"/>
+      <xs:field xpath="@lineId"/>
+    </xs:key>
+    <xs:keyref name="CreditRef" refer="inv:LineKey">
+      <xs:selector xpath="inv:Lines/inv:Line/inv:Corrects"/>
+      <xs:field xpath="@lineId"/>
+    </xs:keyref>
+  </xs:element>
+
+  <xs:simpleType name="InvoiceId">
+    <xs:restriction base="xs:token">
+      <xs:pattern value="INV-[0-9]{4}-[0-9]{6}(-[A-Z])?"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="CurrencyCode">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="EUR"/>
+      <xs:enumeration value="USD"/>
+      <xs:enumeration value="GBP"/>
+      <xs:enumeration value="CHF"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="Email">
+    <xs:annotation><xs:documentation>Deliberately loose: local@domain.tld, no quoted local parts.</xs:documentation></xs:annotation>
+    <xs:restriction base="xs:string">
+      <xs:maxLength value="254"/>
+      <xs:pattern value="[^@\s&lt;&gt;&quot;]+@[^@\s&lt;&gt;&quot;]+\.[A-Za-z]{2,}"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:complexType name="HeaderType">
+    <xs:sequence>
+      <xs:element name="IssueDate" type="xs:date"/>
+      <xs:element name="DueDate" type="xs:date" minOccurs="0"/>
+      <xs:element name="Seller" type="inv:PartyType"/>
+      <xs:element name="Buyer" type="inv:PartyType"/>
+      <xs:element name="Note" minOccurs="0" maxOccurs="5">
+        <xs:complexType mixed="true">
+          <xs:choice minOccurs="0" maxOccurs="unbounded">
+            <xs:element name="b" type="xs:string"/>
+            <xs:element name="ref" type="xs:anyURI"/>
+          </xs:choice>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="PartyType">
+    <xs:sequence>
+      <xs:element name="Name" type="xs:string"/>
+      <xs:element name="VatId" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:pattern value="[A-Z]{2}[0-9A-Z+*.]{2,13}"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="Email" type="inv:Email" minOccurs="0" maxOccurs="unbounded"/>
+      <xs:element name="Address">
+        <xs:complexType>
+          <xs:all>
+            <xs:element name="Street" type="xs:string"/>
+            <xs:element name="City" type="xs:string"/>
+            <xs:element name="PostCode" type="xs:string" minOccurs="0"/>
+            <xs:element name="Country" type="xs:language"/>
+          </xs:all>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+    <xs:attribute name="role" use="optional">
+      <xs:simpleType>
+        <xs:list itemType="xs:NCName"/>
+      </xs:simpleType>
+    </xs:attribute>
+  </xs:complexType>
+
+  <xs:complexType name="LineType">
+    <xs:sequence>
+      <xs:element name="Description" type="xs:string"/>
+      <xs:element name="Quantity">
+        <xs:complexType>
+          <xs:simpleContent>
+            <xs:extension base="xs:decimal">
+              <xs:attribute name="unit" type="xs:string" default="C62"/>
+            </xs:extension>
+          </xs:simpleContent>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="Amount" type="inv:MoneyType"/>
+      <xs:element name="Corrects" minOccurs="0">
+        <xs:complexType><xs:attribute name="lineId" type="xs:positiveInteger" use="required"/></xs:complexType>
+      </xs:element>
+    </xs:sequence>
+    <xs:attribute name="lineId" type="xs:positiveInteger" use="required"/>
+  </xs:complexType>
+
+  <xs:complexType name="MoneyType">
+    <xs:simpleContent>
+      <xs:restriction base="inv:AnyMoneyType">
+        <xs:fractionDigits value="2"/>
+        <xs:minInclusive value="-999999999.99"/>
+      </xs:restriction>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:complexType name="AnyMoneyType">
+    <xs:simpleContent>
+      <xs:extension base="xs:decimal">
+        <xs:attribute name="currency" type="inv:CurrencyCode" use="required"/>
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:complexType name="PaymentType">
+    <xs:choice>
+      <xs:element name="Iban">
+        <xs:simpleType><xs:restriction base="xs:string"><xs:pattern value="[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}"/></xs:restriction></xs:simpleType>
+      </xs:element>
+      <xs:element name="CardToken" type="xs:base64Binary"/>
+    </xs:choice>
+  </xs:complexType>
+</xs:schema>

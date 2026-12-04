@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="report.xsl"?>
+<!--
+  KNOWN LIMITATION (Edge 158): this file starts with an XSLT stylesheet
+  processing instruction. Edge stops building the page as soon as it sees it,
+  refuses to load a local .xsl file ("file: URLs are treated as unique security
+  origins") and ends up with an empty document. No extension script can run
+  on such a page, so the tab stays blank.
+
+  Workarounds: remove the <?xml-stylesheet type="text/xsl" ...?> line, or open
+  a copy without it. Edge has deprecated XSLT and plans to remove it; once that
+  happens this file is shown like any other.
+-->
+<report generated="2026-12-04">
+  <title>Quarterly figures</title>
+  <row quarter="Q1" revenue="1200" />
+  <row quarter="Q2" revenue="1350" />
+</report>
