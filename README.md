@@ -1,93 +1,147 @@
-# Local XML Beautifier (Edge extension)
+# Local XML Beautifier
 
-Opens local `.xml` files in Edge with syntax highlighting, indentation, coloured indent guides, folding and matching-tag highlight.
+A small Microsoft Edge extension that turns local `.xml` files into a readable view: syntax highlighting, indentation, coloured indent guides, folding, search and one-click copying of formatted XML.
 
-## Install (about 1 minute)
+It runs only on local XML files, needs no permissions, makes no network requests and stores nothing.
 
-1. Unzip this folder somewhere permanent, for example `Documents\xml-beautifier`. Edge loads it from that location, so don't delete it afterwards.
-2. Open `edge://extensions`.
-3. Turn on **Developer mode** (switch on the left, or at the bottom of the page).
-4. Click **Load unpacked** and choose the `xml-beautifier` folder (the one that contains `manifest.json`).
-5. Click **Details** on the new extension and turn on **Allow access to file URLs**. Without this, Edge won't run it on local files.
-6. Open any `.xml` file in Edge, either by dragging it into a tab or with Ctrl+O.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-dark.png">
+  <img alt="A UBL e-invoice shown by the extension" src="docs/screenshot-light.png">
+</picture>
 
-Edge may sometimes show a banner saying that developer-mode extensions are turned on. That's expected for extensions you load yourself; just close it.
+## Features
+
+- **Readable at a glance:** tags, attributes, values, namespaces, entities, comments and CDATA each get their own colour. Long opening tags put one attribute per line. Light and dark mode follow Edge.
+- **Folding:** fold any element, everything inside it (Alt+click), or the whole file to a depth (Levels 1 to 5). Large files open partly folded and draw folded parts only when you open them, so even tens of thousands of elements stay fast.
+- **Search (Ctrl+F):** finds tag names, attributes and text, also inside folded parts, which Edge's own search can't see. Each match is unfolded, highlighted and scrolled into view.
+- **Orientation:** hovering a line highlights its element's opening and closing tag. The bar at the bottom shows its path, such as `Invoice › cac:InvoiceLine[3] › cbc:ID`.
+- **Copying:** copy the whole file or one element as formatted XML, or the selected element's XPath.
+- **Broken files:** a banner shows Edge's error with line and column, and the view marks where Edge stopped reading.
+- **Faithful formatting:** content inside `xml:space="preserve"` (for example `<w:t>` in Word files) is kept exactly as it is. Copy output parses back to the same XML.
+
+## Install
+
+The extension is written in TypeScript, so it is built once before Edge can load it. You need [Node.js](https://nodejs.org) 18 or later.
+
+1. Build it:
+
+   ```
+   npm install
+   npm run build
+   ```
+
+   This creates the `dist` folder, which is the extension Edge loads.
+
+2. Open `edge://extensions` and turn on **Developer mode**.
+3. Click **Load unpacked** and choose the `dist` folder.
+4. Click **Details** on the new extension and turn on **Allow access to file URLs**. Without it, Edge doesn't run extensions on local files.
+5. Open any `.xml` file in Edge, by dragging it into a tab or with Ctrl+O.
+
+After changing the code, run `npm run build` again and click **Reload** on `edge://extensions`. Edge may show a banner about developer-mode extensions. That's expected for extensions you load yourself.
+
+The extension also works in Chrome and other Chromium browsers the same way.
 
 ## Using it
 
-|                                        |                                                                                                                                                                                         |
-| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Hover any line                         | The innermost element it belongs to lights up: its opening tag, its closing tag and its indent guide. The bar at the bottom shows its path, e.g. `orders › order[2] › items › item[1]`. |
-| Click an opening or closing tag        | Selects that element (it stays highlighted). Click it again, or press Esc, to deselect.                                                                                                 |
-| ▾ / ▸ arrow, or the `…` badge          | Fold or unfold. **Alt+click** folds or unfolds everything inside as well.                                                                                                               |
-| Expand all · Collapse all · Levels 1–5 | Fold the whole file to that depth.                                                                                                                                                      |
-| Path in the bottom bar                 | Click a name to jump to that element.                                                                                                                                                   |
-| Copy                                   | Copies the whole file, formatted (in Source view: as-is).                                                                                                                               |
-| Copy element                           | Copies the selected element, formatted.                                                                                                                                                 |
-| Source                                 | The unformatted XML.                                                                                                                                                                    |
-| Wrap                                   | Switches line wrapping on or off.                                                                                                                                                       |
+| Action | What it does |
+| --- | --- |
+| Hover a line | Highlights the element it belongs to and shows its path in the bottom bar |
+| Click an opening or closing tag | Selects the element. Click again or press Esc to deselect. |
+| ▾ / ▸ arrow, or the `…` badge | Folds or unfolds. **Alt+click** does the same for everything inside. |
+| Expand all, Collapse all, Levels 1 to 5 | Folds the whole file to that depth |
+| Search box or **Ctrl+F** | Searches tags, attributes and text. **Enter** and **Shift+Enter** (or F3) go to the next and previous match, **Esc** clears. |
+| Path in the bottom bar | Click a name to jump to that element |
+| Copy | Copies the whole file, formatted (in Source view: as Edge read it) |
+| Copy element | Copies the selected element, formatted |
+| Copy XPath | Copies the selected element's path, for example `/Invoice/cac:InvoiceLine[3]/cbc:ID` |
+| Source | Shows the unformatted XML |
+| Wrap | Switches line wrapping on or off |
 
-Colours follow Edge's light/dark setting.
+XPaths use the names as they appear in the file, with their prefixes. Elements in a default namespace (no prefix) need a namespace mapping in most XPath tools.
 
-**Whitespace:** indentation is added and removed freely, except inside elements with `xml:space="preserve"` (for example `<w:t>` in Word files or `<pre>` in XHTML). Their content is shown and copied exactly as it is, including leading and trailing spaces and line breaks.
+## Privacy
 
-**Broken XML:** a red banner shows Edge's error message with the line and column. Edge stops reading at the first error, so the view shows everything up to that point, marked where reading stopped. Closing tags that may not exist in the file appear faded and underlined.
+- **Permissions:** none. The manifest only lets the script run on pages whose address matches `file:///*.xml`, so it can't see websites, other tabs or your history.
+- **Code:** one content script. It reads the XML Edge has already loaded in the tab and draws the view. It makes no network requests, saves nothing and sends no messages. Besides the page it only uses the clipboard, and only when you click a Copy button.
+- **Updates:** an extension loaded this way never updates by itself.
 
-## What it can access
-
-- **`manifest.json`**: the extension has no permissions apart from running on pages whose address matches `file:///*.xml` (local XML files). It can't see websites, other tabs, your history or anything else.
-- **`content.js`**: the only code it runs. It reads the XML that Edge has already loaded in that tab and draws the view. It makes no network requests and saves nothing. It sends nothing anywhere, and it uses no APIs beyond the page itself and the clipboard (only when you click Copy).
-- **`viewer.css`**: styles only.
-
-An extension loaded this way never updates by itself. It changes only if you edit these files and click **Reload** on `edge://extensions`.
+The built `dist/content.js` is not minified, so you can read exactly what runs.
 
 ## Customising
 
-- **Other file types** (`.xsd`, `.xslt`, `.config`, `.csproj`, …): add patterns to `"matches"` in `manifest.json`, e.g. `"file:///*.xsd"`, then click **Reload**. Files that Edge shows as plain text (like `.config`) work too, and the error banner then also quotes the broken line.
-- **Behaviour:** the settings at the top of `content.js` control the copy indentation, how long text can be before it moves to its own line, when attributes go one per line, and how much is unfolded when a file opens.
-- **Colours and indent width:** the variables at the top of `viewer.css`.
+- **More file types** (`.xsd`, `.xslt`, `.config`, `.csproj`, …): add patterns such as `"file:///*.xsd"` to `"matches"` in `src/manifest.json`. Files Edge shows as plain text (like `.config`) work too, and their error banner also quotes the broken line.
+- **Behaviour:** `src/settings.ts` sets the copy indentation, how long text may be before it moves to its own line, when attributes go one per line and how much is unfolded when a file opens.
+- **Colours and indent width:** the variables at the top of `src/viewer.css`.
+
+Rebuild and reload the extension after a change.
 
 ## Limitations
 
-- For `.xml` files, the view is built from what Edge parsed, not from the raw bytes. So the Source view and Copy show it as Edge read it: `<a></a>` may come back as `<a/>`, quotes become `"`, and character references like `&#169;` become the character. The XML content is the same.
-- A `<!DOCTYPE …>` line is usually not shown, because Edge's own viewer discards it before the extension runs. Its entities and default attributes are still applied.
-- Files that are empty, or have no XML at all before the first error, are left to Edge's own error page. Edge runs no extension scripts on them.
-- Files that start with an XSLT stylesheet instruction (`<?xml-stylesheet type="text/xsl" href="…"?>`) show a **blank page**. Edge stops building the page at that line, refuses to load a local `.xsl` file and runs no extension scripts there. Remove that line (or open a copy without it) to view the file. Edge has deprecated XSLT, so this should go away once Edge removes it. A CSS stylesheet instruction (`type="text/css"`) is fine.
-- Very large files (tens of thousands of elements) open partly folded to stay fast. **Expand all** on them can take several seconds.
+- The view is built from what Edge parsed, not from the raw bytes. So Source view and Copy show the file as Edge read it: `<a></a>` may come back as `<a/>` and character references like `&#169;` become the character. The XML content is the same.
+- A `<!DOCTYPE …>` line is usually not shown, because Edge's own viewer drops it before the extension runs. Its entities and default attributes are still applied.
+- Empty files, and files with an error before the first element, are left to Edge's own error page. Edge runs no extension scripts on them.
+- Files that start with an XSLT stylesheet instruction (`<?xml-stylesheet type="text/xsl" href="…"?>`) show a **blank page**. Edge stops building the page at that line and refuses to load a local `.xsl` file, and it runs no extension scripts there either. Remove that line to view the file. Edge has deprecated XSLT, so this should go away once Edge removes it. A CSS stylesheet instruction (`type="text/css"`) is fine.
+- Very large files open partly folded to stay fast. **Expand all** on them can take a few seconds.
+
+## Development
+
+```
+src/
+  main.ts        entry point of the content script
+  source.ts      reads the XML Edge parsed and its parse error
+  xml.ts         layout rules, escaping and whitespace handling (no drawing)
+  format.ts      formatted text for the Copy buttons
+  tree.ts        draws the view, folding, revealing a node
+  search.ts      search box and highlighting
+  status.ts      bottom bar, hover, selection, Copy element and Copy XPath
+  viewer.ts      builds the page: toolbar, error banner, Source view
+  dom.ts         small DOM helpers
+  settings.ts    tunable numbers
+  manifest.json, viewer.css
+samples/         XML files for trying it out (see below)
+tests/           end-to-end test in Edge, sample generator
+build.mjs        bundles src/ into dist/ with esbuild
+```
+
+| Command | What it does |
+| --- | --- |
+| `npm run build` | Builds `dist/` |
+| `npm run watch` | Rebuilds on every change |
+| `npm run typecheck` | Checks types (strict mode) |
+| `npm run lint` | Type check plus formatting check |
+| `npm run format` | Formats the code with Prettier |
+| `npm test` | Builds, then runs the end-to-end test |
+
+### Tests
+
+`npm test` starts Edge in the background with the built extension and checks every sample: no script errors, correct element counts, error banners for broken files, folding, Source view, Wrap, selection, search (including matches in folded parts), Copy XPath, and that Copy and Copy element give back the same XML. Screenshots in light and dark mode and the copied text of each sample are written to `tests/out`.
+
+The test needs Node.js 22.12 or later and Microsoft Edge. Run a subset with `npm test -- soap` (files whose name contains "soap"). Set `EDGE_PATH` if Edge is not installed in the default location.
 
 ## Samples
 
-The `samples` folder has files for trying the viewer out. Open them in Edge after installing.
-
 | File | What it shows |
 | --- | --- |
-| `sample.xml` | Small order export written on one line: indentation, a stylesheet PI, CDATA, entities, a multi-line text block |
-| `soap-envelope.xml` | SOAP 1.2 with WS-Security: many namespace prefixes, a redefined and undeclared default namespace, long tags with one attribute per line |
-| `atom-feed.xml` | Atom feed with embedded XHTML (Edge skips its own viewer for this), escaped HTML, mixed text and elements |
-| `maven-pom.xml` | Realistic deep build file with comments, `${…}` placeholders and many same-named siblings (`dependency[7]` in the path bar) |
-| `invoice-schema.xml` | XML Schema: nested types, multi-line documentation, regex patterns with escaped characters |
-| `xslt-stylesheet.xml` | An XSLT stylesheet as data: XPath with `&lt;`/`&amp;`, `{…}` attribute templates, XHTML output elements |
-| `word-document.xml` | WordprocessingML (the XML inside a .docx): 15 namespaces, `xml:space="preserve"` runs, math, a table |
-| `doctype-entities.xml` | Internal DTD: entities are expanded and default attribute values filled in; character references |
-| `unicode-and-whitespace.xml` | Non-ASCII names, RTL text, emoji, tabs/newlines in attributes, `xml:space="preserve"` blocks, long text, PIs and comments outside the root |
+| `einvoice-ubl-simple.xml` | A short UBL 2.1 e-invoice (Peppol BIS Billing 3.0): parties, payment, VAT, two lines |
+| `einvoice-xrechnung-ubl-large.xml` | A 150-line XRechnung 3.0 invoice: three VAT categories, allowances and charges, deposit, Skonto terms, an embedded CSV attachment |
+| `sample.xml` | Small order export written on one line: indentation, a stylesheet instruction, CDATA, entities |
+| `soap-envelope.xml` | SOAP 1.2 with WS-Security: many prefixes, a redefined and undeclared default namespace, long tags |
+| `atom-feed.xml` | Atom feed with embedded XHTML (Edge skips its own viewer for this), escaped HTML, mixed content |
+| `maven-pom.xml` | Deep build file with comments, `${…}` placeholders and many same-named siblings |
+| `invoice-schema.xml` | XML Schema with nested types, multi-line documentation and regex patterns |
+| `xslt-stylesheet.xml` | An XSLT stylesheet as data: XPath with `&lt;` and `&amp;`, `{…}` attribute templates |
+| `word-document.xml` | WordprocessingML (the XML inside a .docx): many namespaces, `xml:space="preserve"`, math, a table |
+| `doctype-entities.xml` | Internal DTD: entities and default attribute values, character references |
+| `unicode-and-whitespace.xml` | Non-ASCII names, right-to-left text, emoji, tabs and newlines in attributes, preserved whitespace |
 | `encoding-latin1.xml`, `encoding-utf16-bom.xml` | Files that are not UTF-8 |
-| `svg-drawing.xml` | An SVG image saved as .xml (Edge would otherwise draw the picture) |
+| `svg-drawing.xml` | An SVG image saved as .xml |
 | `deep-nesting.xml` | 40 levels: indent guide colours, Levels buttons, Alt+click |
-| `large-catalog.xml` | About 24,000 elements: opens partly folded; Expand all |
-| `broken*.xml` | One well-formedness error each: tag mismatch, bare `&`, cut-off file, unbound prefix, duplicate attribute, two root elements |
-| `limitation-*.xml` | The cases listed under Limitations, where Edge does not let the extension run |
+| `large-catalog.xml` | About 24,000 elements: opens partly folded |
+| `broken*.xml` | One error each: tag mismatch, bare `&`, cut-off file, unbound prefix, duplicate attribute, two root elements |
+| `limitation-*.xml` | The cases from Limitations where Edge doesn't let the extension run |
 
-`tests/generate-samples.py` re-creates the encoding, deep-nesting, large and empty samples.
+`python tests/generate-samples.py` re-creates the generated ones (encodings, deep nesting, the large catalogue, the large e-invoice and the empty file).
 
-## Running the tests (optional)
+## License
 
-The `tests` folder is not needed by the extension. It starts Edge in the background with the extension loaded and checks every sample: no script errors, correct element counts, error banners for broken files, folding, Source view, Wrap, selection, and that **Copy** gives back the same XML. It needs [Node.js](https://nodejs.org) 18 or later.
-
-```
-cd tests
-npm install
-npm test                  # all samples
-npm test -- soap          # only files whose name contains "soap"
-```
-
-Screenshots (light and dark) and the copied text of each sample are written to `tests/out`. If Edge is not in the default location, set `EDGE_PATH` to `msedge.exe`.
+[MIT](LICENSE)
