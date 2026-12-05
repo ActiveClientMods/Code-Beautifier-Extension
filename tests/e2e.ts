@@ -593,6 +593,21 @@ async function testSample({ browser, reference, report, hasXslt }: TestContext, 
     )
     check("Ctrl+F focuses the search box", focused)
 
+    // Moving the caret in the search box must not scroll the page
+    await page.keyboard.type("zqxj")
+    await sleep(400)
+    await page.evaluate(() => {
+      window.scrollTo({ top: document.documentElement.scrollHeight / 2, behavior: "instant" })
+    })
+    const scrolledTo = await page.evaluate(() => window.scrollY)
+    for (const key of ["ArrowLeft", "ArrowRight", "Home", "End"] as const) await page.keyboard.press(key)
+    await sleep(300)
+    const scrolledAfter = await page.evaluate(() => window.scrollY)
+    check(
+      "arrow keys in the search box leave the page where it is",
+      scrolledAfter === scrolledTo,
+      `${scrolledTo} became ${scrolledAfter}`,
+    )
     await page.keyboard.press("Escape")
 
     // A tag finds the elements, as the view shows them, and not escaped text that looks like it

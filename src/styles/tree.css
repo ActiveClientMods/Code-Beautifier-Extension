@@ -21,6 +21,12 @@
     transition: background-color var(--duration) var(--ease-out);
   }
 
+  /* Jumps and keyboard focus never leave a line or a button under the toolbar */
+  .xb-line,
+  .xb-tree button {
+    scroll-margin-top: calc(var(--toolbar-height) + var(--space-4));
+  }
+
   .xb-no-wrap :is(.xb-line, .xb-source) {
     white-space: pre;
     overflow-wrap: normal;
