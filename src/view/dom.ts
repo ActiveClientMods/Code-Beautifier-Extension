@@ -1,5 +1,6 @@
 import { XHTML_NAMESPACE } from "../xml/nodes"
 import { CLASS } from "./classes"
+import { createIcon, type IconName } from "./icons"
 
 /**
  * Creates an HTML element.
@@ -36,14 +37,32 @@ export function appendSpan(parent: Element, text: string, className?: string | r
   return parent.appendChild(createElement("span", className, text))
 }
 
+/**
+ * Creates a thin vertical line that separates groups of controls.
+ *
+ * @param className - Further classes, such as the one that hides it in Source view.
+ * @returns The divider.
+ */
+export function createDivider(className?: string): HTMLSpanElement {
+  const divider = createElement("span", className ? [CLASS.divider, className] : CLASS.divider)
+  divider.setAttribute("aria-hidden", "true")
+  return divider
+}
+
 /** What a button shows and does. */
 export interface ButtonOptions {
-  /** The text on the button. */
+  /** The text on the button. For icon-only buttons, the name screen readers announce. */
   readonly label: string
   /** Names the button's action in its `data-action` attribute, which the tests use to find it. */
   readonly action: string
-  /** Tooltip shown on hover. */
+  /** Tooltip shown on hover. Icon-only buttons show their label when this is missing. */
   readonly title?: string
+  /** An icon shown before the label. */
+  readonly icon?: IconName
+  /** Shows the icon alone, as a square button. */
+  readonly iconOnly?: boolean
+  /** `outline` gives the button a border, for the main action of a group. */
+  readonly variant?: "ghost" | "outline"
   /** Called when the button is clicked. */
   readonly onClick?: (event: MouseEvent) => void
 }
@@ -51,16 +70,37 @@ export interface ButtonOptions {
 /**
  * Creates a button.
  *
- * @param options - Its label, action, tooltip and click handler.
+ * @param options - Its label, icon, action, tooltip and click handler.
  * @returns The button.
  */
-export function createButton({ label, action, title, onClick }: ButtonOptions): HTMLButtonElement {
-  const button = createElement("button", CLASS.button, label)
+export function createButton(options: ButtonOptions): HTMLButtonElement {
+  const { label, action, title, icon, iconOnly = false, variant = "ghost", onClick } = options
+  const button = createElement("button", CLASS.button)
   button.type = "button"
   button.dataset["action"] = action
-  if (title) button.title = title
+  if (variant === "outline") button.classList.add(CLASS.outlineButton)
+  if (iconOnly) {
+    button.classList.add(CLASS.iconButton)
+    button.setAttribute("aria-label", label)
+  }
+  const tooltip = title ?? (iconOnly ? label : undefined)
+  if (tooltip) button.title = tooltip
+  setButtonContent(button, icon, iconOnly ? undefined : label)
   if (onClick) button.addEventListener("click", onClick)
   return button
+}
+
+/**
+ * Replaces what a button shows.
+ *
+ * @param button - The button.
+ * @param icon - The icon, if any.
+ * @param label - The visible text, if any.
+ */
+export function setButtonContent(button: HTMLButtonElement, icon?: IconName, label?: string): void {
+  button.replaceChildren()
+  if (icon) button.appendChild(createIcon(icon))
+  if (label !== undefined) appendSpan(button, label, CLASS.buttonLabel)
 }
 
 /**

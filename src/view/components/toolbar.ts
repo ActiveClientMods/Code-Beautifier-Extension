@@ -1,7 +1,8 @@
 import type { DocumentStats } from "../../document/xml-document"
 import { CLASS } from "../classes"
 import type { Component } from "../component"
-import { createButton, createElement, setPressed } from "../dom"
+import { createButton, createDivider, createElement, setPressed } from "../dom"
+import { createIcon } from "../icons"
 import type { Observable } from "../observable"
 import { pluralize } from "../plural"
 import type { TreeView } from "../tree/tree-view"
@@ -18,7 +19,7 @@ export interface ToolbarOptions {
   readonly search: SearchBox
   /** The view the fold buttons act on. */
   readonly tree: TreeView
-  /** Whether the beautified view or the source is shown. */
+  /** Whether the formatted view or the source is shown. */
   readonly mode: Observable<ViewMode>
   /** Whether long lines wrap. */
   readonly wrap: Observable<boolean>
@@ -28,7 +29,15 @@ export interface ToolbarOptions {
   readonly copyFeedbackMs: number
 }
 
-/** The bar at the top of the page: file name, search, view switch, folding, wrapping and copying. */
+/**
+ * The bar at the top of the page.
+ *
+ * @remarks
+ * The file name and its counts on the left. On the right: search, then the switch between
+ * the formatted view and the source, folding to a depth, line wrapping and Copy. Controls
+ * that only apply to the formatted view are hidden in Source view. In a narrow window the
+ * buttons move to a second row together, below the title and search.
+ */
 export class Toolbar implements Component {
   readonly element = createElement("div", CLASS.toolbar)
 
@@ -38,23 +47,29 @@ export class Toolbar implements Component {
    * @param options - What it shows and controls.
    */
   constructor({ fileName, stats, search, tree, mode, wrap, copyText, copyFeedbackMs }: ToolbarOptions) {
+    const title = createElement("div", CLASS.toolbarTitle)
     const statsText = `${pluralize(stats.elementCount, "element")} · depth ${stats.depth}`
-    this.element.append(
-      createElement("span", CLASS.fileName, fileName),
-      createElement("span", CLASS.stats, statsText),
-      search.element,
+    const name = createElement("span", CLASS.fileName, fileName)
+    name.title = fileName
+    title.append(createIcon("file"), name, createElement("span", CLASS.stats, statsText))
+
+    const controls = createElement("div", CLASS.toolbarControls)
+    controls.append(
       createViewSwitch(mode),
+      createDivider(CLASS.formattedOnly),
       createFoldButtons(tree),
-      createLevelButtons(tree),
+      createDivider(),
       createWrapButton(wrap),
       new CopyButton({
         label: "Copy",
         action: "copy",
         title: "Copy the whole file (formatted, or as-is in Source view)",
+        variant: "outline",
         feedbackMs: copyFeedbackMs,
         getText: copyText,
       }).element,
     )
+    this.element.append(title, search.element, controls)
     mode.subscribe((current) => {
       this.element.classList.toggle(CLASS.toolbarInSource, current === "source")
     })
@@ -62,16 +77,16 @@ export class Toolbar implements Component {
 }
 
 /**
- * Creates the Beautified and Source buttons.
+ * Creates the switch between the formatted view and the source.
  *
- * @param mode - The view mode they switch and show.
- * @returns The button group.
+ * @param mode - The view mode it switches and shows.
+ * @returns The segmented control.
  */
 function createViewSwitch(mode: Observable<ViewMode>): HTMLElement {
   const formatted = createButton({
-    label: "Beautified",
+    label: "Formatted",
     action: "view-formatted",
-    title: "Highlighted, indented view",
+    title: "Highlighted, indented and foldable",
     onClick: () => {
       mode.set("formatted")
     },
@@ -88,59 +103,58 @@ function createViewSwitch(mode: Observable<ViewMode>): HTMLElement {
     setPressed(formatted, current === "formatted")
     setPressed(source, current === "source")
   })
-  const group = createElement("span", CLASS.buttonGroup)
+  const group = createElement("span", CLASS.segmented)
+  group.setAttribute("role", "group")
+  group.setAttribute("aria-label", "View")
   group.append(formatted, source)
   return group
 }
 
 /**
- * Creates the Expand all and Collapse all buttons.
+ * Creates the buttons that fold the whole file to a depth: Collapse all, levels 1 to 5 and
+ * Expand all, from shallow to deep.
  *
  * @param tree - The view they fold.
  * @returns The button group.
  */
 function createFoldButtons(tree: TreeView): HTMLElement {
-  const group = createElement("span", [CLASS.buttonGroup, CLASS.beautifiedOnly])
-  group.append(
-    createButton({
-      label: "Expand all",
-      action: "expand-all",
-      onClick: () => {
-        tree.showLevels(Infinity)
-      },
-    }),
+  const group = createElement("span", [CLASS.buttonGroup, CLASS.formattedOnly])
+  group.setAttribute("role", "group")
+  group.setAttribute("aria-label", "Fold to depth")
+  group.appendChild(
     createButton({
       label: "Collapse all",
       action: "collapse-all",
+      icon: "collapseAll",
+      iconOnly: true,
       onClick: () => {
         tree.showLevels(0)
       },
     }),
   )
-  return group
-}
-
-/**
- * Creates the buttons that show a number of levels.
- *
- * @param tree - The view they fold.
- * @returns The button group.
- */
-function createLevelButtons(tree: TreeView): HTMLElement {
-  const group = createElement("span", [CLASS.buttonGroup, CLASS.beautifiedOnly])
-  group.appendChild(createElement("span", CLASS.label, "Levels"))
   for (const level of LEVELS) {
-    group.appendChild(
-      createButton({
-        label: String(level),
-        action: `level-${level}`,
-        title: `Show ${pluralize(level, "level")}`,
-        onClick: () => {
-          tree.showLevels(level)
-        },
-      }),
-    )
+    const button = createButton({
+      label: String(level),
+      action: `level-${level}`,
+      title: `Show ${pluralize(level, "level")}`,
+      onClick: () => {
+        tree.showLevels(level)
+      },
+    })
+    button.setAttribute("aria-label", `Show ${pluralize(level, "level")}`)
+    group.appendChild(button)
   }
+  group.appendChild(
+    createButton({
+      label: "Expand all",
+      action: "expand-all",
+      icon: "expandAll",
+      iconOnly: true,
+      onClick: () => {
+        tree.showLevels(Infinity)
+      },
+    }),
+  )
   return group
 }
 
@@ -152,9 +166,10 @@ function createLevelButtons(tree: TreeView): HTMLElement {
  */
 function createWrapButton(wrap: Observable<boolean>): HTMLButtonElement {
   const button = createButton({
-    label: "Wrap",
+    label: "Wrap long lines",
     action: "wrap",
-    title: "Wrap long lines",
+    icon: "wrap",
+    iconOnly: true,
     onClick: () => {
       wrap.set(!wrap.value)
     },

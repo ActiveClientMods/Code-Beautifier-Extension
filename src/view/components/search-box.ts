@@ -4,6 +4,7 @@ import type { LayoutPolicy } from "../../xml/layout"
 import { CLASS, HIGHLIGHT } from "../classes"
 import type { Component } from "../component"
 import { createButton, createElement } from "../dom"
+import { createIcon } from "../icons"
 import { findTextRanges } from "../tree/text-ranges"
 import type { TreeView } from "../tree/tree-view"
 
@@ -34,7 +35,7 @@ export interface SearchBoxOptions {
  * highlights ranges of text without changing the elements of the view.
  */
 export class SearchBox implements Component {
-  readonly element = createElement("span", [CLASS.search, CLASS.beautifiedOnly])
+  readonly element = createElement("span", [CLASS.search, CLASS.formattedOnly])
 
   readonly #options: SearchBoxOptions
   readonly #input = createElement("input", CLASS.searchInput)
@@ -56,21 +57,28 @@ export class SearchBox implements Component {
     this.#input.placeholder = "Search"
     this.#input.spellcheck = false
     this.#input.title = INPUT_TITLE
+    this.#input.setAttribute("aria-label", "Search tags, attributes and text")
+    this.#counter.setAttribute("aria-live", "polite")
     this.element.append(
+      createIcon("search"),
       this.#input,
       this.#counter,
       createButton({
-        label: "↑",
+        label: "Previous match",
         action: "search-previous",
         title: "Previous match (Shift+Enter)",
+        icon: "chevronUp",
+        iconOnly: true,
         onClick: () => {
           this.step(-1)
         },
       }),
       createButton({
-        label: "↓",
+        label: "Next match",
         action: "search-next",
         title: "Next match (Enter)",
+        icon: "chevronDown",
+        iconOnly: true,
         onClick: () => {
           this.step(1)
         },

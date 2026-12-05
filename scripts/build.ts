@@ -17,7 +17,9 @@ import manifest from "../src/manifest.json"
 const OUT_DIR = "dist"
 const SCRIPT_ENTRY = "src/main.ts"
 /** Joined in this order into `viewer.css`. */
-const STYLE_FILES = ["src/viewer.css"]
+const STYLE_FILES = ["tokens", "base", "controls", "toolbar", "banner", "tree", "status-bar"].map(
+  (name) => `src/styles/${name}.css`,
+)
 const ICON_DIR = "src/icons"
 const REBUILD_DELAY_MS = 50
 

@@ -1,5 +1,5 @@
 /**
- * CSS class names of the view, as used by viewer.css.
+ * CSS class names of the view, as used by the stylesheets in `src/styles/`.
  *
  * @remarks
  * Every class starts with `xb-`, so the names cannot clash with anything on the page.
@@ -7,82 +7,80 @@
 export const CLASS = {
   root: "xb-root",
   hidden: "xb-hidden",
-  noWrap: "xb-nowrap",
+  noWrap: "xb-no-wrap",
+  icon: "xb-icon",
 
-  toolbar: "xb-bar",
+  button: "xb-button",
+  iconButton: "xb-icon-button",
+  outlineButton: "xb-outline-button",
+  buttonLabel: "xb-button-label",
+  buttonGroup: "xb-button-group",
+  segmented: "xb-segmented",
+  divider: "xb-divider",
+
+  toolbar: "xb-toolbar",
+  toolbarTitle: "xb-toolbar-title",
+  toolbarControls: "xb-toolbar-controls",
   toolbarInSource: "xb-in-source",
-  beautifiedOnly: "xb-pretty-only",
-  button: "xb-btn",
-  buttonGroup: "xb-seg",
-  label: "xb-label",
-  fileName: "xb-file",
+  formattedOnly: "xb-formatted-only",
+  fileName: "xb-file-name",
   stats: "xb-stats",
 
   search: "xb-search",
   searchInput: "xb-search-input",
-  searchCounter: "xb-count",
-  searchNoMatch: "xb-no-match",
-  currentMatch: "xb-current",
+  searchCounter: "xb-search-counter",
+  searchNoMatch: "xb-search-no-match",
+  currentMatch: "xb-current-match",
 
-  errorBanner: "xb-error",
-  errorNote: "xb-note",
+  errorBanner: "xb-error-banner",
+  errorTitle: "xb-error-title",
+  errorMessage: "xb-error-message",
+  errorExcerpt: "xb-error-excerpt",
+  errorNote: "xb-error-note",
   unsure: "xb-unsure",
-  readingStopped: "xb-stop",
+  readingStopped: "xb-reading-stopped",
 
-  tree: "xb-doc",
+  tree: "xb-tree",
   source: "xb-source",
   line: "xb-line",
-  element: "xb-el",
+  element: "xb-element",
   leaf: "xb-leaf",
-  verbatim: "xb-exact",
+  verbatim: "xb-verbatim",
   folded: "xb-folded",
-  foldToggle: "xb-fold",
-  foldedMore: "xb-more",
-  foldedClosingTag: "xb-inclose",
-  openingLine: "xb-open",
-  closingLine: "xb-close",
-  children: "xb-kids",
-  hovered: "xb-hl",
-  selected: "xb-sel",
+  foldToggle: "xb-fold-toggle",
+  foldedMore: "xb-folded-more",
+  foldedClosingTag: "xb-folded-closing-tag",
+  openingLine: "xb-opening-line",
+  closingLine: "xb-closing-line",
+  children: "xb-children",
+  hovered: "xb-hovered",
+  selected: "xb-selected",
 
-  punctuation: "xb-p",
-  tagName: "xb-tag",
+  punctuation: "xb-punctuation",
+  tagName: "xb-tag-name",
   prefix: "xb-prefix",
-  closingTag: "xb-endtag",
-  attribute: "xb-attr",
-  attributeLine: "xb-attrline",
-  namespaceDeclaration: "xb-ns",
-  value: "xb-val",
-  text: "xb-txt",
-  textLine: "xb-text",
-  entity: "xb-ent",
+  closingTag: "xb-closing-tag",
+  attribute: "xb-attribute",
+  attributeLine: "xb-attribute-line",
+  namespaceDeclaration: "xb-namespace-declaration",
+  value: "xb-value",
+  text: "xb-text",
+  textLine: "xb-text-line",
+  entity: "xb-entity",
   cdata: "xb-cdata",
   comment: "xb-comment",
-  processingInstruction: "xb-pi",
+  processingInstruction: "xb-processing-instruction",
 
-  statusBar: "xb-status",
+  statusBar: "xb-status-bar",
   crumbs: "xb-crumbs",
   crumb: "xb-crumb",
   crumbId: "xb-crumb-id",
-  crumbSeparator: "xb-sep",
+  crumbSeparator: "xb-crumb-separator",
   hint: "xb-hint",
 } as const satisfies Record<string, `xb-${string}`>
 
-/** Names of the CSS highlights that mark search hits, styled with `::highlight()` in viewer.css. */
+/** Names of the CSS highlights that mark search hits, styled with `::highlight()` in the stylesheets. */
 export const HIGHLIGHT = {
   hit: "xb-hit",
-  currentHit: "xb-hit-current",
+  currentHit: "xb-current-hit",
 } as const satisfies Record<string, `xb-${string}`>
-
-/** Number of indent guide colours. Children at depth `d` get the class `xb-g` followed by `d` modulo this. */
-export const GUIDE_COLOURS = 6
-
-/**
- * Returns the class of the indent guide for children at the given depth.
- *
- * @param depth - The depth of the element whose children get the guide.
- * @returns The class name.
- */
-export function guideClass(depth: number): `xb-g${number}` {
-  return `xb-g${depth % GUIDE_COLOURS}`
-}

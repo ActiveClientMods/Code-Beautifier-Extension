@@ -2,6 +2,7 @@ import type { ParseError } from "../../document/parse-error"
 import type { XmlDocument } from "../../document/xml-document"
 import { CLASS } from "../classes"
 import { createButton, createElement } from "../dom"
+import { createIcon } from "../icons"
 
 /**
  * Creates the banner that explains why a file is not well-formed.
@@ -13,23 +14,32 @@ import { createButton, createElement } from "../dom"
  */
 export function createErrorBanner(error: ParseError, xml: XmlDocument, onJump: () => void): HTMLElement {
   const banner = createElement("div", CLASS.errorBanner)
+  banner.setAttribute("role", "alert")
+
+  const title = createElement("div", CLASS.errorTitle)
+  title.append(createIcon("alert"), createElement("strong", undefined, "This file is not well-formed XML"))
+
   const where = error.position ? `Line ${error.position.line}, column ${error.position.column}: ` : ""
-  banner.append(
-    createElement("strong", undefined, "This file is not well-formed XML. "),
-    createElement("span", undefined, where + error.message),
-  )
+  banner.append(title, createElement("p", CLASS.errorMessage, where + error.message))
 
   const excerpt = brokenLineExcerpt(error, xml.rawText)
-  if (excerpt) banner.appendChild(createElement("pre", undefined, excerpt))
+  if (excerpt) banner.appendChild(createElement("pre", CLASS.errorExcerpt, excerpt))
 
   const note =
     xml.nodes.length > 0
       ? "The browser stops reading at the first error, so only the part before it is shown below."
       : "Nothing before the error could be read."
-  banner.append(
-    createElement("div", CLASS.errorNote, note),
-    createButton({ label: "Jump to where reading stopped", action: "jump-to-error", onClick: onJump }),
-  )
+  banner.appendChild(createElement("p", CLASS.errorNote, note))
+  if (xml.nodes.length > 0) {
+    banner.appendChild(
+      createButton({
+        label: "Jump to where reading stopped",
+        action: "jump-to-error",
+        variant: "outline",
+        onClick: onJump,
+      }),
+    )
+  }
   return banner
 }
 

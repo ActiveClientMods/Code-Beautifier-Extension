@@ -1,0 +1,181 @@
+/* Local XML Beautifier: the formatted tree, its syntax colours, folding, search hits and the source view. */
+
+@layer components {
+  .xb-tree {
+    padding: var(--space-4) var(--space-4) var(--space-6) calc(var(--space-4) + 2ch);
+  }
+
+  .xb-no-wrap .xb-tree {
+    box-sizing: border-box;
+    width: max-content;
+    min-width: 100%;
+  }
+
+  .xb-line {
+    position: relative;
+    margin-inline: calc(-1 * var(--line-pad));
+    padding-inline: var(--line-pad);
+    border-radius: var(--radius-sm);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .xb-no-wrap :is(.xb-line, .xb-source) {
+    white-space: pre;
+    overflow-wrap: normal;
+  }
+
+  .xb-opening-line,
+  .xb-closing-line {
+    cursor: default;
+  }
+
+  .xb-attribute-line {
+    display: block;
+    padding-left: var(--indent);
+  }
+
+  /* Children sit in a box whose left border is the indent guide, under the parent's "<" */
+  .xb-children {
+    margin-left: 0.5ch;
+    padding-left: calc(var(--indent) - 0.5ch - 1px);
+    border-left: 1px solid var(--guide);
+  }
+
+  /* Folding */
+  .xb-fold-toggle {
+    position: absolute;
+    top: 0;
+    left: calc(var(--line-pad) - 2ch - 2px);
+    width: 2ch;
+    height: var(--leading);
+    background-color: var(--text-faint);
+    cursor: pointer;
+    user-select: none;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+      center / var(--icon-size-sm) no-repeat;
+
+    &:hover {
+      background-color: var(--text);
+    }
+  }
+
+  .xb-hovered > .xb-opening-line > .xb-fold-toggle {
+    background-color: var(--text-muted);
+
+    &:hover {
+      background-color: var(--text);
+    }
+  }
+
+  .xb-folded > .xb-opening-line > .xb-fold-toggle {
+    rotate: -90deg;
+  }
+
+  .xb-folded > .xb-children,
+  .xb-folded > .xb-closing-line,
+  .xb-folded-more,
+  .xb-folded-closing-tag {
+    display: none;
+  }
+
+  .xb-folded > .xb-opening-line :is(.xb-folded-more, .xb-folded-closing-tag) {
+    display: inline;
+  }
+
+  .xb-folded-more {
+    margin: 0 0.25ch;
+    padding: 0 0.5ch;
+    border-radius: var(--radius-sm);
+    background: var(--surface-hover);
+    color: var(--text-muted);
+    cursor: pointer;
+
+    &:hover {
+      background: var(--surface-pressed);
+      color: var(--text);
+    }
+  }
+
+  /* Hovered and selected elements: their tag lines are tinted and their guide turns accent */
+  .xb-element.xb-hovered > :is(.xb-opening-line, .xb-closing-line) {
+    background: var(--line-hover);
+  }
+
+  .xb-element.xb-selected > :is(.xb-opening-line, .xb-closing-line) {
+    background: var(--accent-subtle);
+  }
+
+  .xb-element.xb-selected > .xb-children {
+    background: var(--accent-faint);
+  }
+
+  .xb-element:is(.xb-hovered, .xb-selected) > .xb-children {
+    border-left-color: var(--accent);
+  }
+
+  /* Search */
+  .xb-line.xb-current-match {
+    background: var(--match-line);
+    box-shadow: inset 2px 0 0 var(--hit-current);
+  }
+
+  /* Syntax */
+  .xb-punctuation,
+  .xb-cdata {
+    color: var(--text-faint);
+  }
+
+  .xb-tag-name {
+    color: var(--syntax-tag);
+  }
+
+  .xb-prefix {
+    color: var(--syntax-prefix);
+  }
+
+  .xb-attribute {
+    color: var(--syntax-attribute);
+  }
+
+  .xb-attribute.xb-namespace-declaration,
+  .xb-comment {
+    color: var(--text-muted);
+    font-style: italic;
+  }
+
+  .xb-value {
+    color: var(--syntax-value);
+  }
+
+  .xb-text {
+    color: var(--text);
+  }
+
+  .xb-entity {
+    color: var(--syntax-entity);
+  }
+
+  .xb-processing-instruction {
+    color: var(--syntax-instruction);
+  }
+
+  /* Source view */
+  .xb-source {
+    margin: 0;
+    padding: var(--space-4) var(--space-4) var(--space-6) calc(var(--space-4) + 2ch);
+    font: inherit;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  ::highlight(xb-hit) {
+    background-color: var(--hit);
+    color: inherit;
+  }
+
+  ::highlight(xb-current-hit) {
+    background-color: var(--hit-current);
+    color: var(--hit-current-text);
+  }
+}

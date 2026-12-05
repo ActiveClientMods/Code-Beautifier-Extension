@@ -1,0 +1,202 @@
+/* Local XML Beautifier: buttons, the segmented switch, dividers and the search field. */
+
+@layer components {
+  .xb-button {
+    display: inline-flex;
+    flex: none;
+    gap: 6px;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    height: var(--control-height);
+    padding: 0 var(--space-2);
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--text);
+    font: 500 var(--text-md) / var(--leading) var(--font-ui);
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color var(--duration),
+      border-color var(--duration),
+      color var(--duration);
+
+    &:hover:not(:disabled) {
+      background: var(--surface-hover);
+    }
+
+    &:active:not(:disabled) {
+      background: var(--surface-pressed);
+    }
+
+    &[aria-pressed="true"] {
+      background: var(--accent-subtle);
+      color: var(--accent-text);
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+  }
+
+  .xb-icon-button {
+    width: var(--control-height);
+    padding: 0;
+    color: var(--text-muted);
+
+    &:hover:not(:disabled) {
+      color: var(--text);
+    }
+  }
+
+  .xb-outline-button {
+    border-color: var(--border);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+
+    &:hover:not(:disabled) {
+      border-color: var(--border-strong);
+      background: var(--surface);
+    }
+  }
+
+  .xb-button-group {
+    display: inline-flex;
+    gap: 2px;
+    align-items: center;
+
+    & > .xb-button:not(.xb-icon-button) {
+      min-width: var(--control-height);
+      padding: 0 var(--space-1);
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+
+      &:hover:not(:disabled) {
+        color: var(--text);
+      }
+    }
+  }
+
+  .xb-segmented {
+    display: inline-flex;
+    gap: 2px;
+    box-sizing: border-box;
+    height: var(--control-height);
+    padding: 2px;
+    border-radius: var(--radius);
+    background: var(--segment-track);
+
+    & > .xb-button {
+      height: 100%;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      color: var(--text-muted);
+
+      &:hover:not(:disabled) {
+        background: transparent;
+        color: var(--text);
+      }
+
+      &[aria-pressed="true"] {
+        background: var(--segment-active);
+        color: var(--text);
+        box-shadow:
+          var(--shadow-sm),
+          0 0 0 1px var(--border-subtle);
+      }
+    }
+  }
+
+  .xb-divider {
+    flex: none;
+    height: var(--space-4);
+    margin: 0 var(--space-1);
+    border-left: 1px solid var(--border);
+  }
+
+  .xb-search {
+    display: inline-flex;
+    gap: 2px;
+    align-items: center;
+    box-sizing: border-box;
+    height: var(--control-height);
+    padding: 0 2px 0 var(--space-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text-faint);
+    transition: border-color var(--duration);
+
+    &:hover {
+      border-color: var(--border-strong);
+    }
+
+    &:focus-within {
+      border-color: var(--accent);
+      outline: 1px solid var(--accent);
+    }
+
+    & > .xb-icon {
+      width: var(--icon-size-sm);
+      height: var(--icon-size-sm);
+      margin-right: 2px;
+    }
+
+    & > .xb-icon-button {
+      width: 22px;
+      height: 22px;
+      border-radius: var(--radius-sm);
+
+      & > .xb-icon {
+        width: var(--icon-size-sm);
+        height: var(--icon-size-sm);
+      }
+    }
+  }
+
+  .xb-search-input {
+    appearance: none;
+    width: 18ch;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+
+    &::placeholder {
+      color: var(--text-faint);
+    }
+
+    &::-webkit-search-cancel-button {
+      appearance: none;
+    }
+
+    &:focus-visible {
+      outline: none;
+    }
+  }
+
+  .xb-search-counter {
+    padding: 0 var(--space-1);
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  .xb-search-no-match {
+    border-color: var(--danger-border);
+
+    & .xb-search-counter {
+      color: var(--danger-text);
+    }
+  }
+}

@@ -58,7 +58,7 @@ const BROWSERS = {
 /** A browser the test can run in. */
 type BrowserName = keyof typeof BROWSERS
 
-/** A CSS selector for every class name of the view, such as `SELECTOR.tree` for `.xb-doc`. */
+/** A CSS selector for every class name of the view, such as `SELECTOR.tree` for `.xb-tree`. */
 const SELECTOR = Object.fromEntries(Object.entries(CLASS).map(([key, name]) => [key, `.${name}`])) as {
   [K in keyof typeof CLASS]: `.${(typeof CLASS)[K]}`
 }
@@ -283,6 +283,20 @@ async function launch(name: BrowserName): Promise<Browser> {
 }
 
 /**
+ * Switches the page to light or dark mode. Motion is reduced too, so a screenshot never
+ * catches a colour transition halfway.
+ *
+ * @param page - The page.
+ * @param scheme - The colour scheme.
+ */
+async function emulateColorScheme(page: Page, scheme: "light" | "dark"): Promise<void> {
+  await page.emulateMediaFeatures([
+    { name: "prefers-color-scheme", value: scheme },
+    { name: "prefers-reduced-motion", value: "reduce" },
+  ])
+}
+
+/**
  * Clicks the button with the given `data-action`.
  *
  * @param page - The page.
@@ -370,6 +384,7 @@ async function testSample({ browser, reference, report, hasXslt }: TestContext, 
   const isLimitation = !isShownByExtension(file, hasXslt)
 
   const page = await browser.newPage()
+  await emulateColorScheme(page, "light")
   const errors: string[] = []
   page.on("console", (message) => {
     const text = message.text()
@@ -425,11 +440,11 @@ async function testSample({ browser, reference, report, hasXslt }: TestContext, 
     check("element count and depth", info.stats === want, `expected "${want}", got "${info.stats}"`)
   }
 
-  await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: "light" }])
+  await emulateColorScheme(page, "light")
   await page.screenshot({ path: shot("light") })
-  await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: "dark" }])
+  await emulateColorScheme(page, "dark")
   await page.screenshot({ path: shot("dark") })
-  await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: "light" }])
+  await emulateColorScheme(page, "light")
 
   // Folding
   const expandStarted = Date.now()

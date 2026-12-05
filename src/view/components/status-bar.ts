@@ -33,7 +33,7 @@ export class StatusBar implements Component {
   readonly element = createElement("div", CLASS.statusBar)
 
   readonly #tree: TreeView
-  readonly #crumbs = createElement("span", CLASS.crumbs)
+  readonly #crumbs = createElement("nav", CLASS.crumbs)
   readonly #copyButtons: readonly CopyButton[]
 
   /**
@@ -43,6 +43,7 @@ export class StatusBar implements Component {
    */
   constructor({ tree, topLevel, formatter, copyFeedbackMs }: StatusBarOptions) {
     this.#tree = tree
+    this.#crumbs.setAttribute("aria-label", "Path of the element")
     const selectedElement = (): Element | null => tree.selected.value?.element ?? null
     this.#copyButtons = [
       new CopyButton({
@@ -75,7 +76,10 @@ export class StatusBar implements Component {
     })
   }
 
-  /** Shows the path of the hovered or selected element, and enables the copy buttons when something is selected. */
+  /**
+   * Shows the path of the hovered or selected element, and enables the copy buttons when something is selected.
+   * A path too long for the bar is scrolled to its end, so the element itself stays visible.
+   */
   #render(): void {
     const selected = this.#tree.selected.value
     for (const button of this.#copyButtons) button.disabled = !selected
@@ -86,19 +90,22 @@ export class StatusBar implements Component {
     }
     this.#crumbs.replaceChildren()
     block.path.forEach((step, i) => {
-      if (i > 0) this.#crumbs.appendChild(createElement("span", CLASS.crumbSeparator, "›"))
+      if (i > 0) this.#crumbs.appendChild(createElement("span", CLASS.crumbSeparator, "/")).ariaHidden = "true"
       this.#crumbs.appendChild(this.#createCrumb(step))
     })
+    this.#crumbs.scrollLeft = this.#crumbs.scrollWidth
   }
 
   /**
    * Creates one step of the path. A click on it selects that element and scrolls to it.
    *
    * @param block - The block of the step.
-   * @returns The step.
+   * @returns The step, a button.
    */
-  #createCrumb(block: Block): HTMLElement {
-    const crumb = createElement("span", CLASS.crumb, xpathStep(block.element))
+  #createCrumb(block: Block): HTMLButtonElement {
+    const crumb = createElement("button", CLASS.crumb, xpathStep(block.element))
+    crumb.type = "button"
+    crumb.title = "Select this element"
     const label = block.element.getAttribute("id") ?? block.element.getAttribute("name")
     if (label) crumb.appendChild(createElement("span", CLASS.crumbId, ` ${label}`))
     crumb.addEventListener("click", () => {

@@ -1,5 +1,5 @@
 import type { Component } from "../component"
-import { createButton } from "../dom"
+import { createButton, setButtonContent } from "../dom"
 
 /** What a copy button shows and copies. */
 export interface CopyButtonOptions {
@@ -7,6 +7,8 @@ export interface CopyButtonOptions {
   /** Names the button's action in its `data-action` attribute. */
   readonly action: string
   readonly title: string
+  /** `outline` gives the button a border, for the main action of a group. */
+  readonly variant?: "ghost" | "outline"
   /** How long the button shows the outcome of a copy, in milliseconds. */
   readonly feedbackMs: number
   /** Returns the text to copy when the button is clicked, or null if there is nothing to copy. */
@@ -26,16 +28,12 @@ export class CopyButton implements Component {
    *
    * @param options - Its label, tooltip and the text it copies.
    */
-  constructor({ label, action, title, feedbackMs, getText }: CopyButtonOptions) {
+  constructor({ label, action, title, variant, feedbackMs, getText }: CopyButtonOptions) {
     this.#label = label
     this.#feedbackMs = feedbackMs
     this.#getText = getText
-    this.element = createButton({
-      label,
-      action,
-      title,
-      onClick: () => void this.#copy(),
-    })
+    this.element = createButton({ label, action, title, variant, icon: "copy", onClick: () => void this.#copy() })
+    this.element.setAttribute("aria-live", "polite")
   }
 
   /**
@@ -53,22 +51,22 @@ export class CopyButton implements Component {
     if (text === null) return
     try {
       await navigator.clipboard.writeText(text)
-      this.#showFeedback("Copied ✓")
+      this.#showFeedback(true)
     } catch {
-      this.#showFeedback("Copy failed")
+      this.#showFeedback(false)
     }
   }
 
   /**
-   * Shows a short message in place of the label.
+   * Shows the outcome in place of the label for a moment.
    *
-   * @param message - The message.
+   * @param copied - Whether the text was copied.
    */
-  #showFeedback(message: string): void {
-    this.element.textContent = message
+  #showFeedback(copied: boolean): void {
+    setButtonContent(this.element, copied ? "check" : "alert", copied ? "Copied" : "Copy failed")
     clearTimeout(this.#resetTimer)
     this.#resetTimer = setTimeout(() => {
-      this.element.textContent = this.#label
+      setButtonContent(this.element, "copy", this.#label)
     }, this.#feedbackMs)
   }
 }

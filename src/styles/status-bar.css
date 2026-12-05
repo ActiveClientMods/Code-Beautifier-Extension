@@ -1,0 +1,86 @@
+/* Local XML Beautifier: the status bar at the bottom, with the path of the element and its copy buttons. */
+
+@layer components {
+  .xb-status-bar {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 2;
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    box-sizing: border-box;
+    height: var(--status-height);
+    padding: 0 var(--space-1) 0 var(--space-3);
+    border-top: 1px solid var(--border-subtle);
+    background: var(--surface-chrome);
+    color: var(--text-muted);
+    font: var(--text-sm) / var(--leading-sm) var(--font-ui);
+
+    & > .xb-button {
+      gap: var(--space-1);
+      height: var(--control-height-sm);
+      padding: 0 var(--space-2);
+      color: var(--text-muted);
+      font-size: var(--text-sm);
+
+      &:hover:not(:disabled) {
+        color: var(--text);
+      }
+
+      & > .xb-icon {
+        width: var(--icon-size-sm);
+        height: var(--icon-size-sm);
+      }
+    }
+  }
+
+  .xb-crumbs {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .xb-crumb {
+    flex: none;
+    padding: 2px var(--space-1);
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--syntax-tag);
+    font: var(--text-sm) / var(--leading-sm) var(--font-code);
+    cursor: pointer;
+
+    &:hover {
+      background: var(--surface-hover);
+    }
+
+    &:last-child {
+      font-weight: 600;
+    }
+
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+  }
+
+  .xb-crumb-id {
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+
+  .xb-crumb-separator {
+    flex: none;
+    color: var(--text-faint);
+  }
+
+  .xb-hint {
+    padding-left: var(--space-1);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}

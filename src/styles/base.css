@@ -1,0 +1,62 @@
+/* Local XML Beautifier: page, focus ring, icons, utility classes and high contrast mode. */
+
+@layer base {
+  html.xb-root {
+    background: var(--surface);
+    color: var(--text);
+    scrollbar-color: var(--border-strong) transparent;
+  }
+
+  .xb-root body {
+    margin: 0;
+    padding-bottom: calc(var(--status-height) + var(--space-6));
+    font: var(--text-md) / var(--leading) var(--font-code);
+    font-variant-ligatures: none;
+    tab-size: 4;
+  }
+
+  .xb-root :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .xb-icon {
+    flex: none;
+    width: var(--icon-size);
+    height: var(--icon-size);
+  }
+}
+
+@layer utilities {
+  .xb-hidden,
+  .xb-in-source .xb-formatted-only {
+    display: none;
+  }
+}
+
+/* In forced colours mode, backgrounds become the page colour, so states are shown with outlines */
+@layer utilities {
+  @media (forced-colors: active) {
+    .xb-fold-toggle {
+      background-color: CanvasText;
+      forced-color-adjust: none;
+    }
+
+    .xb-button[aria-pressed="true"],
+    .xb-element.xb-selected > :is(.xb-opening-line, .xb-closing-line),
+    .xb-line.xb-current-match {
+      outline: 1px solid Highlight;
+      outline-offset: -1px;
+    }
+
+    ::highlight(xb-hit) {
+      background-color: Mark;
+      color: MarkText;
+    }
+
+    ::highlight(xb-current-hit) {
+      background-color: Highlight;
+      color: HighlightText;
+    }
+  }
+}

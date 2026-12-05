@@ -1,0 +1,65 @@
+/* Local XML Beautifier: the banner and markers shown for files that are not well-formed. */
+
+@layer components {
+  .xb-error-banner {
+    margin: var(--space-4) var(--space-4) 0;
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--danger-border);
+    border-radius: var(--radius);
+    background: var(--danger-subtle);
+    font: var(--text-md) / var(--leading) var(--font-ui);
+
+    & > p {
+      margin: var(--space-1) 0 0;
+    }
+
+    & > .xb-button {
+      margin-top: var(--space-3);
+    }
+  }
+
+  .xb-error-title {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    color: var(--danger-text);
+    font-weight: 600;
+  }
+
+  .xb-error-message {
+    overflow-wrap: anywhere;
+  }
+
+  .xb-error-excerpt {
+    margin: var(--space-3) 0 0;
+    padding: var(--space-2) var(--space-3);
+    overflow-x: auto;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    font: var(--text-sm) / var(--leading) var(--font-code);
+  }
+
+  .xb-error-banner > .xb-error-note {
+    margin-top: var(--space-3);
+    color: var(--text-muted);
+  }
+
+  .xb-line.xb-reading-stopped {
+    width: fit-content;
+    margin: var(--space-1) 0;
+    padding: 0 var(--space-2);
+    border: 1px dashed var(--danger-border);
+    border-radius: var(--radius-sm);
+    background: var(--danger-subtle);
+    color: var(--danger-text);
+    font: var(--text-sm) / var(--leading) var(--font-ui);
+  }
+
+  .xb-unsure > .xb-closing-line .xb-closing-tag,
+  .xb-unsure.xb-leaf .xb-closing-tag {
+    opacity: 0.55;
+    text-decoration: underline dashed var(--danger-text);
+    text-underline-offset: 3px;
+  }
+}

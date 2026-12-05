@@ -1,0 +1,86 @@
+/**
+ * Icons of the toolbar and buttons.
+ *
+ * @remarks
+ * The shapes are from Lucide (https://lucide.dev, ISC license), drawn on a 24 by 24 grid
+ * with round 2px strokes in the current text colour.
+ *
+ * @packageDocumentation
+ */
+import { CLASS } from "./classes"
+
+const SVG_NAMESPACE = "http://www.w3.org/2000/svg"
+
+/** One shape of an icon: an SVG tag name and its attributes. */
+type Shape = readonly [tag: "path" | "circle" | "rect", attributes: Readonly<Record<string, string>>]
+
+/** The shapes of every icon, by name. */
+const ICONS = {
+  search: [
+    ["circle", { cx: "11", cy: "11", r: "8" }],
+    ["path", { d: "m21 21-4.3-4.3" }],
+  ],
+  chevronUp: [["path", { d: "m18 15-6-6-6 6" }]],
+  chevronDown: [["path", { d: "m6 9 6 6 6-6" }]],
+  expandAll: [
+    ["path", { d: "m7 15 5 5 5-5" }],
+    ["path", { d: "m7 9 5-5 5 5" }],
+  ],
+  collapseAll: [
+    ["path", { d: "m7 20 5-5 5 5" }],
+    ["path", { d: "m7 4 5 5 5-5" }],
+  ],
+  wrap: [
+    ["path", { d: "M3 6h18" }],
+    ["path", { d: "M3 12h15a3 3 0 1 1 0 6h-4" }],
+    ["path", { d: "m16 16-2 2 2 2" }],
+    ["path", { d: "M3 18h7" }],
+  ],
+  copy: [
+    ["rect", { width: "14", height: "14", x: "8", y: "8", rx: "2", ry: "2" }],
+    ["path", { d: "M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" }],
+  ],
+  check: [["path", { d: "M20 6 9 17l-5-5" }]],
+  file: [
+    ["path", { d: "M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" }],
+    ["path", { d: "M14 2v4a2 2 0 0 0 2 2h4" }],
+    ["path", { d: "M10 12.5 8 15l2 2.5" }],
+    ["path", { d: "m14 12.5 2 2.5-2 2.5" }],
+  ],
+  alert: [
+    ["path", { d: "m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" }],
+    ["path", { d: "M12 9v4" }],
+    ["path", { d: "M12 17h.01" }],
+  ],
+} as const satisfies Record<string, readonly Shape[]>
+
+/** The name of an icon. */
+export type IconName = keyof typeof ICONS
+
+/**
+ * Creates an icon. It is hidden from screen readers, so the control it sits in needs a label.
+ *
+ * @param name - Which icon.
+ * @returns The `svg` element.
+ */
+export function createIcon(name: IconName): SVGSVGElement {
+  const svg = document.createElementNS(SVG_NAMESPACE, "svg")
+  for (const [attribute, value] of Object.entries({
+    class: CLASS.icon,
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    "stroke-width": "2",
+    "stroke-linecap": "round",
+    "stroke-linejoin": "round",
+    "aria-hidden": "true",
+  })) {
+    svg.setAttribute(attribute, value)
+  }
+  const shapes: readonly Shape[] = ICONS[name]
+  for (const [tag, attributes] of shapes) {
+    const shape = svg.appendChild(document.createElementNS(SVG_NAMESPACE, tag))
+    for (const [attribute, value] of Object.entries(attributes)) shape.setAttribute(attribute, value)
+  }
+  return svg
+}

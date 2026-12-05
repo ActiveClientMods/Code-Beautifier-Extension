@@ -1,0 +1,102 @@
+/*
+ * Local XML Beautifier: design tokens.
+ *
+ * Every style is scoped to .xb-root, the page the extension builds, and sits in a cascade layer.
+ * Colours are OKLCH and defined once with light-dark(), so they follow the browser's light or dark
+ * setting. Every text colour meets WCAG AA (4.5:1) on each background it can sit on in both modes.
+ * Faint text, used only for punctuation and hints, meets 3:1.
+ * Spacing is a 4px grid.
+ */
+
+@layer tokens, base, components, utilities;
+
+@layer tokens {
+  .xb-root {
+    color-scheme: light dark;
+
+    /* Surfaces */
+    --surface: light-dark(oklch(100% 0 0), oklch(17.5% 0.008 265));
+    --surface-chrome: light-dark(oklch(98.2% 0.003 260), oklch(20.5% 0.009 265));
+    --surface-hover: light-dark(oklch(95.5% 0.004 260), oklch(25% 0.01 265));
+    --surface-pressed: light-dark(oklch(93% 0.006 260), oklch(28% 0.012 265));
+    --line-hover: light-dark(oklch(96.8% 0.004 260), oklch(22.5% 0.01 265));
+    --segment-track: light-dark(oklch(94.5% 0.005 260), oklch(15.5% 0.008 265));
+    --segment-active: light-dark(oklch(100% 0 0), oklch(28% 0.012 265));
+
+    /* Borders and indent guides */
+    --border-subtle: light-dark(oklch(92.5% 0.004 260), oklch(26% 0.01 265));
+    --border: light-dark(oklch(88% 0.006 260), oklch(32% 0.012 265));
+    --border-strong: light-dark(oklch(80% 0.008 260), oklch(40% 0.012 265));
+    --guide: light-dark(oklch(89.5% 0.006 260), oklch(30% 0.012 265));
+
+    /* Text */
+    --text: light-dark(oklch(24% 0.012 260), oklch(92% 0.006 265));
+    --text-muted: light-dark(oklch(48% 0.012 260), oklch(70% 0.012 265));
+    --text-faint: light-dark(oklch(55% 0.01 260), oklch(62% 0.012 265));
+
+    /* Accent, for focus, selection and switched-on controls */
+    --accent: light-dark(oklch(55% 0.17 258), oklch(70% 0.14 255));
+    --accent-text: light-dark(oklch(48% 0.18 258), oklch(80% 0.095 255));
+    --accent-subtle: light-dark(oklch(95.5% 0.025 258), oklch(29% 0.06 258));
+    --accent-faint: light-dark(oklch(98% 0.012 258), oklch(21% 0.025 258));
+
+    /* Errors */
+    --danger-text: light-dark(oklch(45% 0.17 27), oklch(80% 0.11 25));
+    --danger-subtle: light-dark(oklch(97% 0.016 27), oklch(22.5% 0.035 25));
+    --danger-border: light-dark(oklch(87% 0.06 27), oklch(45% 0.1 25));
+
+    /* Search */
+    --hit: light-dark(oklch(93% 0.1 95), oklch(32% 0.07 80));
+    --hit-current: light-dark(oklch(83% 0.15 75), oklch(72% 0.14 70));
+    --hit-current-text: light-dark(oklch(24% 0.012 260), oklch(20% 0.01 265));
+    --match-line: light-dark(oklch(97.5% 0.035 95), oklch(24% 0.035 85));
+
+    /* Syntax, at one lightness per mode so no colour shouts */
+    --syntax-tag: light-dark(oklch(48% 0.125 250), oklch(78% 0.11 245));
+    --syntax-prefix: light-dark(oklch(50% 0.065 250), oklch(70% 0.05 245));
+    --syntax-attribute: light-dark(oklch(48% 0.16 305), oklch(78% 0.11 305));
+    --syntax-value: light-dark(oklch(48% 0.105 155), oklch(80% 0.11 155));
+    --syntax-entity: light-dark(oklch(52% 0.17 30), oklch(76% 0.13 30));
+    --syntax-instruction: light-dark(oklch(50% 0.13 340), oklch(76% 0.11 340));
+
+    /* Shadows. light-dark() only takes colours, so the colour is its own token */
+    --shadow-color: light-dark(oklch(0% 0 0 / 0.08), oklch(0% 0 0 / 0.5));
+    --shadow-sm: 0 1px 2px var(--shadow-color);
+
+    /* Type */
+    --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-code:
+      ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    --text-sm: 12px;
+    --text-md: 13px;
+    --leading: 20px;
+    --leading-sm: 16px;
+
+    /* Space, on a 4px grid */
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-6: 24px;
+
+    /* Sizes */
+    --radius-sm: 4px;
+    --radius: 6px;
+    --control-height: 28px;
+    --control-height-sm: 24px;
+    --icon-size: 16px;
+    --icon-size-sm: 14px;
+    --toolbar-height: 44px;
+    --status-height: 32px;
+    --indent: 3ch;
+    --line-pad: var(--space-1);
+
+    --duration: 120ms;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .xb-root {
+      --duration: 0s;
+    }
+  }
+}

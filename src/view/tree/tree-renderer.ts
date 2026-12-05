@@ -2,7 +2,7 @@ import { escapeText } from "../../xml/escape"
 import type { BlockLayout, Layout, LayoutPolicy } from "../../xml/layout"
 import { isElement, visitNode } from "../../xml/nodes"
 import { dedentLines, displayLines } from "../../xml/whitespace"
-import { CLASS, guideClass } from "../classes"
+import { CLASS } from "../classes"
 import { appendSpan, createElement } from "../dom"
 import { pluralize } from "../plural"
 import { type Block, type ChildRenderer, FoldableBlock, LeafBlock } from "./block"
@@ -132,9 +132,7 @@ export class TreeRenderer implements ChildRenderer {
     const childBox = view.appendChild(createElement("div", CLASS.children))
     const closingLine = view.appendChild(createElement("div", [CLASS.line, CLASS.closingLine]))
     new DomMarkupWriter(closingLine).closingTag(element)
-    const block = new FoldableBlock({ ...parts, childBox, closingLine, childNodes: layout.children, renderer: this })
-    childBox.classList.add(guideClass(block.depth))
-    return block
+    return new FoldableBlock({ ...parts, childBox, closingLine, childNodes: layout.children, renderer: this })
   }
 }
 
