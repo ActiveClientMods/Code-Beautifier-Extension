@@ -85,7 +85,7 @@ class Report {
     const files = new Map<string, boolean>()
     for (const { file, ok } of this.#results) files.set(file, (files.get(file) ?? true) && ok)
     console.log(
-      `\n${this.#results.length - failed.length}/${this.#results.length} checks passed in ${files.size} files.`,
+      `\n${this.#results.length - failed.length}/${this.#results.length} checks passed in ${files.size} file${files.size === 1 ? "" : "s"}.`,
     )
     for (const [file, ok] of files) if (!ok) console.log(`  FAILED: ${file}`)
     console.log(`Screenshots and copied output: ${OUT_DIR}`)
