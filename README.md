@@ -151,9 +151,7 @@ Classes are used where something holds state or configuration together with beha
 
 `bun install` sets up a pre-commit hook. It formats the staged files with Prettier, then stops the commit if ESLint reports anything or the types don't check.
 
-`.forgejo/workflows/ci.yml` runs lint, the unit tests and the build on Codeberg for every push and pull request. Actions have to be enabled in the repository settings under **Units** first.
-
-`.github/workflows/ci.yml` does the same on GitHub, and then runs the end-to-end test in the Google Chrome that GitHub's Ubuntu runners come with. If it fails, the screenshots are attached to the run. In a private repository the runs use the account's monthly Actions minutes. One run takes a few minutes, and a newer push to the same branch cancels the run still going. GitHub ignores the `.forgejo` folder and Codeberg ignores `.github`, so both files can stay.
+`.github/workflows/ci.yml` runs lint, the unit tests and the build on GitHub for every push and pull request, and then the end-to-end test in the Google Chrome that GitHub's Ubuntu runners come with. If it fails, the screenshots are attached to the run. In a private repository the runs use the account's monthly Actions minutes. One run takes about two minutes, and a newer push to the same branch cancels the run still going.
 
 ### Tests
 

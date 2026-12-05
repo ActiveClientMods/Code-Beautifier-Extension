@@ -1,6 +1,5 @@
 # Checks every push and pull request on GitHub: types, lint, formatting, unit tests and the build,
 # then the end-to-end test in the Google Chrome that GitHub's Ubuntu runners come with.
-# The same checks without the end-to-end test run on Codeberg (.forgejo/workflows/ci.yml).
 # In a private repository the minutes count against the account's monthly allowance, so a newer
 # push to the same branch cancels the run that is still going.
 name: CI
