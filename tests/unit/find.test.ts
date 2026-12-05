@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test"
-import { findMatches, lowerCaseKeepingLength, type SearchMatch } from "../../src/xml/find.ts"
+import { findMatches, lowerCaseKeepingLength, type SearchMatch } from "../../src/language/find.ts"
 import { LayoutPolicy } from "../../src/xml/layout.ts"
+import { XmlSyntax } from "../../src/xml/xml-syntax.ts"
 import { CLASS } from "../../src/view/classes.ts"
 import { findTextRanges } from "../../src/view/tree/text-ranges.ts"
 import { parseXml } from "./xml.ts"
@@ -26,7 +27,7 @@ const FEED = parseXml(
  * @returns Each match as the element name or node type, with `/` before closing tags.
  */
 function find(query: string): string[] {
-  return findMatches(new Set([FEED]), query, policy).map(describeMatch)
+  return findMatches([FEED], query, new XmlSyntax(policy, new Set([FEED]))).map(describeMatch)
 }
 
 /**
@@ -35,8 +36,8 @@ function find(query: string): string[] {
  * @param match - The match.
  * @returns For example `p`, `/p` for its closing tag, or `#text` for a text line.
  */
-function describeMatch({ node, isClosingTag }: SearchMatch): string {
-  return (isClosingTag ? "/" : "") + node.nodeName
+function describeMatch({ node, isClosingLine }: SearchMatch<Node>): string {
+  return (isClosingLine ? "/" : "") + node.nodeName
 }
 
 describe("findMatches", () => {
@@ -86,7 +87,9 @@ describe("findMatches", () => {
 
   test("comments are searched as written", () => {
     const root = parseXml("<root><!-- a note --></root>")
-    expect(findMatches(new Set([root]), "<!-- a note -->", policy).map(describeMatch)).toEqual(["#comment"])
+    expect(findMatches([root], "<!-- a note -->", new XmlSyntax(policy, new Set([root]))).map(describeMatch)).toEqual([
+      "#comment",
+    ])
   })
 })
 

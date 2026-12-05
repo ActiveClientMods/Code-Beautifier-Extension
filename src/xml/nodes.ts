@@ -145,13 +145,16 @@ export function visitNode<R>(node: Node, visitor: NodeVisitor<R>): R {
  * Returns the children of an element that are shown.
  *
  * @remarks
- * Text that is only whitespace between tags is indentation in the file, not content, so it is left out.
+ * Text that is only whitespace between tags is indentation in the file, not content, so it is
+ * left out, and so are kinds of nodes the view does not show.
  *
  * @param element - The element.
  * @returns Its children without whitespace-only text.
  */
 export function visibleChildren(element: Element): Node[] {
-  return Array.from(element.childNodes).filter((child) => !(isText(child) && isWhitespace(child.data)))
+  return Array.from(element.childNodes).filter(
+    (child) => isShown(child) && !(isText(child) && isWhitespace(child.data)),
+  )
 }
 
 /**

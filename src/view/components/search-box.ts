@@ -1,6 +1,6 @@
 import type { Settings } from "../../settings"
-import { findMatches, lowerCaseKeepingLength, type SearchMatch } from "../../xml/find"
-import type { LayoutPolicy } from "../../xml/layout"
+import { findMatches, lowerCaseKeepingLength, type SearchMatch } from "../../language/find"
+import type { Syntax } from "../../language/syntax"
 import { isElement } from "../../xml/nodes"
 import { findByPath } from "../../xml/xpath"
 import { CLASS, HIGHLIGHT } from "../classes"
@@ -28,8 +28,8 @@ export interface SearchBoxOptions {
   readonly tree: TreeView
   /** The top-level nodes of the document. */
   readonly topLevel: ReadonlySet<Node>
-  /** The layout of the view, which decides what is drawn on one line. */
-  readonly layout: LayoutPolicy
+  /** How the nodes are laid out and written. */
+  readonly syntax: Syntax<Node>
   readonly settings: Pick<Settings, "searchDelayMs" | "maxSearchHighlights">
 }
 
@@ -56,7 +56,7 @@ export class SearchBox implements Component {
   /** The path in the input, or an empty string while it holds a search. */
   #path = ""
   #pathTarget: Element | null = null
-  #matches: SearchMatch[] = []
+  #matches: SearchMatch<Node>[] = []
   #index = -1
   #currentLine: HTMLElement | null = null
   #timer: ReturnType<typeof setTimeout> | undefined
@@ -129,7 +129,7 @@ export class SearchBox implements Component {
     const match = this.#matches[this.#index]
     const { tree } = this.#options
     if (!match) this.#showCurrent(null)
-    else if (match.isClosingTag && isElement(match.node)) this.#showCurrent(tree.revealClosingTag(match.node))
+    else if (match.isClosingLine && isElement(match.node)) this.#showCurrent(tree.revealClosingTag(match.node))
     else this.#showCurrent(tree.reveal(match.node))
   }
 
@@ -160,12 +160,12 @@ export class SearchBox implements Component {
    */
   #run(value: string, goToPath = false): void {
     clearTimeout(this.#timer)
-    const { topLevel, layout, tree } = this.#options
+    const { topLevel, syntax, tree } = this.#options
     const path = isPath(value) ? value.trim() : ""
     this.#path = path
     this.#pathTarget = path ? findByPath(path, topLevel) : null
     this.#query = path ? "" : normalizeQuery(value)
-    this.#matches = this.#query ? findMatches(topLevel, this.#query, layout) : []
+    this.#matches = this.#query ? findMatches(topLevel, this.#query, syntax) : []
     this.#index = -1
     if (this.#matches.length > 0) this.step(1)
     else this.#showCurrent(null)

@@ -1,4 +1,4 @@
-import type { LineNumbers } from "../../xml/formatter"
+import type { LineNumbers } from "../../language/formatter"
 import type { BlockLayout, Layout, LayoutPolicy } from "../../xml/layout"
 import { isElement, isShown, isText } from "../../xml/nodes"
 import { XmlWriter } from "../../xml/xml-writer"
@@ -20,7 +20,7 @@ export interface RenderOptions {
   /** Which values and texts are shortened. */
   readonly longValues: LongValueSettings
   /** The number each line shows, the same as in the text the Copy button gives. */
-  readonly lineNumbers: LineNumbers
+  readonly lineNumbers: LineNumbers<Node>
 }
 
 /**
@@ -33,7 +33,7 @@ export interface RenderOptions {
 export class TreeRenderer implements ChildRenderer {
   readonly #layout: LayoutPolicy
   readonly #longValues: LongValueSettings
-  readonly #lineNumbers: LineNumbers
+  readonly #lineNumbers: LineNumbers<Node>
   readonly #blockOfView = new WeakMap<Element, Block>()
   readonly #viewOfNode = new WeakMap<Node, HTMLElement>()
 
@@ -149,7 +149,7 @@ export class TreeRenderer implements ChildRenderer {
     xmlWriter(openingLine.appendChild(createElement("span", CLASS.foldedClosingTag))).closingTag(element)
     const childBox = view.appendChild(createElement("div", CLASS.children))
     const closingLine = view.appendChild(createElement("div", [CLASS.line, CLASS.closingLine]))
-    setLineNumber(closingLine, this.#lineNumbers.closingTag.get(element))
+    setLineNumber(closingLine, this.#lineNumbers.closingLine.get(element))
     xmlWriter(closingLine).closingTag(element)
     const block = new FoldableBlock({ ...parts, childBox, closingLine, childNodes: layout.children, renderer: this })
     childBox.style.setProperty("--depth", String(block.depth + 1))

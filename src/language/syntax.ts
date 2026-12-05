@@ -1,0 +1,148 @@
+import type { TokenSink } from "./token-sink"
+
+/**
+ * How a node is laid out, in the view and in the text that Copy gives.
+ *
+ * @typeParam N - The type of the nodes of the language.
+ */
+export type Shape<N> =
+  /** A line that is not an entry of its own, such as a comment. It cannot be selected. */
+  | { readonly kind: "line" }
+  /** An entry on one line, such as `<a>text</a>` or `key: value`. */
+  | { readonly kind: "leaf" }
+  /** An entry whose children go on lines of their own, so it can be folded. */
+  | { readonly kind: "block"; readonly children: readonly N[] }
+
+/** A file embedded in another one, such as a PDF stored as base64 in an e-invoice. */
+export interface Attachment {
+  /** The name it is saved under. */
+  readonly fileName: string
+  /** The type it says it has, such as `application/pdf`. */
+  readonly mimeType: string
+  /** Its content, in base64. */
+  readonly base64: string
+}
+
+/** One step of the path of an entry, as the bar at the bottom shows it. */
+export interface PathStep {
+  /** The step, such as `item[2]` or `containers`. */
+  readonly text: string
+  /** What tells the entry apart, such as its `id`, or an empty string. */
+  readonly label: string
+}
+
+/**
+ * How a language names the place of an entry, and finds the entry again.
+ *
+ * @typeParam N - The type of the nodes of the language.
+ */
+export interface PathSyntax<N> {
+  /** What a path is called on buttons, such as `XPath`. */
+  readonly name: string
+  /** The start of a path, shown in the search box, such as `/path`. */
+  readonly hint: string
+  /** A path shown in tooltips, such as `/orders/order[2]/items`. */
+  readonly example: string
+
+  /**
+   * Returns the last step of the path of an entry.
+   *
+   * @param node - An entry.
+   * @returns The step.
+   */
+  stepOf(node: N): PathStep
+
+  /**
+   * Returns the whole path of an entry.
+   *
+   * @param node - An entry.
+   * @returns The path.
+   */
+  pathOf(node: N): string
+
+  /**
+   * Tells whether text in the search box is a path rather than a search.
+   *
+   * @param text - The text.
+   * @returns Whether it is a path.
+   */
+  isPath(text: string): boolean
+
+  /**
+   * Finds the entry a path points to.
+   *
+   * @param path - The path.
+   * @returns The entry, or null if nothing matches.
+   */
+  find(path: string): N | null
+}
+
+/**
+ * What the view, Copy and search need to know about the nodes of a language.
+ *
+ * @remarks
+ * This is the one interface a new language implements, besides opening its files. Everything
+ * else, such as folding, search, line numbers, paths in the status bar and Copy, works the
+ * same for every language. A language writes its lines into a {@link TokenSink}, so the view
+ * and Copy always agree.
+ *
+ * Methods use method syntax so that a `Syntax<Node>` can be used where a `Syntax<object>` is
+ * expected.
+ *
+ * @typeParam N - The type of the nodes of the language, such as `Node` for XML.
+ */
+export interface Syntax<N extends object> {
+  /** What an entry is called, in the singular and the plural, such as `element`. */
+  readonly entryNoun: readonly [string, string]
+  /** How paths of entries are written and read. */
+  readonly paths: PathSyntax<N>
+
+  /**
+   * Returns how a node is laid out.
+   *
+   * @param node - A node.
+   * @returns Its shape.
+   */
+  shapeOf(node: N): Shape<N>
+
+  /**
+   * Returns the node a node is inside of.
+   *
+   * @param node - A node.
+   * @returns Its parent, or null at the top level.
+   */
+  parentOf(node: N): N | null
+
+  /**
+   * Writes the line of a node: the only line of a line or leaf, the first line of a block.
+   *
+   * @param node - The node.
+   * @param sink - Where the tokens go.
+   */
+  writeLine(node: N, sink: TokenSink): void
+
+  /**
+   * Writes the last line of a block, such as a closing tag. Languages whose blocks end
+   * without a line of their own leave this out.
+   *
+   * @param node - A block.
+   * @param sink - Where the tokens go.
+   */
+  writeClosingLine?(node: N, sink: TokenSink): void
+
+  /**
+   * Tells why a leaf is shown exactly as in the file instead of formatted, if it is.
+   *
+   * @param node - A leaf.
+   * @returns The reason, shown as a tooltip, or null if the leaf is formatted.
+   */
+  verbatimReason?(node: N): string | null
+
+  /**
+   * Returns the file a line holds, if it is an embedded file.
+   *
+   * @param node - A line.
+   * @returns The file, or null.
+   */
+  attachmentOf?(node: N): Attachment | null
+}

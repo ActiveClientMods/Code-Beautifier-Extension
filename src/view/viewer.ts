@@ -1,7 +1,8 @@
 import type { XmlDocument } from "../document/xml-document"
 import { DEFAULT_SETTINGS, type Settings } from "../settings"
-import { XmlFormatter } from "../xml/formatter"
+import { Formatter } from "../language/formatter"
 import { LayoutPolicy } from "../xml/layout"
+import { XmlSyntax } from "../xml/xml-syntax"
 import { CLASS } from "./classes"
 import { createErrorBanner } from "./components/error-banner"
 import { SearchBox } from "./components/search-box"
@@ -39,12 +40,13 @@ export class Viewer {
    */
   constructor(xml: XmlDocument, settings: Settings = DEFAULT_SETTINGS) {
     const layout = new LayoutPolicy(settings)
-    const formatter = new XmlFormatter(layout, settings.copyIndent)
     const { topLevel } = xml
+    const syntax = new XmlSyntax(layout, topLevel)
+    const formatter = new Formatter(syntax, settings.copyIndent)
 
-    this.#tree = new TreeView(xml, { layout, longValues: settings, lineNumbers: formatter.lineNumbers(xml) })
+    this.#tree = new TreeView(xml, { layout, longValues: settings, lineNumbers: formatter.lineNumbers(xml.nodes) })
     this.#tree.unfoldWithinBudget(settings.initialLineBudget)
-    this.#search = new SearchBox({ tree: this.#tree, topLevel, layout, settings })
+    this.#search = new SearchBox({ tree: this.#tree, topLevel, syntax, settings })
     const sourceView = new SourceView(xml)
     const statusBar = new StatusBar({
       tree: this.#tree,
@@ -59,7 +61,7 @@ export class Viewer {
       tree: this.#tree,
       mode: this.#mode,
       wrap: this.#wrap,
-      copyText: () => (this.#mode.value === "source" ? xml.sourceText : formatter.formatDocument(xml)),
+      copyText: () => (this.#mode.value === "source" ? xml.sourceText : formatter.formatAll(xml.nodes)),
       copyFeedbackMs: settings.copyFeedbackMs,
     })
 

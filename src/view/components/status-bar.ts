@@ -1,4 +1,4 @@
-import type { XmlFormatter } from "../../xml/formatter"
+import type { Formatter } from "../../language/formatter"
 import { xpathOf, xpathStep } from "../../xml/xpath"
 import { CLASS } from "../classes"
 import type { Component } from "../component"
@@ -17,7 +17,7 @@ export interface StatusBarOptions {
   /** The top-level nodes of the document, where XPaths start. */
   readonly topLevel: ReadonlySet<Node>
   /** Formats the selected element for Copy element. */
-  readonly formatter: XmlFormatter
+  readonly formatter: Formatter<Node>
   /** How long the copy buttons show the outcome, in milliseconds. */
   readonly copyFeedbackMs: number
 }

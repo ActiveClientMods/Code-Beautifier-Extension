@@ -1,4 +1,4 @@
-import { lowerCaseKeepingLength } from "../../xml/find"
+import { lowerCaseKeepingLength } from "../../language/find"
 import { CLASS } from "../classes"
 
 /**
