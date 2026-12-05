@@ -1,0 +1,61 @@
+/**
+ * Starts a browser with the built extension, for the end-to-end test and the profile.
+ *
+ * @packageDocumentation
+ */
+import path from "node:path"
+import puppeteer, { type Browser } from "puppeteer-core"
+import { BROWSERS, type BrowserName, findBrowser } from "../scripts/browsers.ts"
+
+const EXTENSION_DIR = path.resolve(import.meta.dirname, "..", "dist")
+
+/** The part of Chromium's private extensions API used on the extensions page. */
+interface DeveloperPrivate {
+  updateExtensionConfiguration(update: { extensionId: string; fileAccess: boolean }): Promise<void>
+  getExtensionInfo(id: string, callback: (info: { fileAccess?: { isActive: boolean } }) => void): void
+}
+
+/**
+ * Starts the browser with the extension and switches on its access to file URLs.
+ *
+ * @param name - Which browser.
+ * @param viewport - The size of the window.
+ * @returns The running browser.
+ * @throws When file access cannot be switched on.
+ */
+export async function launch(name: BrowserName, viewport = { width: 1100, height: 800 }): Promise<Browser> {
+  const browser = await puppeteer.launch({
+    executablePath: findBrowser(name),
+    headless: true,
+    pipe: true,
+    enableExtensions: true,
+    defaultViewport: viewport,
+  })
+  const { id: extensionId } = await browser.installExtension(EXTENSION_DIR)
+  const page = await browser.newPage()
+  await page.goto(BROWSERS[name].extensionsPage)
+  const fileAccess = await page.evaluate(async (id) => {
+    const api = (globalThis as unknown as { chrome: { developerPrivate: DeveloperPrivate } }).chrome.developerPrivate
+    await api.updateExtensionConfiguration({ extensionId: id, fileAccess: true })
+    return new Promise<boolean>((resolve) => {
+      api.getExtensionInfo(id, (info) => {
+        resolve(info.fileAccess?.isActive === true)
+      })
+    })
+  }, extensionId)
+  await page.close()
+  if (!fileAccess) throw new Error("Could not switch on file access for the extension")
+  await new Promise((resolve) => setTimeout(resolve, 500))
+  await browser
+    .defaultBrowserContext()
+    .setPermission(
+      "file://",
+      { permission: { name: "clipboard-read" }, state: "granted" },
+      { permission: { name: "clipboard-write" }, state: "granted" },
+    )
+    .catch((error: unknown) => {
+      console.log(`(clipboard permission override failed: ${String(error)})`)
+    })
+  console.log(`${await browser.version()} · extension ${extensionId}\n`)
+  return browser
+}

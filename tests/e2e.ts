@@ -26,25 +26,19 @@ import fs from "node:fs"
 import path from "node:path"
 import { parseArgs } from "node:util"
 import { pathToFileURL } from "node:url"
-import puppeteer, { type Browser, type Page } from "puppeteer-core"
+import type { Browser, Page } from "puppeteer-core"
 import { isMap, isScalar, isSeq, parseAllDocuments } from "yaml"
-import { BROWSERS, type BrowserName, findBrowser } from "../scripts/browsers.ts"
+import { BROWSERS, type BrowserName } from "../scripts/browsers.ts"
+import { launch } from "./browser.ts"
 import { CLASS, HIGHLIGHT } from "../src/view/classes.ts"
 
 const ROOT = path.resolve(import.meta.dirname, "..")
-const EXTENSION_DIR = path.join(ROOT, "dist")
 const SAMPLES_DIR = path.join(ROOT, "samples")
 const OUT_DIR = path.join(import.meta.dirname, "out")
 
 /** A CSS selector for every class name of the view, such as `SELECTOR.tree` for `.xb-tree`. */
 const SELECTOR = Object.fromEntries(Object.entries(CLASS).map(([key, name]) => [key, `.${name}`])) as {
   [K in keyof typeof CLASS]: `.${(typeof CLASS)[K]}`
-}
-
-/** The part of Chromium's private extensions API that the test uses on the extensions page. */
-interface DeveloperPrivate {
-  updateExtensionConfiguration(update: { extensionId: string; fileAccess: boolean }): Promise<void>
-  getExtensionInfo(id: string, callback: (info: { fileAccess?: { isActive: boolean } }) => void): void
 }
 
 /** What an independent parse of a file found: its error, or a canonical description of its content. */
@@ -294,50 +288,6 @@ function firstDifference(expected: string, actual: string): string {
   const index = a.findIndex((line, i) => line !== b[i])
   const at = index >= 0 ? index : a.length < b.length ? a.length : -1
   return at < 0 ? "" : `line ${at + 1}:\n      expected ${a[at]}\n      got      ${b[at]}`
-}
-
-/**
- * Starts the browser with the extension and switches on its access to file URLs.
- *
- * @param name - Which browser.
- * @returns The running browser.
- * @throws When file access cannot be switched on.
- */
-async function launch(name: BrowserName): Promise<Browser> {
-  const browser = await puppeteer.launch({
-    executablePath: findBrowser(name),
-    headless: true,
-    pipe: true,
-    enableExtensions: true,
-    defaultViewport: { width: 1100, height: 800 },
-  })
-  const { id: extensionId } = await browser.installExtension(EXTENSION_DIR)
-  const page = await browser.newPage()
-  await page.goto(BROWSERS[name].extensionsPage)
-  const fileAccess = await page.evaluate(async (id) => {
-    const api = (globalThis as unknown as { chrome: { developerPrivate: DeveloperPrivate } }).chrome.developerPrivate
-    await api.updateExtensionConfiguration({ extensionId: id, fileAccess: true })
-    return new Promise<boolean>((resolve) => {
-      api.getExtensionInfo(id, (info) => {
-        resolve(info.fileAccess?.isActive === true)
-      })
-    })
-  }, extensionId)
-  await page.close()
-  if (!fileAccess) throw new Error("Could not switch on file access for the extension")
-  await sleep(500)
-  await browser
-    .defaultBrowserContext()
-    .setPermission(
-      "file://",
-      { permission: { name: "clipboard-read" }, state: "granted" },
-      { permission: { name: "clipboard-write" }, state: "granted" },
-    )
-    .catch((error: unknown) => {
-      console.log(`(clipboard permission override failed: ${String(error)})`)
-    })
-  console.log(`${await browser.version()} · extension ${extensionId}\n`)
-  return browser
 }
 
 /**
