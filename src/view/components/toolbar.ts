@@ -1,4 +1,4 @@
-import type { DocumentStats } from "../../xml/xml-document"
+import type { FileStats } from "../../language/language"
 import { CLASS } from "../classes"
 import type { Component } from "../component"
 import { createButton, createDivider, createElement, setPressed } from "../dom"
@@ -15,7 +15,9 @@ const LEVELS = [1, 2, 3, 4, 5] as const
 /** What the toolbar shows and controls. */
 export interface ToolbarOptions {
   readonly fileName: string
-  readonly stats: DocumentStats
+  readonly stats: FileStats
+  /** What an entry is called, in the singular and the plural. */
+  readonly entryNoun: readonly [string, string]
   /** The search box, shown between the title and the controls. */
   readonly search: Component
   /** The view the fold buttons act on. */
@@ -47,13 +49,14 @@ export class Toolbar implements Component {
    *
    * @param options - What it shows and controls.
    */
-  constructor({ fileName, stats, search, tree, mode, wrap, copyText, copyFeedbackMs }: ToolbarOptions) {
+  constructor({ fileName, stats, entryNoun, search, tree, mode, wrap, copyText, copyFeedbackMs }: ToolbarOptions) {
     const title = createElement("div", CLASS.toolbarTitle)
-    const statsText = `${pluralize(stats.elementCount, "element")} · depth ${stats.depth}`
+    const [one, many] = entryNoun
+    const statsText = `${pluralize(stats.entries, one, many)} · depth ${stats.depth}`
     const name = createElement("span", CLASS.fileName, fileName)
     name.title = fileName
     const statsElement = createElement("span", CLASS.stats, statsText)
-    statsElement.title = "Depth: how many levels of elements are nested, the root element counted as level 1"
+    statsElement.title = `Depth: how many levels of ${many} are nested, the top level counted as level 1`
     title.append(createIcon("file"), name, statsElement)
 
     const controls = createElement("div", CLASS.toolbarControls)

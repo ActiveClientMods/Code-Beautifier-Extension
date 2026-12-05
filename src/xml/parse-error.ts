@@ -1,17 +1,5 @@
+import type { ParseError } from "../language/language"
 import { isElement, XHTML_NAMESPACE } from "./nodes"
-
-/** A place in a file. Lines and columns are counted from 1. */
-export interface TextPosition {
-  readonly line: number
-  readonly column: number
-}
-
-/** Where and why the browser stopped reading a file that is not well-formed. */
-export interface ParseError {
-  readonly message: string
-  /** Missing when the browser's message has no position. */
-  readonly position?: TextPosition
-}
 
 /** The nodes of a file once the browser's error reports are taken out, and the first report. */
 export interface ExtractedError {

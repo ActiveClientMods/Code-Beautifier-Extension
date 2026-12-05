@@ -1,8 +1,6 @@
-import type { XmlDocument } from "../xml/xml-document"
-import { DEFAULT_SETTINGS, type Settings } from "../settings"
 import { Formatter } from "../language/formatter"
-import { LayoutPolicy } from "../xml/layout"
-import { XmlSyntax } from "../xml/xml-syntax"
+import type { OpenedFile } from "../language/language"
+import { DEFAULT_SETTINGS, type Settings } from "../settings"
 import { CLASS } from "./classes"
 import { createErrorBanner } from "./components/error-banner"
 import { SearchBox } from "./components/search-box"
@@ -18,7 +16,7 @@ import { TreeView } from "./tree/tree-view"
 export type ViewMode = "formatted" | "source"
 
 /**
- * The page that replaces the browser's XML viewer.
+ * The page that replaces the browser's own view of the file.
  *
  * @remarks
  * It creates the parts of the page, connects them through shared state (the view mode and
@@ -29,56 +27,55 @@ export class Viewer {
   readonly #body = createElement("body")
   readonly #mode = new Observable<ViewMode>("formatted")
   readonly #wrap = new Observable(true)
-  readonly #tree: TreeView<Node>
-  readonly #search: SearchBox<Node>
+  readonly #tree: TreeView
+  readonly #search: SearchBox<object>
 
   /**
    * Builds the page. It is not shown until {@link Viewer.mount} is called.
    *
-   * @param xml - The document to show.
+   * @param file - The file to show.
    * @param settings - Limits for layout, search and copying.
    */
-  constructor(xml: XmlDocument, settings: Settings = DEFAULT_SETTINGS) {
-    const layout = new LayoutPolicy(settings)
-    const { topLevel } = xml
-    const syntax = new XmlSyntax(layout, topLevel)
+  constructor(file: OpenedFile<object>, settings: Settings = DEFAULT_SETTINGS) {
+    const { nodes, syntax } = file
     const formatter = new Formatter(syntax, settings.copyIndent)
 
-    const { nodes } = xml
     this.#tree = new TreeView(nodes, { syntax, longValues: settings, lineNumbers: formatter.lineNumbers(nodes) })
     this.#tree.unfoldWithinBudget(settings.initialLineBudget)
     this.#search = new SearchBox({ tree: this.#tree, nodes, settings })
-    const sourceView = new SourceView(xml)
+    const sourceView = new SourceView(file)
     const statusBar = new StatusBar({
       tree: this.#tree,
       formatter,
       copyFeedbackMs: settings.copyFeedbackMs,
     })
     const toolbar = new Toolbar({
-      fileName: xml.fileName,
-      stats: xml.stats,
+      fileName: file.fileName,
+      stats: file.stats,
+      entryNoun: syntax.entryNoun,
       search: this.#search,
       tree: this.#tree,
       mode: this.#mode,
       wrap: this.#wrap,
-      copyText: () => (this.#mode.value === "source" ? xml.sourceText : formatter.formatAll(xml.nodes)),
+      copyText: () => (this.#mode.value === "source" ? file.sourceText : formatter.formatAll(nodes)),
       copyFeedbackMs: settings.copyFeedbackMs,
     })
 
     toolbar.element.appendChild(new StickyHeaders(this.#tree, toolbar.element, settings).element)
 
     const head = createElement("head")
-    head.appendChild(createElement("title", undefined, xml.fileName))
+    head.appendChild(createElement("title", undefined, file.fileName))
     this.#root.append(head, this.#body)
     this.#body.appendChild(toolbar.element)
-    if (xml.error) {
-      const marker = this.#tree.markWhereReadingStopped(xml.error)
-      this.#body.appendChild(
-        createErrorBanner(xml.error, xml, () => {
-          this.#mode.set("formatted")
-          marker.scrollIntoView({ block: "center" })
-        }),
-      )
+    if (file.error) {
+      const marker = file.stopsAtError ? this.#tree.markWhereReadingStopped(file.error) : null
+      const jump = marker
+        ? (): void => {
+            this.#mode.set("formatted")
+            marker.scrollIntoView({ block: "center" })
+          }
+        : null
+      this.#body.appendChild(createErrorBanner(file, file.error, jump))
     }
     this.#body.append(this.#tree.element, sourceView.element, statusBar.element)
 

@@ -1,36 +1,35 @@
-import type { ParseError } from "../../xml/parse-error"
-import type { XmlDocument } from "../../xml/xml-document"
+import type { OpenedFile, ParseError } from "../../language/language"
 import { CLASS } from "../classes"
 import { createButton, createElement } from "../dom"
 import { createIcon } from "../icons"
 
 /**
- * Creates the banner that explains why a file is not well-formed.
+ * Creates the banner that explains why a file could not be read completely.
  *
- * @param error - Where and why the browser stopped reading.
- * @param xml - The document. When its text is known, the broken line is shown with a caret under the error.
- * @param onJump - Called by the banner's button, which jumps to where reading stopped.
+ * @param file - The file. When its text is known, the broken line is shown with a caret under the error.
+ * @param error - Where and why reading stopped or failed.
+ * @param onJump - Jumps to where reading stopped. Without it, the banner has no button for that.
  * @returns The banner.
  */
-export function createErrorBanner(error: ParseError, xml: XmlDocument, onJump: () => void): HTMLElement {
+export function createErrorBanner(
+  file: OpenedFile<object>,
+  error: ParseError,
+  onJump: (() => void) | null,
+): HTMLElement {
   const banner = createElement("div", CLASS.errorBanner)
   banner.setAttribute("role", "alert")
 
   const title = createElement("div", CLASS.errorTitle)
-  title.append(createIcon("alert"), createElement("strong", undefined, "This file is not well-formed XML"))
+  title.append(createIcon("alert"), createElement("strong", undefined, file.errorTitle))
 
   const where = error.position ? `Line ${error.position.line}, column ${error.position.column}: ` : ""
   banner.append(title, createElement("p", CLASS.errorMessage, where + error.message))
 
-  const excerpt = brokenLineExcerpt(error, xml.rawText)
+  const excerpt = brokenLineExcerpt(error, file.isSourceRebuilt ? null : file.sourceText)
   if (excerpt) banner.appendChild(createElement("pre", CLASS.errorExcerpt, excerpt))
 
-  const note =
-    xml.nodes.length > 0
-      ? "The browser stops reading at the first error, so only the part before it is shown below."
-      : "Nothing before the error could be read."
-  banner.appendChild(createElement("p", CLASS.errorNote, note))
-  if (xml.nodes.length > 0) {
+  banner.appendChild(createElement("p", CLASS.errorNote, errorNote(file)))
+  if (onJump && file.nodes.length > 0) {
     banner.appendChild(
       createButton({
         label: "Jump to where reading stopped",
@@ -41,6 +40,19 @@ export function createErrorBanner(error: ParseError, xml: XmlDocument, onJump: (
     )
   }
   return banner
+}
+
+/**
+ * Says how much of the file is shown below the banner.
+ *
+ * @param file - The file.
+ * @returns The note.
+ */
+function errorNote(file: OpenedFile<object>): string {
+  if (file.nodes.length === 0) return "Nothing before the error could be read."
+  if (file.stopsAtError)
+    return "The browser stops reading at the first error, so only the part before it is shown below."
+  return "Everything that could be read is shown below."
 }
 
 /**

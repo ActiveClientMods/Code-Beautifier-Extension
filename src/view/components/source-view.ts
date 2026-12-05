@@ -1,23 +1,23 @@
-import type { XmlDocument } from "../../xml/xml-document"
+import type { OpenedFile } from "../../language/language"
 import { CLASS } from "../classes"
 import type { Component } from "../component"
 import { createElement } from "../dom"
 
 const REBUILT_TITLE = "Rebuilt from what the browser parsed: quoting and entities may differ slightly from the file"
 
-/** The unformatted XML. Its text is only built the first time it is shown, which keeps big files fast. */
+/** The unformatted file. Its text is only built the first time it is shown, which keeps big files fast. */
 export class SourceView implements Component {
   readonly element = createElement("pre", [CLASS.source, CLASS.hidden])
-  readonly #xml: XmlDocument
+  readonly #file: OpenedFile<object>
   #filled = false
 
   /**
    * Creates the hidden source view.
    *
-   * @param xml - The document whose source is shown.
+   * @param file - The file whose source is shown.
    */
-  constructor(xml: XmlDocument) {
-    this.#xml = xml
+  constructor(file: OpenedFile<object>) {
+    this.#file = file
   }
 
   /**
@@ -28,8 +28,8 @@ export class SourceView implements Component {
   setVisible(visible: boolean): void {
     if (visible && !this.#filled) {
       this.#filled = true
-      this.element.textContent = this.#xml.sourceText
-      if (this.#xml.rawText === null) this.element.title = REBUILT_TITLE
+      this.element.textContent = this.#file.sourceText
+      if (this.#file.isSourceRebuilt) this.element.title = REBUILT_TITLE
     }
     this.element.classList.toggle(CLASS.hidden, !visible)
   }

@@ -1,13 +1,10 @@
+import type { FileStats, Language, OpenedFile, ParseError } from "../language/language"
+import type { Settings } from "../settings"
+import { LayoutPolicy } from "./layout"
 import { isElement, isShown } from "./nodes"
 import { PAGE_READERS, type PageContent } from "./page-reader"
-import { extractParseError, type ParseError } from "./parse-error"
-
-/** How many elements a file has and how deeply they nest. */
-export interface DocumentStats {
-  readonly elementCount: number
-  /** The deepest level of nesting, where the root element is level 1. */
-  readonly depth: number
-}
+import { extractParseError } from "./parse-error"
+import { XmlSyntax } from "./xml-syntax"
 
 /** Everything an {@link XmlDocument} is made of. */
 export interface XmlDocumentInit extends PageContent {
@@ -20,8 +17,15 @@ export interface XmlDocumentInit extends PageContent {
 /** The `<?xml ...?>` declaration, split into its parts. */
 const DECLARATION = /^<\?xml\s+([\s\S]*?)\s*\?>$/
 
+/** XML, read from the page the browser parsed. */
+export const XML: Language = {
+  name: "XML",
+  extensions: ["xml"],
+  open: (page, settings) => XmlDocument.fromPage(page, settings),
+}
+
 /** The opened XML file, as the browser parsed it. */
-export class XmlDocument {
+export class XmlDocument implements OpenedFile<Node> {
   /**
    * The top-level nodes: the `<?xml ...?>` declaration as a processing instruction, other
    * processing instructions, comments, the doctype and the root element.
@@ -35,16 +39,22 @@ export class XmlDocument {
   readonly error: ParseError | null
   /** The name of the file. */
   readonly fileName: string
+  /** Elements are entries, the layout policy decides which go on one line. */
+  readonly syntax: XmlSyntax
+  readonly errorTitle = "This file is not well-formed XML"
+  /** The browser stops reading at the first error. */
+  readonly stopsAtError = true
 
-  #stats: DocumentStats | undefined
+  #stats: FileStats | undefined
   #sourceText: string | undefined
 
   /**
    * Creates a document from its parts. Use {@link XmlDocument.fromPage} in the content script.
    *
    * @param init - The parsed nodes and what is known about the file.
+   * @param settings - The limits for which elements go on one line.
    */
-  constructor(init: XmlDocumentInit) {
+  constructor(init: XmlDocumentInit, settings: Settings) {
     const declaration = DECLARATION.exec(init.declaration)?.[1]
     const nodes = init.nodes.filter(isShown)
     if (declaration !== undefined) nodes.unshift(document.createProcessingInstruction("xml", declaration))
@@ -53,22 +63,24 @@ export class XmlDocument {
     this.rawText = init.rawText
     this.error = init.error
     this.fileName = init.fileName
+    this.syntax = new XmlSyntax(new LayoutPolicy(settings), this.topLevel)
   }
 
   /**
    * Takes the XML the browser has parsed out of the page, and leaves the page empty.
    *
    * @param page - The page the content script runs in.
+   * @param settings - The limits for which elements go on one line.
    * @returns The document.
    * @throws When no reader understands the page, which cannot happen with the readers there are.
    */
-  static fromPage(page: Document = document): XmlDocument {
+  static fromPage(page: Document, settings: Settings): XmlDocument {
     const reader = PAGE_READERS.find((candidate) => candidate.canRead(page))
     if (!reader) throw new Error("No reader understands this page")
     const content = reader.read(page)
     const { nodes, error } = extractParseError(content.nodes)
     const fileName = decodeURIComponent(page.location.pathname.split("/").pop() ?? "")
-    return new XmlDocument({ ...content, nodes, error, fileName })
+    return new XmlDocument({ ...content, nodes, error, fileName }, settings)
   }
 
   /**
@@ -76,9 +88,18 @@ export class XmlDocument {
    *
    * @returns The counts.
    */
-  get stats(): DocumentStats {
+  get stats(): FileStats {
     this.#stats ??= countElements(this.nodes)
     return this.#stats
+  }
+
+  /**
+   * Whether the source text is rebuilt, because the browser does not give the text of the file.
+   *
+   * @returns Whether it is rebuilt.
+   */
+  get isSourceRebuilt(): boolean {
+    return this.rawText === null
   }
 
   /**
@@ -103,14 +124,14 @@ export class XmlDocument {
  * @param nodes - The top-level nodes.
  * @returns The counts.
  */
-function countElements(nodes: readonly Node[]): DocumentStats {
-  let elementCount = 0
+function countElements(nodes: readonly Node[]): FileStats {
+  let entries = 0
   let depth = 0
   const visit = (element: Element, level: number): void => {
-    elementCount++
+    entries++
     depth = Math.max(depth, level)
     for (const child of element.children) visit(child, level + 1)
   }
   for (const node of nodes) if (isElement(node)) visit(node, 1)
-  return { elementCount, depth }
+  return { entries, depth }
 }
