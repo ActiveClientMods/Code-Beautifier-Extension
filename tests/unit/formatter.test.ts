@@ -75,3 +75,38 @@ describe("XmlFormatter", () => {
     expect(copy.getElementsByTagName("title")[0]?.textContent).toBe("USB-C cable <1m>")
   })
 })
+
+describe("XmlFormatter.lineNumbers", () => {
+  const xml = [
+    "<orders>",
+    `<order id="1" street="12 Long Street Name" city="Springfield" country="US"><name>Jane</name></order>`,
+    "<!-- two\nlines -->",
+    "<note>\n  first line\n  second line\n</note>",
+    "<empty/>",
+    "</orders>",
+  ].join("")
+  const document = { nodes: [parseXml(xml)], declaration: `<?xml version="1.0"?>` }
+  const lines = formatter.formatDocument(document).split("\n")
+  const numbers = formatter.lineNumbers(document)
+
+  test("counts every line of the formatted text", () => {
+    expect(numbers.count).toBe(lines.length - 1)
+  })
+
+  test("each node starts on the line the formatted text shows it on", () => {
+    expect(numbers.start.size).toBeGreaterThan(5)
+    for (const [node, line] of numbers.start) {
+      const text = lines[line - 1]?.trimStart() ?? ""
+      if (node.nodeType === Node.ELEMENT_NODE) expect(text).toStartWith(`<${node.nodeName}`)
+      else if (node.nodeType === Node.COMMENT_NODE) expect(text).toStartWith("<!--")
+      else expect(text).toBe(node.textContent?.trim().split("\n")[0]?.trim() ?? "")
+    }
+  })
+
+  test("closing tags on lines of their own are found too", () => {
+    for (const [element, line] of numbers.closingTag) {
+      expect(lines[line - 1]?.trimStart()).toBe(`</${element.nodeName}>`)
+    }
+    expect([...numbers.closingTag.keys()].map((element) => element.nodeName)).toEqual(["order", "note", "orders"])
+  })
+})

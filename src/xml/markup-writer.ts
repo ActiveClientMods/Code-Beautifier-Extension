@@ -85,7 +85,9 @@ export abstract class MarkupWriter {
   leaf(element: Element, layout: Exclude<Layout, BlockLayout>, wrapAttributes: boolean): void {
     switch (layout.kind) {
       case "verbatim":
-        this.verbatim(element)
+        this.openingTag(element, { selfClosing: false, wrapAttributes })
+        for (const child of element.childNodes) this.verbatim(child)
+        this.closingTag(element)
         return
       case "empty":
         this.openingTag(element, { selfClosing: true, wrapAttributes })
