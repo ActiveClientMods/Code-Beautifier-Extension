@@ -8,8 +8,6 @@ import { XmlWriter } from "./xml-writer"
 export interface FormattableDocument {
   /** The top-level nodes. */
   readonly nodes: readonly Node[]
-  /** The `<?xml ...?>` declaration, or an empty string if there is none. */
-  readonly declaration: string
 }
 
 /** Where the lines of the view are in the formatted text, counted from 1. */
@@ -54,10 +52,8 @@ export class XmlFormatter {
    * @param document - The document.
    * @returns The formatted text, ending with a line break.
    */
-  formatDocument({ nodes, declaration }: FormattableDocument): string {
-    const lines = nodes.flatMap((node) => this.formatNode(node))
-    if (declaration) lines.unshift(declaration)
-    return lines.join("\n") + "\n"
+  formatDocument({ nodes }: FormattableDocument): string {
+    return nodes.flatMap((node) => this.formatNode(node)).join("\n") + "\n"
   }
 
   /**
@@ -90,10 +86,10 @@ export class XmlFormatter {
    * @param document - The document.
    * @returns The line numbers.
    */
-  lineNumbers({ nodes, declaration }: FormattableDocument): LineNumbers {
+  lineNumbers({ nodes }: FormattableDocument): LineNumbers {
     const start = new Map<Node, number>()
     const closingTag = new Map<Element, number>()
-    let line = declaration ? 1 + countLines(declaration) : 1
+    let line = 1
     for (const node of nodes) {
       for (const entry of this.#entries(node, 0)) {
         if (entry.isClosingTag) closingTag.set(entry.node as Element, line)

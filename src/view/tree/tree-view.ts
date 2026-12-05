@@ -1,16 +1,14 @@
 import type { ParseError } from "../../document/parse-error"
 import type { XmlDocument } from "../../document/xml-document"
 import { ancestorsOf } from "../../xml/nodes"
-import { XmlWriter } from "../../xml/xml-writer"
 import { CLASS } from "../classes"
 import type { Component } from "../component"
 import { createElement } from "../dom"
 import { arriveAt, revealIn } from "../motion"
 import { Observable } from "../observable"
 import { type Block, FoldableBlock } from "./block"
-import { DomTokenSink } from "./dom-token-sink"
 import { expandLongValue } from "./long-values"
-import { type RenderOptions, setLineNumber, TreeRenderer } from "./tree-renderer"
+import { type RenderOptions, TreeRenderer } from "./tree-renderer"
 
 const UNSURE_TITLE = "The browser stopped reading near here, so this closing tag may be missing from the file"
 
@@ -43,11 +41,6 @@ export class TreeView implements Component {
     this.#topLevel = xml.topLevel
     this.#renderer = new TreeRenderer(options)
     this.element.style.setProperty("--line-number-width", `${String(options.lineNumbers.count).length.toString()}ch`)
-    if (xml.declaration) {
-      const line = this.element.appendChild(createElement("div", CLASS.line))
-      setLineNumber(line, 1)
-      new XmlWriter(new DomTokenSink(line)).declaration(xml.declaration)
-    }
     this.#topBlocks = this.#renderer.drawNodes(xml.nodes, this.element, null)
 
     this.element.addEventListener("click", (event) => {

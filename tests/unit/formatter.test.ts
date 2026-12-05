@@ -12,7 +12,7 @@ const formatter = new XmlFormatter(new LayoutPolicy({ inlineTextMaxLength: 80, o
  * @returns What Copy would put on the clipboard.
  */
 function format(xml: string): string {
-  return formatter.formatDocument({ nodes: [parseXml(xml)], declaration: "" })
+  return formatter.formatDocument({ nodes: [parseXml(xml)] })
 }
 
 describe("XmlFormatter", () => {
@@ -33,7 +33,8 @@ describe("XmlFormatter", () => {
   })
 
   test("puts the declaration first", () => {
-    const text = formatter.formatDocument({ nodes: [parseXml("<a/>")], declaration: `<?xml version="1.0"?>` })
+    const declaration = document.createProcessingInstruction("xml", `version="1.0"`)
+    const text = formatter.formatDocument({ nodes: [declaration, parseXml("<a/>")] })
     expect(text).toBe(`<?xml version="1.0"?>\n<a/>\n`)
   })
 
@@ -85,9 +86,9 @@ describe("XmlFormatter.lineNumbers", () => {
     "<empty/>",
     "</orders>",
   ].join("")
-  const document = { nodes: [parseXml(xml)], declaration: `<?xml version="1.0"?>` }
-  const lines = formatter.formatDocument(document).split("\n")
-  const numbers = formatter.lineNumbers(document)
+  const file = { nodes: [document.createProcessingInstruction("xml", `version="1.0"`), parseXml(xml)] }
+  const lines = formatter.formatDocument(file).split("\n")
+  const numbers = formatter.lineNumbers(file)
 
   test("counts every line of the formatted text", () => {
     expect(numbers.count).toBe(lines.length - 1)
@@ -99,6 +100,7 @@ describe("XmlFormatter.lineNumbers", () => {
       const text = lines[line - 1]?.trimStart() ?? ""
       if (node.nodeType === Node.ELEMENT_NODE) expect(text).toStartWith(`<${node.nodeName}`)
       else if (node.nodeType === Node.COMMENT_NODE) expect(text).toStartWith("<!--")
+      else if (node.nodeType === Node.PROCESSING_INSTRUCTION_NODE) expect(text).toBe(`<?xml version="1.0"?>`)
       else expect(text).toBe(node.textContent?.trim().split("\n")[0]?.trim() ?? "")
     }
   })

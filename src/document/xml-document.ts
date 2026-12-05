@@ -1,4 +1,4 @@
-import { isElement } from "../xml/nodes"
+import { isElement, isShown } from "../xml/nodes"
 import { PAGE_READERS, type PageContent } from "./page-reader"
 import { extractParseError, type ParseError } from "./parse-error"
 
@@ -17,16 +17,20 @@ export interface XmlDocumentInit extends PageContent {
   readonly fileName: string
 }
 
+/** The `<?xml ...?>` declaration, split into its parts. */
+const DECLARATION = /^<\?xml\s+([\s\S]*?)\s*\?>$/
+
 /** The opened XML file, as the browser parsed it. */
 export class XmlDocument {
-  /** The top-level nodes: processing instructions, comments, the doctype and the root element. */
+  /**
+   * The top-level nodes: the `<?xml ...?>` declaration as a processing instruction, other
+   * processing instructions, comments, the doctype and the root element.
+   */
   readonly nodes: readonly Node[]
   /** The same nodes as a set, where walks up the tree stop. */
   readonly topLevel: ReadonlySet<Node>
   /** The exact text of the file. Only known for files the browser shows as plain text. */
   readonly rawText: string | null
-  /** The `<?xml ...?>` declaration, or an empty string if the file has none. */
-  readonly declaration: string
   /** Why reading stopped, or null if the file is well-formed. */
   readonly error: ParseError | null
   /** The name of the file. */
@@ -41,10 +45,12 @@ export class XmlDocument {
    * @param init - The parsed nodes and what is known about the file.
    */
   constructor(init: XmlDocumentInit) {
-    this.nodes = init.nodes
-    this.topLevel = new Set(init.nodes)
+    const declaration = DECLARATION.exec(init.declaration)?.[1]
+    const nodes = init.nodes.filter(isShown)
+    if (declaration !== undefined) nodes.unshift(document.createProcessingInstruction("xml", declaration))
+    this.nodes = nodes
+    this.topLevel = new Set(nodes)
     this.rawText = init.rawText
-    this.declaration = init.declaration
     this.error = init.error
     this.fileName = init.fileName
   }
@@ -85,9 +91,7 @@ export class XmlDocument {
     if (this.rawText !== null) return this.rawText
     if (this.#sourceText === undefined) {
       const serializer = new XMLSerializer()
-      const parts = this.nodes.map((node) => serializer.serializeToString(node))
-      if (this.declaration) parts.unshift(this.declaration)
-      this.#sourceText = parts.join("\n")
+      this.#sourceText = this.nodes.map((node) => serializer.serializeToString(node)).join("\n")
     }
     return this.#sourceText
   }

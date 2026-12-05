@@ -180,15 +180,6 @@ export class XmlWriter {
   }
 
   /**
-   * Writes the `<?xml ...?>` declaration.
-   *
-   * @param declaration - The declaration as it is in the file.
-   */
-  declaration(declaration: string): void {
-    this.#token("processingInstruction", declaration)
-  }
-
-  /**
    * Writes a document type declaration.
    *
    * @remarks
