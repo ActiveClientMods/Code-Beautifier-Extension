@@ -5,6 +5,7 @@ import { dedentLines, displayLines } from "../../xml/whitespace"
 import { CLASS } from "../classes"
 import { appendSpan, createElement } from "../dom"
 import { pluralize } from "../plural"
+import { createAttachmentButtons, isAttachment } from "./attachment"
 import { type Block, type ChildRenderer, FoldableBlock, LeafBlock } from "./block"
 import { DomMarkupWriter } from "./dom-markup-writer"
 import type { LongValueSettings } from "./long-values"
@@ -141,7 +142,8 @@ export class TreeRenderer implements ChildRenderer {
 }
 
 /**
- * Draws a node that is not an element as a line of its own.
+ * Draws a node that is not an element as a line of its own. A text that holds an embedded
+ * file gets buttons to open and save it.
  *
  * @param node - The node.
  * @param longValues - Which texts are shortened.
@@ -154,10 +156,14 @@ function drawLine(node: Node, longValues: LongValueSettings): HTMLElement | null
     return element
   }
   return visitNode<HTMLElement | null>(node, {
-    text: (text) =>
-      line([CLASS.line, CLASS.textLine], (writer) => {
+    text: (text) => {
+      const textLine = line([CLASS.line, CLASS.textLine], (writer) => {
         writer.escaped(displayLines(text.data).map(escapeText).join("\n"), "text")
-      }),
+      })
+      const { parentElement } = text
+      if (isAttachment(parentElement)) textLine.appendChild(createAttachmentButtons(parentElement))
+      return textLine
+    },
     cdata: (cdata) =>
       line(CLASS.line, (writer) => {
         writer.cdata(cdata.data)

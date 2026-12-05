@@ -122,6 +122,33 @@
     white-space: nowrap;
   }
 
+  /* Open and Save of an embedded file, after its text */
+  .xb-attachment {
+    display: inline-flex;
+    gap: var(--space-1);
+    margin-left: 1ch;
+    vertical-align: top;
+    user-select: none;
+
+    & > .xb-button {
+      gap: var(--space-1);
+      height: var(--leading);
+      padding: 0 var(--space-2);
+      border-color: var(--border);
+      color: var(--text-muted);
+      font-size: var(--text-sm);
+
+      &:hover:not(:disabled) {
+        color: var(--text);
+      }
+
+      & > .xb-icon {
+        width: var(--icon-size-sm);
+        height: var(--icon-size-sm);
+      }
+    }
+  }
+
   /* Hovered and selected elements: their tag lines are tinted and their guide turns accent */
   .xb-element.xb-hovered > :is(.xb-opening-line, .xb-closing-line) {
     background: var(--line-hover);
