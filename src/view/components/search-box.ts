@@ -5,6 +5,7 @@ import { CLASS, HIGHLIGHT } from "../classes"
 import type { Component } from "../component"
 import { createButton, createElement } from "../dom"
 import { createIcon } from "../icons"
+import { arriveAt } from "../motion"
 import { findTextRanges } from "../tree/text-ranges"
 import type { TreeView } from "../tree/tree-view"
 
@@ -154,8 +155,10 @@ export class SearchBox implements Component {
   #showCurrent(line: HTMLElement | null): void {
     this.#currentLine?.classList.remove(CLASS.currentMatch)
     this.#currentLine = line
-    line?.classList.add(CLASS.currentMatch)
-    line?.scrollIntoView({ block: "center" })
+    if (line) {
+      line.classList.add(CLASS.currentMatch)
+      arriveAt(line, "--glow-match")
+    }
     this.#counter.textContent = this.#counterText()
     this.element.classList.toggle(CLASS.searchNoMatch, this.#query !== "" && this.#matches.length === 0)
     this.#highlight()

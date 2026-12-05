@@ -1,3 +1,13 @@
+import { CLASS } from "./classes"
+
+/** How long to wait for a scroll to start before taking it that none is needed, in milliseconds. */
+const SCROLL_START_WAIT = 60
+/** The longest a scroll is waited for, in case its end is never reported, in milliseconds. */
+const SCROLL_END_WAIT = 1500
+
+/** Cancels the glow that is still waiting for its scroll to end, if there is one. */
+let cancelPendingGlow: (() => void) | undefined
+
 /**
  * Reads a duration token of the page in milliseconds.
  *
@@ -40,6 +50,84 @@ export function revealIn(...elements: readonly Element[]): void {
       { duration, easing },
     )
   }
+}
+
+/**
+ * Scrolls a line to the middle of the window and lets it glow once it is there.
+ *
+ * @remarks
+ * The glow starts when the scroll ends, so it is seen in full, and fades into the line's own
+ * background. A line that stays highlighted, such as the current search match, keeps its
+ * highlight after the glow. A newer jump cancels a glow that has not started yet.
+ *
+ * @param line - The line to go to.
+ * @param color - The custom property with the colour the glow starts from, such as `--glow-match`.
+ */
+export function arriveAt(line: HTMLElement, color: string): void {
+  cancelPendingGlow?.()
+  line.scrollIntoView({ block: "center" })
+  const duration = durationOf("--duration-slow") * 2
+  if (duration === 0) return
+  cancelPendingGlow = afterScroll(() => {
+    glow(line, color, duration)
+  })
+}
+
+/**
+ * Lets a line glow in a colour that fades into its own background.
+ *
+ * @remarks
+ * While it glows, the line's transitions are off, because a running transition would hide
+ * the start of the animation.
+ *
+ * @param line - The line.
+ * @param color - The custom property with the starting colour.
+ * @param duration - How long the glow takes, in milliseconds.
+ */
+function glow(line: HTMLElement, color: string, duration: number): void {
+  line.classList.add(CLASS.arriving)
+  const animation = line.animate([{ backgroundColor: `var(${color})`, offset: 0 }], {
+    duration,
+    easing: readToken("--ease-in-out"),
+  })
+  const done = (): void => {
+    line.classList.remove(CLASS.arriving)
+  }
+  animation.addEventListener("finish", done)
+  animation.addEventListener("cancel", done)
+}
+
+/**
+ * Runs a callback once the page has stopped scrolling, or soon if it does not scroll at all.
+ *
+ * @param callback - What to run.
+ * @returns A function that cancels the callback.
+ */
+function afterScroll(callback: () => void): () => void {
+  let scrolled = false
+  const timers: ReturnType<typeof setTimeout>[] = []
+  const onScroll = (): void => {
+    scrolled = true
+  }
+  const cleanUp = (): void => {
+    document.removeEventListener("scroll", onScroll)
+    document.removeEventListener("scrollend", finish)
+    for (const timer of timers) clearTimeout(timer)
+    cancelPendingGlow = undefined
+  }
+  const finish = (): void => {
+    cleanUp()
+    callback()
+  }
+  document.addEventListener("scroll", onScroll, { passive: true })
+  document.addEventListener("scrollend", finish)
+  timers.push(
+    setTimeout(() => {
+      if (!scrolled) finish()
+    }, SCROLL_START_WAIT),
+    setTimeout(finish, SCROLL_END_WAIT),
+  )
+  return cleanUp
 }
 
 /**

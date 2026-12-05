@@ -55,6 +55,7 @@ export const CLASS = {
   children: "xb-children",
   hovered: "xb-hovered",
   selected: "xb-selected",
+  arriving: "xb-arriving",
 
   punctuation: "xb-punctuation",
   tagName: "xb-tag-name",

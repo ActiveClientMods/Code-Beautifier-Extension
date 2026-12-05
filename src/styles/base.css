@@ -92,12 +92,6 @@
       scale: 0.4;
     }
   }
-
-  @keyframes xb-flash {
-    from {
-      background-color: var(--hit);
-    }
-  }
 }
 
 @layer utilities {

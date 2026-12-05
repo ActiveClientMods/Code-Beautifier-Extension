@@ -5,7 +5,7 @@ import { ancestorsOf } from "../../xml/nodes"
 import { CLASS } from "../classes"
 import type { Component } from "../component"
 import { createElement } from "../dom"
-import { revealIn } from "../motion"
+import { arriveAt, revealIn } from "../motion"
 import { Observable } from "../observable"
 import { type Block, FoldableBlock } from "./block"
 import { DomMarkupWriter } from "./dom-markup-writer"
@@ -140,13 +140,14 @@ export class TreeView implements Component {
   }
 
   /**
-   * Unfolds the blocks around a block and scrolls it into view.
+   * Unfolds the blocks around a block, scrolls its opening line to the middle of the window
+   * and lets the line glow.
    *
    * @param block - The block.
    */
   scrollToBlock(block: Block): void {
     for (const ancestor of block.ancestors) ancestor.setFolded(false)
-    block.view.scrollIntoView({ block: "center" })
+    arriveAt(block.openingLine, "--glow-select")
   }
 
   /**
