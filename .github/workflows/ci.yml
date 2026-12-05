@@ -1,12 +1,21 @@
-# Checks every push and pull request on GitHub: types, lint, formatting, unit tests and the build,
+# Checks pull requests and what lands on main: types, lint, formatting, unit tests and the build,
 # then the end-to-end test in the Google Chrome that GitHub's Ubuntu runners come with.
-# In a private repository the minutes count against the account's monthly allowance, so a newer
-# push to the same branch cancels the run that is still going.
+# In a private repository the minutes count against the account's monthly allowance, so runs are
+# skipped when only documentation changes, tags and other branches don't run it twice, and a
+# newer push to the same branch cancels the run that is still going. It can also be started by hand.
 name: CI
 
 on:
   push:
+    branches: [main]
+    paths-ignore: &docs-only
+      - "**/*.md"
+      - LICENSE
+      - docs/**
+      - .vscode/**
   pull_request:
+    paths-ignore: *docs-only
+  workflow_dispatch:
 
 permissions:
   contents: read
