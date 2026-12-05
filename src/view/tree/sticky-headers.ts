@@ -18,7 +18,8 @@ import type { TreeView } from "./tree-view"
  * goes to its entry, hovering one lights up the entry like hovering its line.
  *
  * The element hangs under the toolbar, so it follows the toolbar's height and takes no room
- * on the page.
+ * on the page. The tree's `--covered-top` says how far down the toolbar and these lines reach,
+ * so lines that are scrolled to stop below them.
  *
  * @typeParam N - The type of the nodes.
  */
@@ -29,6 +30,8 @@ export class StickyHeaders<N extends object> implements Component {
   readonly #toolbar: HTMLElement
   readonly #maxLines: number
   #blocks: readonly FoldableBlock<N>[] = []
+  /** How much of the top of the window the toolbar and these lines cover, as a CSS length. */
+  #covered = ""
   #frame = 0
 
   /**
@@ -87,6 +90,11 @@ export class StickyHeaders<N extends object> implements Component {
     const first = this.#enclosingBlocks(top, lineHeight)
     const edge = top + Math.min(first.length, this.#maxLines) * lineHeight
     const shown = this.#enclosingBlocks(edge, lineHeight).slice(-this.#maxLines)
+    const covered = `${String(Math.round(top + shown.length * lineHeight))}px`
+    if (covered !== this.#covered) {
+      this.#covered = covered
+      this.#tree.element.style.setProperty("--covered-top", covered)
+    }
     if (shown.length === this.#blocks.length && shown.every((block, index) => block === this.#blocks[index])) return
     this.#blocks = shown
     this.#render()
