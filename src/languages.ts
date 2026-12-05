@@ -1,8 +1,9 @@
 import type { Language } from "./language/language"
 import { XML } from "./xml/xml-document"
+import { YAML } from "./yaml/yaml-file"
 
 /** The languages the extension shows. Their file extensions must also be in the `matches` of manifest.json. */
-export const LANGUAGES: readonly Language[] = [XML]
+export const LANGUAGES: readonly Language[] = [XML, YAML]
 
 /**
  * Returns the language of a file by its extension.
