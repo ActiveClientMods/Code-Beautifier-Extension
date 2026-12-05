@@ -60,7 +60,9 @@ export class TreeView implements Component {
     })
     this.hovered.subscribe((block, previous) => {
       previous?.view.classList.remove(CLASS.hovered)
+      hoverScopeOf(previous)?.view.classList.remove(CLASS.hoverScope)
       block?.view.classList.add(CLASS.hovered)
+      hoverScopeOf(block)?.view.classList.add(CLASS.hoverScope)
     })
     this.selected.subscribe((block, previous) => {
       previous?.view.classList.remove(CLASS.selected)
@@ -260,4 +262,19 @@ export class TreeView implements Component {
       this.selected.set(this.selected.value === block ? null : block)
     }
   }
+}
+
+/**
+ * Returns the element whose tags and guide light up while a block is hovered.
+ *
+ * @remarks
+ * An element on one line has no guide and no closing line of its own. Its parent's light
+ * stays on, so moving the pointer across mixed content does not make it flicker.
+ *
+ * @param block - The hovered block, or null.
+ * @returns The block itself if it can fold, otherwise its parent.
+ */
+function hoverScopeOf(block: Block | null): FoldableBlock | null {
+  if (!block) return null
+  return block instanceof FoldableBlock ? block : block.parent
 }

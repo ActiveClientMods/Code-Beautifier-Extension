@@ -474,6 +474,19 @@ async function testSample({ browser, reference, report, hasXslt }: TestContext, 
   )
   check("Levels 2 unfolds exactly two levels", twoLevels)
 
+  // Hovering an element on one line keeps its parent's tags and guide lit
+  const hoverScope = await page.evaluate((s) => {
+    const leafLine = document.querySelector<HTMLElement>(`${s.tree} ${s.children} > ${s.leaf} > ${s.openingLine}`)
+    if (!leafLine) return null
+    leafLine.dispatchEvent(new MouseEvent("mouseover", { bubbles: true }))
+    const parent = leafLine.closest(s.children)?.parentElement
+    if (!parent) return null
+    const lit = parent.classList.contains(s.hoverScope.slice(1))
+    document.querySelector(s.tree)?.dispatchEvent(new MouseEvent("mouseleave"))
+    return lit && !parent.classList.contains(s.hoverScope.slice(1))
+  }, SELECTOR)
+  if (hoverScope !== null) check("hovering a one-line child keeps its parent lit", hoverScope)
+
   // Selection, breadcrumbs, Copy element
   const selection = await page.evaluate((s) => {
     const opening =

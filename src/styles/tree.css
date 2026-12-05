@@ -161,8 +161,9 @@
     }
   }
 
-  /* Hovered and selected elements: their tag lines are tinted and their guide turns accent */
-  .xb-element.xb-hovered > :is(.xb-opening-line, .xb-closing-line) {
+  /* Hovered and selected elements: their tag lines are tinted and their guide turns accent.
+     A hovered element on one line tints that line and leaves the rest to its parent */
+  .xb-element:is(.xb-hovered, .xb-hover-scope) > :is(.xb-opening-line, .xb-closing-line) {
     background: var(--line-hover);
   }
 
@@ -174,13 +175,14 @@
     background: var(--accent-faint);
   }
 
-  .xb-element:is(.xb-hovered, .xb-selected) > .xb-children {
+  .xb-element:is(.xb-hover-scope, .xb-selected) > .xb-children {
     border-left-color: var(--accent);
   }
 
   /* Hover tints appear at once and fade out, so a moving pointer leaves a short trail
      instead of lagging behind */
-  .xb-element.xb-hovered > :is(.xb-opening-line, .xb-closing-line, .xb-children) {
+  .xb-element:is(.xb-hovered, .xb-hover-scope)
+    > :is(.xb-opening-line, .xb-closing-line, .xb-children) {
     transition-duration: 0s;
   }
 
