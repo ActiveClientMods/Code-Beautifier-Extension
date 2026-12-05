@@ -9,7 +9,6 @@ import { pluralize } from "../plural"
 import type { TreeView } from "../tree/tree-view"
 import type { ViewMode } from "../viewer"
 import { CopyButton } from "./copy-button"
-import type { SearchBox } from "./search-box"
 
 const LEVELS = [1, 2, 3, 4, 5] as const
 
@@ -17,9 +16,10 @@ const LEVELS = [1, 2, 3, 4, 5] as const
 export interface ToolbarOptions {
   readonly fileName: string
   readonly stats: DocumentStats
-  readonly search: SearchBox
+  /** The search box, shown between the title and the controls. */
+  readonly search: Component
   /** The view the fold buttons act on. */
-  readonly tree: TreeView
+  readonly tree: Pick<TreeView, "showLevels">
   /** Whether the formatted view or the source is shown. */
   readonly mode: Observable<ViewMode>
   /** Whether long lines wrap. */
@@ -133,7 +133,7 @@ function switchView(mode: Observable<ViewMode>, next: ViewMode): void {
  * @param tree - The view they fold.
  * @returns The button group.
  */
-function createFoldButtons(tree: TreeView): HTMLElement {
+function createFoldButtons(tree: Pick<TreeView, "showLevels">): HTMLElement {
   const group = createElement("span", [CLASS.buttonGroup, CLASS.formattedOnly])
   group.setAttribute("role", "group")
   group.setAttribute("aria-label", "Fold to depth")

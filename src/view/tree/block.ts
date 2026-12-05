@@ -1,44 +1,56 @@
 import { CLASS } from "../classes"
 
-/** Draws the children of a {@link FoldableBlock} the first time it is unfolded. */
-export interface ChildRenderer {
+/**
+ * Draws the children of a {@link FoldableBlock} the first time it is unfolded.
+ *
+ * @typeParam N - The type of the nodes.
+ */
+export interface ChildRenderer<N extends object> {
   /**
    * Draws the shown children of a block into its child box.
    *
    * @param block - The block.
-   * @returns The blocks of the child elements.
+   * @returns The blocks of the child entries.
    */
-  drawChildren(block: FoldableBlock): Block[]
+  drawChildren(block: FoldableBlock<N>): Block<N>[]
 }
 
-/** The DOM of a block and where it sits in the tree. */
-export interface BlockParts {
-  /** The XML element shown. */
-  readonly element: Element
-  /** The block of the parent element, or null at the top level. */
-  readonly parent: FoldableBlock | null
+/**
+ * The DOM of a block and where it sits in the tree.
+ *
+ * @typeParam N - The type of the nodes.
+ */
+export interface BlockParts<N extends object> {
+  /** The entry shown, such as an XML element. */
+  readonly node: N
+  /** The block of the parent entry, or null at the top level. */
+  readonly parent: FoldableBlock<N> | null
   /** The `div` that holds the whole block. */
   readonly view: HTMLElement
-  /** The line with the opening tag. For elements drawn on one line, the only line. */
+  /** The first line, such as the opening tag. For entries drawn on one line, the only line. */
   readonly openingLine: HTMLElement
 }
 
-/** The view of one XML element in the tree. */
-export abstract class Block {
-  readonly element: Element
-  readonly parent: FoldableBlock | null
+/**
+ * The view of one entry in the tree, such as an XML element.
+ *
+ * @typeParam N - The type of the nodes.
+ */
+export abstract class Block<N extends object = object> {
+  readonly node: N
+  readonly parent: FoldableBlock<N> | null
   readonly view: HTMLElement
   readonly openingLine: HTMLElement
-  /** How many elements this one is nested in. Top-level elements have depth 0. */
+  /** How many entries this one is nested in. Top-level entries have depth 0. */
   readonly depth: number
 
   /**
-   * Creates the block of an element whose DOM is already built.
+   * Creates the block of an entry whose DOM is already built.
    *
-   * @param parts - The element, its parent block and its DOM.
+   * @param parts - The entry, its parent block and its DOM.
    */
-  constructor({ element, parent, view, openingLine }: BlockParts) {
-    this.element = element
+  constructor({ node, parent, view, openingLine }: BlockParts<N>) {
+    this.node = node
     this.parent = parent
     this.view = view
     this.openingLine = openingLine
@@ -50,8 +62,8 @@ export abstract class Block {
    *
    * @returns The ancestors.
    */
-  get ancestors(): FoldableBlock[] {
-    const ancestors: FoldableBlock[] = []
+  get ancestors(): FoldableBlock<N>[] {
+    const ancestors: FoldableBlock<N>[] = []
     for (let current = this.parent; current; current = current.parent) ancestors.unshift(current)
     return ancestors
   }
@@ -61,47 +73,57 @@ export abstract class Block {
    *
    * @returns The path.
    */
-  get path(): Block[] {
+  get path(): Block<N>[] {
     return [...this.ancestors, this]
   }
 }
 
-/** An element drawn on one line, such as `<a>text</a>` or `<a/>`. It cannot be folded. */
-export class LeafBlock extends Block {}
+/**
+ * An entry drawn on one line, such as `<a>text</a>` or `key: value`. It cannot be folded.
+ *
+ * @typeParam N - The type of the nodes.
+ */
+export class LeafBlock<N extends object = object> extends Block<N> {}
 
-/** The DOM parts that only foldable blocks have. */
-export interface FoldableParts extends BlockParts {
+/**
+ * The DOM parts that only foldable blocks have.
+ *
+ * @typeParam N - The type of the nodes.
+ */
+export interface FoldableParts<N extends object> extends BlockParts<N> {
   /** Holds the views of the children, indented and with an indent guide. */
   readonly childBox: HTMLElement
-  /** The line with the closing tag. */
-  readonly closingLine: HTMLElement
-  /** The children that are shown, without whitespace-only text. */
-  readonly childNodes: readonly Node[]
+  /** The last line, such as the closing tag, or null in languages whose blocks have none. */
+  readonly closingLine: HTMLElement | null
+  /** The children that are shown. */
+  readonly childNodes: readonly N[]
   /** Draws the children when the block is unfolded for the first time. */
-  readonly renderer: ChildRenderer
+  readonly renderer: ChildRenderer<N>
 }
 
 /**
- * An element whose children go on lines of their own, so it can be folded.
+ * An entry whose children go on lines of their own, so it can be folded.
  *
  * @remarks
  * Blocks start folded, and their children are only drawn the first time they are unfolded.
- * This keeps files with tens of thousands of elements fast.
+ * This keeps files with tens of thousands of entries fast.
+ *
+ * @typeParam N - The type of the nodes.
  */
-export class FoldableBlock extends Block {
+export class FoldableBlock<N extends object = object> extends Block<N> {
   readonly childBox: HTMLElement
-  readonly closingLine: HTMLElement
-  readonly childNodes: readonly Node[]
-  readonly #renderer: ChildRenderer
-  /** The blocks of the child elements, or null while the children are not drawn. */
-  #children: Block[] | null = null
+  readonly closingLine: HTMLElement | null
+  readonly childNodes: readonly N[]
+  readonly #renderer: ChildRenderer<N>
+  /** The blocks of the child entries, or null while the children are not drawn. */
+  #children: Block<N>[] | null = null
 
   /**
-   * Creates the block of a foldable element whose DOM is already built.
+   * Creates the block of a foldable entry whose DOM is already built.
    *
-   * @param parts - The element, its parent block, its DOM and the renderer for its children.
+   * @param parts - The entry, its parent block, its DOM and the renderer for its children.
    */
-  constructor(parts: FoldableParts) {
+  constructor(parts: FoldableParts<N>) {
     super(parts)
     this.childBox = parts.childBox
     this.closingLine = parts.closingLine
@@ -123,7 +145,7 @@ export class FoldableBlock extends Block {
    *
    * @returns The foldable child blocks.
    */
-  get foldableChildren(): FoldableBlock[] {
+  get foldableChildren(): FoldableBlock<N>[] {
     return (this.#children ?? []).filter((child) => child instanceof FoldableBlock)
   }
 

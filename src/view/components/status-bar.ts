@@ -1,5 +1,4 @@
 import type { Formatter } from "../../language/formatter"
-import { xpathOf, xpathStep } from "../../xml/xpath"
 import { CLASS } from "../classes"
 import type { Component } from "../component"
 import { createElement } from "../dom"
@@ -8,16 +7,18 @@ import type { TreeView } from "../tree/tree-view"
 import { CopyButton } from "./copy-button"
 
 const HINT =
-  "Hover a line to see where it sits · click a tag to select it · Alt+click an arrow to fold everything inside"
+  "Hover a line to see where it sits · click a line to select it · Alt+click an arrow to fold everything inside"
 
-/** What the status bar needs. */
-export interface StatusBarOptions {
-  /** The view whose hovered and selected element the bar follows. */
-  readonly tree: TreeView
-  /** The top-level nodes of the document, where XPaths start. */
-  readonly topLevel: ReadonlySet<Node>
-  /** Formats the selected element for Copy element. */
-  readonly formatter: Formatter<Node>
+/**
+ * What the status bar needs.
+ *
+ * @typeParam N - The type of the nodes.
+ */
+export interface StatusBarOptions<N extends object> {
+  /** The view whose hovered and selected entry the bar follows. Its syntax writes the paths. */
+  readonly tree: TreeView<N>
+  /** Formats the selected entry for Copy element. */
+  readonly formatter: Formatter<N>
   /** How long the copy buttons show the outcome, in milliseconds. */
   readonly copyFeedbackMs: number
 }
@@ -26,44 +27,48 @@ export interface StatusBarOptions {
  * The bar at the bottom of the page.
  *
  * @remarks
- * It shows the path of the hovered element, or of the selected one when nothing is
- * hovered, and has buttons that copy the selected element or its XPath.
+ * It shows the path of the hovered entry, or of the selected one when nothing is
+ * hovered, and has buttons that copy the selected entry or its path.
+ *
+ * @typeParam N - The type of the nodes.
  */
-export class StatusBar implements Component {
+export class StatusBar<N extends object> implements Component {
   readonly element = createElement("div", CLASS.statusBar)
 
-  readonly #tree: TreeView
+  readonly #tree: TreeView<N>
   readonly #crumbs = createElement("nav", CLASS.crumbs)
   readonly #copyButtons: readonly CopyButton[]
 
   /**
    * Creates the status bar and starts following the tree.
    *
-   * @param options - The tree, the document and how to copy.
+   * @param options - The tree and how to copy.
    */
-  constructor({ tree, topLevel, formatter, copyFeedbackMs }: StatusBarOptions) {
+  constructor({ tree, formatter, copyFeedbackMs }: StatusBarOptions<N>) {
     this.#tree = tree
-    this.#crumbs.setAttribute("aria-label", "Path of the element")
-    const selectedElement = (): Element | null => tree.selected.value?.element ?? null
+    const { paths } = tree.syntax
+    const [noun] = tree.syntax.entryNoun
+    this.#crumbs.setAttribute("aria-label", `Path of the ${noun}`)
+    const selected = (): N | null => tree.selected.value?.node ?? null
     this.#copyButtons = [
       new CopyButton({
-        label: "Copy element",
+        label: `Copy ${noun}`,
         action: "copy-element",
-        title: "Copy the selected element, formatted",
+        title: `Copy the selected ${noun}, formatted`,
         feedbackMs: copyFeedbackMs,
         getText: () => {
-          const element = selectedElement()
-          return element && formatter.format(element)
+          const node = selected()
+          return node && formatter.format(node)
         },
       }),
       new CopyButton({
-        label: "Copy XPath",
-        action: "copy-xpath",
-        title: "Copy the selected element's path, e.g. /orders/order[2]/items",
+        label: `Copy ${paths.name}`,
+        action: "copy-path",
+        title: `Copy the selected ${noun}'s path, e.g. ${paths.example}`,
         feedbackMs: copyFeedbackMs,
         getText: () => {
-          const element = selectedElement()
-          return element && xpathOf(element, topLevel)
+          const node = selected()
+          return node && paths.pathOf(node)
         },
       }),
     ]
@@ -77,8 +82,8 @@ export class StatusBar implements Component {
   }
 
   /**
-   * Shows the path of the hovered or selected element, and enables the copy buttons when something is selected.
-   * A path too long for the bar is scrolled to its end, so the element itself stays visible.
+   * Shows the path of the hovered or selected entry, and enables the copy buttons when something is selected.
+   * A path too long for the bar is scrolled to its end, so the entry itself stays visible.
    */
   #render(): void {
     const selected = this.#tree.selected.value
@@ -97,16 +102,16 @@ export class StatusBar implements Component {
   }
 
   /**
-   * Creates one step of the path. A click on it selects that element and scrolls to it.
+   * Creates one step of the path. A click on it selects that entry and scrolls to it.
    *
    * @param block - The block of the step.
    * @returns The step, a button.
    */
-  #createCrumb(block: Block): HTMLButtonElement {
-    const crumb = createElement("button", CLASS.crumb, xpathStep(block.element))
+  #createCrumb(block: Block<N>): HTMLButtonElement {
+    const { text, label } = this.#tree.syntax.paths.stepOf(block.node)
+    const crumb = createElement("button", CLASS.crumb, text)
     crumb.type = "button"
-    crumb.title = "Select this element"
-    const label = block.element.getAttribute("id") ?? block.element.getAttribute("name")
+    crumb.title = `Select this ${this.#tree.syntax.entryNoun[0]}`
     if (label) crumb.appendChild(createElement("span", CLASS.crumbId, ` ${label}`))
     crumb.addEventListener("click", () => {
       this.#tree.selected.set(block)

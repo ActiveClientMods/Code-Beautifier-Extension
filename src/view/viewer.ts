@@ -29,8 +29,8 @@ export class Viewer {
   readonly #body = createElement("body")
   readonly #mode = new Observable<ViewMode>("formatted")
   readonly #wrap = new Observable(true)
-  readonly #tree: TreeView
-  readonly #search: SearchBox
+  readonly #tree: TreeView<Node>
+  readonly #search: SearchBox<Node>
 
   /**
    * Builds the page. It is not shown until {@link Viewer.mount} is called.
@@ -44,13 +44,13 @@ export class Viewer {
     const syntax = new XmlSyntax(layout, topLevel)
     const formatter = new Formatter(syntax, settings.copyIndent)
 
-    this.#tree = new TreeView(xml, { layout, longValues: settings, lineNumbers: formatter.lineNumbers(xml.nodes) })
+    const { nodes } = xml
+    this.#tree = new TreeView(nodes, { syntax, longValues: settings, lineNumbers: formatter.lineNumbers(nodes) })
     this.#tree.unfoldWithinBudget(settings.initialLineBudget)
-    this.#search = new SearchBox({ tree: this.#tree, topLevel, syntax, settings })
+    this.#search = new SearchBox({ tree: this.#tree, nodes, settings })
     const sourceView = new SourceView(xml)
     const statusBar = new StatusBar({
       tree: this.#tree,
-      topLevel,
       formatter,
       copyFeedbackMs: settings.copyFeedbackMs,
     })

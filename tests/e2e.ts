@@ -553,7 +553,7 @@ async function testSample({ browser, reference, report, hasXslt }: TestContext, 
       return prefix + (opening?.querySelector(`:scope > ${s.tagName}`)?.textContent ?? "")
     }, SELECTOR)
     if (selectedName) {
-      await clickAction(page, "copy-xpath")
+      await clickAction(page, "copy-path")
       await sleep(150)
       const xpath = await readClipboard(page)
       const target = await reference.evaluate(resolveXPath, raw, xpath)
@@ -579,7 +579,7 @@ async function testSample({ browser, reference, report, hasXslt }: TestContext, 
       )
       check("a pasted path is found", pasted.counter === "Found", pasted.counter)
       check("a pasted path selects and shows its element", pasted.visible)
-      await clickAction(page, "copy-xpath")
+      await clickAction(page, "copy-path")
       await sleep(150)
       const again = await readClipboard(page)
       check("a pasted path selects the same element", again === xpath, `${xpath} became ${again}`)
