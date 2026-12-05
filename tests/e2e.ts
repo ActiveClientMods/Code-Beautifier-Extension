@@ -430,6 +430,32 @@ async function testSample({ browser, reference, report, hasXslt }: TestContext, 
   if (expandMs > 1000) console.log(`    Expand all took ${expandMs} ms`)
   if (expected.ok && expected.elements < 400) await page.screenshot({ path: shot("expanded"), fullPage: true })
 
+  // Long values are shortened behind a badge, embedded files get Open and Save
+  const longValues = await page.evaluate((s) => {
+    const badge = document.querySelector<HTMLElement>(`${s.tree} ${s.more}`)
+    const attachments = Array.from(document.querySelectorAll(`${s.tree} ${s.attachment}`), (box) => ({
+      open: box.querySelector('[data-action="open-attachment"]') !== null,
+      save: box.querySelector('[data-action="save-attachment"]') !== null,
+    }))
+    if (!badge) return { badges: 0, attachments, expanded: false }
+    const line = badge.closest(s.line)
+    const hidden = Number(/[\d,]+/.exec(badge.title)?.[0].replace(/,/g, ""))
+    const before = line?.textContent.length ?? 0
+    const label = badge.textContent.length
+    badge.click()
+    const after = line?.textContent.length ?? 0
+    return { badges: 1, attachments, expanded: !badge.isConnected && after === before - label + hidden }
+  }, SELECTOR)
+  if (file === "einvoice-xrechnung-ubl-large.xml") {
+    check("a long value is shortened", longValues.badges === 1)
+    check("clicking its badge shows the rest", longValues.expanded)
+    check(
+      "embedded files can be opened and saved",
+      longValues.attachments.length === 2 && longValues.attachments.every((a) => a.open && a.save),
+      JSON.stringify(longValues.attachments),
+    )
+  }
+
   await clickAction(page, "collapse-all")
   check("Collapse all folds the top level", (await countVisible(page, `${SELECTOR.tree} ${SELECTOR.children}`)) === 0)
   await clickAction(page, "level-2")
