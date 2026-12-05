@@ -1,0 +1,658 @@
+/**
+ * End-to-end test of the built extension in a real browser.
+ *
+ * @remarks
+ * Starts Edge (or Chrome) headless with `dist/` loaded, switches on "Allow access to file
+ * URLs", opens every `samples/*.xml` file and checks:
+ *
+ * - no script errors
+ * - element count and depth in the toolbar match an independent parse of the file
+ * - broken files show an error banner with the right line and a "reading stopped" marker
+ * - folding, Source view, Wrap, selection and breadcrumbs work
+ * - search finds matches in folded parts and Copy XPath points at the selected element
+ * - Copy and Copy element give text that parses back to the same XML (whitespace-only
+ *   differences are ignored, except inside `xml:space="preserve"`)
+ *
+ * Screenshots (light and dark) and the copied text are written to `tests/out/`.
+ *
+ * Usage: `node tests/e2e.ts [name-filter] [--browser edge|chrome]`, or `bun run test:e2e`. It runs on
+ * Node, not Bun, because installing an extension needs a pipe to the browser that Bun cannot open
+ * on Windows. Set `BROWSER_PATH` if
+ * the browser is not installed in the default location.
+ *
+ * @packageDocumentation
+ */
+import fs from "node:fs"
+import path from "node:path"
+import { parseArgs } from "node:util"
+import { pathToFileURL } from "node:url"
+import puppeteer, { type Browser, type Page } from "puppeteer-core"
+import { CLASS, HIGHLIGHT } from "../src/view/classes.ts"
+
+const ROOT = path.resolve(import.meta.dirname, "..")
+const EXTENSION_DIR = path.join(ROOT, "dist")
+const SAMPLES_DIR = path.join(ROOT, "samples")
+const OUT_DIR = path.join(import.meta.dirname, "out")
+
+const BROWSERS = {
+  edge: {
+    extensionsPage: "edge://extensions/",
+    paths: [
+      "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+      "C:/Program Files/Microsoft/Edge/Application/msedge.exe",
+      "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
+      "/usr/bin/microsoft-edge",
+    ],
+  },
+  chrome: {
+    extensionsPage: "chrome://extensions/",
+    paths: [
+      "C:/Program Files/Google/Chrome/Application/chrome.exe",
+      "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe",
+      "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+      "/usr/bin/google-chrome",
+    ],
+  },
+} as const
+
+/** A browser the test can run in. */
+type BrowserName = keyof typeof BROWSERS
+
+/** A CSS selector for every class name of the view, such as `SELECTOR.tree` for `.xb-doc`. */
+const SELECTOR = Object.fromEntries(Object.entries(CLASS).map(([key, name]) => [key, `.${name}`])) as {
+  [K in keyof typeof CLASS]: `.${(typeof CLASS)[K]}`
+}
+
+/** The part of Chromium's private extensions API that the test uses on the extensions page. */
+interface DeveloperPrivate {
+  updateExtensionConfiguration(update: { extensionId: string; fileAccess: boolean }): Promise<void>
+  getExtensionInfo(id: string, callback: (info: { fileAccess?: { isActive: boolean } }) => void): void
+}
+
+/** What an independent parse of a file found: its error, or a canonical description of its content. */
+type XmlDescription =
+  | { ok: false; error: string; line: number | null }
+  | { ok: true; elements: number; depth: number; lastName: string; canon: string }
+
+/** The outcome of one check. */
+interface CheckResult {
+  file: string
+  name: string
+  ok: boolean
+}
+
+/** Collects the outcome of every check and prints failures as they happen. */
+class Report {
+  readonly #results: CheckResult[] = []
+
+  /**
+   * Records one check.
+   *
+   * @param file - The sample the check ran on.
+   * @param name - What was checked.
+   * @param ok - Whether it passed.
+   * @param detail - Printed when it failed.
+   */
+  check(file: string, name: string, ok: boolean, detail = ""): void {
+    this.#results.push({ file, name, ok })
+    if (!ok) console.log(`    FAIL ${name}${detail ? `: ${detail}` : ""}`)
+  }
+
+  /**
+   * Prints how many checks passed and which files failed.
+   *
+   * @returns Whether every check passed.
+   */
+  summarize(): boolean {
+    const failed = this.#results.filter((result) => !result.ok)
+    const files = new Map<string, boolean>()
+    for (const { file, ok } of this.#results) files.set(file, (files.get(file) ?? true) && ok)
+    console.log(
+      `\n${this.#results.length - failed.length}/${this.#results.length} checks passed in ${files.size} files.`,
+    )
+    for (const [file, ok] of files) if (!ok) console.log(`  FAILED: ${file}`)
+    console.log(`Screenshots and copied output: ${OUT_DIR}`)
+    return failed.length === 0
+  }
+}
+
+/**
+ * Waits for a while.
+ *
+ * @param ms - How long, in milliseconds.
+ * @returns A promise that resolves after that time.
+ */
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms))
+}
+
+/**
+ * Finds the executable of a browser.
+ *
+ * @param name - Which browser.
+ * @returns The path of its executable.
+ * @throws When the browser is not installed in a known place and `BROWSER_PATH` is not set.
+ */
+function findBrowser(name: BrowserName): string {
+  const found = process.env["BROWSER_PATH"] ?? BROWSERS[name].paths.find((candidate) => fs.existsSync(candidate))
+  if (!found) throw new Error(`${name} not found. Set BROWSER_PATH to its executable.`)
+  return found
+}
+
+/**
+ * Decodes a file the way the browser does: by its byte order mark, then by the encoding in its declaration.
+ *
+ * @param bytes - The content of the file.
+ * @returns The decoded text.
+ */
+function decode(bytes: Buffer): string {
+  if (bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf)
+    return new TextDecoder("utf-8").decode(bytes.subarray(3))
+  if (bytes[0] === 0xff && bytes[1] === 0xfe) return new TextDecoder("utf-16le").decode(bytes.subarray(2))
+  if (bytes[0] === 0xfe && bytes[1] === 0xff) return new TextDecoder("utf-16be").decode(bytes.subarray(2))
+  const head = bytes.subarray(0, 200).toString("latin1")
+  const encoding = /^<\?xml[^?]*encoding\s*=\s*["']([^"']+)["']/.exec(head)?.[1]
+  return new TextDecoder(encoding ?? "utf-8").decode(bytes)
+}
+
+/**
+ * Parses XML text and describes it in a form that can be compared. Runs inside a plain page.
+ *
+ * @param text - The XML text.
+ * @returns The parse error, or the counts and a canonical description of the content.
+ */
+function describeXml(text: string): XmlDescription {
+  const doc = new DOMParser().parseFromString(text, "application/xml")
+  const report =
+    doc.getElementsByTagNameNS("http://www.w3.org/1999/xhtml", "parsererror")[0] ?? doc.querySelector("parsererror")
+  if (report) {
+    const message = (report.querySelector("div") ?? report).textContent.trim()
+    const line = /line (\d+) at column (\d+)/.exec(message)?.[1]
+    return { ok: false, error: message, line: line ? Number(line) : null }
+  }
+  let lastName = ""
+  let elements = 0
+  let depth = 0
+  const out: string[] = []
+  const collapse = (value: string): string => value.replace(/\s+/g, " ").trim()
+  const walk = (node: Node, level: number, preserve: boolean): void => {
+    const indent = "  ".repeat(level)
+    if (node instanceof Element) {
+      elements++
+      lastName = node.nodeName
+      depth = Math.max(depth, level + 1)
+      const space = node.getAttribute("xml:space")
+      const keep = space === "preserve" ? true : space === "default" ? false : preserve
+      const attributes = Array.from(node.attributes, (a) => `${a.name}=${JSON.stringify(a.value)}`)
+        .sort()
+        .join(" ")
+      out.push(`${indent}<${node.nodeName} ${attributes}>`)
+      for (const child of node.childNodes) walk(child, level + 1, keep)
+      out.push(`${indent}</${node.nodeName}>`)
+    } else if (node instanceof CDATASection) {
+      out.push(`${indent}cdata ${JSON.stringify(node.data)}`)
+    } else if (node instanceof Text) {
+      const value = preserve ? node.data : collapse(node.data)
+      const isOnlyChild = node.parentNode?.childNodes.length === 1
+      if (preserve ? /\S/.test(value) || isOnlyChild : value) out.push(`${indent}text ${JSON.stringify(value)}`)
+    } else if (node instanceof ProcessingInstruction) {
+      out.push(`${indent}pi ${node.target} ${JSON.stringify(collapse(node.data))}`)
+    } else if (node instanceof Comment) {
+      out.push(`${indent}comment ${JSON.stringify(collapse(node.data))}`)
+    }
+  }
+  for (const child of doc.childNodes) walk(child, 0, false)
+  return { ok: true, elements, depth, lastName, canon: out.join("\n") }
+}
+
+/**
+ * Finds what an XPath from Copy XPath points at. Runs inside a plain page.
+ *
+ * @param text - The XML text.
+ * @param xpath - The XPath, with names as written in the file.
+ * @returns How many elements it matches and the name of the first.
+ */
+function resolveXPath(text: string, xpath: string): { count: number; name: string | null } {
+  const doc = new DOMParser().parseFromString(text, "application/xml")
+  // Steps use the names as written (with prefixes), so they are matched by name() instead of by namespace.
+  const query = xpath.replace(
+    /\/([^/[\]]+)(\[\d+\])?/g,
+    (_, name: string, position: string | undefined) => `/*[name()='${name}']${position ?? ""}`,
+  )
+  const found = doc.evaluate(query, doc, null, XPathResult.ORDERED_NODE_SNAPSHOT_TYPE, null)
+  return { count: found.snapshotLength, name: found.snapshotItem(0)?.nodeName ?? null }
+}
+
+/**
+ * Describes where two texts first differ.
+ *
+ * @param expected - The expected text.
+ * @param actual - The actual text.
+ * @returns The line number and both versions of that line, or an empty string if the texts are equal.
+ */
+function firstDifference(expected: string, actual: string): string {
+  const a = expected.split("\n")
+  const b = actual.split("\n")
+  const index = a.findIndex((line, i) => line !== b[i])
+  const at = index >= 0 ? index : a.length < b.length ? a.length : -1
+  return at < 0 ? "" : `line ${at + 1}:\n      expected ${a[at]}\n      got      ${b[at]}`
+}
+
+/**
+ * Starts the browser with the extension and switches on its access to file URLs.
+ *
+ * @param name - Which browser.
+ * @returns The running browser.
+ * @throws When file access cannot be switched on.
+ */
+async function launch(name: BrowserName): Promise<Browser> {
+  const browser = await puppeteer.launch({
+    executablePath: findBrowser(name),
+    headless: true,
+    pipe: true,
+    enableExtensions: true,
+    defaultViewport: { width: 1100, height: 800 },
+  })
+  const { id: extensionId } = await browser.installExtension(EXTENSION_DIR)
+  const page = await browser.newPage()
+  await page.goto(BROWSERS[name].extensionsPage)
+  const fileAccess = await page.evaluate(async (id) => {
+    const api = (globalThis as unknown as { chrome: { developerPrivate: DeveloperPrivate } }).chrome.developerPrivate
+    await api.updateExtensionConfiguration({ extensionId: id, fileAccess: true })
+    return new Promise<boolean>((resolve) => {
+      api.getExtensionInfo(id, (info) => {
+        resolve(info.fileAccess?.isActive === true)
+      })
+    })
+  }, extensionId)
+  await page.close()
+  if (!fileAccess) throw new Error("Could not switch on file access for the extension")
+  await sleep(500)
+  await browser
+    .defaultBrowserContext()
+    .setPermission(
+      "file://",
+      { permission: { name: "clipboard-read" }, state: "granted" },
+      { permission: { name: "clipboard-write" }, state: "granted" },
+    )
+    .catch((error: unknown) => {
+      console.log(`(clipboard permission override failed: ${String(error)})`)
+    })
+  console.log(`${await browser.version()} · extension ${extensionId}\n`)
+  return browser
+}
+
+/**
+ * Clicks the first element that matches a selector and, if given, has exactly the given text.
+ *
+ * @param page - The page.
+ * @param selector - Which elements to look at.
+ * @param text - The text the element must have.
+ * @returns Whether an element was found and clicked.
+ */
+function click(page: Page, selector: string, text?: string): Promise<boolean> {
+  return page.evaluate(
+    (selector, text) => {
+      const target = Array.from(document.querySelectorAll<HTMLElement>(selector)).find(
+        (element) => text === undefined || element.textContent === text,
+      )
+      target?.click()
+      return target !== undefined
+    },
+    selector,
+    text,
+  )
+}
+
+/**
+ * Counts the elements that match a selector and are shown.
+ *
+ * @param page - The page.
+ * @param selector - Which elements to count.
+ * @returns How many are shown.
+ */
+function countVisible(page: Page, selector: string): Promise<number> {
+  return page.evaluate(
+    (selector) =>
+      Array.from(document.querySelectorAll<HTMLElement>(selector)).filter((element) => element.offsetParent !== null)
+        .length,
+    selector,
+  )
+}
+
+/**
+ * Reads the clipboard of the page.
+ *
+ * @param page - The page.
+ * @returns The text on the clipboard.
+ */
+function readClipboard(page: Page): Promise<string> {
+  return page.evaluate(() => navigator.clipboard.readText())
+}
+
+/** What every sample's test needs. */
+interface TestContext {
+  /** The browser with the extension. */
+  browser: Browser
+  /** A plain page used to parse XML independently of the extension. */
+  reference: Page
+  /** Where results go. */
+  report: Report
+  /** Whether the browser still supports XSLT. Chrome 158 removed it, Edge 158 still has it. */
+  hasXslt: boolean
+}
+
+/**
+ * Returns whether the browser runs content scripts on a sample.
+ *
+ * @remarks
+ * Files named `limitation-*.xml` are ones the browser never runs content scripts on: empty
+ * files and an error before the root element. A file starting with an XSLT
+ * `<?xml-stylesheet?>` belongs there too, but only in browsers that still support XSLT.
+ *
+ * @param file - The file name of the sample.
+ * @param hasXslt - Whether the browser supports XSLT.
+ * @returns Whether the extension is expected to show the file.
+ */
+function isShownByExtension(file: string, hasXslt: boolean): boolean {
+  if (/^limitation-xslt/i.test(file)) return !hasXslt
+  return !/^limitation-/i.test(file)
+}
+
+/**
+ * Opens one sample and runs every check on it.
+ *
+ * @param context - The browser, the reference page and the report.
+ * @param file - The file name of the sample.
+ */
+async function testSample({ browser, reference, report, hasXslt }: TestContext, file: string): Promise<void> {
+  console.log(file)
+  const check = (name: string, ok: boolean, detail?: string): void => {
+    report.check(file, name, ok, detail)
+  }
+  const describe = (text: string): Promise<XmlDescription> => reference.evaluate(describeXml, text)
+  const shot = (suffix: string): string => path.join(OUT_DIR, `${file.replace(/\.xml$/i, "")}-${suffix}.png`)
+  const raw = decode(fs.readFileSync(path.join(SAMPLES_DIR, file)))
+  const expected = await describe(raw)
+  const isLimitation = !isShownByExtension(file, hasXslt)
+
+  const page = await browser.newPage()
+  const errors: string[] = []
+  page.on("console", (message) => {
+    const text = message.text()
+    if (message.type() === "error" && !/Unsafe attempt to load URL|Failed to load resource/.test(text)) {
+      errors.push(text)
+    }
+  })
+  page.on("pageerror", (error) => errors.push(String(error)))
+
+  const started = Date.now()
+  await page.goto(pathToFileURL(path.join(SAMPLES_DIR, file)).href, { waitUntil: "load", timeout: 60_000 })
+  const isOurs = await page
+    .waitForSelector(`html${SELECTOR.root} ${SELECTOR.tree}`, { timeout: isLimitation ? 1500 : 15_000 })
+    .then(() => true)
+    .catch(() => false)
+  const openMs = Date.now() - started
+
+  if (isLimitation || !isOurs) {
+    if (isLimitation) check("extension does not run (known browser limitation)", !isOurs)
+    else check("view built", false)
+    check("no script errors", errors.length === 0, errors.join(" | "))
+    await page.screenshot({ path: shot("light") })
+    await page.close()
+    return
+  }
+  check("view built", true)
+
+  const info = await page.evaluate(
+    (s) => ({
+      stats: document.querySelector(s.stats)?.textContent ?? "",
+      banner: document.querySelector(s.errorBanner)?.textContent ?? null,
+      stop: document.querySelector(s.readingStopped) !== null,
+      title: document.title,
+      lines: document.querySelectorAll(`${s.tree} ${s.line}`).length,
+    }),
+    SELECTOR,
+  )
+  console.log(`    ${info.stats} · opened in ${openMs} ms · ${info.lines} lines drawn`)
+  check("tab title is the file name", info.title === file, info.title)
+
+  if (!expected.ok) {
+    check("error banner shown", info.banner !== null)
+    check(
+      "banner names the right line",
+      info.banner !== null && (expected.line === null || info.banner.includes(`Line ${expected.line},`)),
+      `expected line ${expected.line}, banner: ${info.banner}`,
+    )
+    const readable = !/Nothing before the error could be read|file is empty/i.test(info.banner ?? "")
+    if (readable) check("'reading stopped' marker shown", info.stop)
+  } else {
+    check("no error banner", info.banner === null, info.banner ?? "")
+    const want = `${expected.elements.toLocaleString("en-US")} element${expected.elements === 1 ? "" : "s"} · depth ${expected.depth}`
+    check("element count and depth", info.stats === want, `expected "${want}", got "${info.stats}"`)
+  }
+
+  await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: "light" }])
+  await page.screenshot({ path: shot("light") })
+  await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: "dark" }])
+  await page.screenshot({ path: shot("dark") })
+  await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: "light" }])
+
+  // Folding
+  const expandStarted = Date.now()
+  await click(page, SELECTOR.button, "Expand all")
+  const expandMs = Date.now() - expandStarted
+  // Elements inside an xml:space="preserve" block are drawn inline, not as blocks of their own.
+  const drawn = await page.evaluate(
+    (s) =>
+      document.querySelectorAll(`${s.tree} ${s.element}`).length +
+      document.querySelectorAll(`${s.tree} ${s.verbatim} > ${s.openingLine} > ${s.tagName}`).length -
+      document.querySelectorAll(`${s.tree} ${s.verbatim}`).length,
+    SELECTOR,
+  )
+  const folded = await page.evaluate((s) => document.querySelectorAll(`${s.tree} ${s.folded}`).length, SELECTOR)
+  if (expected.ok) {
+    check("Expand all draws every element", drawn === expected.elements, `${drawn} of ${expected.elements}`)
+  }
+  check("Expand all leaves nothing folded", folded === 0, `${folded} folded`)
+  if (expandMs > 1000) console.log(`    Expand all took ${expandMs} ms`)
+  if (expected.ok && expected.elements < 400) await page.screenshot({ path: shot("expanded"), fullPage: true })
+
+  await click(page, SELECTOR.button, "Collapse all")
+  check("Collapse all folds the top level", (await countVisible(page, `${SELECTOR.tree} ${SELECTOR.children}`)) === 0)
+  await click(page, SELECTOR.button, "2")
+  const twoLevels = await page.evaluate(
+    (s) =>
+      Array.from(document.querySelectorAll(`${s.tree} ${s.element}:not(${s.leaf})`)).every((block) => {
+        let depth = 0
+        let parent = block.parentElement?.closest(s.element)
+        while (parent) {
+          depth++
+          parent = parent.parentElement?.closest(s.element)
+        }
+        return block.classList.contains(s.folded.slice(1)) === depth >= 2
+      }),
+    SELECTOR,
+  )
+  check("Levels 2 unfolds exactly two levels", twoLevels)
+
+  // Selection, breadcrumbs, Copy element
+  const selection = await page.evaluate((s) => {
+    const opening =
+      document.querySelector<HTMLElement>(`${s.tree} ${s.element} ${s.element} ${s.openingLine}`) ??
+      document.querySelector<HTMLElement>(`${s.tree} ${s.element} ${s.openingLine}`)
+    if (!opening) return null
+    opening.dispatchEvent(new MouseEvent("mouseover", { bubbles: true }))
+    opening.click()
+    return {
+      selected: document.querySelector(s.selected) !== null,
+      crumbs: Array.from(document.querySelectorAll(s.crumb), (crumb) => crumb.textContent),
+      copyEnabled: document.querySelector<HTMLButtonElement>(`${s.statusBar} ${s.button}`)?.disabled === false,
+    }
+  }, SELECTOR)
+  if (selection) {
+    check("clicking a tag selects it", selection.selected)
+    check("breadcrumbs show its path", selection.crumbs.length >= 1, JSON.stringify(selection.crumbs))
+    check("Copy element is enabled", selection.copyEnabled)
+    const jumped = await page.evaluate((s) => {
+      document.querySelector<HTMLElement>(s.crumb)?.click()
+      return document.querySelector(s.selected) === document.querySelector(`${s.tree} > ${s.element}`)
+    }, SELECTOR)
+    check("breadcrumb click selects that element", jumped)
+  }
+
+  // Search for the last element's name and wrap back to the last match, which is often folded away
+  if (expected.ok) {
+    const query = expected.lastName
+    await page.click(SELECTOR.searchInput)
+    await page.keyboard.type(query)
+    await page.keyboard.press("Enter")
+    await page.keyboard.down("Shift")
+    await page.keyboard.press("Enter")
+    await page.keyboard.up("Shift")
+    const found = await page.evaluate(
+      (s, currentHit) => {
+        const line = document.querySelector<HTMLElement>(s.currentMatch)
+        return {
+          count: document.querySelector(s.searchCounter)?.textContent ?? "",
+          visible: line !== null && line.offsetParent !== null,
+          text: line?.textContent ?? "",
+          highlighted: CSS.highlights.has(currentHit),
+        }
+      },
+      SELECTOR,
+      HIGHLIGHT.currentHit,
+    )
+    const [, at, total] = /^(\d+) of (\d+)$/.exec(found.count) ?? []
+    check("search finds matches", Number(total) >= 1, found.count)
+    check("Shift+Enter wraps to the last match", at === total, found.count)
+    check("the match is unfolded and visible", found.visible)
+    check("the match line contains the query", found.text.toLowerCase().includes(query.toLowerCase()), found.text)
+    check("the match is highlighted", found.highlighted)
+    await page.screenshot({ path: shot("search") })
+
+    // Copy XPath of the matched element
+    const selectedName = await page.evaluate((s) => {
+      const line = document.querySelector<HTMLElement>(`${s.currentMatch}${s.openingLine}`)
+      if (!line) return null
+      line.click()
+      if (!line.parentElement?.classList.contains(s.selected.slice(1))) line.click()
+      const opening = document.querySelector(`${s.selected} > ${s.openingLine}`)
+      const prefix = opening?.querySelector(`:scope > ${s.prefix}`)?.textContent ?? ""
+      return prefix + (opening?.querySelector(`:scope > ${s.tagName}`)?.textContent ?? "")
+    }, SELECTOR)
+    if (selectedName) {
+      await click(page, `${SELECTOR.statusBar} ${SELECTOR.button}`, "Copy XPath")
+      await sleep(150)
+      const xpath = await readClipboard(page)
+      const target = await reference.evaluate(resolveXPath, raw, xpath)
+      check("Copy XPath points at exactly one element", target.count === 1, `${xpath} matched ${target.count}`)
+      check("Copy XPath points at the selected element", target.name === selectedName, `${xpath}: ${target.name}`)
+    }
+
+    await page.keyboard.press("Escape")
+    await page.evaluate(() => {
+      if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+    })
+    await page.keyboard.down("Control")
+    await page.keyboard.press("f")
+    await page.keyboard.up("Control")
+    const focused = await page.evaluate(
+      (className) => document.activeElement?.classList.contains(className) === true,
+      CLASS.searchInput,
+    )
+    check("Ctrl+F focuses the search box", focused)
+    await page.keyboard.press("Escape")
+  }
+
+  // Copy (formatted) must parse back to the same XML
+  if (expected.ok) {
+    await click(page, `${SELECTOR.toolbar} ${SELECTOR.button}`, "Copy")
+    await sleep(150)
+    const copied = await readClipboard(page)
+    const back = await describe(copied)
+    check("Copy output is well-formed", back.ok, back.ok ? "" : back.error)
+    if (back.ok) {
+      check(
+        "Copy output has the same content",
+        back.canon === expected.canon,
+        firstDifference(expected.canon, back.canon),
+      )
+    }
+    fs.writeFileSync(path.join(OUT_DIR, `${file.replace(/\.xml$/i, "")}-copy.xml`), copied)
+
+    // Copy element on the root must give the whole document minus the prolog
+    await page.evaluate((s) => {
+      const root = document.querySelector(`${s.tree} > ${s.element}`)
+      const opening = root?.querySelector<HTMLElement>(s.openingLine)
+      opening?.click()
+      if (!root?.classList.contains(s.selected.slice(1))) opening?.click()
+    }, SELECTOR)
+    await click(page, `${SELECTOR.statusBar} ${SELECTOR.button}`, "Copy element")
+    await sleep(150)
+    const element = await describe(await readClipboard(page))
+    check("Copy element output is well-formed", element.ok, element.ok ? "" : element.error)
+  }
+
+  // Source view and Wrap
+  await click(page, SELECTOR.button, "Source")
+  await sleep(100)
+  const source = await page.evaluate((s) => {
+    const pre = document.querySelector<HTMLElement>(s.source)
+    return {
+      shown: pre !== null && pre.offsetParent !== null,
+      text: pre?.textContent ?? "",
+      treeHidden: document.querySelector<HTMLElement>(s.tree)?.offsetParent === null,
+    }
+  }, SELECTOR)
+  check("Source view shows the XML", source.shown && source.treeHidden && source.text.length > 0)
+  if (expected.ok) {
+    const sourceBack = await describe(source.text)
+    check("Source view text is well-formed", sourceBack.ok, sourceBack.ok ? "" : sourceBack.error)
+  }
+  await click(page, SELECTOR.button, "Beautified")
+  await click(page, SELECTOR.button, "Wrap")
+  const noWrap = await page.evaluate((className) => document.body.classList.contains(className), CLASS.noWrap)
+  check("Wrap turns wrapping off", noWrap)
+  await click(page, SELECTOR.button, "Wrap")
+
+  check("no script errors", errors.length === 0, errors.join(" | "))
+  await page.close()
+}
+
+const { values: options, positionals } = parseArgs({
+  args: process.argv.slice(2),
+  options: { browser: { type: "string", default: "edge" } },
+  allowPositionals: true,
+})
+const browserName = options.browser
+if (!(browserName in BROWSERS)) {
+  console.error(`Unknown browser "${browserName}". Use one of: ${Object.keys(BROWSERS).join(", ")}`)
+  process.exit(2)
+}
+const filter = positionals[0] ?? ""
+
+fs.rmSync(OUT_DIR, { recursive: true, force: true })
+fs.mkdirSync(OUT_DIR, { recursive: true })
+
+const report = new Report()
+const browser = await launch(browserName as BrowserName)
+let passed = false
+try {
+  const reference = await browser.newPage()
+  await reference.goto("about:blank")
+  const files = fs
+    .readdirSync(SAMPLES_DIR)
+    .filter((file) => /\.xml$/i.test(file) && file.includes(filter))
+    .sort()
+  const hasXslt = await reference.evaluate(() => "XSLTProcessor" in globalThis)
+  for (const file of files) await testSample({ browser, reference, report, hasXslt }, file)
+  passed = report.summarize()
+} catch (error) {
+  console.error(error)
+} finally {
+  // browser.close() can hang once the extension's pages were used, so it is not awaited forever.
+  await Promise.race([browser.close().catch(() => undefined), sleep(3000)])
+  browser.process()?.kill()
+}
+process.exit(passed ? 0 : 1)

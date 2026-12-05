@@ -1,15 +1,15 @@
 # Dependencies
 node_modules/
 
-# Build output (load this folder in Edge, but build it with npm run build)
+# Build output (load this folder in the browser, build it with bun run build)
 dist/
+release/
 
 # Test output
 tests/out/
 
 # Logs and caches
 *.log
-npm-debug.log*
 *.tsbuildinfo
 
 # Editor and OS files
