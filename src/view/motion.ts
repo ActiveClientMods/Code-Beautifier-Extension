@@ -4,9 +4,13 @@ import { CLASS } from "./classes"
 const SCROLL_START_WAIT = 60
 /** The longest a scroll is waited for, in case its end is never reported, in milliseconds. */
 const SCROLL_END_WAIT = 1500
+/** Jumps closer together than this, such as quick clicks or a held key, do not scroll smoothly, in milliseconds. */
+const QUICK_JUMPS = 400
 
 /** Cancels the glow that is still waiting for its scroll to end, if there is one. */
 let cancelPendingGlow: (() => void) | undefined
+/** When the last jump started, from `performance.now()`. */
+let lastJumpAt = -Infinity
 
 /**
  * Reads a duration token of the page in milliseconds.
@@ -60,15 +64,22 @@ export function revealIn(...elements: readonly Element[]): void {
  * background. A line that stays highlighted, such as the current search match, keeps its
  * highlight after the glow. A newer jump cancels a glow that has not started yet.
  *
+ * A jump that comes while the last one still scrolls, or soon after it, goes there at once.
+ * Each smooth scroll starts slowly, so quick jumps that each start a new one fall further and
+ * further behind and then race to catch up.
+ *
  * @param line - The line to go to.
  * @param color - The custom property with the colour the glow starts from, such as `--glow-match`.
  * @param focus - The part of the line to bring to the middle instead, such as a search hit in a
  *   line too long to fit the window.
  */
 export function arriveAt(line: HTMLElement, color: string, focus?: Range): void {
+  const now = performance.now()
+  const behavior: ScrollBehavior = cancelPendingGlow || now - lastJumpAt < QUICK_JUMPS ? "instant" : "auto"
+  lastJumpAt = now
   cancelPendingGlow?.()
-  if (focus) centerInWindow(focus)
-  else line.scrollIntoView({ block: "center" })
+  if (focus) centerInWindow(focus, behavior)
+  else line.scrollIntoView({ block: "center", behavior })
   const duration = durationOf("--duration-slow") * 2
   if (duration === 0) return
   cancelPendingGlow = afterScroll(() => {
@@ -81,13 +92,15 @@ export function arriveAt(line: HTMLElement, color: string, focus?: Range): void 
  * out of view, as when lines do not wrap.
  *
  * @param range - The range.
+ * @param behavior - Whether it scrolls smoothly, as the page does, or at once.
  */
-function centerInWindow(range: Range): void {
+function centerInWindow(range: Range, behavior: ScrollBehavior): void {
   const rect = range.getBoundingClientRect()
   const outside = rect.left < 0 || rect.right > window.innerWidth
   window.scrollTo({
     top: window.scrollY + rect.top + rect.height / 2 - window.innerHeight / 2,
     left: outside ? window.scrollX + rect.left + rect.width / 2 - window.innerWidth / 2 : window.scrollX,
+    behavior,
   })
 }
 
