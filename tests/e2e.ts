@@ -283,25 +283,18 @@ async function launch(name: BrowserName): Promise<Browser> {
 }
 
 /**
- * Clicks the first element that matches a selector and, if given, has exactly the given text.
+ * Clicks the button with the given `data-action`.
  *
  * @param page - The page.
- * @param selector - Which elements to look at.
- * @param text - The text the element must have.
- * @returns Whether an element was found and clicked.
+ * @param action - The button's action, such as `expand-all`.
+ * @returns Whether the button was found and clicked.
  */
-function click(page: Page, selector: string, text?: string): Promise<boolean> {
-  return page.evaluate(
-    (selector, text) => {
-      const target = Array.from(document.querySelectorAll<HTMLElement>(selector)).find(
-        (element) => text === undefined || element.textContent === text,
-      )
-      target?.click()
-      return target !== undefined
-    },
-    selector,
-    text,
-  )
+function clickAction(page: Page, action: string): Promise<boolean> {
+  return page.evaluate((action) => {
+    const button = document.querySelector<HTMLElement>(`[data-action="${action}"]`)
+    button?.click()
+    return button !== null
+  }, action)
 }
 
 /**
@@ -440,7 +433,7 @@ async function testSample({ browser, reference, report, hasXslt }: TestContext, 
 
   // Folding
   const expandStarted = Date.now()
-  await click(page, SELECTOR.button, "Expand all")
+  await clickAction(page, "expand-all")
   const expandMs = Date.now() - expandStarted
   // Elements inside an xml:space="preserve" block are drawn inline, not as blocks of their own.
   const drawn = await page.evaluate(
@@ -458,9 +451,9 @@ async function testSample({ browser, reference, report, hasXslt }: TestContext, 
   if (expandMs > 1000) console.log(`    Expand all took ${expandMs} ms`)
   if (expected.ok && expected.elements < 400) await page.screenshot({ path: shot("expanded"), fullPage: true })
 
-  await click(page, SELECTOR.button, "Collapse all")
+  await clickAction(page, "collapse-all")
   check("Collapse all folds the top level", (await countVisible(page, `${SELECTOR.tree} ${SELECTOR.children}`)) === 0)
-  await click(page, SELECTOR.button, "2")
+  await clickAction(page, "level-2")
   const twoLevels = await page.evaluate(
     (s) =>
       Array.from(document.querySelectorAll(`${s.tree} ${s.element}:not(${s.leaf})`)).every((block) => {
@@ -487,7 +480,7 @@ async function testSample({ browser, reference, report, hasXslt }: TestContext, 
     return {
       selected: document.querySelector(s.selected) !== null,
       crumbs: Array.from(document.querySelectorAll(s.crumb), (crumb) => crumb.textContent),
-      copyEnabled: document.querySelector<HTMLButtonElement>(`${s.statusBar} ${s.button}`)?.disabled === false,
+      copyEnabled: document.querySelector<HTMLButtonElement>('[data-action="copy-element"]')?.disabled === false,
     }
   }, SELECTOR)
   if (selection) {
@@ -542,7 +535,7 @@ async function testSample({ browser, reference, report, hasXslt }: TestContext, 
       return prefix + (opening?.querySelector(`:scope > ${s.tagName}`)?.textContent ?? "")
     }, SELECTOR)
     if (selectedName) {
-      await click(page, `${SELECTOR.statusBar} ${SELECTOR.button}`, "Copy XPath")
+      await clickAction(page, "copy-xpath")
       await sleep(150)
       const xpath = await readClipboard(page)
       const target = await reference.evaluate(resolveXPath, raw, xpath)
@@ -567,7 +560,7 @@ async function testSample({ browser, reference, report, hasXslt }: TestContext, 
 
   // Copy (formatted) must parse back to the same XML
   if (expected.ok) {
-    await click(page, `${SELECTOR.toolbar} ${SELECTOR.button}`, "Copy")
+    await clickAction(page, "copy")
     await sleep(150)
     const copied = await readClipboard(page)
     const back = await describe(copied)
@@ -588,14 +581,14 @@ async function testSample({ browser, reference, report, hasXslt }: TestContext, 
       opening?.click()
       if (!root?.classList.contains(s.selected.slice(1))) opening?.click()
     }, SELECTOR)
-    await click(page, `${SELECTOR.statusBar} ${SELECTOR.button}`, "Copy element")
+    await clickAction(page, "copy-element")
     await sleep(150)
     const element = await describe(await readClipboard(page))
     check("Copy element output is well-formed", element.ok, element.ok ? "" : element.error)
   }
 
   // Source view and Wrap
-  await click(page, SELECTOR.button, "Source")
+  await clickAction(page, "view-source")
   await sleep(100)
   const source = await page.evaluate((s) => {
     const pre = document.querySelector<HTMLElement>(s.source)
@@ -610,11 +603,11 @@ async function testSample({ browser, reference, report, hasXslt }: TestContext, 
     const sourceBack = await describe(source.text)
     check("Source view text is well-formed", sourceBack.ok, sourceBack.ok ? "" : sourceBack.error)
   }
-  await click(page, SELECTOR.button, "Beautified")
-  await click(page, SELECTOR.button, "Wrap")
+  await clickAction(page, "view-formatted")
+  await clickAction(page, "wrap")
   const noWrap = await page.evaluate((className) => document.body.classList.contains(className), CLASS.noWrap)
   check("Wrap turns wrapping off", noWrap)
-  await click(page, SELECTOR.button, "Wrap")
+  await clickAction(page, "wrap")
 
   check("no script errors", errors.length === 0, errors.join(" | "))
   await page.close()

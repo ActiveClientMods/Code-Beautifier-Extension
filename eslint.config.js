@@ -21,7 +21,7 @@ export default defineConfig(
       parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
     },
     plugins: { tsdoc },
-    settings: { jsdoc: { mode: "typescript" } },
+    settings: { jsdoc: { mode: "typescript", tagNamePreference: { template: "typeParam" } } },
     rules: {
       "@typescript-eslint/no-deprecated": "error",
       "@typescript-eslint/restrict-template-expressions": ["error", { allowNumber: true }],

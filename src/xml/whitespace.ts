@@ -6,6 +6,9 @@ import { isElement, XML_NAMESPACE } from "./nodes"
  * @remarks
  * `xml:space="preserve"` applies to the element that has it and to everything inside,
  * until an inner element switches it off again with `xml:space="default"`.
+ *
+ * @param element - The element.
+ * @returns Whether its whitespace is kept.
  */
 export function preservesWhitespace(element: Element): boolean {
   let current: Node | null = element
@@ -24,6 +27,9 @@ export function preservesWhitespace(element: Element): boolean {
  * @remarks
  * Text that starts on the same line as its opening tag has no indentation of its own on
  * the first line, so that line is not used to work out the shared indentation.
+ *
+ * @param text - The text.
+ * @returns Its lines without the shared indentation.
  */
 export function dedentLines(text: string): string[] {
   const normalized = text.replace(/\r\n?/g, "\n")
@@ -39,6 +45,9 @@ export function dedentLines(text: string): string[] {
 /**
  * Returns the lines of a text node as they are shown and copied: dedented, without
  * trailing spaces and without empty lines at the start or end.
+ *
+ * @param text - The text of a text node.
+ * @returns The lines, or an empty array if the text is only whitespace.
  */
 export function displayLines(text: string): string[] {
   const lines = dedentLines(text).map((line) => line.trimEnd())

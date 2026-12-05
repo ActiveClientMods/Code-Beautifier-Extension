@@ -1,0 +1,213 @@
+import type { ParseError } from "../../document/parse-error"
+import type { XmlDocument } from "../../document/xml-document"
+import type { LayoutPolicy } from "../../xml/layout"
+import { ancestorsOf } from "../../xml/nodes"
+import { CLASS } from "../classes"
+import type { Component } from "../component"
+import { createElement } from "../dom"
+import { Observable } from "../observable"
+import { type Block, FoldableBlock } from "./block"
+import { DomMarkupWriter } from "./dom-markup-writer"
+import { TreeRenderer } from "./tree-renderer"
+
+const UNSURE_TITLE = "The browser stopped reading near here, so this closing tag may be missing from the file"
+
+/**
+ * The beautified, foldable view of a document.
+ *
+ * @remarks
+ * It handles every click and hover inside it: arrows and `…` badges fold, a click on a tag
+ * selects its element. The hovered and the selected block are {@link Observable} values,
+ * so other parts of the page, like the status bar, can follow them.
+ */
+export class TreeView implements Component {
+  readonly element: HTMLElement = createElement("div", CLASS.tree)
+  /** The block under the mouse pointer. */
+  readonly hovered = new Observable<Block | null>(null)
+  /** The block that was clicked last. */
+  readonly selected = new Observable<Block | null>(null)
+
+  readonly #topLevel: ReadonlySet<Node>
+  readonly #renderer: TreeRenderer
+  readonly #topBlocks: readonly Block[]
+
+  /**
+   * Draws a document. Every element starts folded.
+   *
+   * @param xml - The document.
+   * @param layout - Decides which elements go on one line.
+   */
+  constructor(xml: XmlDocument, layout: LayoutPolicy) {
+    this.#topLevel = xml.topLevel
+    this.#renderer = new TreeRenderer(layout)
+    if (xml.declaration) {
+      const line = this.element.appendChild(createElement("div", CLASS.line))
+      new DomMarkupWriter(line).declaration(xml.declaration)
+    }
+    this.#topBlocks = this.#renderer.drawNodes(xml.nodes, this.element, null)
+
+    this.element.addEventListener("click", (event) => {
+      this.#onClick(event)
+    })
+    this.element.addEventListener("mouseover", (event) => {
+      this.hovered.set(this.blockAt(event.target))
+    })
+    this.element.addEventListener("mouseleave", () => {
+      this.hovered.set(null)
+    })
+    this.hovered.subscribe((block, previous) => {
+      previous?.view.classList.remove(CLASS.hovered)
+      block?.view.classList.add(CLASS.hovered)
+    })
+    this.selected.subscribe((block, previous) => {
+      previous?.view.classList.remove(CLASS.selected)
+      block?.view.classList.add(CLASS.selected)
+    })
+  }
+
+  /**
+   * Returns the block that contains a DOM node of the view.
+   *
+   * @param target - Usually the target of a mouse event.
+   * @returns The innermost block around it, or null if there is none.
+   */
+  blockAt(target: EventTarget | null): Block | null {
+    if (!(target instanceof Element)) return null
+    const view = target.closest(`.${CLASS.element}`)
+    return view ? (this.#renderer.blockOfView(view) ?? null) : null
+  }
+
+  /**
+   * Shows a number of levels: blocks above that level are unfolded, the rest folded.
+   *
+   * @param level - How many levels are shown. 0 folds everything, `Infinity` unfolds everything.
+   */
+  showLevels(level: number): void {
+    const show = (block: FoldableBlock, depth: number): void => {
+      if (depth >= level) {
+        block.setFolded(true, true)
+        return
+      }
+      block.setFolded(false)
+      for (const child of block.foldableChildren) show(child, depth + 1)
+    }
+    for (const block of this.#foldableTopBlocks) show(block, 0)
+  }
+
+  /**
+   * Unfolds one whole level after the other, as long as no more than about `budget` lines
+   * become visible. The top level is always unfolded.
+   *
+   * @param budget - About how many lines may be shown.
+   */
+  unfoldWithinBudget(budget: number): void {
+    let level = this.#foldableTopBlocks
+    let remaining = budget
+    let isTopLevel = true
+    while (level.length > 0) {
+      const lines = level.reduce((sum, block) => sum + block.childNodes.length, 0)
+      if (!isTopLevel && lines > remaining) return
+      remaining -= lines
+      isTopLevel = false
+      for (const block of level) block.setFolded(false)
+      level = level.flatMap((block) => block.foldableChildren)
+    }
+  }
+
+  /**
+   * Unfolds everything around an XML node and returns the line that shows it.
+   *
+   * @remarks
+   * Nodes without a line of their own, such as text inside an element drawn on one line,
+   * are shown on the opening line of their element.
+   *
+   * @param node - Any node of the document.
+   * @returns The line, or null if the node is not shown.
+   */
+  reveal(node: Node): HTMLElement | null {
+    for (const ancestor of ancestorsOf(node, this.#topLevel)) {
+      const view = this.#renderer.viewOfNode(ancestor)
+      const block = view && this.#renderer.blockOfView(view)
+      if (!(block instanceof FoldableBlock)) break
+      block.setFolded(false)
+    }
+    let current: Node | null = node
+    while (current && !this.#renderer.viewOfNode(current)) current = current.parentNode
+    const view = current && this.#renderer.viewOfNode(current)
+    if (!view) return null
+    return this.#renderer.blockOfView(view)?.openingLine ?? view
+  }
+
+  /**
+   * Unfolds the blocks around a block and scrolls it into view.
+   *
+   * @param block - The block.
+   */
+  scrollToBlock(block: Block): void {
+    for (const ancestor of block.ancestors) ancestor.setFolded(false)
+    block.view.scrollIntoView({ block: "center" })
+  }
+
+  /**
+   * Shows where the browser stopped reading a broken file and returns the marker line.
+   *
+   * @remarks
+   * The last branch is unfolded, so the end of what the browser read is visible. The
+   * closing tags along it are marked as unsure, because the browser added them itself and
+   * they may be missing from the file.
+   *
+   * @param error - Where and why reading stopped.
+   * @returns The marker line.
+   */
+  markWhereReadingStopped(error: ParseError): HTMLElement {
+    let box = this.element
+    let block: Block | undefined = this.#foldableTopBlocks.at(-1)
+    while (block instanceof FoldableBlock) {
+      block.setFolded(false)
+      block.view.classList.add(CLASS.unsure)
+      block.closingLine.title = UNSURE_TITLE
+      box = block.childBox
+      const last = box.lastElementChild ? this.#renderer.blockOfView(box.lastElementChild) : undefined
+      if (last && !(last instanceof FoldableBlock)) {
+        last.view.classList.add(CLASS.unsure)
+        last.view.title = UNSURE_TITLE
+      }
+      block = last
+    }
+    const where = error.position
+      ? `. The error is at line ${error.position.line}, column ${error.position.column}.`
+      : ""
+    const text = `⚠ Last content the browser could read is above${where}`
+    return box.appendChild(createElement("div", [CLASS.line, CLASS.readingStopped], text))
+  }
+
+  /**
+   * The foldable blocks at the top level.
+   *
+   * @returns The blocks.
+   */
+  get #foldableTopBlocks(): FoldableBlock[] {
+    return this.#topBlocks.filter((block) => block instanceof FoldableBlock)
+  }
+
+  /**
+   * Folds or unfolds when an arrow or a `…` badge is clicked, and selects an element when
+   * one of its tags is clicked.
+   *
+   * @param event - The click.
+   */
+  #onClick(event: MouseEvent): void {
+    const { target } = event
+    const block = this.blockAt(target)
+    if (!block || !(target instanceof Element)) return
+    if (block instanceof FoldableBlock && target.closest(`.${CLASS.foldToggle}`)) {
+      block.setFolded(!block.isFolded, event.altKey)
+    } else if (block instanceof FoldableBlock && target.closest(`.${CLASS.foldedMore}`)) {
+      block.setFolded(false, event.altKey)
+    } else if (target.closest(`.${CLASS.openingLine}, .${CLASS.closingLine}`)) {
+      // A click that ends a text selection should not change the selected element.
+      if (window.getSelection()?.isCollapsed !== true) return
+      this.selected.set(this.selected.value === block ? null : block)
+    }
+  }
+}

@@ -66,18 +66,23 @@ export const CLASS = {
   crumbId: "xb-crumb-id",
   crumbSeparator: "xb-sep",
   hint: "xb-hint",
-} as const
+} as const satisfies Record<string, `xb-${string}`>
 
 /** Names of the CSS highlights that mark search hits, styled with `::highlight()` in viewer.css. */
 export const HIGHLIGHT = {
   hit: "xb-hit",
   currentHit: "xb-hit-current",
-} as const
+} as const satisfies Record<string, `xb-${string}`>
 
 /** Number of indent guide colours. Children at depth `d` get the class `xb-g` followed by `d` modulo this. */
 export const GUIDE_COLOURS = 6
 
-/** Returns the class of the indent guide for children at the given depth. */
-export function guideClass(depth: number): string {
+/**
+ * Returns the class of the indent guide for children at the given depth.
+ *
+ * @param depth - The depth of the element whose children get the guide.
+ * @returns The class name.
+ */
+export function guideClass(depth: number): `xb-g${number}` {
   return `xb-g${depth % GUIDE_COLOURS}`
 }
