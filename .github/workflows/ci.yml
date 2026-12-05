@@ -1,0 +1,56 @@
+# Checks every push and pull request on GitHub: types, lint, formatting, unit tests and the build,
+# then the end-to-end test in the Google Chrome that GitHub's Ubuntu runners come with.
+# The same checks without the end-to-end test run on Codeberg (.forgejo/workflows/ci.yml).
+# In a private repository the minutes count against the account's monthly allowance, so a newer
+# push to the same branch cancels the run that is still going.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  HUSKY: "0"
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      # Installs the bun version that packageManager in package.json names
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run lint
+      - run: bun run test:unit
+      - run: bun run build
+
+  e2e:
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+      # The test runs on Node, which can open the pipe to the browser that installing an extension needs
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: bun install --frozen-lockfile
+      # Ubuntu 24.04 blocks the user namespaces Chrome's sandbox needs
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - run: bun run build
+      - run: node tests/e2e.ts --browser chrome
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-screenshots
+          path: tests/out
+          retention-days: 7

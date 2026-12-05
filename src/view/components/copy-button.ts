@@ -60,13 +60,18 @@ export class CopyButton implements Component {
   /**
    * Shows the outcome in place of the label for a moment.
    *
+   * @remarks
+   * The `data-feedback` attribute colours the button and lets the stylesheet animate the icon.
+   *
    * @param copied - Whether the text was copied.
    */
   #showFeedback(copied: boolean): void {
     setButtonContent(this.element, copied ? "check" : "alert", copied ? "Copied" : "Copy failed")
+    this.element.dataset["feedback"] = copied ? "copied" : "failed"
     clearTimeout(this.#resetTimer)
     this.#resetTimer = setTimeout(() => {
       setButtonContent(this.element, "copy", this.#label)
+      delete this.element.dataset["feedback"]
     }, this.#feedbackMs)
   }
 }

@@ -18,7 +18,8 @@ It runs only on local XML files, needs no permissions, makes no network requests
 - **Copying:** copy the whole file or one element as formatted XML, or the selected element's XPath.
 - **Broken files:** a banner shows the browser's error with line and column, and the view marks where the browser stopped reading.
 - **Faithful formatting:** content inside `xml:space="preserve"` (for example `<w:t>` in Word files) is kept exactly as it is. Copy output parses back to the same XML.
-- **Accessible:** every control works with the keyboard and has a visible focus ring, text meets WCAG AA contrast in both modes, and Windows high contrast and reduced motion are respected.
+- **Smooth:** the Formatted / Source switch slides and the page cross-fades, unfolded parts fade in, search scrolls smoothly to each match and lights it up for a moment, and the toolbar casts a soft shadow once the page scrolls under it. Hover tints appear at once and fade out, so nothing lags behind the pointer.
+- **Accessible:** every control works with the keyboard and has a visible focus ring, text meets WCAG AA contrast in both modes, and Windows high contrast is respected. With reduced motion turned on in the system, every change happens at once.
 
 ## Install
 
@@ -81,7 +82,7 @@ The built `dist/content.js` is not minified, so you can read exactly what runs.
 
 - **More file types** (`.xsd`, `.xslt`, `.config`, `.csproj`, …): add patterns such as `"file:///*.xsd"` to `"matches"` in `src/manifest.json`. Files the browser shows as plain text (like `.config`) work too, and their error banner also quotes the broken line.
 - **Behaviour:** `src/settings.ts` sets the copy indentation, how long text may be before it moves to its own line, when attributes go one per line and how much is unfolded when a file opens.
-- **Colours, spacing and fonts:** the design tokens in `src/styles/tokens.css`. Colours are defined once for light and dark mode with `light-dark()`. The indent width is `--indent`.
+- **Colours, spacing and fonts:** the design tokens in `src/styles/tokens.css`. Colours are defined once for light and dark mode with `light-dark()`. The indent width is `--indent`, and `--duration` and its siblings set how long animations take.
 
 Rebuild and reload the extension after a change.
 
@@ -151,6 +152,8 @@ Classes are used where something holds state or configuration together with beha
 `bun install` sets up a pre-commit hook. It formats the staged files with Prettier, then stops the commit if ESLint reports anything or the types don't check.
 
 `.forgejo/workflows/ci.yml` runs lint, the unit tests and the build on Codeberg for every push and pull request. Actions have to be enabled in the repository settings under **Units** first.
+
+`.github/workflows/ci.yml` does the same on GitHub, and then runs the end-to-end test in the Google Chrome that GitHub's Ubuntu runners come with. If it fails, the screenshots are attached to the run. In a private repository the runs use the account's monthly Actions minutes. One run takes a few minutes, and a newer push to the same branch cancels the run still going. GitHub ignores the `.forgejo` folder and Codeberg ignores `.github`, so both files can stay.
 
 ### Tests
 

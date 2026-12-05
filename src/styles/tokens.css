@@ -5,7 +5,8 @@
  * Colours are OKLCH and defined once with light-dark(), so they follow the browser's light or dark
  * setting. Every text colour meets WCAG AA (4.5:1) on each background it can sit on in both modes.
  * Faint text, used only for punctuation and hints, meets 3:1.
- * Spacing is a 4px grid.
+ * Spacing is a 4px grid. Dark mode shows depth with lighter surfaces and a faint light top edge,
+ * as if lit from above, because shadows barely show on dark backgrounds.
  */
 
 @layer tokens, base, components, utilities;
@@ -17,16 +18,19 @@
     /* Surfaces */
     --surface: light-dark(oklch(100% 0 0), oklch(17.5% 0.008 265));
     --surface-chrome: light-dark(oklch(98.2% 0.003 260), oklch(20.5% 0.009 265));
+    --surface-raised: light-dark(oklch(100% 0 0), oklch(24% 0.01 265));
     --surface-hover: light-dark(oklch(95.5% 0.004 260), oklch(25% 0.01 265));
     --surface-pressed: light-dark(oklch(93% 0.006 260), oklch(28% 0.012 265));
     --line-hover: light-dark(oklch(96.8% 0.004 260), oklch(22.5% 0.01 265));
     --segment-track: light-dark(oklch(94.5% 0.005 260), oklch(15.5% 0.008 265));
-    --segment-active: light-dark(oklch(100% 0 0), oklch(28% 0.012 265));
+    --segment-active: light-dark(oklch(100% 0 0), oklch(29% 0.012 265));
+    --segment-ring: light-dark(oklch(0% 0 0 / 0.07), oklch(40% 0.012 265));
 
     /* Borders and indent guides */
-    --border-subtle: light-dark(oklch(92.5% 0.004 260), oklch(26% 0.01 265));
-    --border: light-dark(oklch(88% 0.006 260), oklch(32% 0.012 265));
-    --border-strong: light-dark(oklch(80% 0.008 260), oklch(40% 0.012 265));
+    --border-subtle: light-dark(oklch(92.5% 0.004 260), oklch(27.5% 0.01 265));
+    --border: light-dark(oklch(88% 0.006 260), oklch(35% 0.012 265));
+    --border-strong: light-dark(oklch(80% 0.008 260), oklch(45% 0.012 265));
+    --edge-highlight: light-dark(oklch(100% 0 0 / 0), oklch(100% 0 0 / 0.07));
     --guide: light-dark(oklch(89.5% 0.006 260), oklch(30% 0.012 265));
 
     /* Text */
@@ -39,6 +43,10 @@
     --accent-text: light-dark(oklch(48% 0.18 258), oklch(80% 0.095 255));
     --accent-subtle: light-dark(oklch(95.5% 0.025 258), oklch(29% 0.06 258));
     --accent-faint: light-dark(oklch(98% 0.012 258), oklch(21% 0.025 258));
+    --accent-ring: light-dark(oklch(55% 0.17 258 / 0.2), oklch(70% 0.14 255 / 0.3));
+
+    /* Outcomes */
+    --success-text: light-dark(oklch(45% 0.12 155), oklch(80% 0.11 155));
 
     /* Errors */
     --danger-text: light-dark(oklch(45% 0.17 27), oklch(80% 0.11 25));
@@ -62,6 +70,7 @@
     /* Shadows. light-dark() only takes colours, so the colour is its own token */
     --shadow-color: light-dark(oklch(0% 0 0 / 0.08), oklch(0% 0 0 / 0.5));
     --shadow-sm: 0 1px 2px var(--shadow-color);
+    --shadow-raised: inset 0 1px 0 var(--edge-highlight), var(--shadow-sm);
 
     /* Type */
     --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -91,12 +100,25 @@
     --indent: 3ch;
     --line-pad: var(--space-1);
 
-    --duration: 120ms;
+    /* Motion. Colour changes are quick, things that move take longer. The curves follow
+       https://iamsajid.com/motion-design/: ease-out for movement, a gentle ease-in-out for fades,
+       and a small overshoot only for things that pop into place */
+    --duration-fast: 120ms;
+    --duration: 200ms;
+    --duration-slow: 320ms;
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+    --ease-spring: cubic-bezier(0.3, 0.8, 0.2, 1.3);
+    --transition-fade:
+      opacity var(--duration) var(--ease-in-out), visibility var(--duration) var(--ease-in-out);
   }
 
+  /* Also switches off the animations started from script, which read these durations */
   @media (prefers-reduced-motion: reduce) {
     .xb-root {
-      --duration: 0s;
+      --duration-fast: 0ms;
+      --duration: 0ms;
+      --duration-slow: 0ms;
     }
   }
 }

@@ -18,6 +18,7 @@
     border-radius: var(--radius-sm);
     white-space: pre-wrap;
     overflow-wrap: anywhere;
+    transition: background-color var(--duration) var(--ease-out);
   }
 
   .xb-no-wrap :is(.xb-line, .xb-source) {
@@ -40,6 +41,9 @@
     margin-left: 0.5ch;
     padding-left: calc(var(--indent) - 0.5ch - 1px);
     border-left: 1px solid var(--guide);
+    transition:
+      border-color var(--duration) var(--ease-out),
+      background-color var(--duration) var(--ease-out);
   }
 
   /* Folding */
@@ -52,6 +56,7 @@
     background-color: var(--text-faint);
     cursor: pointer;
     user-select: none;
+    transition: background-color var(--duration-fast) var(--ease-out);
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
       center / var(--icon-size-sm) no-repeat;
 
@@ -72,6 +77,14 @@
     rotate: -90deg;
   }
 
+  /* Only the arrow under the pointer turns smoothly, so folding thousands of elements at once
+     with the toolbar stays instant */
+  .xb-opening-line:hover > .xb-fold-toggle {
+    transition:
+      rotate var(--duration) var(--ease-out),
+      background-color var(--duration-fast) var(--ease-out);
+  }
+
   .xb-folded > .xb-children,
   .xb-folded > .xb-closing-line,
   .xb-folded-more,
@@ -90,6 +103,9 @@
     background: var(--surface-hover);
     color: var(--text-muted);
     cursor: pointer;
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out);
 
     &:hover {
       background: var(--surface-pressed);
@@ -114,10 +130,19 @@
     border-left-color: var(--accent);
   }
 
+  /* Hover tints appear at once and fade out, so a moving pointer leaves a short trail
+     instead of lagging behind */
+  .xb-element.xb-hovered > :is(.xb-opening-line, .xb-closing-line, .xb-children) {
+    transition-duration: 0s;
+  }
+
   /* Search */
+  /* Lights up when a match is reached, so the eye finds it after the page scrolls */
   .xb-line.xb-current-match {
     background: var(--match-line);
     box-shadow: inset 2px 0 0 var(--hit-current);
+    transition: none;
+    animation: xb-flash calc(var(--duration-slow) * 2) var(--ease-in-out);
   }
 
   /* Syntax */

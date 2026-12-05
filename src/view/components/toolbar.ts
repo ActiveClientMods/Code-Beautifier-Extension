@@ -3,6 +3,7 @@ import { CLASS } from "../classes"
 import type { Component } from "../component"
 import { createButton, createDivider, createElement, setPressed } from "../dom"
 import { createIcon } from "../icons"
+import { withViewTransition } from "../motion"
 import type { Observable } from "../observable"
 import { pluralize } from "../plural"
 import type { TreeView } from "../tree/tree-view"
@@ -88,7 +89,7 @@ function createViewSwitch(mode: Observable<ViewMode>): HTMLElement {
     action: "view-formatted",
     title: "Highlighted, indented and foldable",
     onClick: () => {
-      mode.set("formatted")
+      switchView(mode, "formatted")
     },
   })
   const source = createButton({
@@ -96,7 +97,7 @@ function createViewSwitch(mode: Observable<ViewMode>): HTMLElement {
     action: "view-source",
     title: "The XML as the browser read it, unformatted",
     onClick: () => {
-      mode.set("source")
+      switchView(mode, "source")
     },
   })
   mode.subscribe((current) => {
@@ -108,6 +109,19 @@ function createViewSwitch(mode: Observable<ViewMode>): HTMLElement {
   group.setAttribute("aria-label", "View")
   group.append(formatted, source)
   return group
+}
+
+/**
+ * Switches to another view with a cross-fade. Does nothing if that view is already shown.
+ *
+ * @param mode - The current view mode.
+ * @param next - The view to show.
+ */
+function switchView(mode: Observable<ViewMode>, next: ViewMode): void {
+  if (mode.value === next) return
+  withViewTransition(() => {
+    mode.set(next)
+  })
 }
 
 /**

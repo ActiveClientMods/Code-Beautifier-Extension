@@ -16,6 +16,18 @@
     border-bottom: 1px solid var(--border-subtle);
     background: var(--surface-chrome);
     font: var(--text-md) / var(--leading) var(--font-ui);
+
+    /* Lifts off the page with a soft shadow once the page scrolls under it. The timeline
+       comes after the shorthand, which resets it */
+    animation: xb-lift linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 var(--space-6);
+  }
+
+  @keyframes xb-lift {
+    to {
+      box-shadow: 0 2px 8px -2px var(--shadow-color);
+    }
   }
 
   /* Grows from zero, so a long file name is cut short before the controls wrap to a second row */
@@ -24,7 +36,7 @@
     flex: 1 1 0;
     gap: var(--space-2);
     align-items: baseline;
-    min-width: min(240px, 100%);
+    min-width: min(200px, 100%);
 
     & > .xb-icon {
       align-self: center;

@@ -5,6 +5,7 @@ import { ancestorsOf } from "../../xml/nodes"
 import { CLASS } from "../classes"
 import type { Component } from "../component"
 import { createElement } from "../dom"
+import { revealIn } from "../motion"
 import { Observable } from "../observable"
 import { type Block, FoldableBlock } from "./block"
 import { DomMarkupWriter } from "./dom-markup-writer"
@@ -192,7 +193,10 @@ export class TreeView implements Component {
 
   /**
    * Folds or unfolds when an arrow or a `…` badge is clicked, and selects an element when
-   * one of its tags is clicked.
+   * one of its tags is clicked. Alt+click folds or unfolds everything inside too.
+   *
+   * @remarks
+   * The `…` badge is only shown on folded elements, so a click on it always unfolds.
    *
    * @param event - The click.
    */
@@ -200,10 +204,10 @@ export class TreeView implements Component {
     const { target } = event
     const block = this.blockAt(target)
     if (!block || !(target instanceof Element)) return
-    if (block instanceof FoldableBlock && target.closest(`.${CLASS.foldToggle}`)) {
-      block.setFolded(!block.isFolded, event.altKey)
-    } else if (block instanceof FoldableBlock && target.closest(`.${CLASS.foldedMore}`)) {
-      block.setFolded(false, event.altKey)
+    if (block instanceof FoldableBlock && target.closest(`.${CLASS.foldToggle}, .${CLASS.foldedMore}`)) {
+      const unfolding = block.isFolded
+      block.setFolded(!unfolding, event.altKey)
+      if (unfolding) revealIn(block.childBox, block.closingLine)
     } else if (target.closest(`.${CLASS.openingLine}, .${CLASS.closingLine}`)) {
       // A click that ends a text selection should not change the selected element.
       if (window.getSelection()?.isCollapsed !== true) return

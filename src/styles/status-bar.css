@@ -54,6 +54,7 @@
     color: var(--syntax-tag);
     font: var(--text-sm) / var(--leading-sm) var(--font-code);
     cursor: pointer;
+    transition: background-color var(--duration-fast) var(--ease-out);
 
     &:hover {
       background: var(--surface-hover);

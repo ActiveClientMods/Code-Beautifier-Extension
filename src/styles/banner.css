@@ -8,6 +8,7 @@
     border-radius: var(--radius);
     background: var(--danger-subtle);
     font: var(--text-md) / var(--leading) var(--font-ui);
+    animation: xb-enter var(--duration-slow) var(--ease-out) both;
 
     & > p {
       margin: var(--space-1) 0 0;

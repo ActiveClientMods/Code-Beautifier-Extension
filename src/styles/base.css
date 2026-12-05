@@ -1,10 +1,19 @@
-/* Local XML Beautifier: page, focus ring, icons, utility classes and high contrast mode. */
+/* Local XML Beautifier: page, focus ring, icons, motion, utility classes and high contrast mode. */
 
 @layer base {
   html.xb-root {
+    /* Jumps to a search match or an element never end up under the toolbar or the status bar */
+    scroll-padding-block: calc(var(--toolbar-height) + var(--space-4))
+      calc(var(--status-height) + var(--space-4));
     background: var(--surface);
     color: var(--text);
     scrollbar-color: var(--border-strong) transparent;
+    /* Folding everything or switching to a short source keeps the page from shifting sideways */
+    scrollbar-gutter: stable;
+
+    @media (prefers-reduced-motion: no-preference) {
+      scroll-behavior: smooth;
+    }
   }
 
   .xb-root body {
@@ -25,12 +34,94 @@
     width: var(--icon-size);
     height: var(--icon-size);
   }
+
+  .xb-formatted-only {
+    transition: var(--transition-fade);
+  }
+
+  /* Switching between the formatted view and the source cross-fades the page. The toolbar and
+     the status bar are kept out of the cross-fade, so they stay still and the switch can slide */
+  .xb-toolbar {
+    view-transition-name: xb-toolbar;
+  }
+
+  .xb-status-bar {
+    view-transition-name: xb-status-bar;
+  }
+
+  ::view-transition-old(xb-toolbar),
+  ::view-transition-old(xb-status-bar) {
+    display: none;
+  }
+
+  ::view-transition-new(xb-toolbar),
+  ::view-transition-new(xb-status-bar) {
+    animation: none;
+  }
+
+  ::view-transition-old(root) {
+    animation: xb-fade-out var(--duration) var(--ease-in-out) both;
+  }
+
+  ::view-transition-new(root) {
+    animation: xb-enter var(--duration-slow) var(--ease-out) both;
+  }
+
+  @keyframes xb-enter {
+    from {
+      opacity: 0;
+      translate: 0 6px;
+    }
+  }
+
+  @keyframes xb-fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes xb-fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes xb-pop {
+    from {
+      opacity: 0;
+      scale: 0.4;
+    }
+  }
+
+  @keyframes xb-flash {
+    from {
+      background-color: var(--hit);
+    }
+  }
 }
 
 @layer utilities {
-  .xb-hidden,
-  .xb-in-source .xb-formatted-only {
+  .xb-hidden {
     display: none;
+  }
+
+  /* Hidden in place, so the controls around them don't move */
+  .xb-in-source .xb-formatted-only {
+    visibility: hidden;
+    opacity: 0;
+  }
+
+  /* The outcome of a copy, shown for a moment. Here so it wins over hover and status bar colours */
+  .xb-button[data-feedback="copied"] {
+    color: var(--success-text);
+  }
+
+  .xb-button[data-feedback="failed"] {
+    color: var(--danger-text);
+  }
+
+  .xb-button[data-feedback] > .xb-icon {
+    animation: xb-pop var(--duration-slow) var(--ease-spring);
   }
 }
 
@@ -47,6 +138,10 @@
     .xb-line.xb-current-match {
       outline: 1px solid Highlight;
       outline-offset: -1px;
+    }
+
+    .xb-search:focus-within {
+      outline: 2px solid Highlight;
     }
 
     ::highlight(xb-hit) {
