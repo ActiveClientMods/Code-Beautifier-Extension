@@ -6,6 +6,7 @@ import { pluralize } from "../plural"
 import { createAttachmentButtons } from "./attachment"
 import { type Block, type BlockParts, type ChildRenderer, FoldableBlock, LeafBlock } from "./block"
 import { DomTokenSink } from "./dom-token-sink"
+import { LazyDrawing } from "./lazy-drawing"
 import type { LongValueSettings } from "./long-values"
 
 const FOLD_TOGGLE_TITLE = "Fold / unfold (Alt+click: everything inside too)"
@@ -45,16 +46,19 @@ export class TreeRenderer<N extends object> implements ChildRenderer<N> {
   readonly #lineNumbers: LineNumbers<N>
   readonly #blockOfView = new WeakMap<Element, Block<N>>()
   readonly #viewOfNode = new WeakMap<N, HTMLElement>()
+  readonly #lazy: LazyDrawing<N>
 
   /**
    * Creates a renderer.
    *
    * @param options - The syntax, which values are shortened, and the line numbers.
+   * @param tree - The element the tree is drawn into.
    */
-  constructor({ syntax, longValues, lineNumbers }: RenderOptions<N>) {
+  constructor({ syntax, longValues, lineNumbers }: RenderOptions<N>, tree: HTMLElement) {
     this.#syntax = syntax
     this.#longValues = longValues
     this.#lineNumbers = lineNumbers
+    this.#lazy = new LazyDrawing(tree)
   }
 
   /**
@@ -93,6 +97,51 @@ export class TreeRenderer<N extends object> implements ChildRenderer<N> {
    */
   drawChildren(block: FoldableBlock<N>): Block<N>[] {
     return this.drawNodes(block.childNodes, block.childBox, block)
+  }
+
+  /**
+   * Tells whether a block may be on screen soon, so its children should be drawn now.
+   *
+   * @param block - The block.
+   * @returns False if the block is in a part of the page the browser skips for being far off screen.
+   */
+  isNearScreen(block: FoldableBlock<N>): boolean {
+    return this.#lazy.isNearScreen(block)
+  }
+
+  /**
+   * Holds the place of a block's children until they are drawn.
+   *
+   * @param block - The block, unfolded but with its children not drawn.
+   * @param levels - How many levels are unfolded, counting the block's own.
+   */
+  drawLater(block: FoldableBlock<N>, levels: number): void {
+    this.#lazy.hold(block, this.#linesOf(block.childNodes, levels - 1))
+  }
+
+  /**
+   * Replaces the chunks inside an element with new ones that guess their height again.
+   *
+   * @remarks
+   * While a chunk is off screen, the browser uses the height it had when it was last on screen.
+   * Folding or unfolding many blocks at once changes chunks that are off screen, and their old
+   * heights would make the page jump once they come into view. A new chunk has no remembered
+   * height, so its height is guessed from the lines it shows until it is on screen again.
+   *
+   * @param root - The element, such as the tree or a block that was unfolded with everything inside.
+   */
+  renewChunks(root: Element): void {
+    for (const old of root.querySelectorAll(`.${CLASS.chunk}`)) {
+      const chunk = createElement("div", CLASS.chunk)
+      const waiting = Array.from(old.querySelectorAll<HTMLElement>(SHOWN_PLACEHOLDERS), (placeholder) =>
+        Number(placeholder.style.getPropertyValue("--lines")),
+      )
+      const lines = old.querySelectorAll(SHOWN_LINES).length + waiting.reduce((sum, count) => sum + count, 0)
+      chunk.style.setProperty("--chunk-lines", String(lines))
+      chunk.append(...old.childNodes)
+      old.replaceWith(chunk)
+      this.#lazy.replace(old, chunk)
+    }
   }
 
   /**
@@ -191,6 +240,25 @@ export class TreeRenderer<N extends object> implements ChildRenderer<N> {
   }
 
   /**
+   * Counts about how many lines nodes take, not counting the sub-lines of long lines.
+   *
+   * @param nodes - The nodes.
+   * @param levels - How many levels are unfolded, counting the nodes' own.
+   * @returns The number of lines.
+   */
+  #linesOf(nodes: readonly N[], levels: number): number {
+    let lines = 0
+    for (const node of nodes) {
+      const shape = this.#syntax.shapeOf(node)
+      lines += 1
+      if (shape.kind === "block" && levels > 0) {
+        lines += this.#linesOf(shape.children, levels - 1) + (this.#syntax.writeClosingLine ? 1 : 0)
+      }
+    }
+    return lines
+  }
+
+  /**
    * Creates a sink that draws into a line and shortens long values.
    *
    * @param line - The line.
@@ -242,31 +310,14 @@ function chunked(views: readonly HTMLElement[]): DocumentFragment {
   return fragment
 }
 
-/** The lines and sub-lines that folding does not hide. */
-const SHOWN_LINES = [
-  `:is(.${CLASS.line}, .${CLASS.subLine})`,
-  `:not(.${CLASS.folded} > :is(.${CLASS.children}, .${CLASS.closingLine}), .${CLASS.folded} > .${CLASS.children} *)`,
-].join("")
+/** Hidden by folding: the children and closing line of a folded block, and all inside them. */
+const NOT_FOLDED_AWAY = `:not(.${CLASS.folded} > :is(.${CLASS.children}, .${CLASS.closingLine}), .${CLASS.folded} > .${CLASS.children} *)`
 
-/**
- * Replaces the chunks inside an element with new ones that guess their height again.
- *
- * @remarks
- * While a chunk is off screen, the browser uses the height it had when it was last on screen.
- * Folding or unfolding many blocks at once changes chunks that are off screen, and their old
- * heights would make the page jump once they come into view. A new chunk has no remembered
- * height, so its height is guessed from the lines it shows until it is on screen again.
- *
- * @param root - The element, such as the tree or a block that was folded with everything inside.
- */
-export function renewChunks(root: Element): void {
-  for (const old of root.querySelectorAll(`.${CLASS.chunk}`)) {
-    const chunk = createElement("div", CLASS.chunk)
-    chunk.style.setProperty("--chunk-lines", String(old.querySelectorAll(SHOWN_LINES).length))
-    chunk.append(...old.childNodes)
-    old.replaceWith(chunk)
-  }
-}
+/** The lines and sub-lines that folding does not hide. */
+const SHOWN_LINES = `:is(.${CLASS.line}, .${CLASS.subLine})${NOT_FOLDED_AWAY}`
+
+/** The placeholders of children not drawn yet that folding does not hide. */
+const SHOWN_PLACEHOLDERS = `.${CLASS.placeholder}${NOT_FOLDED_AWAY}`
 
 /**
  * Gives a line and its sub-lines the numbers shown next to them.

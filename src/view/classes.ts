@@ -57,6 +57,7 @@ export const CLASS = {
   closingLine: "xb-closing-line",
   children: "xb-children",
   chunk: "xb-chunk",
+  placeholder: "xb-placeholder",
   hovered: "xb-hovered",
   hoverScope: "xb-hover-scope",
   selected: "xb-selected",

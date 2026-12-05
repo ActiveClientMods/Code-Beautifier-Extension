@@ -512,10 +512,20 @@ async function testSample({ browser, formats, report, hasXslt }: TestContext, fi
   await page.screenshot({ path: shot("dark") })
   await emulateColorScheme(page, "light")
 
-  // Folding
+  // Folding. Expand all answers at once and draws what is far off screen in the background.
   const expandStarted = Date.now()
   await clickAction(page, "expand-all")
   const expandMs = Date.now() - expandStarted
+  const drawnAll = await page
+    .waitForFunction(
+      (s) => document.querySelector(`${s.tree} ${s.placeholder}`) === null,
+      { timeout: 30_000 },
+      SELECTOR,
+    )
+    .then(() => true)
+    .catch(() => false)
+  check("Expand all draws everything in the background", drawnAll)
+  const drawAllMs = Date.now() - expandStarted
   // Elements inside an xml:space="preserve" block are drawn inline, not as blocks of their own.
   const drawn = await page.evaluate(
     (s) =>
@@ -530,7 +540,8 @@ async function testSample({ browser, formats, report, hasXslt }: TestContext, fi
     check("Expand all draws every element", drawn === expected.entries, `${drawn} of ${expected.entries}`)
   }
   check("Expand all leaves nothing folded", folded === 0, `${folded} folded`)
-  if (expandMs > 1000) console.log(`    Expand all took ${expandMs} ms`)
+  if (expandMs > 300) console.log(`    Expand all took ${expandMs} ms`)
+  if (drawAllMs > 3000) console.log(`    Drawing everything after Expand all took ${drawAllMs} ms`)
   if (expected.ok && expected.entries < 400) await page.screenshot({ path: shot("expanded"), fullPage: true })
 
   // Long values are shortened behind a badge, embedded files get Open and Save

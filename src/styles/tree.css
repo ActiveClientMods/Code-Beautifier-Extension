@@ -101,6 +101,11 @@
     contain-intrinsic-size: auto 0px auto calc(var(--chunk-lines) * var(--leading));
   }
 
+  /* Holds the place of children unfolded far off screen until they are drawn */
+  .xb-placeholder {
+    height: calc(var(--lines) * var(--leading));
+  }
+
   /* Folding */
   .xb-fold-toggle {
     position: absolute;

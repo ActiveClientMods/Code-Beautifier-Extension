@@ -47,6 +47,8 @@ export class StickyHeaders<N extends object> implements Component {
     window.addEventListener("scroll", update, { passive: true })
     window.addEventListener("resize", update, { passive: true })
     new ResizeObserver(update).observe(tree.element)
+    // Children unfolded off screen are drawn when their chunk comes into view
+    tree.element.addEventListener("contentvisibilityautostatechange", update)
     this.element.addEventListener("click", (event) => {
       const block = this.#blockAt(event.target)
       if (!block) return

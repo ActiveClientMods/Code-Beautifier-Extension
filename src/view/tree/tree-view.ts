@@ -7,7 +7,7 @@ import { arriveAt, revealIn } from "../motion"
 import { Observable } from "../observable"
 import { type Block, FoldableBlock } from "./block"
 import { expandLongValue } from "./long-values"
-import { type RenderOptions, renewChunks, TreeRenderer } from "./tree-renderer"
+import { type RenderOptions, TreeRenderer } from "./tree-renderer"
 
 const UNSURE_TITLE = "The browser stopped reading near here, so this closing tag may be missing from the file"
 
@@ -42,7 +42,7 @@ export class TreeView<N extends object = object> implements Component {
    */
   constructor(nodes: readonly N[], options: RenderOptions<N>) {
     this.syntax = options.syntax
-    this.#renderer = new TreeRenderer(options)
+    this.#renderer = new TreeRenderer(options, this.element)
     this.element.style.setProperty("--line-number-width", `${String(options.lineNumbers.count).length.toString()}ch`)
     this.#topBlocks = this.#renderer.drawNodes(nodes, this.element, null)
 
@@ -85,16 +85,8 @@ export class TreeView<N extends object = object> implements Component {
    * @param level - How many levels are shown. 0 folds everything, `Infinity` unfolds everything.
    */
   showLevels(level: number): void {
-    const show = (block: FoldableBlock<N>, depth: number): void => {
-      if (depth >= level) {
-        block.setFolded(true, true)
-        return
-      }
-      block.setFolded(false)
-      for (const child of block.foldableChildren) show(child, depth + 1)
-    }
-    for (const block of this.#foldableTopBlocks) show(block, 0)
-    renewChunks(this.element)
+    for (const block of this.#foldableTopBlocks) block.unfoldLevels(level)
+    this.#renderer.renewChunks(this.element)
   }
 
   /**
@@ -115,7 +107,7 @@ export class TreeView<N extends object = object> implements Component {
       for (const block of level) block.setFolded(false)
       level = level.flatMap((block) => block.foldableChildren)
     }
-    renewChunks(this.element)
+    this.#renderer.renewChunks(this.element)
   }
 
   /**
@@ -266,8 +258,9 @@ export class TreeView<N extends object = object> implements Component {
     if (!block || !(target instanceof Element)) return
     if (block instanceof FoldableBlock && target.closest(`.${CLASS.foldToggle}, .${CLASS.foldedMore}`)) {
       const unfolding = block.isFolded
-      block.setFolded(!unfolding, event.altKey)
-      if (event.altKey) renewChunks(block.view)
+      if (unfolding && event.altKey) block.unfoldLevels(Infinity)
+      else block.setFolded(!unfolding, event.altKey)
+      if (event.altKey) this.#renderer.renewChunks(block.view)
       if (unfolding) revealIn(...(block.closingLine ? [block.childBox, block.closingLine] : [block.childBox]))
     } else if (target.closest(`.${CLASS.openingLine}, .${CLASS.closingLine}`)) {
       // A click that ends a text selection should not change the selected element.
