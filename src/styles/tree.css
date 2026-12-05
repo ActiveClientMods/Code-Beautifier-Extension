@@ -226,6 +226,40 @@
     transition: none;
   }
 
+  /* Opening tags of the elements around the top of the window, pinned under the toolbar. They
+     are lined up with the tree: same left padding, indent and line numbers */
+  .xb-sticky-headers {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    padding: 0 var(--space-4) 0 calc(var(--space-4) + var(--line-number-width, 0ch) + 3ch);
+    border-bottom: 1px solid var(--border-subtle);
+    background: var(--surface);
+    box-shadow: 0 2px 8px -2px var(--shadow-color);
+    font: var(--text-md) / var(--leading) var(--font-code);
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  .xb-line.xb-sticky-line {
+    margin-left: calc(var(--depth) * var(--indent) - var(--line-pad));
+    cursor: pointer;
+
+    &:hover {
+      background: var(--line-hover);
+    }
+  }
+
+  .xb-sticky-tag {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
   /* Search */
   .xb-line.xb-current-match {
     background: var(--match-line);

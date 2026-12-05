@@ -698,6 +698,27 @@ async function testSample({ browser, reference, report, hasXslt }: TestContext, 
     check("Copy element output is well-formed", element.ok, element.ok ? "" : element.error)
   }
 
+  // Deep inside a long element, the opening tags around it stay pinned under the toolbar
+  if (file === "deep-nesting.xml") {
+    await clickAction(page, "expand-all")
+    await page.evaluate(() => {
+      window.scrollTo({ top: document.documentElement.scrollHeight / 2, behavior: "instant" })
+    })
+    await sleep(200)
+    const pinned = await page.evaluate(
+      (s) => Array.from(document.querySelectorAll<HTMLElement>(s.stickyLine), (line) => line.dataset["line"] ?? ""),
+      SELECTOR,
+    )
+    check("sticky headers show the enclosing elements", pinned.length === 5, JSON.stringify(pinned))
+    await page.click(SELECTOR.stickyLine)
+    await sleep(1500)
+    const target = await page.evaluate(
+      (s) => document.querySelector<HTMLElement>(`${s.selected} > ${s.openingLine}`)?.dataset["line"] ?? "",
+      SELECTOR,
+    )
+    check("clicking a sticky header goes to its element", target === pinned[0], `${pinned[0] ?? ""} vs ${target}`)
+  }
+
   // Source view and Wrap
   await clickAction(page, "view-source")
   await sleep(100)

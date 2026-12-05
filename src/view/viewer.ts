@@ -10,6 +10,7 @@ import { StatusBar } from "./components/status-bar"
 import { Toolbar } from "./components/toolbar"
 import { createElement } from "./dom"
 import { Observable } from "./observable"
+import { StickyHeaders } from "./tree/sticky-headers"
 import { TreeView } from "./tree/tree-view"
 
 /** Which view of the file is shown: the beautified tree or the unformatted source. */
@@ -61,6 +62,8 @@ export class Viewer {
       copyText: () => (this.#mode.value === "source" ? xml.sourceText : formatter.formatDocument(xml)),
       copyFeedbackMs: settings.copyFeedbackMs,
     })
+
+    toolbar.element.appendChild(new StickyHeaders(this.#tree, toolbar.element, settings).element)
 
     const head = createElement("head")
     head.appendChild(createElement("title", undefined, xml.fileName))
