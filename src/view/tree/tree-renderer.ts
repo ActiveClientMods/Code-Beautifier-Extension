@@ -1,3 +1,4 @@
+import type { LineNumbers } from "../../xml/formatter"
 import type { BlockLayout, Layout, LayoutPolicy } from "../../xml/layout"
 import { isElement } from "../../xml/nodes"
 import { CLASS } from "../classes"
@@ -11,6 +12,16 @@ import type { LongValueSettings } from "./long-values"
 const FOLD_TOGGLE_TITLE = "Fold / unfold (Alt+click: everything inside too)"
 const VERBATIM_TITLE = 'xml:space="preserve": whitespace inside is shown exactly as in the file'
 
+/** What decides how the tree is drawn. */
+export interface RenderOptions {
+  /** Decides which elements go on one line. */
+  readonly layout: LayoutPolicy
+  /** Which values and texts are shortened. */
+  readonly longValues: LongValueSettings
+  /** The number each line shows, the same as in the text the Copy button gives. */
+  readonly lineNumbers: LineNumbers
+}
+
 /**
  * Builds the DOM of the tree: one block per element and one line per other node.
  *
@@ -21,18 +32,19 @@ const VERBATIM_TITLE = 'xml:space="preserve": whitespace inside is shown exactly
 export class TreeRenderer implements ChildRenderer {
   readonly #layout: LayoutPolicy
   readonly #longValues: LongValueSettings
+  readonly #lineNumbers: LineNumbers
   readonly #blockOfView = new WeakMap<Element, Block>()
   readonly #viewOfNode = new WeakMap<Node, HTMLElement>()
 
   /**
    * Creates a renderer.
    *
-   * @param layout - Decides which elements go on one line.
-   * @param longValues - Which values and texts are shortened.
+   * @param options - The layout, which values are shortened, and the line numbers.
    */
-  constructor(layout: LayoutPolicy, longValues: LongValueSettings) {
+  constructor({ layout, longValues, lineNumbers }: RenderOptions) {
     this.#layout = layout
     this.#longValues = longValues
+    this.#lineNumbers = lineNumbers
   }
 
   /**
@@ -49,6 +61,7 @@ export class TreeRenderer implements ChildRenderer {
     for (const node of nodes) {
       const view = isElement(node) ? this.#drawElement(node, parent).view : drawLine(node, this.#longValues)
       if (!view) continue
+      if (!isElement(node)) setLineNumber(view, this.#lineNumbers.start.get(node))
       this.#viewOfNode.set(node, view)
       fragment.appendChild(view)
       const block = this.#blockOfView.get(view)
@@ -108,6 +121,7 @@ export class TreeRenderer implements ChildRenderer {
       drawLeaf({ view, openingLine, element }, layout, wrapAttributes, this.#longValues)
       block = new LeafBlock({ element, parent, view, openingLine })
     }
+    setLineNumber(openingLine, this.#lineNumbers.start.get(element))
     this.#blockOfView.set(view, block)
     return block
   }
@@ -133,7 +147,11 @@ export class TreeRenderer implements ChildRenderer {
     appendSpan(openingLine, "…", CLASS.foldedMore).title = foldedSummary(layout.children)
     new DomMarkupWriter(openingLine.appendChild(createElement("span", CLASS.foldedClosingTag))).closingTag(element)
     const childBox = view.appendChild(createElement("div", CLASS.children))
+    let depth = 1
+    for (let ancestor = parts.parent; ancestor; ancestor = ancestor.parent) depth++
+    childBox.style.setProperty("--depth", String(depth))
     const closingLine = view.appendChild(createElement("div", [CLASS.line, CLASS.closingLine]))
+    setLineNumber(closingLine, this.#lineNumbers.closingTag.get(element))
     new DomMarkupWriter(closingLine).closingTag(element)
     return new FoldableBlock({ ...parts, childBox, closingLine, childNodes: layout.children, renderer: this })
   }
@@ -188,4 +206,20 @@ function foldedSummary(children: readonly Node[]): string {
   const others = children.length - elements
   const otherNodes = others ? `, ${pluralize(others, "other node")}` : ""
   return `${pluralize(elements, "child element")}${otherNodes} (click to unfold)`
+}
+
+/**
+ * Gives a line and its sub-lines the numbers shown next to them.
+ *
+ * @param line - The line, already written.
+ * @param number - The number of its first line, if it has one.
+ */
+export function setLineNumber(line: HTMLElement, number: number | undefined): void {
+  if (number === undefined) return
+  line.dataset["line"] = String(number)
+  let next = number
+  for (const subLine of line.querySelectorAll<HTMLElement>(`:scope > .${CLASS.subLine}`)) {
+    next += 1
+    subLine.dataset["line"] = String(next)
+  }
 }

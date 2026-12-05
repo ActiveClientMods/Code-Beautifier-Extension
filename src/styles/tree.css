@@ -1,8 +1,42 @@
 /* Local XML Beautifier: the formatted tree, its syntax colours, folding, search hits and the source view. */
 
 @layer components {
+  /* The left padding holds the line numbers, a gap, and the fold arrows of the top level */
   .xb-tree {
-    padding: var(--space-4) var(--space-4) var(--space-6) calc(var(--space-4) + 2ch);
+    padding: var(--space-4) var(--space-4) var(--space-6)
+      calc(var(--space-4) + var(--line-number-width, 0ch) + 3ch);
+  }
+
+  /* Line numbers sit at the left edge of the tree whatever the depth of their line. They are
+     generated content, so they are never selected or copied with the text */
+  :is(.xb-line, .xb-sub-line)[data-line]::before {
+    --number-left: calc(-1 * var(--depth, 0) * var(--indent) - 3ch - var(--line-number-width, 0ch));
+
+    content: attr(data-line);
+    position: absolute;
+    top: 0;
+    left: var(--number-left);
+    width: var(--line-number-width, 0ch);
+    padding: 0;
+    color: var(--text-faint);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    pointer-events: none;
+  }
+
+  /* A line starts its box at its padding, a sub-line at the line's text */
+  .xb-line[data-line]::before {
+    left: calc(var(--line-pad) + var(--number-left));
+  }
+
+  :is(.xb-line, .xb-sub-line)[data-line]:hover::before {
+    color: var(--text-muted);
+  }
+
+  /* Wrapped attributes and the further lines of a text or comment, each with its own number */
+  .xb-sub-line {
+    display: block;
+    position: relative;
   }
 
   .xb-no-wrap .xb-tree {

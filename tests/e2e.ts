@@ -663,6 +663,28 @@ async function testSample({ browser, reference, report, hasXslt }: TestContext, 
     }
     fs.writeFileSync(path.join(OUT_DIR, `${file.replace(/\.xml$/i, "")}-copy.xml`), copied)
 
+    // Each line number points at the same line of the copied text
+    const numbered = await page.evaluate((s) => {
+      const labels = [s.foldToggle, s.foldedMore, s.foldedClosingTag, s.attachment, s.subLine].join(", ")
+      return Array.from(document.querySelectorAll<HTMLElement>(`${s.tree} ${s.line}[data-line]`))
+        .filter((line) => line.querySelector(s.more) === null)
+        .map((line) => {
+          const copy = line.cloneNode(true) as HTMLElement
+          for (const label of copy.querySelectorAll(labels)) label.remove()
+          return { number: Number(line.dataset["line"]), text: copy.textContent.trim() }
+        })
+    }, SELECTOR)
+    const copiedLines = copied.split("\n")
+    const wrong = numbered.filter(({ number, text }) => copiedLines[number - 1]?.trim() !== text)
+    check(
+      "line numbers match the lines of the copied text",
+      numbered.length > 0 && wrong.length === 0,
+      wrong
+        .slice(0, 2)
+        .map(({ number, text }) => `${number}: "${text}" vs "${copiedLines[number - 1]?.trim() ?? ""}"`)
+        .join(" | "),
+    )
+
     // Copy element on the root must give the whole document minus the prolog
     await page.evaluate((s) => {
       const root = document.querySelector(`${s.tree} > ${s.element}`)

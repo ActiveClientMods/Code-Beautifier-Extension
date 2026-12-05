@@ -26,7 +26,7 @@ export function findTextRanges(root: Node, query: string, limit: number): Range[
     acceptNode: (node) => {
       if (!(node instanceof Element)) return NodeFilter.FILTER_ACCEPT
       if (SKIPPED.some((name) => node.classList.contains(name))) return NodeFilter.FILTER_REJECT
-      if (node.classList.contains(CLASS.line)) joined += LINE_SEPARATOR
+      if (node.classList.contains(CLASS.line) || node.classList.contains(CLASS.subLine)) joined += LINE_SEPARATOR
       return NodeFilter.FILTER_SKIP
     },
   })

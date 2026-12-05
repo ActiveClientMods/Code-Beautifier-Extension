@@ -1,7 +1,7 @@
-import { MarkupWriter, type OpeningTagOptions, type TokenKind } from "../../xml/markup-writer"
+import { MarkupWriter, type TokenKind } from "../../xml/markup-writer"
 import { CLASS } from "../classes"
 import { appendSpan, createElement } from "../dom"
-import { appendValue, type LongValueSettings } from "./long-values"
+import { appendMoreBadge, type LongValueSettings, shortenValue } from "./long-values"
 
 /** The classes each kind of token is drawn with. */
 const TOKEN_CLASSES: Readonly<Record<TokenKind, string | readonly string[] | undefined>> = {
@@ -19,11 +19,18 @@ const TOKEN_CLASSES: Readonly<Record<TokenKind, string | readonly string[] | und
   processingInstruction: CLASS.processingInstruction,
 }
 
-/** Writes markup as highlighted `span` elements into a line of the view. */
+/**
+ * Writes markup as highlighted `span` elements into a line of the view.
+ *
+ * @remarks
+ * Where the text the Copy button gives breaks the line, at a wrapped attribute or a line break
+ * in a text or comment, the rest goes into a sub-line: a `span` shown as a block of its own,
+ * which gets its own line number.
+ */
 export class DomMarkupWriter extends MarkupWriter {
   readonly #line: Element
   readonly #longValues: LongValueSettings | undefined
-  /** Where tokens go: the line, an attribute line of a wrapped opening tag, or a closing tag. */
+  /** Where tokens go: the line, its last sub-line, or a closing tag. */
   #target: Element
 
   /**
@@ -37,17 +44,6 @@ export class DomMarkupWriter extends MarkupWriter {
     this.#line = line
     this.#target = line
     this.#longValues = longValues
-  }
-
-  /**
-   * Writes the opening tag. Wrapped attributes go into lines of their own inside it.
-   *
-   * @param element - The element.
-   * @param options - Whether the tag closes itself and whether attributes are wrapped.
-   */
-  override openingTag(element: Element, options: OpeningTagOptions): void {
-    super.openingTag(element, options)
-    this.#target = this.#line
   }
 
   /**
@@ -69,15 +65,28 @@ export class DomMarkupWriter extends MarkupWriter {
    * @param text - The text.
    */
   protected override token(kind: TokenKind, text: string): void {
-    if (this.#longValues && (kind === "value" || kind === "text")) {
-      appendValue(this.#target, text, TOKEN_CLASSES[kind], this.#longValues)
-    } else {
-      appendSpan(this.#target, text, TOKEN_CLASSES[kind])
-    }
+    const longValues = kind === "value" || kind === "text" ? this.#longValues : undefined
+    const shortened = longValues ? shortenValue(text, longValues) : null
+    const className = TOKEN_CLASSES[kind]
+    const parts = (shortened?.shown ?? text).split("\n")
+    parts.forEach((part, index) => {
+      if (index > 0) this.#startSubLine(CLASS.subLine)
+      if (part) appendSpan(this.#target, part, className)
+    })
+    if (shortened) appendMoreBadge(this.#target, shortened.hidden, className)
   }
 
   /** Starts a new attribute line inside the line. */
   protected override attributeBreak(): void {
-    this.#target = this.#line.appendChild(createElement("span", CLASS.attributeLine))
+    this.#startSubLine([CLASS.subLine, CLASS.attributeLine])
+  }
+
+  /**
+   * Starts a sub-line, where the next tokens go.
+   *
+   * @param className - Its classes.
+   */
+  #startSubLine(className: string | readonly string[]): void {
+    this.#target = this.#line.appendChild(createElement("span", className))
   }
 }

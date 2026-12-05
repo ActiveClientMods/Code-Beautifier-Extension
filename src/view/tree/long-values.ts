@@ -1,16 +1,25 @@
 import type { Settings } from "../../settings"
 import { CLASS } from "../classes"
-import { appendSpan, createElement } from "../dom"
+import { createElement } from "../dom"
 import { pluralize } from "../plural"
 
 /** The settings that decide which values are shortened and how much of them is shown. */
 export type LongValueSettings = Pick<Settings, "longValueLength" | "longValuePreview">
 
+/** A long value split into the start that is shown and the rest behind a badge. */
+export interface ShortenedValue {
+  readonly shown: string
+  readonly hidden: string
+}
+
 /** The part of each shortened value that is not shown yet, by the badge that stands for it. */
-const hiddenTexts = new WeakMap<Element, string>()
+const hiddenTexts = new WeakMap<Element, { readonly text: string; readonly className: Classes }>()
+
+/** One class name, several, or none. */
+type Classes = string | readonly string[] | undefined
 
 /**
- * Appends a value or a text as a `span`, shortened if it is long.
+ * Splits a value or a text if it is long.
  *
  * @remarks
  * A long value, such as an attachment embedded as base64, would bury the rest of the file and
@@ -18,29 +27,29 @@ const hiddenTexts = new WeakMap<Element, string>()
  * is left and shows the rest when clicked. Copy writes from the document, not from the view, so
  * it always gets the whole value.
  *
- * @param parent - The element to append to.
  * @param text - The text, already escaped.
- * @param className - The classes of the text's `span`.
  * @param settings - From how many characters on a value is shortened, and how much of it is shown.
+ * @returns The two parts, or null if the text is short enough to show in full.
  */
-export function appendValue(
-  parent: Element,
-  text: string,
-  className: string | readonly string[] | undefined,
-  settings: LongValueSettings,
-): void {
-  if (text.length <= settings.longValueLength) {
-    appendSpan(parent, text, className)
-    return
-  }
+export function shortenValue(text: string, settings: LongValueSettings): ShortenedValue | null {
+  if (text.length <= settings.longValueLength) return null
   let cut = settings.longValuePreview
   if (isHighSurrogate(text.charCodeAt(cut - 1))) cut--
-  appendSpan(parent, text.slice(0, cut), className)
-  const rest = text.slice(cut)
-  const badge = parent.appendChild(createElement("button", CLASS.more, `… ${sizeLabel(rest.length)}`))
+  return { shown: text.slice(0, cut), hidden: text.slice(cut) }
+}
+
+/**
+ * Appends the badge that stands for the rest of a shortened value.
+ *
+ * @param parent - The element to append to, after the shown part.
+ * @param hidden - The rest of the value.
+ * @param className - The classes the rest is drawn with once it is shown.
+ */
+export function appendMoreBadge(parent: Element, hidden: string, className: Classes): void {
+  const badge = parent.appendChild(createElement("button", CLASS.more, `… ${sizeLabel(hidden.length)}`))
   badge.type = "button"
-  badge.title = `Show the remaining ${pluralize(rest.length, "character")}`
-  hiddenTexts.set(badge, rest)
+  badge.title = `Show the remaining ${pluralize(hidden.length, "character")}`
+  hiddenTexts.set(badge, { text: hidden, className })
 }
 
 /**
@@ -50,7 +59,7 @@ export function appendValue(
  * @returns The hidden text, or undefined if the element is not a badge of a shortened value.
  */
 export function hiddenTextOf(badge: Element): string | undefined {
-  return hiddenTexts.get(badge)
+  return hiddenTexts.get(badge)?.text
 }
 
 /**
@@ -59,11 +68,8 @@ export function hiddenTextOf(badge: Element): string | undefined {
  * @param badge - The badge.
  */
 export function expandLongValue(badge: Element): void {
-  const rest = hiddenTexts.get(badge)
-  const shown = badge.previousElementSibling
-  if (rest === undefined || !shown) return
-  shown.append(rest)
-  badge.remove()
+  const hidden = hiddenTexts.get(badge)
+  if (hidden) badge.replaceWith(createElement("span", hidden.className, hidden.text))
 }
 
 /**

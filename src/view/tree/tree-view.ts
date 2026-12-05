@@ -1,6 +1,5 @@
 import type { ParseError } from "../../document/parse-error"
 import type { XmlDocument } from "../../document/xml-document"
-import type { LayoutPolicy } from "../../xml/layout"
 import { ancestorsOf } from "../../xml/nodes"
 import { CLASS } from "../classes"
 import type { Component } from "../component"
@@ -9,8 +8,8 @@ import { arriveAt, revealIn } from "../motion"
 import { Observable } from "../observable"
 import { type Block, FoldableBlock } from "./block"
 import { DomMarkupWriter } from "./dom-markup-writer"
-import { expandLongValue, type LongValueSettings } from "./long-values"
-import { TreeRenderer } from "./tree-renderer"
+import { expandLongValue } from "./long-values"
+import { type RenderOptions, setLineNumber, TreeRenderer } from "./tree-renderer"
 
 const UNSURE_TITLE = "The browser stopped reading near here, so this closing tag may be missing from the file"
 
@@ -37,14 +36,15 @@ export class TreeView implements Component {
    * Draws a document. Every element starts folded.
    *
    * @param xml - The document.
-   * @param layout - Decides which elements go on one line.
-   * @param longValues - Which values and texts are shortened.
+   * @param options - The layout, which values are shortened, and the line numbers.
    */
-  constructor(xml: XmlDocument, layout: LayoutPolicy, longValues: LongValueSettings) {
+  constructor(xml: XmlDocument, options: RenderOptions) {
     this.#topLevel = xml.topLevel
-    this.#renderer = new TreeRenderer(layout, longValues)
+    this.#renderer = new TreeRenderer(options)
+    this.element.style.setProperty("--line-number-width", `${String(options.lineNumbers.count).length.toString()}ch`)
     if (xml.declaration) {
       const line = this.element.appendChild(createElement("div", CLASS.line))
+      setLineNumber(line, 1)
       new DomMarkupWriter(line).declaration(xml.declaration)
     }
     this.#topBlocks = this.#renderer.drawNodes(xml.nodes, this.element, null)

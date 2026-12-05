@@ -67,6 +67,7 @@ export const CLASS = {
   closingTag: "xb-closing-tag",
   attribute: "xb-attribute",
   attributeLine: "xb-attribute-line",
+  subLine: "xb-sub-line",
   namespaceDeclaration: "xb-namespace-declaration",
   value: "xb-value",
   text: "xb-text",
