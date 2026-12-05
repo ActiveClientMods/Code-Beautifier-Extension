@@ -1,7 +1,7 @@
 {
   "name": "xml-beautifier",
   "version": "1.0.0",
-  "description": "Browser extension for Edge, Chrome and other Chromium browsers that shows local XML files highlighted, indented and foldable.",
+  "description": "Browser extension for Edge, Chrome and other Chromium browsers that shows local XML and YAML files highlighted, indented and foldable.",
   "private": true,
   "type": "module",
   "license": "MIT",
