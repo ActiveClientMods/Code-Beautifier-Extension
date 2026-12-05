@@ -147,13 +147,12 @@ export class TreeRenderer implements ChildRenderer {
     appendSpan(openingLine, "…", CLASS.foldedMore).title = foldedSummary(layout.children)
     new DomMarkupWriter(openingLine.appendChild(createElement("span", CLASS.foldedClosingTag))).closingTag(element)
     const childBox = view.appendChild(createElement("div", CLASS.children))
-    let depth = 1
-    for (let ancestor = parts.parent; ancestor; ancestor = ancestor.parent) depth++
-    childBox.style.setProperty("--depth", String(depth))
     const closingLine = view.appendChild(createElement("div", [CLASS.line, CLASS.closingLine]))
     setLineNumber(closingLine, this.#lineNumbers.closingTag.get(element))
     new DomMarkupWriter(closingLine).closingTag(element)
-    return new FoldableBlock({ ...parts, childBox, closingLine, childNodes: layout.children, renderer: this })
+    const block = new FoldableBlock({ ...parts, childBox, closingLine, childNodes: layout.children, renderer: this })
+    childBox.style.setProperty("--depth", String(block.depth + 1))
+    return block
   }
 }
 
