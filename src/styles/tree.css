@@ -86,6 +86,21 @@
       background-color var(--duration) var(--ease-out);
   }
 
+  /* Long runs of siblings come in chunks, and the browser skips the layout, painting and hit
+     testing of chunks that are off screen. A chunk clips what it draws, so it reaches out to the
+     left edge of the tree, where the line numbers and fold arrows are, and to the right as far
+     as the hover tint of its lines */
+  .xb-chunk {
+    --gutter: calc(
+      var(--depth, 0) * var(--indent) + var(--line-number-width, 0ch) + 3ch + var(--space-4)
+    );
+
+    margin-inline: calc(-1 * var(--gutter)) calc(-1 * var(--line-pad));
+    padding-inline: var(--gutter) var(--line-pad);
+    content-visibility: auto;
+    contain-intrinsic-size: auto 0px auto calc(var(--chunk-lines) * var(--leading));
+  }
+
   /* Folding */
   .xb-fold-toggle {
     position: absolute;

@@ -11,6 +11,12 @@ import type { LongValueSettings } from "./long-values"
 const FOLD_TOGGLE_TITLE = "Fold / unfold (Alt+click: everything inside too)"
 
 /**
+ * How many siblings are grouped into one chunk. The browser skips laying out, painting and
+ * hit testing the chunks that are off screen.
+ */
+const CHUNK_SIZE = 50
+
+/**
  * What decides how the tree is drawn.
  *
  * @typeParam N - The type of the nodes.
@@ -60,22 +66,22 @@ export class TreeRenderer<N extends object> implements ChildRenderer<N> {
    * @returns The blocks of the entries among the nodes.
    */
   drawNodes(nodes: readonly N[], container: Element, parent: FoldableBlock<N> | null): Block<N>[] {
-    const fragment = document.createDocumentFragment()
+    const views: HTMLElement[] = []
     const blocks: Block<N>[] = []
     for (const node of nodes) {
       const shape = this.#syntax.shapeOf(node)
       if (shape.kind === "line") {
         const line = this.#drawLine(node)
         this.#viewOfNode.set(node, line)
-        fragment.appendChild(line)
+        views.push(line)
         continue
       }
       const block = this.#drawEntry(node, shape, parent)
       this.#viewOfNode.set(node, block.view)
-      fragment.appendChild(block.view)
+      views.push(block.view)
       blocks.push(block)
     }
-    container.appendChild(fragment)
+    container.appendChild(chunked(views))
     return blocks
   }
 
@@ -208,6 +214,58 @@ function foldedSummary<N extends object>(children: readonly N[], syntax: Syntax<
   const [one, many] = syntax.entryNoun
   const otherLines = others ? `, ${pluralize(others, "other line")}` : ""
   return `${pluralize(entries, `child ${one}`, `child ${many}`)}${otherLines} (click to unfold)`
+}
+
+/**
+ * Puts views into a fragment, in chunks of {@link CHUNK_SIZE} when there are more.
+ *
+ * @remarks
+ * A chunk's height while the browser skips it is a guess of one line per view, which is right
+ * for blocks that were just drawn, because they start folded. Once a chunk was on screen, the
+ * browser remembers its real height.
+ *
+ * @param views - The views of sibling nodes, in order.
+ * @returns The fragment.
+ */
+function chunked(views: readonly HTMLElement[]): DocumentFragment {
+  const fragment = document.createDocumentFragment()
+  if (views.length <= CHUNK_SIZE) {
+    fragment.append(...views)
+    return fragment
+  }
+  for (let start = 0; start < views.length; start += CHUNK_SIZE) {
+    const part = views.slice(start, start + CHUNK_SIZE)
+    const chunk = fragment.appendChild(createElement("div", CLASS.chunk))
+    chunk.style.setProperty("--chunk-lines", String(part.length))
+    chunk.append(...part)
+  }
+  return fragment
+}
+
+/** The lines and sub-lines that folding does not hide. */
+const SHOWN_LINES = [
+  `:is(.${CLASS.line}, .${CLASS.subLine})`,
+  `:not(.${CLASS.folded} > :is(.${CLASS.children}, .${CLASS.closingLine}), .${CLASS.folded} > .${CLASS.children} *)`,
+].join("")
+
+/**
+ * Replaces the chunks inside an element with new ones that guess their height again.
+ *
+ * @remarks
+ * While a chunk is off screen, the browser uses the height it had when it was last on screen.
+ * Folding or unfolding many blocks at once changes chunks that are off screen, and their old
+ * heights would make the page jump once they come into view. A new chunk has no remembered
+ * height, so its height is guessed from the lines it shows until it is on screen again.
+ *
+ * @param root - The element, such as the tree or a block that was folded with everything inside.
+ */
+export function renewChunks(root: Element): void {
+  for (const old of root.querySelectorAll(`.${CLASS.chunk}`)) {
+    const chunk = createElement("div", CLASS.chunk)
+    chunk.style.setProperty("--chunk-lines", String(old.querySelectorAll(SHOWN_LINES).length))
+    chunk.append(...old.childNodes)
+    old.replaceWith(chunk)
+  }
 }
 
 /**
