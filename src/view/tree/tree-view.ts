@@ -140,6 +140,28 @@ export class TreeView implements Component {
   }
 
   /**
+   * Selects an element and goes to it: unfolds the way there, then scrolls its opening line
+   * into view with a glow.
+   *
+   * @remarks
+   * An element drawn inside another element's line, such as `<b>` in mixed content, selects
+   * the element whose line it is on.
+   *
+   * @param element - An element of the document.
+   */
+  goTo(element: Element): void {
+    this.reveal(element)
+    let block: Block | undefined
+    for (let node: Node | null = element; node && !block; node = node.parentNode) {
+      const view = this.#renderer.viewOfNode(node)
+      block = view && this.#renderer.blockOfView(view)
+    }
+    if (!block) return
+    this.selected.set(block)
+    this.scrollToBlock(block)
+  }
+
+  /**
    * Unfolds the blocks around a block, scrolls its opening line to the middle of the window
    * and lets the line glow.
    *

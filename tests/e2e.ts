@@ -520,6 +520,38 @@ async function testSample({ browser, reference, report, hasXslt }: TestContext, 
       const target = await reference.evaluate(resolveXPath, raw, xpath)
       check("Copy XPath points at exactly one element", target.count === 1, `${xpath} matched ${target.count}`)
       check("Copy XPath points at the selected element", target.name === selectedName, `${xpath}: ${target.name}`)
+
+      // Paste that XPath into the search box with everything folded: it goes back to the element
+      await page.keyboard.press("Escape")
+      await clickAction(page, "collapse-all")
+      await page.click(SELECTOR.searchInput)
+      await page.keyboard.down("Control")
+      await page.keyboard.press("a")
+      await page.keyboard.press("v")
+      await page.keyboard.up("Control")
+      await sleep(400)
+      const pasted = await page.evaluate(
+        (s) => ({
+          counter: document.querySelector(s.searchCounter)?.textContent ?? "",
+          visible:
+            (document.querySelector<HTMLElement>(`${s.selected} > ${s.openingLine}`)?.offsetParent ?? null) !== null,
+        }),
+        SELECTOR,
+      )
+      check("a pasted path is found", pasted.counter === "Found", pasted.counter)
+      check("a pasted path selects and shows its element", pasted.visible)
+      await clickAction(page, "copy-xpath")
+      await sleep(150)
+      const again = await readClipboard(page)
+      check("a pasted path selects the same element", again === xpath, `${xpath} became ${again}`)
+      await page.click(SELECTOR.searchInput)
+      await page.keyboard.down("Control")
+      await page.keyboard.press("a")
+      await page.keyboard.up("Control")
+      await page.keyboard.type("/no-such-element")
+      await page.keyboard.press("Enter")
+      const missing = await page.evaluate((s) => document.querySelector(s.searchCounter)?.textContent ?? "", SELECTOR)
+      check("a path that matches nothing says so", missing === "Not found", missing)
     }
 
     await page.keyboard.press("Escape")
