@@ -1,6 +1,7 @@
+import { TextSink } from "../language/token-sink"
 import type { LayoutPolicy } from "./layout"
-import { TextMarkupWriter } from "./markup-writer"
 import { isElement } from "./nodes"
+import { XmlWriter } from "./xml-writer"
 
 /** A line of the view that contains the query. */
 export interface SearchMatch {
@@ -30,24 +31,29 @@ export function findMatches(topLevel: ReadonlySet<Node>, query: string, layout: 
     if (lowerCaseKeepingLength(text).includes(query)) found.push({ node, isClosingTag })
   }
   const visit = (node: Node): void => {
-    const line = new TextMarkupWriter()
+    const line = new TextSink()
+    const writer = new XmlWriter(line)
     if (!isElement(node)) {
-      line.ownLine(node)
+      writer.ownLine(node)
       test(node, line.text)
       return
     }
     const elementLayout = layout.layoutOf(node)
     if (elementLayout.kind !== "block") {
-      line.leaf(node, elementLayout, false)
+      writer.leaf(node, elementLayout, false)
       test(node, line.text)
       return
     }
-    line.openingTag(node, { selfClosing: false, wrapAttributes: false })
+    writer.openingTag(node, { selfClosing: false, wrapAttributes: false })
     test(node, line.text)
     elementLayout.children.forEach(visit)
-    const closingLine = new TextMarkupWriter()
-    closingLine.closingTag(node)
-    test(node, closingLine.text, true)
+    test(
+      node,
+      TextSink.write((closing) => {
+        new XmlWriter(closing).closingTag(node)
+      }),
+      true,
+    )
   }
   topLevel.forEach(visit)
   return found

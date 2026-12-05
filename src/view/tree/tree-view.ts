@@ -1,13 +1,14 @@
 import type { ParseError } from "../../document/parse-error"
 import type { XmlDocument } from "../../document/xml-document"
 import { ancestorsOf } from "../../xml/nodes"
+import { XmlWriter } from "../../xml/xml-writer"
 import { CLASS } from "../classes"
 import type { Component } from "../component"
 import { createElement } from "../dom"
 import { arriveAt, revealIn } from "../motion"
 import { Observable } from "../observable"
 import { type Block, FoldableBlock } from "./block"
-import { DomMarkupWriter } from "./dom-markup-writer"
+import { DomTokenSink } from "./dom-token-sink"
 import { expandLongValue } from "./long-values"
 import { type RenderOptions, setLineNumber, TreeRenderer } from "./tree-renderer"
 
@@ -45,7 +46,7 @@ export class TreeView implements Component {
     if (xml.declaration) {
       const line = this.element.appendChild(createElement("div", CLASS.line))
       setLineNumber(line, 1)
-      new DomMarkupWriter(line).declaration(xml.declaration)
+      new XmlWriter(new DomTokenSink(line)).declaration(xml.declaration)
     }
     this.#topBlocks = this.#renderer.drawNodes(xml.nodes, this.element, null)
 

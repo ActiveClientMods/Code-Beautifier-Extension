@@ -1,12 +1,13 @@
 import type { LineNumbers } from "../../xml/formatter"
 import type { BlockLayout, Layout, LayoutPolicy } from "../../xml/layout"
-import { isElement } from "../../xml/nodes"
+import { isElement, isShown, isText } from "../../xml/nodes"
+import { XmlWriter } from "../../xml/xml-writer"
 import { CLASS } from "../classes"
 import { appendSpan, createElement } from "../dom"
 import { pluralize } from "../plural"
 import { createAttachmentButtons, isAttachment } from "./attachment"
 import { type Block, type ChildRenderer, FoldableBlock, LeafBlock } from "./block"
-import { DomMarkupWriter } from "./dom-markup-writer"
+import { DomTokenSink } from "./dom-token-sink"
 import type { LongValueSettings } from "./long-values"
 
 const FOLD_TOGGLE_TITLE = "Fold / unfold (Alt+click: everything inside too)"
@@ -143,13 +144,13 @@ export class TreeRenderer implements ChildRenderer {
     const { element, view, openingLine } = parts
     view.classList.add(CLASS.folded)
     openingLine.appendChild(createElement("span", CLASS.foldToggle)).title = FOLD_TOGGLE_TITLE
-    new DomMarkupWriter(openingLine, this.#longValues).openingTag(element, { selfClosing: false, wrapAttributes })
+    xmlWriter(openingLine, this.#longValues).openingTag(element, { selfClosing: false, wrapAttributes })
     appendSpan(openingLine, "…", CLASS.foldedMore).title = foldedSummary(layout.children)
-    new DomMarkupWriter(openingLine.appendChild(createElement("span", CLASS.foldedClosingTag))).closingTag(element)
+    xmlWriter(openingLine.appendChild(createElement("span", CLASS.foldedClosingTag))).closingTag(element)
     const childBox = view.appendChild(createElement("div", CLASS.children))
     const closingLine = view.appendChild(createElement("div", [CLASS.line, CLASS.closingLine]))
     setLineNumber(closingLine, this.#lineNumbers.closingTag.get(element))
-    new DomMarkupWriter(closingLine).closingTag(element)
+    xmlWriter(closingLine).closingTag(element)
     const block = new FoldableBlock({ ...parts, childBox, closingLine, childNodes: layout.children, renderer: this })
     childBox.style.setProperty("--depth", String(block.depth + 1))
     return block
@@ -165,11 +166,11 @@ export class TreeRenderer implements ChildRenderer {
  * @returns The line, or null for nodes that are not shown.
  */
 function drawLine(node: Node, longValues: LongValueSettings): HTMLElement | null {
-  const isText = node.nodeType === Node.TEXT_NODE
-  const line = createElement("div", isText ? [CLASS.line, CLASS.textLine] : CLASS.line)
-  if (!new DomMarkupWriter(line, longValues).ownLine(node)) return null
+  if (isElement(node) || !isShown(node)) return null
+  const line = createElement("div", CLASS.line)
+  xmlWriter(line, longValues).ownLine(node)
   const { parentElement } = node
-  if (isText && isAttachment(parentElement)) line.appendChild(createAttachmentButtons(parentElement))
+  if (isText(node) && isAttachment(parentElement)) line.appendChild(createAttachmentButtons(parentElement))
   return line
 }
 
@@ -191,7 +192,18 @@ function drawLeaf(
     view.classList.add(CLASS.verbatim)
     openingLine.title = VERBATIM_TITLE
   }
-  new DomMarkupWriter(openingLine, longValues).leaf(element, layout, wrapAttributes)
+  xmlWriter(openingLine, longValues).leaf(element, layout, wrapAttributes)
+}
+
+/**
+ * Creates an XML writer that draws into a line.
+ *
+ * @param line - Where the tokens go.
+ * @param longValues - Which values and texts are shortened. Without it, nothing is.
+ * @returns The writer.
+ */
+function xmlWriter(line: Element, longValues?: LongValueSettings): XmlWriter {
+  return new XmlWriter(new DomTokenSink(line, { longValues }))
 }
 
 /**

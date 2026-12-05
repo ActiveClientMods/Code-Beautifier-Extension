@@ -71,7 +71,7 @@
     cursor: default;
   }
 
-  .xb-attribute-line {
+  .xb-deeper-line {
     display: block;
     padding-left: var(--indent);
   }

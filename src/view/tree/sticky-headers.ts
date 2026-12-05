@@ -3,7 +3,8 @@ import { CLASS } from "../classes"
 import type { Component } from "../component"
 import { createElement } from "../dom"
 import { type Block, FoldableBlock } from "./block"
-import { DomMarkupWriter } from "./dom-markup-writer"
+import { XmlWriter } from "../../xml/xml-writer"
+import { DomTokenSink } from "./dom-token-sink"
 import type { TreeView } from "./tree-view"
 
 /** How far from the right edge of the tree the line at the top edge is looked up, in pixels. */
@@ -117,7 +118,7 @@ export class StickyHeaders implements Component {
       const number = block.openingLine.dataset["line"]
       if (number !== undefined) line.dataset["line"] = number
       const tag = line.appendChild(createElement("span", CLASS.stickyTag))
-      new DomMarkupWriter(tag).openingTag(block.element, { selfClosing: false, wrapAttributes: false })
+      new XmlWriter(new DomTokenSink(tag)).openingTag(block.element, { selfClosing: false, wrapAttributes: false })
       return line
     })
     const width = this.#tree.element.style.getPropertyValue("--line-number-width")

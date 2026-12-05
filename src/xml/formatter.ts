@@ -1,8 +1,8 @@
-import { escapeText } from "./escape"
+import { TextSink } from "../language/token-sink"
 import type { LayoutPolicy } from "./layout"
-import { TextMarkupWriter } from "./markup-writer"
-import { visitNode } from "./nodes"
-import { dedentLines, displayLines } from "./whitespace"
+import { isElement, isShown, isText } from "./nodes"
+import { displayLines } from "./whitespace"
+import { XmlWriter } from "./xml-writer"
 
 /** The parts of a document that {@link XmlFormatter.formatDocument} needs. */
 export interface FormattableDocument {
@@ -112,30 +112,17 @@ export class XmlFormatter {
    * @returns The entries, in order.
    */
   #entries(node: Node, depth: number): Entry[] {
-    const indent = this.#indent.repeat(depth)
-    const entry = (text: string): Entry => ({ node, isClosingTag: false, text })
-    const line = (write: (writer: TextMarkupWriter) => void): Entry[] => [entry(indent + TextMarkupWriter.write(write))]
-    return visitNode<Entry[]>(node, {
-      element: (element) => this.#elementEntries(element, depth),
-      text: (text) => displayLines(text.data).map((textLine) => entry(indent + escapeText(textLine))),
-      cdata: (cdata) =>
-        line((writer) => {
-          writer.cdata(cdata.data)
+    if (isElement(node)) return this.#elementEntries(node, depth)
+    if (!isShown(node) || (isText(node) && displayLines(node.data).length === 0)) return []
+    return [
+      {
+        node,
+        isClosingTag: false,
+        text: this.#write(depth, (writer) => {
+          writer.ownLine(node)
         }),
-      comment: (comment) =>
-        line((writer) => {
-          writer.comment(dedentLines(comment.data).join("\n" + indent))
-        }),
-      processingInstruction: (instruction) =>
-        line((writer) => {
-          writer.processingInstruction(instruction)
-        }),
-      doctype: (doctype) =>
-        line((writer) => {
-          writer.doctype(doctype)
-        }),
-      other: () => [],
-    })
+      },
+    ]
   }
 
   /**
@@ -146,24 +133,49 @@ export class XmlFormatter {
    * @returns The entries.
    */
   #elementEntries(element: Element, depth: number): Entry[] {
-    const indent = this.#indent.repeat(depth)
-    const writer = new TextMarkupWriter(indent + this.#indent)
     const wrapAttributes = this.#layout.wrapsAttributes(element)
     const layout = this.#layout.layoutOf(element)
-    const entry = (text: string, isClosingTag = false): Entry => ({ node: element, isClosingTag, text: indent + text })
+    const entry = (text: string, isClosingTag = false): Entry => ({ node: element, isClosingTag, text })
     if (layout.kind !== "block") {
-      writer.leaf(element, layout, wrapAttributes)
-      return [entry(writer.text)]
+      return [
+        entry(
+          this.#write(depth, (writer) => {
+            writer.leaf(element, layout, wrapAttributes)
+          }),
+        ),
+      ]
     }
-    writer.openingTag(element, { selfClosing: false, wrapAttributes })
-    const closingTag = TextMarkupWriter.write((closing) => {
-      closing.closingTag(element)
-    })
     return [
-      entry(writer.text),
+      entry(
+        this.#write(depth, (writer) => {
+          writer.openingTag(element, { selfClosing: false, wrapAttributes })
+        }),
+      ),
       ...layout.children.flatMap((child) => this.#entries(child, depth + 1)),
-      entry(closingTag, true),
+      entry(
+        this.#write(depth, (writer) => {
+          writer.closingTag(element)
+        }),
+        true,
+      ),
     ]
+  }
+
+  /**
+   * Writes markup into indented text.
+   *
+   * @param depth - How many levels the text is indented by.
+   * @param write - Writes the markup.
+   * @returns The text.
+   */
+  #write(depth: number, write: (writer: XmlWriter) => void): string {
+    const indent = this.#indent.repeat(depth)
+    return TextSink.write(
+      (sink) => {
+        write(new XmlWriter(sink))
+      },
+      { indent, step: this.#indent },
+    )
   }
 }
 

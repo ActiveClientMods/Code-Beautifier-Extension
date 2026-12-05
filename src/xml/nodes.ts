@@ -85,6 +85,25 @@ export function isNamespaceDeclaration(attribute: Attr): boolean {
 }
 
 /**
+ * Returns whether a node is of a kind the view shows: an element, text, CDATA, a comment, a
+ * processing instruction or a document type declaration.
+ *
+ * @param node - Any node.
+ * @returns Whether it is shown.
+ */
+export function isShown(node: Node): boolean {
+  return visitNode(node, {
+    element: () => true,
+    text: () => true,
+    cdata: () => true,
+    comment: () => true,
+    processingInstruction: () => true,
+    doctype: () => true,
+    other: () => false,
+  })
+}
+
+/**
  * One handler for each kind of node in an XML document.
  *
  * @typeParam R - What every handler returns.
