@@ -87,16 +87,25 @@ Rebuild and reload the extension after a change.
 
 ```
 src/
-  main.ts        entry point of the content script
-  source.ts      reads the XML Edge parsed and its parse error
-  xml.ts         layout rules, escaping and whitespace handling (no drawing)
-  format.ts      formatted text for the Copy buttons
-  tree.ts        draws the view, folding, revealing a node
-  search.ts      search box and highlighting
-  status.ts      bottom bar, hover, selection, Copy element and Copy XPath
-  viewer.ts      builds the page: toolbar, error banner, Source view
-  dom.ts         small DOM helpers
-  settings.ts    tunable numbers
+  main.ts            entry point of the content script
+  parsed-file.ts     takes the XML Edge parsed, and its parse error
+  settings.ts        tunable numbers
+  xml/               rules for XML text, no drawing
+    nodes.ts         node type checks and tree walking
+    markup.ts        escaping and markup of comments, CDATA and the like
+    whitespace.ts    xml:space handling and indentation of text
+    layout.ts        whether an element goes on one line or several
+    format.ts        formatted text for the Copy buttons
+    xpath.ts         XPath of an element
+  view/              the page
+    viewer.ts        builds the page: toolbar, error banner, Source view
+    tree-view.ts     the foldable tree
+    syntax.ts        highlighted tags, attributes and text
+    search.ts        search box and highlighting
+    status-bar.ts    bottom bar, hover, selection, Copy element and Copy XPath
+    error-banner.ts  the banner shown for broken files
+    classes.ts       CSS class names used by viewer.css
+    dom.ts, clipboard.ts, plural.ts  small helpers
   manifest.json, viewer.css
 samples/         XML files for trying it out (see below)
 tests/           end-to-end test in Edge, sample generator
@@ -108,7 +117,7 @@ build.mjs        bundles src/ into dist/ with esbuild
 | `npm run build` | Builds `dist/` |
 | `npm run watch` | Rebuilds on every change |
 | `npm run typecheck` | Checks types (strict mode) |
-| `npm run lint` | Type check plus formatting check |
+| `npm run lint` | Type check, ESLint (including deprecated APIs and TSDoc syntax) and formatting check |
 | `npm run format` | Formats the code with Prettier |
 | `npm test` | Builds, then runs the end-to-end test |
 

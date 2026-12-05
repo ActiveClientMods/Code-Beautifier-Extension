@@ -1,13 +1,17 @@
-/*
- * Local XML Beautifier: content script.
+/**
+ * Local XML Beautifier content script.
  *
- * Runs only on local files whose address ends in .xml (see manifest.json). It
- * takes the XML that Edge has already parsed, removes Edge's built-in viewer and
- * draws its own view in the same tab. It makes no network requests, stores
- * nothing and sends no messages. The only browser API it uses besides the page
- * is the clipboard, and only when a Copy button is clicked.
+ * @remarks
+ * Runs only on local files whose address ends in `.xml` (see manifest.json). It takes
+ * the XML that Edge has already parsed, removes Edge's built-in viewer and shows its
+ * own view in the same tab. It makes no network requests, stores nothing and sends no
+ * messages. Besides the page, it only uses the clipboard, when a Copy button is clicked.
+ *
+ * @packageDocumentation
  */
-import { readSource } from "./source"
-import { createViewer } from "./viewer"
+import { takeParsedFile } from "./parsed-file"
+import { CLASS } from "./view/classes"
+import { Viewer } from "./view/viewer"
 
-if (!document.documentElement?.classList.contains("xb-root")) createViewer(readSource())
+const isAlreadyShown = document.getElementsByClassName(CLASS.root).length > 0
+if (!isAlreadyShown) new Viewer(takeParsedFile()).mount()
