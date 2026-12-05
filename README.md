@@ -105,6 +105,7 @@ Rebuild and reload the extension after a change.
 - Line numbers count the lines of the formatted view, not of the file. For most XML files the browser doesn't give extensions the original text, only what it parsed, so the file's own line numbers can't be known exactly.
 - Very large files open partly folded to stay fast. **Expand all** on them can take a second or two.
 - YAML Copy changes indentation to the copy indentation. A comment in the middle of a line, such as between `-` and the map after it, moves to the end of that line. The values stay the same.
+- On Linux, the browser downloads `.yaml` and `.yml` files instead of showing them, because most distributions register them as `application/yaml`, a type the browser doesn't show. An extension can't change that. Registering them as plain text for your user, as the CI workflow does, makes the browser show them: put the `mime-info` file from the **Show YAML files as text** step in `.github/workflows/ci.yml` into `~/.local/share/mime/packages/` and run `update-mime-database ~/.local/share/mime`. macOS is not tested.
 - In a YAML file with several documents, a path such as `$.spec` is looked up in each document in turn and leads to the first match.
 
 ## Development

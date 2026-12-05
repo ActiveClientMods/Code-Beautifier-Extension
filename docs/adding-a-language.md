@@ -44,7 +44,7 @@ The content script only runs on pages the browser shows. Open a local file of th
 - Is it shown, or downloaded? Downloads can't be fixed by an extension.
 - What is `document.contentType`? XML is parsed by the browser. Most other text types are shown as `text/plain` with the whole text in `document.body.textContent`, which is the easy case.
 
-YAML is shown as `text/plain` in both browsers, even without a registered type on Windows.
+The type comes from the system. On Windows, YAML is shown as `text/plain` in both browsers, even without a registered type. Ubuntu registers it as `application/yaml`, which Chrome downloads, so the CI workflow registers `.yaml` and `.yml` as plain text before the end-to-end test. Check the new type on Linux too, and add it to that step if it is downloaded there.
 
 ## 2. Decide what the lines are
 
