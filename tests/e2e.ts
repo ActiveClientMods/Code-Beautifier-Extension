@@ -592,7 +592,31 @@ async function testSample({ browser, reference, report, hasXslt }: TestContext, 
       CLASS.searchInput,
     )
     check("Ctrl+F focuses the search box", focused)
+
     await page.keyboard.press("Escape")
+
+    // A tag finds the elements, as the view shows them, and not escaped text that looks like it
+    if (file === "atom-feed.xml") {
+      await page.click(SELECTOR.searchInput)
+      await page.keyboard.type("<p>")
+      await page.keyboard.press("Enter")
+      const tagSearch = await page.evaluate(
+        (s, currentHit) => ({
+          count: document.querySelector(s.searchCounter)?.textContent ?? "",
+          line: document.querySelector(s.currentMatch)?.textContent ?? "",
+          hits: CSS.highlights.get(currentHit)?.size ?? 0,
+        }),
+        SELECTOR,
+        HIGHLIGHT.currentHit,
+      )
+      check("searching <p> finds the two p elements", tagSearch.count === "1 of 2", tagSearch.count)
+      check(
+        "the tag is highlighted on its line",
+        tagSearch.line.startsWith("<p>") && tagSearch.hits === 1,
+        tagSearch.line,
+      )
+      await page.keyboard.press("Escape")
+    }
   }
 
   // Copy (formatted) must parse back to the same XML

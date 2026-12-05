@@ -142,6 +142,21 @@ export class TreeView implements Component {
   }
 
   /**
+   * Unfolds an element and everything around it and returns the line of its closing tag.
+   *
+   * @param element - An element of the document.
+   * @returns The closing tag's line, or the element's only line if it is drawn on one.
+   */
+  revealClosingTag(element: Element): HTMLElement | null {
+    const line = this.reveal(element)
+    const view = this.#renderer.viewOfNode(element)
+    const block = view && this.#renderer.blockOfView(view)
+    if (!(block instanceof FoldableBlock)) return line
+    block.setFolded(false)
+    return block.closingLine
+  }
+
+  /**
    * Selects an element and goes to it: unfolds the way there, then scrolls its opening line
    * into view with a glow.
    *

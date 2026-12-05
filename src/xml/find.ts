@@ -1,65 +1,73 @@
 import type { LayoutPolicy } from "./layout"
-import { ancestorsOf, isElement, visitNode } from "./nodes"
-import { preservesWhitespace } from "./whitespace"
+import { TextMarkupWriter } from "./markup-writer"
+import { isElement } from "./nodes"
+
+/** A line of the view that contains the query. */
+export interface SearchMatch {
+  /** The node the line shows. */
+  readonly node: Node
+  /** Whether the line is the closing tag of the element, which has a line of its own. */
+  readonly isClosingTag: boolean
+}
 
 /**
- * Returns the XML nodes that contain the query, in document order, one for each line of the view.
+ * Returns every line of the view that contains the query, in document order.
  *
  * @remarks
- * Matches are looked up in the XML itself rather than in the view, so parts that are
- * folded and not drawn yet are found too.
+ * Each line is searched as the view shows it, with its tags and its escaped text, so
+ * `<p>` finds `p` elements and `&amp;` finds an escaped ampersand. Matches are looked up in
+ * the XML itself rather than in the view, so parts that are folded and not drawn yet are
+ * found too. Wrapped attributes are searched as if they were on one line, separated by spaces.
  *
  * @param topLevel - The top-level nodes of the document.
  * @param query - The query, in lower case.
  * @param layout - The layout of the view, which decides what is drawn on one line.
- * @returns For each line that contains a match, the node that the line shows.
+ * @returns The lines that contain the query.
  */
-export function findMatches(topLevel: ReadonlySet<Node>, query: string, layout: LayoutPolicy): Node[] {
-  const found: Node[] = []
+export function findMatches(topLevel: ReadonlySet<Node>, query: string, layout: LayoutPolicy): SearchMatch[] {
+  const found: SearchMatch[] = []
+  const test = (node: Node, text: string, isClosingTag = false): void => {
+    if (lowerCaseKeepingLength(text).includes(query)) found.push({ node, isClosingTag })
+  }
   const visit = (node: Node): void => {
-    if (searchableText(node)?.toLowerCase().includes(query)) {
-      const owner = lineOwner(node, topLevel, layout)
-      if (found.at(-1) !== owner) found.push(owner)
+    const line = new TextMarkupWriter()
+    if (!isElement(node)) {
+      line.ownLine(node)
+      test(node, line.text)
+      return
     }
-    node.childNodes.forEach(visit)
+    const elementLayout = layout.layoutOf(node)
+    if (elementLayout.kind !== "block") {
+      line.leaf(node, elementLayout, false)
+      test(node, line.text)
+      return
+    }
+    line.openingTag(node, { selfClosing: false, wrapAttributes: false })
+    test(node, line.text)
+    elementLayout.children.forEach(visit)
+    const closingLine = new TextMarkupWriter()
+    closingLine.closingTag(node)
+    test(node, closingLine.text, true)
   }
   topLevel.forEach(visit)
   return found
 }
 
 /**
- * Returns the text of a node that search looks at, as it appears in the view.
+ * Converts text to lower case without changing where its characters are.
  *
- * @param node - Any node.
- * @returns The text, or null for nodes that are not searched.
- */
-function searchableText(node: Node): string | null {
-  return visitNode<string | null>(node, {
-    element: (element) => {
-      const attributes = Array.from(element.attributes, ({ name, value }) => `${name}="${value}"`)
-      return [element.nodeName, ...attributes].join(" ")
-    },
-    text: (text) => text.data,
-    cdata: (cdata) => cdata.data,
-    comment: (comment) => comment.data,
-    processingInstruction: (instruction) => `${instruction.target} ${instruction.data}`,
-    doctype: () => null,
-    other: () => null,
-  })
-}
-
-/**
- * Returns the node whose line shows a node: the node itself, or the element whose line it is drawn on.
+ * @remarks
+ * A few characters, such as `İ`, become longer in lower case, which would move every hit after
+ * them. Those keep their case.
  *
- * @param node - The node.
- * @param topLevel - The top-level nodes of the document.
- * @param layout - The layout of the view.
- * @returns The node that owns the line.
+ * @param text - The text.
+ * @returns The text in lower case, as long as the original.
  */
-function lineOwner(node: Node, topLevel: ReadonlySet<Node>, layout: LayoutPolicy): Node {
-  const verbatim = [...ancestorsOf(node, topLevel), node].find((n) => isElement(n) && preservesWhitespace(n))
-  if (verbatim) return verbatim
-  const parent = node.parentNode
-  const isInline = parent !== null && isElement(parent) && layout.layoutOf(parent).kind === "inline"
-  return !isElement(node) && !topLevel.has(node) && isInline ? parent : node
+export function lowerCaseKeepingLength(text: string): string {
+  const lower = text.toLowerCase()
+  if (lower.length === text.length) return lower
+  return Array.from(text, (char) => {
+    const lowerChar = char.toLowerCase()
+    return lowerChar.length === char.length ? lowerChar : char
+  }).join("")
 }

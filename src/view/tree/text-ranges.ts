@@ -1,14 +1,17 @@
+import { lowerCaseKeepingLength } from "../../xml/find"
 import { CLASS } from "../classes"
 
-/** Classes of elements whose text belongs to the view rather than to the document. */
-const LABELS = [CLASS.foldedMore, CLASS.more, CLASS.buttonLabel]
+/**
+ * Classes of elements whose text is not searched: labels and buttons of the view, and the
+ * closing tag on a folded line, which search finds on the closing tag's own line.
+ */
+const SKIPPED = [CLASS.foldedMore, CLASS.foldedClosingTag, CLASS.more, CLASS.attachment]
+/** Put between the text of two lines, so no hit spans both. A query never contains it. */
+const LINE_SEPARATOR = "\0"
 
 /**
  * Returns a range for every occurrence of a query in the text under a node, also where an
- * occurrence spans several text nodes.
- *
- * @remarks
- * Labels of the view, such as the badges of folded parts and shortened values, are skipped.
+ * occurrence spans several text nodes of the same line.
  *
  * @param root - The part of the view to search in.
  * @param query - The query, in lower case.
@@ -19,8 +22,13 @@ export function findTextRanges(root: Node, query: string, limit: number): Range[
   const texts: Text[] = []
   const starts: number[] = []
   let joined = ""
-  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-    acceptNode: (node) => (isLabel(node.parentElement) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
+    acceptNode: (node) => {
+      if (!(node instanceof Element)) return NodeFilter.FILTER_ACCEPT
+      if (SKIPPED.some((name) => node.classList.contains(name))) return NodeFilter.FILTER_REJECT
+      if (node.classList.contains(CLASS.line)) joined += LINE_SEPARATOR
+      return NodeFilter.FILTER_SKIP
+    },
   })
   while (walker.nextNode()) {
     const text = walker.currentNode as Text
@@ -47,7 +55,7 @@ export function findTextRanges(root: Node, query: string, limit: number): Range[
   }
 
   const ranges: Range[] = []
-  const haystack = joined.toLowerCase()
+  const haystack = lowerCaseKeepingLength(joined)
   let at = haystack.indexOf(query)
   while (at >= 0 && ranges.length < limit) {
     const end = at + query.length
@@ -64,14 +72,4 @@ export function findTextRanges(root: Node, query: string, limit: number): Range[
     at = haystack.indexOf(query, end)
   }
   return ranges
-}
-
-/**
- * Tells whether an element is a label of the view.
- *
- * @param element - The parent of a text node.
- * @returns Whether its text is not part of the document.
- */
-function isLabel(element: Element | null): boolean {
-  return element !== null && LABELS.some((label) => element.classList.contains(label))
 }

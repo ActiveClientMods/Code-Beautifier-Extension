@@ -1,6 +1,7 @@
 import type { Settings } from "../../settings"
-import { findMatches } from "../../xml/find"
+import { findMatches, lowerCaseKeepingLength, type SearchMatch } from "../../xml/find"
 import type { LayoutPolicy } from "../../xml/layout"
+import { isElement } from "../../xml/nodes"
 import { findByPath } from "../../xml/xpath"
 import { CLASS, HIGHLIGHT } from "../classes"
 import type { Component } from "../component"
@@ -55,7 +56,7 @@ export class SearchBox implements Component {
   /** The path in the input, or an empty string while it holds a search. */
   #path = ""
   #pathTarget: Element | null = null
-  #matches: Node[] = []
+  #matches: SearchMatch[] = []
   #index = -1
   #currentLine: HTMLElement | null = null
   #timer: ReturnType<typeof setTimeout> | undefined
@@ -126,7 +127,10 @@ export class SearchBox implements Component {
     if (count === 0) return
     this.#index = (this.#index + direction + count) % count
     const match = this.#matches[this.#index]
-    this.#showCurrent(match ? this.#options.tree.reveal(match) : null)
+    const { tree } = this.#options
+    if (!match) this.#showCurrent(null)
+    else if (match.isClosingTag && isElement(match.node)) this.#showCurrent(tree.revealClosingTag(match.node))
+    else this.#showCurrent(tree.reveal(match.node))
   }
 
   /**
@@ -205,7 +209,7 @@ export class SearchBox implements Component {
       // A hit may start in the shown part and end in the hidden one.
       const shown = badge.previousElementSibling?.textContent ?? ""
       const shownEnd = query.length > 1 ? shown.slice(1 - query.length) : ""
-      if (!(shownEnd + hidden).toLowerCase().includes(query)) continue
+      if (!lowerCaseKeepingLength(shownEnd + hidden).includes(query)) continue
       if (hidden.length <= EXPAND_FOR_SEARCH_LIMIT) expandLongValue(badge)
       else badge.classList.add(CLASS.moreHasHit)
     }
@@ -259,5 +263,5 @@ function isPath(value: string): boolean {
  * @returns The query.
  */
 function normalizeQuery(value: string): string {
-  return value.trim().toLowerCase()
+  return lowerCaseKeepingLength(value.trim())
 }
