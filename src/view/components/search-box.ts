@@ -1,8 +1,6 @@
 import type { Settings } from "../../settings"
-import { findMatches, lowerCaseKeepingLength, type SearchMatch } from "../../xml/find"
-import type { LayoutPolicy } from "../../xml/layout"
-import { isElement } from "../../xml/nodes"
-import { findByPath } from "../../xml/xpath"
+import { findMatches, lowerCaseKeepingLength, type SearchMatch } from "../../language/find"
+import type { PathSyntax } from "../../language/syntax"
 import { CLASS, HIGHLIGHT } from "../classes"
 import type { Component } from "../component"
 import { createButton, createElement } from "../dom"
@@ -15,48 +13,50 @@ import type { TreeView } from "../tree/tree-view"
 /** The rest of a shortened value is shown for a match in it up to this many characters. */
 const EXPAND_FOR_SEARCH_LIMIT = 50_000
 
-const INPUT_TITLE =
-  "Find tags, attributes and text, also in folded parts (Ctrl+F · Enter: next · Shift+Enter: previous). " +
-  "Paste a path such as /Invoice/cac:InvoiceLine[3] to go to that element."
-
 /** Which way to move through the matches. */
 export type SearchDirection = 1 | -1
 
-/** What the search box needs. */
-export interface SearchBoxOptions {
-  /** The view to search in. */
-  readonly tree: TreeView
-  /** The top-level nodes of the document. */
-  readonly topLevel: ReadonlySet<Node>
-  /** The layout of the view, which decides what is drawn on one line. */
-  readonly layout: LayoutPolicy
+/**
+ * What the search box needs.
+ *
+ * @typeParam N - The type of the nodes.
+ */
+export interface SearchBoxOptions<N extends object> {
+  /** The view to search in. Its syntax says how lines are written and paths are read. */
+  readonly tree: TreeView<N>
+  /** The top-level nodes of the file. */
+  readonly nodes: readonly N[]
   readonly settings: Pick<Settings, "searchDelayMs" | "maxSearchHighlights">
 }
 
 /**
- * The search box of the toolbar. It also goes to an element by its path.
+ * The search box of the toolbar. It also goes to an entry by its path.
  *
  * @remarks
- * Input that starts with `/` is a path (see {@link findByPath}). A pasted path is gone to at
- * once. A typed one only shows whether it is found until Enter is pressed, so the page does not
- * jump around while typing. Everything else is a search.
+ * Input the language reads as a path, such as `/orders/order[2]` in XML, goes to that entry
+ * (see {@link PathSyntax}). A pasted path is gone to at once. A typed one only shows whether
+ * it is found until Enter is pressed, so the page does not jump around while typing.
+ * Everything else is a search.
  *
  * The browser's own Ctrl+F cannot find text in folded parts, because their children are
- * not drawn yet. So matches are looked up in the XML itself, and each one is unfolded and
- * drawn when it is visited. Hits are marked with the CSS Custom Highlight API, which
+ * not drawn yet. So matches are looked up in the nodes themselves, and each one is unfolded
+ * and drawn when it is visited. Hits are marked with the CSS Custom Highlight API, which
  * highlights ranges of text without changing the elements of the view.
+ *
+ * @typeParam N - The type of the nodes.
  */
-export class SearchBox implements Component {
+export class SearchBox<N extends object> implements Component {
   readonly element = createElement("span", [CLASS.search, CLASS.formattedOnly])
 
-  readonly #options: SearchBoxOptions
+  readonly #options: SearchBoxOptions<N>
+  readonly #paths: PathSyntax<N>
   readonly #input = createElement("input", CLASS.searchInput)
   readonly #counter = createElement("span", CLASS.searchCounter)
   #query = ""
   /** The path in the input, or an empty string while it holds a search. */
   #path = ""
-  #pathTarget: Element | null = null
-  #matches: SearchMatch[] = []
+  #pathTarget: N | null = null
+  #matches: SearchMatch<N>[] = []
   #index = -1
   #currentLine: HTMLElement | null = null
   #timer: ReturnType<typeof setTimeout> | undefined
@@ -64,15 +64,19 @@ export class SearchBox implements Component {
   /**
    * Creates the search box.
    *
-   * @param options - The view, the document and the settings.
+   * @param options - The view, the file and the settings.
    */
-  constructor(options: SearchBoxOptions) {
+  constructor(options: SearchBoxOptions<N>) {
     this.#options = options
+    const paths = options.tree.syntax.paths
+    this.#paths = paths
     this.#input.type = "search"
-    this.#input.placeholder = "Search or /path"
+    this.#input.placeholder = `Search or ${paths.hint}`
     this.#input.spellcheck = false
-    this.#input.title = INPUT_TITLE
-    this.#input.setAttribute("aria-label", "Search tags, attributes and text, or go to a path")
+    this.#input.title =
+      "Find text as it is shown, also in folded parts (Ctrl+F · Enter: next · Shift+Enter: previous). " +
+      `Paste a path such as ${paths.example} to go there.`
+    this.#input.setAttribute("aria-label", "Search, or go to a path")
     this.#counter.setAttribute("aria-live", "polite")
     this.element.append(
       createIcon("search"),
@@ -129,7 +133,7 @@ export class SearchBox implements Component {
     const match = this.#matches[this.#index]
     const { tree } = this.#options
     if (!match) this.#showCurrent(null)
-    else if (match.isClosingTag && isElement(match.node)) this.#showCurrent(tree.revealClosingTag(match.node))
+    else if (match.isClosingLine) this.#showCurrent(tree.revealClosingLine(match.node))
     else this.#showCurrent(tree.reveal(match.node))
   }
 
@@ -142,7 +146,7 @@ export class SearchBox implements Component {
     if (event.key === "Enter") {
       event.preventDefault()
       const { value } = this.#input
-      if (isPath(value)) this.#run(value, true)
+      if (this.#paths.isPath(value)) this.#run(value, true)
       else if (normalizeQuery(value) === this.#query) this.step(event.shiftKey ? -1 : 1)
       else this.#run(value)
     } else if (event.key === "Escape") {
@@ -160,12 +164,12 @@ export class SearchBox implements Component {
    */
   #run(value: string, goToPath = false): void {
     clearTimeout(this.#timer)
-    const { topLevel, layout, tree } = this.#options
-    const path = isPath(value) ? value.trim() : ""
+    const { nodes, tree } = this.#options
+    const path = this.#paths.isPath(value) ? value.trim() : ""
     this.#path = path
-    this.#pathTarget = path ? findByPath(path, topLevel) : null
+    this.#pathTarget = path ? this.#paths.find(path) : null
     this.#query = path ? "" : normalizeQuery(value)
-    this.#matches = this.#query ? findMatches(topLevel, this.#query, layout) : []
+    this.#matches = this.#query ? findMatches(nodes, this.#query, tree.syntax) : []
     this.#index = -1
     if (this.#matches.length > 0) this.step(1)
     else this.#showCurrent(null)
@@ -244,16 +248,6 @@ export class SearchBox implements Component {
     CSS.highlights.set(HIGHLIGHT.currentHit, new Highlight(...currentHits))
     return currentHits
   }
-}
-
-/**
- * Tells whether the input holds a path rather than a search.
- *
- * @param value - The text in the input.
- * @returns Whether it starts with `/`.
- */
-function isPath(value: string): boolean {
-  return value.trimStart().startsWith("/")
 }
 
 /**

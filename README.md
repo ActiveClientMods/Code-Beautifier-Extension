@@ -1,8 +1,8 @@
-# Local XML Beautifier
+# Code Language Beautifier
 
-A small extension for Microsoft Edge and Google Chrome that turns local `.xml` files into a readable view: syntax highlighting, indentation, indent guides, folding, search and one-click copying of formatted XML.
+A small extension for Microsoft Edge and Google Chrome that turns local `.xml`, `.yaml` and `.yml` files into a readable view: syntax highlighting, indentation, indent guides, folding, search and one-click copying of formatted text.
 
-It runs only on local XML files, needs no permissions, makes no network requests and stores nothing.
+It runs only on local XML and YAML files, needs no permissions, makes no network requests and stores nothing.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-dark.png">
@@ -19,6 +19,7 @@ It runs only on local XML files, needs no permissions, makes no network requests
 - **Orientation:** hovering a line highlights its element's opening and closing tag and its indent guide. An element on one line keeps its parent lit, so moving across mixed content doesn't flicker. The bar at the bottom shows the path, such as `Invoice / cac:InvoiceLine[3] / cbc:ID`. Deep inside a long element, the opening tags of the elements around you stay pinned under the toolbar.
 - **Long values and attachments:** values longer than 2,000 characters, such as a PDF embedded as base64 in an e-invoice, show their start and a badge like `… 1.4 MB more` that shows the rest when clicked. Embedded files (elements with a `mimeCode` or `filename` attribute) get **Open** and **Save** buttons. Copy always copies the whole value.
 - **Copying:** copy the whole file or one element as formatted XML, or the selected element's XPath.
+- **YAML:** `.yaml` and `.yml` files get the same view. Keys, strings, numbers, keywords, anchors, tags and comments each get their own colour, and every map and list folds. Paths look like `$.spec.containers[0].image`, for Copy path and for going to a pasted path. Copy indents every level by the copy indentation and keeps comments, anchors, tags and quotes as written, so the copied text reads back the same. A file with several documents shows each one under its `---`, so it folds on its own. A broken file shows everything that could be read, under a banner with the first error.
 - **Broken files:** a banner shows the browser's error with line and column, and the view marks where the browser stopped reading.
 - **Faithful formatting:** content inside `xml:space="preserve"` (for example `<w:t>` in Word files) is kept exactly as it is. Copy output parses back to the same XML.
 - **Smooth:** the Formatted / Source switch slides and the page cross-fades, unfolded parts fade in, search and every other jump scroll smoothly and light up the line once they arrive, and the toolbar casts a soft shadow once the page scrolls under it. Hover tints appear at once and fade out, so nothing lags behind the pointer.
@@ -40,7 +41,7 @@ The extension is written in TypeScript, so it is built once before the browser c
 2. Open `edge://extensions` in Edge or `chrome://extensions` in Chrome, and turn on **Developer mode**.
 3. Click **Load unpacked** and choose the `dist` folder.
 4. Click **Details** on the new extension and turn on **Allow access to file URLs**. Without it, the browser doesn't run extensions on local files.
-5. Open any `.xml` file in the browser, by dragging it into a tab or with Ctrl+O.
+5. Open any `.xml`, `.yaml` or `.yml` file in the browser, by dragging it into a tab or with Ctrl+O.
 
 After changing the code, run `bun run build` again and click **Reload** on the extensions page. The browser may show a banner about developer-mode extensions. That's expected for extensions you load yourself.
 
@@ -50,7 +51,7 @@ After changing the code, run `bun run build` again and click **Reload** on the e
 | --- | --- |
 | Microsoft Edge, Google Chrome | Yes, version 123 or later. Both are tested. |
 | Brave, Vivaldi, Opera and other Chromium browsers | Should work the same way (same extension format, same XML viewer, same file access switch), but they are not tested |
-| Firefox | Not yet. Firefox shows XML and parse errors differently, and its extensions need signing. Reading the page sits behind one small interface (`PageReader` in `src/document/page-reader.ts`), so Firefox support means adding a reader for its viewer. |
+| Firefox | Not yet. Firefox shows XML and parse errors differently, and its extensions need signing. Reading the page sits behind one small interface (`PageReader` in `src/xml/page-reader.ts`), so Firefox support means adding a reader for its viewer. |
 | Safari | No. Safari extensions need an app wrapper built in Xcode and can't run on local files. |
 
 ## Using it
@@ -66,12 +67,13 @@ After changing the code, run `bun run build` again and click **Reload** on the e
 | Collapse all, 1 to 5, Expand all | Folds everything, unfolds that many levels from the top, or unfolds everything (the arrows and numbers in the toolbar) |
 | Search box or **Ctrl+F** | Searches tags, attributes and text. **Enter** and **Shift+Enter** (or F3) go to the next and previous match, **Esc** clears. |
 | A path starting with `/` in the search box | Goes to that element and selects it. A pasted path is gone to at once, a typed one with **Enter**. Paths may use the names in the file, `*:Name[namespace-uri()='…']` or `Q{uri}Name`, each with an optional position like `[3]`. |
+| A path starting with `$` in the search box (YAML) | The same for YAML, with keys after `.` or in brackets and list positions from 0, such as `$.jobs.test.steps[2]` or `$.metadata.labels['app.kubernetes.io/name']` |
 | Path in the bottom bar | Click a name to jump to that element |
-| Formatted / Source | Switches between the formatted view and the unformatted XML |
+| Formatted / Source | Switches between the formatted view and the unformatted file |
 | Wrap (the button left of Copy) | Switches line wrapping on or off |
 | Copy | Copies the whole file, formatted (in Source view: as the browser read it) |
-| Copy element | Copies the selected element, formatted |
-| Copy XPath | Copies the selected element's path, for example `/Invoice/cac:InvoiceLine[3]/cbc:ID` |
+| Copy element (Copy entry in YAML) | Copies the selected element, formatted |
+| Copy XPath (Copy path in YAML) | Copies the selected element's path, for example `/Invoice/cac:InvoiceLine[3]/cbc:ID` or `$.spec.containers[0].image` |
 
 Every icon button shows its name when you hover it.
 
@@ -79,15 +81,16 @@ XPaths use the names as they appear in the file, with their prefixes. Elements i
 
 ## Privacy
 
-- **Permissions:** none. The manifest only lets the script run on pages whose address matches `file:///*.xml`, so it can't see websites, other tabs or your history.
-- **Code:** one content script. It reads the XML the browser has already loaded in the tab and draws the view. It makes no network requests, saves nothing and sends no messages. Besides the page it only uses the clipboard, when you click a Copy button, and the browser's downloads or a new tab, when you click Save or Open on an embedded file.
+- **Permissions:** none. The manifest only lets the script run on pages whose address matches `file:///*.xml`, `file:///*.yaml` or `file:///*.yml`, so it can't see websites, other tabs or your history.
+- **Code:** one content script. It reads the file the browser has already loaded in the tab and draws the view. It makes no network requests, saves nothing and sends no messages. Besides the page it only uses the clipboard, when you click a Copy button, and the browser's downloads or a new tab, when you click Save or Open on an embedded file.
 - **Updates:** an extension loaded this way never updates by itself.
 
 The built `dist/content.js` is not minified, so you can read exactly what runs.
 
 ## Customising
 
-- **More file types** (`.xsd`, `.xslt`, `.config`, `.csproj`, …): add patterns such as `"file:///*.xsd"` to `"matches"` in `src/manifest.json`. Files the browser shows as plain text (like `.config`) work too, and their error banner also quotes the broken line.
+- **More XML file types** (`.xsd`, `.xslt`, `.config`, `.csproj`, …): add the extension to `extensions` of `XML` in `src/xml/xml-document.ts`, and `"file:///*.xsd"` and `"file:///*.XSD"` to `"matches"` in `src/manifest.json`. Files the browser shows as plain text (like `.config`) work too, and their error banner also quotes the broken line.
+- **More languages:** [docs/adding-a-language.md](docs/adding-a-language.md) describes what a new language needs, with YAML as the example.
 - **Behaviour:** `src/settings.ts` sets the copy indentation, how long text may be before it moves to its own line, when attributes go one per line, how much is unfolded when a file opens, from how many characters values are shortened and how many opening tags stay pinned under the toolbar.
 - **Colours, spacing and fonts:** the design tokens in `src/styles/tokens.css`. Colours are defined once for light and dark mode with `light-dark()`. The indent width is `--indent`, and `--duration` and its siblings set how long animations take.
 
@@ -101,27 +104,40 @@ Rebuild and reload the extension after a change.
 - In Edge, files that start with an XSLT stylesheet instruction (`<?xml-stylesheet type="text/xsl" href="…"?>`) show a **blank page**. Edge stops building the page at that line and refuses to load a local `.xsl` file, and it runs no extension scripts there either. Remove that line to view the file. Chrome removed XSLT in version 158, so there the extension shows these files normally. A CSS stylesheet instruction (`type="text/css"`) is fine in both.
 - Line numbers count the lines of the formatted view, not of the file. For most XML files the browser doesn't give extensions the original text, only what it parsed, so the file's own line numbers can't be known exactly.
 - Very large files open partly folded to stay fast. **Expand all** on them can take a second or two.
+- YAML Copy changes indentation to the copy indentation. A comment in the middle of a line, such as between `-` and the map after it, moves to the end of that line. The values stay the same.
+- On Linux, the browser downloads `.yaml` and `.yml` files instead of showing them, because most distributions register them as `application/yaml`, a type the browser doesn't show. An extension can't change that. Registering them as plain text for your user, as the CI workflow does, makes the browser show them: put the `mime-info` file from the **Show YAML files as text** step in `.github/workflows/ci.yml` into `~/.local/share/mime/packages/` and run `update-mime-database ~/.local/share/mime`. macOS is not tested.
+- In a YAML file with several documents, a path such as `$.spec` is looked up in each document in turn and leads to the first match.
 
 ## Development
 
 ```
 src/
   main.ts                 entry point of the content script
+  languages.ts            the languages, picked by the file extension
   settings.ts             tunable numbers
   manifest.json           the extension manifest (the version comes from package.json)
-  document/               reading the page
+  language/               what every language shares, no drawing
+    language.ts           a language, the file it opened, parse errors and statistics
+    syntax.ts             the interface that tells the view how a language's lines look
+    token-sink.ts         where lines are written to, and the sink that joins them into text
+    formatter.ts          formatted text for the Copy buttons, and the line numbers
+    find.ts               which lines match a search
+  xml/                    XML
     xml-document.ts       the parsed file, its statistics and its source text
     page-reader.ts        reads the XML the browser parsed (one reader per kind of page)
     parse-error.ts        the browser's parse error, with line and column
-  xml/                    rules for XML text, no drawing
+    xml-syntax.ts         the syntax of XML, and its XPaths
+    xml-writer.ts         writes tags, comments, CDATA and the like as tokens
     nodes.ts              node type checks, a visitor and tree walking
     escape.ts             escaping of text and attribute values
-    markup-writer.ts      writes tags, comments, CDATA and the like, as text or as DOM
     layout.ts             whether an element goes on one line or several
-    formatter.ts          formatted text for the Copy buttons, and the line numbers
-    find.ts               which lines match a search
     whitespace.ts         xml:space handling and indentation of text
     xpath.ts              XPath of an element, and the element a path points to
+  yaml/                   YAML
+    yaml-file.ts          reads the file, with the first error
+    yaml-outline.ts       turns the parser's syntax tree into lines
+    yaml-node.ts          the lines and entries of the outline
+    yaml-syntax.ts        the syntax of YAML, and its paths
   view/                   the page
     viewer.ts             puts the page together and handles the keyboard
     tree/                 the foldable tree: blocks, drawing, hover, selection, long values, attachments, pinned tags
@@ -136,10 +152,12 @@ scripts/                  build, packaging, icons and sample generator (run with
 tests/
   unit/                   unit tests (bun test)
   e2e.ts                  end-to-end test in a real browser
-samples/                  XML files for trying it out (see below)
+samples/                  XML and YAML files for trying it out (see below)
 ```
 
-Classes are used where something holds state or configuration together with behaviour (`TreeView`, `SearchBox`, `LayoutPolicy`, `XmlFormatter`, the blocks of the tree). Stateless rules such as escaping and XPath are plain functions grouped by module.
+The view only knows a language through its `Syntax`. Each line is written as tokens into a sink, which the tree draws and Copy joins into text, so both always agree. [docs/adding-a-language.md](docs/adding-a-language.md) explains how a new language plugs in.
+
+Classes are used where something holds state or configuration together with behaviour (`TreeView`, `SearchBox`, `LayoutPolicy`, `Formatter`, the blocks of the tree). Stateless rules such as escaping and XPath are plain functions grouped by module.
 
 | Command | What it does |
 | --- | --- |
@@ -151,7 +169,7 @@ Classes are used where something holds state or configuration together with beha
 | `bun run test:unit` | Runs the unit tests |
 | `bun run test:e2e` | Builds, then runs the end-to-end test |
 | `bun run test` | Both |
-| `bun run package` | Builds and packs `dist/` into `release/xml-beautifier-<version>.zip` for the Chrome Web Store and Edge Add-ons |
+| `bun run package` | Builds and packs `dist/` into `release/code-language-beautifier-<version>.zip` for the Chrome Web Store and Edge Add-ons |
 | `bun run icons` | Renders the extension icons from `assets/icon.svg` |
 | `bun run samples` | Re-creates the generated samples |
 
@@ -163,9 +181,9 @@ Classes are used where something holds state or configuration together with beha
 
 ### Tests
 
-`bun run test:unit` tests the XML rules (escaping, whitespace, layout, formatting and line numbers, search, XPath and paths, parse errors) on [happy-dom](https://github.com/capricorn86/happy-dom). Its XML parser can't read CDATA, doctypes or processing instructions, so those are covered by the end-to-end test.
+`bun run test:unit` tests the XML rules (escaping, whitespace, layout, formatting and line numbers, search, XPath and paths, parse errors) on [happy-dom](https://github.com/capricorn86/happy-dom), and the YAML ones (Copy reads back the same values at two and four spaces, line numbers, paths, search, errors). Its XML parser can't read CDATA, doctypes or processing instructions, so those are covered by the end-to-end test.
 
-`bun run test:e2e` starts Edge in the background with the built extension and checks every sample: no script errors, correct element counts, error banners for broken files, folding, Source view, Wrap, selection, hovering, search (including matches in folded parts, tags and the caret keys in the search box), Copy XPath and going back to its path, long values and attachments, pinned opening tags, line numbers that match the copied text, and that Copy and Copy element give back the same XML. Screenshots in light and dark mode and the copied text of each sample are written to `tests/out`.
+`bun run test:e2e` starts Edge in the background with the built extension and checks every sample: no script errors, correct element counts, error banners for broken files, folding, Source view, Wrap, selection, hovering, search (including matches in folded parts, tags and the caret keys in the search box), Copy XPath and going back to its path, long values and attachments, pinned opening tags, line numbers that match the copied text, and that Copy and Copy element give back the same XML or the same YAML values. Screenshots in light and dark mode and the copied text of each sample are written to `tests/out`.
 
 The end-to-end test runs on Node.js 22.18 or later, because bun can't yet drive the browser over a pipe on Windows. It needs Edge or Chrome. Pass options after `--`:
 
@@ -194,6 +212,10 @@ The end-to-end test runs on Node.js 22.18 or later, because bun can't yet drive 
 | `large-catalog.xml` | About 24,000 elements: opens partly folded |
 | `broken*.xml` | One error each: tag mismatch, bare `&`, cut-off file, unbound prefix, duplicate attribute, two root elements |
 | `limitation-*.xml` | The cases from Limitations where the browser doesn't let the extension run |
+| `kubernetes-app.yaml` | Four Kubernetes manifests in one file: several documents, anchors and aliases, a block scalar, lists of maps |
+| `github-workflow.yml` | A GitHub Actions workflow: `${{ … }}` expressions, flow lists, literal and folded block scalars |
+| `yaml-features.yaml` | Most of what YAML can say: every kind of scalar, tags, merge keys, block scalar indicators, complex keys, a long value |
+| `broken-yaml-indentation.yaml` | A key indented one space too little |
 
 `bun run samples` re-creates the generated ones (encodings, deep nesting, the large catalogue, the large e-invoice and the empty file). Their random content comes from a fixed seed, so the files only change when the generator does.
 

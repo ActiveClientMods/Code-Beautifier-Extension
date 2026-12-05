@@ -1,0 +1,197 @@
+import type { Attachment, PathStep, PathSyntax, Shape, Syntax } from "../language/syntax"
+import type { TokenSink } from "../language/token-sink"
+import type { Layout, LayoutPolicy } from "./layout"
+import { isElement, isText } from "./nodes"
+import { XmlWriter } from "./xml-writer"
+import { findByPath, xpathOf, xpathStep } from "./xpath"
+
+const LINE: Shape<Node> = { kind: "line" }
+const LEAF: Shape<Node> = { kind: "leaf" }
+const VERBATIM_REASON = 'xml:space="preserve": whitespace inside is shown exactly as in the file'
+
+/** Text made of base64 characters only. */
+const BASE64 = /^[A-Za-z0-9+/=\s]+$/
+
+/**
+ * How XML is outlined and written: elements are entries, everything else is a line.
+ *
+ * @remarks
+ * The {@link LayoutPolicy} decides which elements fit on one line. Its answer is kept for
+ * each element, because the view, Copy, line numbers and search all ask.
+ */
+export class XmlSyntax implements Syntax<Node> {
+  readonly entryNoun = ["element", "elements"] as const
+  readonly paths: PathSyntax<Node>
+  readonly #policy: LayoutPolicy
+  readonly #topLevel: ReadonlySet<Node>
+  readonly #layouts = new WeakMap<Element, Layout>()
+
+  /**
+   * Creates the syntax of one document.
+   *
+   * @param policy - Decides which elements go on one line and which attributes are wrapped.
+   * @param topLevel - The top-level nodes of the document, where paths start.
+   */
+  constructor(policy: LayoutPolicy, topLevel: ReadonlySet<Node>) {
+    this.#policy = policy
+    this.#topLevel = topLevel
+    this.paths = new XmlPaths(topLevel)
+  }
+
+  /**
+   * Returns how a node is laid out: elements are blocks or leaves, other nodes are lines.
+   *
+   * @param node - A node.
+   * @returns Its shape.
+   */
+  shapeOf(node: Node): Shape<Node> {
+    if (!isElement(node)) return LINE
+    const layout = this.#layoutOf(node)
+    return layout.kind === "block" ? { kind: "block", children: layout.children } : LEAF
+  }
+
+  /**
+   * Returns the element a node is in.
+   *
+   * @param node - A node.
+   * @returns The parent element, or null at the top level.
+   */
+  parentOf(node: Node): Node | null {
+    if (this.#topLevel.has(node)) return null
+    const parent = node.parentNode
+    return parent && isElement(parent) ? parent : null
+  }
+
+  /**
+   * Writes an opening tag, an element on one line, or a node that is not an element.
+   *
+   * @param node - The node.
+   * @param sink - Where the tokens go.
+   */
+  writeLine(node: Node, sink: TokenSink): void {
+    const writer = new XmlWriter(sink)
+    if (!isElement(node)) {
+      writer.ownLine(node)
+      return
+    }
+    const layout = this.#layoutOf(node)
+    const wrapAttributes = this.#policy.wrapsAttributes(node)
+    if (layout.kind === "block") writer.openingTag(node, { selfClosing: false, wrapAttributes })
+    else writer.leaf(node, layout, wrapAttributes)
+  }
+
+  /**
+   * Writes the closing tag of an element.
+   *
+   * @param node - The element.
+   * @param sink - Where the tokens go.
+   */
+  writeClosingLine(node: Node, sink: TokenSink): void {
+    if (isElement(node)) new XmlWriter(sink).closingTag(node)
+  }
+
+  /**
+   * Tells whether an element is inside `xml:space="preserve"` and so shown exactly as in the file.
+   *
+   * @param node - An element on one line.
+   * @returns The reason, or null.
+   */
+  verbatimReason(node: Node): string | null {
+    return isElement(node) && this.#layoutOf(node).kind === "verbatim" ? VERBATIM_REASON : null
+  }
+
+  /**
+   * Returns the file a text holds when its element is an embedded file.
+   *
+   * @remarks
+   * E-invoices and other formats embed files as base64 in an element with a `mimeCode` or
+   * `filename` attribute, such as `cbc:EmbeddedDocumentBinaryObject` in UBL and
+   * `ram:AttachmentBinaryObject` in CII.
+   *
+   * @param node - A line.
+   * @returns The file, or null.
+   */
+  attachmentOf(node: Node): Attachment | null {
+    const element = node.parentElement
+    if (!isText(node) || !element) return null
+    const mimeType = element.getAttribute("mimeCode")
+    const fileName = element.getAttribute("filename")
+    if (mimeType === null && fileName === null) return null
+    const base64 = element.textContent
+    if (!BASE64.test(base64)) return null
+    return { fileName: fileName?.trim() ?? "", mimeType: mimeType?.trim().toLowerCase() ?? "", base64 }
+  }
+
+  /**
+   * Returns the layout of an element, worked out once.
+   *
+   * @param element - The element.
+   * @returns Its layout.
+   */
+  #layoutOf(element: Element): Layout {
+    let layout = this.#layouts.get(element)
+    if (!layout) {
+      layout = this.#policy.layoutOf(element)
+      this.#layouts.set(element, layout)
+    }
+    return layout
+  }
+}
+
+/** XPaths, as written by Copy XPath and by validators. */
+class XmlPaths implements PathSyntax<Node> {
+  readonly name = "XPath"
+  readonly hint = "/path"
+  readonly example = "/orders/order[2]/items"
+  readonly #topLevel: ReadonlySet<Node>
+
+  /**
+   * Creates the paths of one document.
+   *
+   * @param topLevel - The top-level nodes, where paths start.
+   */
+  constructor(topLevel: ReadonlySet<Node>) {
+    this.#topLevel = topLevel
+  }
+
+  /**
+   * Returns the step of an element, with its `id` or `name` as the label.
+   *
+   * @param node - An element.
+   * @returns The step, such as `item[2]`.
+   */
+  stepOf(node: Node): PathStep {
+    if (!isElement(node)) return { text: node.nodeName, label: "" }
+    return { text: xpathStep(node), label: node.getAttribute("id") ?? node.getAttribute("name") ?? "" }
+  }
+
+  /**
+   * Returns the absolute XPath of an element.
+   *
+   * @param node - An element.
+   * @returns The XPath, such as `/orders/order[2]/items`.
+   */
+  pathOf(node: Node): string {
+    return isElement(node) ? xpathOf(node, this.#topLevel) : ""
+  }
+
+  /**
+   * Tells whether text is an XPath.
+   *
+   * @param text - Text in the search box.
+   * @returns Whether it starts with `/`.
+   */
+  isPath(text: string): boolean {
+    return text.trimStart().startsWith("/")
+  }
+
+  /**
+   * Finds the element an XPath points to.
+   *
+   * @param path - The path.
+   * @returns The element, or null.
+   */
+  find(path: string): Node | null {
+    return findByPath(path, this.#topLevel)
+  }
+}

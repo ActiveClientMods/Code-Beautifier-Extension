@@ -3,31 +3,34 @@ import { CLASS } from "../classes"
 import type { Component } from "../component"
 import { createElement } from "../dom"
 import { type Block, FoldableBlock } from "./block"
-import { DomMarkupWriter } from "./dom-markup-writer"
+import { DomTokenSink } from "./dom-token-sink"
 import type { TreeView } from "./tree-view"
 
 /** How far from the right edge of the tree the line at the top edge is looked up, in pixels. */
 const PROBE_INSET = 24
 
 /**
- * The opening tags of the elements around the top of the window, pinned under the toolbar.
+ * The first lines of the entries around the top of the window, such as XML opening tags,
+ * pinned under the toolbar.
  *
  * @remarks
- * In a long element the opening tag scrolls away while its children are still in view, and
- * the indent guides alone do not say whose children they are. These lines keep the opening
- * tags in sight, at the same place and with the same numbers as in the tree. Clicking one
- * goes to its element, hovering one lights up the element like hovering its tag.
+ * In a long entry the first line scrolls away while its children are still in view, and
+ * the indent guides alone do not say whose children they are. These lines keep the first
+ * lines in sight, at the same place and with the same numbers as in the tree. Clicking one
+ * goes to its entry, hovering one lights up the entry like hovering its line.
  *
  * The element hangs under the toolbar, so it follows the toolbar's height and takes no room
  * on the page.
+ *
+ * @typeParam N - The type of the nodes.
  */
-export class StickyHeaders implements Component {
+export class StickyHeaders<N extends object> implements Component {
   readonly element = createElement("div", [CLASS.stickyHeaders, CLASS.formattedOnly])
 
-  readonly #tree: TreeView
+  readonly #tree: TreeView<N>
   readonly #toolbar: HTMLElement
   readonly #maxLines: number
-  #blocks: readonly FoldableBlock[] = []
+  #blocks: readonly FoldableBlock<N>[] = []
   #frame = 0
 
   /**
@@ -37,7 +40,7 @@ export class StickyHeaders implements Component {
    * @param toolbar - The toolbar they hang under, which is where their element goes.
    * @param settings - How many lines there are at most.
    */
-  constructor(tree: TreeView, toolbar: HTMLElement, settings: Pick<Settings, "stickyHeaderLines">) {
+  constructor(tree: TreeView<N>, toolbar: HTMLElement, settings: Pick<Settings, "stickyHeaderLines">) {
     this.#tree = tree
     this.#toolbar = toolbar
     this.#maxLines = settings.stickyHeaderLines
@@ -97,14 +100,14 @@ export class StickyHeaders implements Component {
    *   than half of its line is.
    * @returns The elements, outermost first.
    */
-  #enclosingBlocks(edge: number, lineHeight: number): FoldableBlock[] {
+  #enclosingBlocks(edge: number, lineHeight: number): FoldableBlock<N>[] {
     const treeBox = this.#tree.element.getBoundingClientRect()
     const x = Math.min(treeBox.right, document.documentElement.clientWidth) - PROBE_INSET
     const hit = document.elementsFromPoint(x, edge + 1).find((element) => this.#tree.element.contains(element))
-    const block: Block | null = this.#tree.blockAt(hit ?? null)
+    const block: Block<N> | null = this.#tree.blockAt(hit ?? null)
     if (!block) return []
     return block.path.filter(
-      (candidate): candidate is FoldableBlock =>
+      (candidate): candidate is FoldableBlock<N> =>
         candidate instanceof FoldableBlock && candidate.openingLine.getBoundingClientRect().top < edge - lineHeight / 2,
     )
   }
@@ -117,7 +120,7 @@ export class StickyHeaders implements Component {
       const number = block.openingLine.dataset["line"]
       if (number !== undefined) line.dataset["line"] = number
       const tag = line.appendChild(createElement("span", CLASS.stickyTag))
-      new DomMarkupWriter(tag).openingTag(block.element, { selfClosing: false, wrapAttributes: false })
+      this.#tree.syntax.writeLine(block.node, new DomTokenSink(tag, { oneLine: true }))
       return line
     })
     const width = this.#tree.element.style.getPropertyValue("--line-number-width")
@@ -131,7 +134,7 @@ export class StickyHeaders implements Component {
    * @param target - Usually the target of a mouse event.
    * @returns The block, or null if the target is not in a header.
    */
-  #blockAt(target: EventTarget | null): FoldableBlock | null {
+  #blockAt(target: EventTarget | null): FoldableBlock<N> | null {
     if (!(target instanceof Element)) return null
     const line = target.closest(`.${CLASS.stickyLine}`)
     return line ? (this.#blocks[Array.prototype.indexOf.call(this.element.children, line)] ?? null) : null

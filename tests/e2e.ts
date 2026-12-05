@@ -3,15 +3,15 @@
  *
  * @remarks
  * Starts Edge (or Chrome) headless with `dist/` loaded, switches on "Allow access to file
- * URLs", opens every `samples/*.xml` file and checks:
+ * URLs", opens every XML and YAML file in `samples/` and checks:
  *
  * - no script errors
- * - element count and depth in the toolbar match an independent parse of the file
- * - broken files show an error banner with the right line and a "reading stopped" marker
+ * - the count of entries and the depth in the toolbar match an independent parse of the file
+ * - broken files show an error banner with the right line, and for XML a "reading stopped" marker
  * - folding, Source view, Wrap, selection and breadcrumbs work
- * - search finds matches in folded parts and Copy XPath points at the selected element
- * - Copy and Copy element give text that parses back to the same XML (whitespace-only
- *   differences are ignored, except inside `xml:space="preserve"`)
+ * - search finds matches in folded parts and Copy XPath or Copy path points at the selected entry
+ * - Copy and Copy element give text that parses back to the same content (for XML,
+ *   whitespace-only differences are ignored, except inside `xml:space="preserve"`)
  *
  * Screenshots (light and dark) and the copied text are written to `tests/out/`.
  *
@@ -27,6 +27,7 @@ import path from "node:path"
 import { parseArgs } from "node:util"
 import { pathToFileURL } from "node:url"
 import puppeteer, { type Browser, type Page } from "puppeteer-core"
+import { isMap, isScalar, isSeq, parseAllDocuments } from "yaml"
 import { BROWSERS, type BrowserName, findBrowser } from "../scripts/browsers.ts"
 import { CLASS, HIGHLIGHT } from "../src/view/classes.ts"
 
@@ -47,9 +48,31 @@ interface DeveloperPrivate {
 }
 
 /** What an independent parse of a file found: its error, or a canonical description of its content. */
-type XmlDescription =
+type Description =
   | { ok: false; error: string; line: number | null }
-  | { ok: true; elements: number; depth: number; lastName: string; canon: string }
+  | { ok: true; entries: number; depth: number; lastName: string; canon: string }
+
+/** What a copied path points at, by an independent parse of the file. */
+interface PathTarget {
+  /** How many entries it matches. */
+  count: number
+  /** The name of the first, or null where names are not compared. */
+  name: string | null
+}
+
+/** How the test reads one language on its own, to check what the extension shows. */
+interface Format {
+  /** What the toolbar calls an entry, in the singular and the plural. */
+  readonly noun: readonly [string, string]
+  /** Whether the view marks where reading stopped in a broken file. */
+  readonly stopsAtError: boolean
+  /** A path that matches nothing. */
+  readonly missingPath: string
+  /** Parses a file and describes it. */
+  describe(text: string): Promise<Description>
+  /** Finds what a copied path points at. */
+  resolvePath(text: string, path: string): Promise<PathTarget>
+}
 
 /** The outcome of one check. */
 interface CheckResult {
@@ -125,7 +148,7 @@ function decode(bytes: Buffer): string {
  * @param text - The XML text.
  * @returns The parse error, or the counts and a canonical description of the content.
  */
-function describeXml(text: string): XmlDescription {
+function describeXml(text: string): Description {
   const doc = new DOMParser().parseFromString(text, "application/xml")
   const report =
     doc.getElementsByTagNameNS("http://www.w3.org/1999/xhtml", "parsererror")[0] ?? doc.querySelector("parsererror")
@@ -166,7 +189,78 @@ function describeXml(text: string): XmlDescription {
     }
   }
   for (const child of doc.childNodes) walk(child, 0, false)
-  return { ok: true, elements, depth, lastName, canon: out.join("\n") }
+  return { ok: true, entries: elements, depth, lastName, canon: out.join("\n") }
+}
+
+/**
+ * Parses YAML with the `yaml` library and describes it.
+ *
+ * @remarks
+ * Entries are the keys of block maps and the items of block sequences, and a document whose
+ * content is a single value. Values in flow style, such as `[a, b]`, stay on their entry's line.
+ *
+ * @param text - The YAML text.
+ * @returns The first error, or the counts and the content of every document as JSON.
+ */
+function describeYaml(text: string): Description {
+  const documents = parseAllDocuments(text, { logLevel: "error" })
+  const error = documents.flatMap((document) => document.errors)[0]
+  if (error) return { ok: false, error: error.message, line: error.linePos?.[0].line ?? null }
+  let entries = 0
+  let depth = 0
+  let lastName = ""
+  const visit = (node: unknown, level: number): void => {
+    if (isMap(node) && node.flow !== true) {
+      for (const pair of node.items) {
+        entries++
+        depth = Math.max(depth, level)
+        if (isScalar(pair.key)) lastName = String(pair.key.value)
+        visit(pair.value, level + 1)
+      }
+    } else if (isSeq(node) && node.flow !== true) {
+      for (const item of node.items) {
+        entries++
+        depth = Math.max(depth, level)
+        visit(item, level + 1)
+      }
+    }
+  }
+  for (const { contents } of documents) {
+    if ((isMap(contents) || isSeq(contents)) && contents.flow !== true) visit(contents, 1)
+    else if (contents !== null) {
+      entries++
+      depth = Math.max(depth, 1)
+    }
+  }
+  const canon = JSON.stringify(documents.map((document) => document.toJS({ maxAliasCount: -1 }) as unknown))
+  return { ok: true, entries, depth, lastName, canon }
+}
+
+/**
+ * Finds what a path from Copy path points at, in each document of a YAML file.
+ *
+ * @param text - The YAML text.
+ * @param path - The path, such as `$.spec.containers[0]`.
+ * @returns In how many documents it leads to a value.
+ */
+function resolveYamlPath(text: string, path: string): PathTarget {
+  const steps = Array.from(
+    path.slice(1).matchAll(/\.([^.[\]]+)|\[(\d+)\]|\['((?:[^'\\]|\\.)*)'\]/g),
+    ([, dotted, index, quoted]) =>
+      index === undefined ? (dotted ?? quoted ?? "").replace(/\\(.)/g, "$1") : Number(index),
+  )
+  let count = 0
+  for (const document of parseAllDocuments(text, { logLevel: "error" })) {
+    let value: unknown = document.toJS({ maxAliasCount: -1 })
+    for (const step of steps) {
+      value =
+        value !== null && typeof value === "object" && step in value
+          ? (value as Record<string | number, unknown>)[step]
+          : undefined
+    }
+    if (value !== undefined) count++
+  }
+  return { count, name: null }
 }
 
 /**
@@ -307,6 +401,8 @@ interface TestContext {
   browser: Browser
   /** A plain page used to parse XML independently of the extension. */
   reference: Page
+  /** How each language is read independently of the extension, by file extension. */
+  formats: Readonly<Record<string, Format>>
   /** Where results go. */
   report: Report
   /** Whether the browser still supports XSLT. Chrome 158 removed it, Edge 158 still has it. */
@@ -336,13 +432,18 @@ function isShownByExtension(file: string, hasXslt: boolean): boolean {
  * @param context - The browser, the reference page and the report.
  * @param file - The file name of the sample.
  */
-async function testSample({ browser, reference, report, hasXslt }: TestContext, file: string): Promise<void> {
+async function testSample({ browser, formats, report, hasXslt }: TestContext, file: string): Promise<void> {
   console.log(file)
   const check = (name: string, ok: boolean, detail?: string): void => {
     report.check(file, name, ok, detail)
   }
-  const describe = (text: string): Promise<XmlDescription> => reference.evaluate(describeXml, text)
-  const shot = (suffix: string): string => path.join(OUT_DIR, `${file.replace(/\.xml$/i, "")}-${suffix}.png`)
+  const extension = path.extname(file).slice(1).toLowerCase()
+  const format = formats[extension]
+  if (!format) throw new Error(`No format for ${file}`)
+  const isXml = extension === "xml"
+  const describe = (text: string): Promise<Description> => format.describe(text)
+  const base = file.replace(/\.(\w+)$/, "-$1")
+  const shot = (suffix: string): string => path.join(OUT_DIR, `${base}-${suffix}.png`)
   const raw = decode(fs.readFileSync(path.join(SAMPLES_DIR, file)))
   const expected = await describe(raw)
   const isLimitation = !isShownByExtension(file, hasXslt)
@@ -397,10 +498,11 @@ async function testSample({ browser, reference, report, hasXslt }: TestContext, 
       `expected line ${expected.line}, banner: ${info.banner}`,
     )
     const readable = !/Nothing before the error could be read|file is empty/i.test(info.banner ?? "")
-    if (readable) check("'reading stopped' marker shown", info.stop)
+    if (readable && format.stopsAtError) check("'reading stopped' marker shown", info.stop)
   } else {
     check("no error banner", info.banner === null, info.banner ?? "")
-    const want = `${expected.elements.toLocaleString("en-US")} element${expected.elements === 1 ? "" : "s"} · depth ${expected.depth}`
+    const [one, many] = format.noun
+    const want = `${expected.entries.toLocaleString("en-US")} ${expected.entries === 1 ? one : many} · depth ${expected.depth}`
     check("element count and depth", info.stats === want, `expected "${want}", got "${info.stats}"`)
   }
 
@@ -423,12 +525,13 @@ async function testSample({ browser, reference, report, hasXslt }: TestContext, 
     SELECTOR,
   )
   const folded = await page.evaluate((s) => document.querySelectorAll(`${s.tree} ${s.folded}`).length, SELECTOR)
-  if (expected.ok) {
-    check("Expand all draws every element", drawn === expected.elements, `${drawn} of ${expected.elements}`)
+  // A YAML list item can hold the first key of its map on its line, so entries and blocks differ there.
+  if (expected.ok && isXml) {
+    check("Expand all draws every element", drawn === expected.entries, `${drawn} of ${expected.entries}`)
   }
   check("Expand all leaves nothing folded", folded === 0, `${folded} folded`)
   if (expandMs > 1000) console.log(`    Expand all took ${expandMs} ms`)
-  if (expected.ok && expected.elements < 400) await page.screenshot({ path: shot("expanded"), fullPage: true })
+  if (expected.ok && expected.entries < 400) await page.screenshot({ path: shot("expanded"), fullPage: true })
 
   // Long values are shortened behind a badge, embedded files get Open and Save
   const longValues = await page.evaluate((s) => {
@@ -495,6 +598,10 @@ async function testSample({ browser, reference, report, hasXslt }: TestContext, 
     if (!opening) return null
     opening.dispatchEvent(new MouseEvent("mouseover", { bubbles: true }))
     opening.click()
+    // The first breadcrumb stands for the top-level entry the line is in.
+    let top = opening.closest(s.element)
+    while (top?.parentElement?.closest(s.element)) top = top.parentElement.closest(s.element)
+    top?.setAttribute("data-test-top", "")
     return {
       selected: document.querySelector(s.selected) !== null,
       crumbs: Array.from(document.querySelectorAll(s.crumb), (crumb) => crumb.textContent),
@@ -507,9 +614,9 @@ async function testSample({ browser, reference, report, hasXslt }: TestContext, 
     check("Copy element is enabled", selection.copyEnabled)
     const jumped = await page.evaluate((s) => {
       document.querySelector<HTMLElement>(s.crumb)?.click()
-      return document.querySelector(s.selected) === document.querySelector(`${s.tree} > ${s.element}`)
+      return document.querySelector(s.selected) === document.querySelector(`${s.tree} > [data-test-top]`)
     }, SELECTOR)
-    check("breadcrumb click selects that element", jumped)
+    check("breadcrumb click selects that entry", jumped)
   }
 
   // Search for the last element's name and wrap back to the last match, which is often folded away
@@ -542,7 +649,7 @@ async function testSample({ browser, reference, report, hasXslt }: TestContext, 
     check("the match is highlighted", found.highlighted)
     await page.screenshot({ path: shot("search") })
 
-    // Copy XPath of the matched element
+    // Copy XPath or Copy path of the matched entry
     const selectedName = await page.evaluate((s) => {
       const line = document.querySelector<HTMLElement>(`${s.currentMatch}${s.openingLine}`)
       if (!line) return null
@@ -552,13 +659,17 @@ async function testSample({ browser, reference, report, hasXslt }: TestContext, 
       const prefix = opening?.querySelector(`:scope > ${s.prefix}`)?.textContent ?? ""
       return prefix + (opening?.querySelector(`:scope > ${s.tagName}`)?.textContent ?? "")
     }, SELECTOR)
-    if (selectedName) {
-      await clickAction(page, "copy-xpath")
+    if (selectedName !== null) {
+      await clickAction(page, "copy-path")
       await sleep(150)
       const xpath = await readClipboard(page)
-      const target = await reference.evaluate(resolveXPath, raw, xpath)
-      check("Copy XPath points at exactly one element", target.count === 1, `${xpath} matched ${target.count}`)
-      check("Copy XPath points at the selected element", target.name === selectedName, `${xpath}: ${target.name}`)
+      const target = await format.resolvePath(raw, xpath)
+      if (isXml) {
+        check("Copy XPath points at exactly one element", target.count === 1, `${xpath} matched ${target.count}`)
+        check("Copy XPath points at the selected element", target.name === selectedName, `${xpath}: ${target.name}`)
+      } else {
+        check("Copy path points at an entry", target.count >= 1, `${xpath} matched ${target.count}`)
+      }
 
       // Paste that XPath into the search box with everything folded: it goes back to the element
       await page.keyboard.press("Escape")
@@ -579,7 +690,7 @@ async function testSample({ browser, reference, report, hasXslt }: TestContext, 
       )
       check("a pasted path is found", pasted.counter === "Found", pasted.counter)
       check("a pasted path selects and shows its element", pasted.visible)
-      await clickAction(page, "copy-xpath")
+      await clickAction(page, "copy-path")
       await sleep(150)
       const again = await readClipboard(page)
       check("a pasted path selects the same element", again === xpath, `${xpath} became ${again}`)
@@ -587,7 +698,7 @@ async function testSample({ browser, reference, report, hasXslt }: TestContext, 
       await page.keyboard.down("Control")
       await page.keyboard.press("a")
       await page.keyboard.up("Control")
-      await page.keyboard.type("/no-such-element")
+      await page.keyboard.type(format.missingPath)
       await page.keyboard.press("Enter")
       const missing = await page.evaluate((s) => document.querySelector(s.searchCounter)?.textContent ?? "", SELECTOR)
       check("a path that matches nothing says so", missing === "Not found", missing)
@@ -661,7 +772,7 @@ async function testSample({ browser, reference, report, hasXslt }: TestContext, 
         firstDifference(expected.canon, back.canon),
       )
     }
-    fs.writeFileSync(path.join(OUT_DIR, `${file.replace(/\.xml$/i, "")}-copy.xml`), copied)
+    fs.writeFileSync(path.join(OUT_DIR, `${base}-copy.${extension}`), copied)
 
     // Each line number points at the same line of the copied text
     const numbered = await page.evaluate((s) => {
@@ -685,7 +796,7 @@ async function testSample({ browser, reference, report, hasXslt }: TestContext, 
         .join(" | "),
     )
 
-    // Copy element on the root must give the whole document minus the prolog
+    // Copy element on the first top-level entry must give text that parses
     await page.evaluate((s) => {
       const root = document.querySelector(`${s.tree} > ${s.element}`)
       const opening = root?.querySelector<HTMLElement>(s.openingLine)
@@ -730,7 +841,7 @@ async function testSample({ browser, reference, report, hasXslt }: TestContext, 
       treeHidden: document.querySelector<HTMLElement>(s.tree)?.offsetParent === null,
     }
   }, SELECTOR)
-  check("Source view shows the XML", source.shown && source.treeHidden && source.text.length > 0)
+  check("Source view shows the file", source.shown && source.treeHidden && source.text.length > 0)
   if (expected.ok) {
     const sourceBack = await describe(source.text)
     check("Source view text is well-formed", sourceBack.ok, sourceBack.ok ? "" : sourceBack.error)
@@ -766,12 +877,27 @@ let passed = false
 try {
   const reference = await browser.newPage()
   await reference.goto("about:blank")
+  const xml: Format = {
+    noun: ["element", "elements"],
+    stopsAtError: true,
+    missingPath: "/no-such-element",
+    describe: (text) => reference.evaluate(describeXml, text),
+    resolvePath: (text, xpath) => reference.evaluate(resolveXPath, text, xpath),
+  }
+  const yaml: Format = {
+    noun: ["entry", "entries"],
+    stopsAtError: false,
+    missingPath: "$.no_such_entry",
+    describe: (text) => Promise.resolve(describeYaml(text)),
+    resolvePath: (text, yamlPath) => Promise.resolve(resolveYamlPath(text, yamlPath)),
+  }
+  const formats = { xml, yaml, yml: yaml }
   const files = fs
     .readdirSync(SAMPLES_DIR)
-    .filter((file) => /\.xml$/i.test(file) && file.includes(filter))
+    .filter((file) => /\.(?:xml|ya?ml)$/i.test(file) && file.includes(filter))
     .sort()
   const hasXslt = await reference.evaluate(() => "XSLTProcessor" in globalThis)
-  for (const file of files) await testSample({ browser, reference, report, hasXslt }, file)
+  for (const file of files) await testSample({ browser, reference, formats, report, hasXslt }, file)
   passed = report.summarize()
 } catch (error) {
   console.error(error)

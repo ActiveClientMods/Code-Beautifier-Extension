@@ -1,4 +1,4 @@
-/* Local XML Beautifier: the formatted tree, its syntax colours, folding, search hits and the source view. */
+/* Code Language Beautifier: the formatted tree, its syntax colours, folding, search hits and the source view. */
 
 @layer components {
   /* The left padding holds the line numbers, a gap, and the fold arrows of the top level */
@@ -71,7 +71,7 @@
     cursor: default;
   }
 
-  .xb-attribute-line {
+  .xb-deeper-line {
     display: block;
     padding-left: var(--indent);
   }
@@ -302,8 +302,25 @@
     color: var(--syntax-entity);
   }
 
-  .xb-processing-instruction {
+  .xb-processing-instruction,
+  .xb-keyword {
     color: var(--syntax-instruction);
+  }
+
+  .xb-key {
+    color: var(--syntax-tag);
+  }
+
+  .xb-number {
+    color: var(--syntax-entity);
+  }
+
+  .xb-anchor {
+    color: var(--syntax-attribute);
+  }
+
+  .xb-type-tag {
+    color: var(--syntax-prefix);
   }
 
   /* Source view */

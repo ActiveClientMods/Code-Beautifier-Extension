@@ -1,22 +1,8 @@
+import type { BreakIndent, TokenKind, TokenSink } from "../language/token-sink"
 import { escapeAttribute, escapeText, escapeVerbatimText } from "./escape"
 import type { BlockLayout, InlineLayout, Layout } from "./layout"
 import { isNamespaceDeclaration, visitNode } from "./nodes"
 import { dedentLines, displayLines } from "./whitespace"
-
-/** The kinds of text a writer receives. The view gives each kind its own colour, Copy ignores them. */
-export type TokenKind =
-  | "plain"
-  | "punctuation"
-  | "tagName"
-  | "prefix"
-  | "attribute"
-  | "namespaceDeclaration"
-  | "value"
-  | "text"
-  | "entity"
-  | "cdata"
-  | "comment"
-  | "processingInstruction"
 
 /** How an opening tag is written. */
 export interface OpeningTagOptions {
@@ -27,25 +13,35 @@ export interface OpeningTagOptions {
 }
 
 /**
- * Writes XML markup as a sequence of tokens.
+ * Writes XML markup as a sequence of tokens into a {@link TokenSink}.
  *
  * @remarks
  * This class knows how tags, attributes, CDATA sections, comments and the like are spelled.
- * Subclasses only decide what happens with each token: {@link TextMarkupWriter} joins them
- * into text for the Copy buttons, and the view's writer turns them into highlighted
- * elements. So both always agree on the markup.
+ * The sink decides what happens with each token: the view draws them highlighted, Copy joins
+ * them into text. So both always agree on the markup.
  */
-export abstract class MarkupWriter {
+export class XmlWriter {
+  readonly #sink: TokenSink
+
+  /**
+   * Creates a writer.
+   *
+   * @param sink - Where the tokens go.
+   */
+  constructor(sink: TokenSink) {
+    this.#sink = sink
+  }
+
   /**
    * Writes one piece of text.
    *
    * @param kind - What the text is.
    * @param text - The text, already escaped.
+   * @param breaks - How the lines after a line break in it are indented.
    */
-  protected abstract token(kind: TokenKind, text: string): void
-
-  /** Starts a new line for the next attribute of an opening tag whose attributes are wrapped. */
-  protected abstract attributeBreak(): void
+  #token(kind: TokenKind, text: string, breaks?: BreakIndent): void {
+    this.#sink.token(kind, text, breaks)
+  }
 
   /**
    * Writes the opening tag of an element, with all its attributes.
@@ -54,14 +50,14 @@ export abstract class MarkupWriter {
    * @param options - Whether the tag closes itself and whether attributes are wrapped.
    */
   openingTag(element: Element, { selfClosing, wrapAttributes }: OpeningTagOptions): void {
-    this.token("punctuation", "<")
+    this.#token("punctuation", "<")
     this.#qualifiedName(element.nodeName, "tagName")
     for (const attribute of element.attributes) {
-      if (wrapAttributes) this.attributeBreak()
-      else this.token("plain", " ")
+      if (wrapAttributes) this.#sink.lineBreak("deeper")
+      else this.#token("plain", " ")
       this.#attribute(attribute)
     }
-    this.token("punctuation", selfClosing ? "/>" : ">")
+    this.#token("punctuation", selfClosing ? "/>" : ">")
   }
 
   /**
@@ -70,9 +66,11 @@ export abstract class MarkupWriter {
    * @param element - The element.
    */
   closingTag(element: Element): void {
-    this.token("punctuation", "</")
-    this.#qualifiedName(element.nodeName, "tagName")
-    this.token("punctuation", ">")
+    this.#sink.part("closingTag", () => {
+      this.#token("punctuation", "</")
+      this.#qualifiedName(element.nodeName, "tagName")
+      this.#token("punctuation", ">")
+    })
   }
 
   /**
@@ -102,33 +100,27 @@ export abstract class MarkupWriter {
   /**
    * Writes a node that is not an element the way the view shows it on a line of its own.
    *
-   * @param node - The node.
-   * @returns Whether the node is shown. Elements and nodes such as attributes are not written.
+   * @param node - The node. Elements and nodes such as attributes are not written.
    */
-  ownLine(node: Node): boolean {
-    return visitNode<boolean>(node, {
+  ownLine(node: Node): void {
+    visitNode<undefined>(node, {
       text: (text) => {
         this.escaped(displayLines(text.data).map(escapeText).join("\n"), "text")
-        return true
       },
       cdata: (cdata) => {
         this.cdata(cdata.data)
-        return true
       },
       comment: (comment) => {
         this.comment(dedentLines(comment.data).join("\n"))
-        return true
       },
       processingInstruction: (instruction) => {
         this.processingInstruction(instruction)
-        return true
       },
       doctype: (doctype) => {
         this.doctype(doctype)
-        return true
       },
-      element: () => false,
-      other: () => false,
+      element: () => undefined,
+      other: () => undefined,
     })
   }
 
@@ -139,7 +131,8 @@ export abstract class MarkupWriter {
    */
   inlineText({ text, isCData, isVerbatim }: InlineLayout): void {
     if (isCData) this.cdata(text)
-    else this.escaped(isVerbatim ? escapeVerbatimText(text) : escapeText(text), "text")
+    else if (isVerbatim) this.escaped(escapeVerbatimText(text), "text", "exact")
+    else this.escaped(escapeText(text), "text")
   }
 
   /**
@@ -147,31 +140,33 @@ export abstract class MarkupWriter {
    *
    * @param escaped - The escaped text.
    * @param kind - What the parts that are not entity references are.
+   * @param breaks - How the lines after a line break in it are indented.
    */
-  escaped(escaped: string, kind: TokenKind): void {
+  escaped(escaped: string, kind: TokenKind, breaks?: BreakIndent): void {
     for (const part of escaped.split(/(&#?\w+;)/)) {
-      if (part) this.token(part.startsWith("&") ? "entity" : kind, part)
+      if (part) this.#token(part.startsWith("&") ? "entity" : kind, part, breaks)
     }
   }
 
   /**
-   * Writes a CDATA section.
+   * Writes a CDATA section. Its line breaks are content and kept exactly.
    *
    * @param text - Its content.
    */
   cdata(text: string): void {
-    this.token("cdata", "<![CDATA[")
-    this.token("text", text)
-    this.token("cdata", "]]>")
+    this.#token("cdata", "<![CDATA[")
+    this.#token("text", text, "exact")
+    this.#token("cdata", "]]>")
   }
 
   /**
    * Writes a comment.
    *
    * @param text - Its content, between `<!--` and `-->`.
+   * @param breaks - How the lines after a line break in it are indented.
    */
-  comment(text: string): void {
-    this.token("comment", `<!--${text}-->`)
+  comment(text: string, breaks?: BreakIndent): void {
+    this.#token("comment", `<!--${text}-->`, breaks)
   }
 
   /**
@@ -181,16 +176,7 @@ export abstract class MarkupWriter {
    */
   processingInstruction(instruction: ProcessingInstruction): void {
     const data = instruction.data ? ` ${instruction.data}` : ""
-    this.token("processingInstruction", `<?${instruction.target}${data}?>`)
-  }
-
-  /**
-   * Writes the `<?xml ...?>` declaration.
-   *
-   * @param declaration - The declaration as it is in the file.
-   */
-  declaration(declaration: string): void {
-    this.token("processingInstruction", declaration)
+    this.#token("processingInstruction", `<?${instruction.target}${data}?>`, "exact")
   }
 
   /**
@@ -205,7 +191,7 @@ export abstract class MarkupWriter {
     const publicId = doctype.publicId ? ` PUBLIC "${doctype.publicId}"` : ""
     const systemKeyword = !doctype.publicId && doctype.systemId ? " SYSTEM" : ""
     const systemId = doctype.systemId ? ` "${doctype.systemId}"` : ""
-    this.token("processingInstruction", `<!DOCTYPE ${doctype.name}${publicId}${systemKeyword}${systemId}>`)
+    this.#token("processingInstruction", `<!DOCTYPE ${doctype.name}${publicId}${systemKeyword}${systemId}>`)
   }
 
   /**
@@ -227,10 +213,10 @@ export abstract class MarkupWriter {
         this.cdata(cdata.data)
       },
       text: (text) => {
-        this.escaped(escapeVerbatimText(text.data), "text")
+        this.escaped(escapeVerbatimText(text.data), "text", "exact")
       },
       comment: (comment) => {
-        this.comment(comment.data)
+        this.comment(comment.data, "exact")
       },
       processingInstruction: (instruction) => {
         this.processingInstruction(instruction)
@@ -246,12 +232,12 @@ export abstract class MarkupWriter {
    * @param attribute - The attribute.
    */
   #attribute(attribute: Attr): void {
-    if (isNamespaceDeclaration(attribute)) this.token("namespaceDeclaration", attribute.name)
+    if (isNamespaceDeclaration(attribute)) this.#token("namespaceDeclaration", attribute.name)
     else this.#qualifiedName(attribute.name, "attribute")
-    this.token("punctuation", "=")
-    this.token("value", '"')
+    this.#token("punctuation", "=")
+    this.#token("value", '"')
     this.escaped(escapeAttribute(attribute.value), "value")
-    this.token("value", '"')
+    this.#token("value", '"')
   }
 
   /**
@@ -263,63 +249,10 @@ export abstract class MarkupWriter {
   #qualifiedName(name: string, kind: TokenKind): void {
     const colon = name.indexOf(":")
     if (colon > 0) {
-      this.token("prefix", name.slice(0, colon + 1))
-      this.token(kind, name.slice(colon + 1))
+      this.#token("prefix", name.slice(0, colon + 1))
+      this.#token(kind, name.slice(colon + 1))
     } else {
-      this.token(kind, name)
+      this.#token(kind, name)
     }
-  }
-}
-
-/** Writes markup as plain text, for the Copy buttons. */
-export class TextMarkupWriter extends MarkupWriter {
-  readonly #parts: string[] = []
-  readonly #attributeIndent: string
-
-  /**
-   * Creates an empty writer.
-   *
-   * @param attributeIndent - What wrapped attributes are indented by.
-   */
-  constructor(attributeIndent = "") {
-    super()
-    this.#attributeIndent = attributeIndent
-  }
-
-  /**
-   * Writes markup with a new writer and returns the text.
-   *
-   * @param write - Writes the markup.
-   * @param attributeIndent - What wrapped attributes are indented by.
-   * @returns The text written.
-   */
-  static write(write: (writer: TextMarkupWriter) => void, attributeIndent = ""): string {
-    const writer = new TextMarkupWriter(attributeIndent)
-    write(writer)
-    return writer.text
-  }
-
-  /**
-   * Everything written so far.
-   *
-   * @returns The text.
-   */
-  get text(): string {
-    return this.#parts.join("")
-  }
-
-  /**
-   * Adds the text of a token.
-   *
-   * @param _kind - Not used: plain text has no colours.
-   * @param text - The text.
-   */
-  protected override token(_kind: TokenKind, text: string): void {
-    this.#parts.push(text)
-  }
-
-  /** Starts a new, indented line. */
-  protected override attributeBreak(): void {
-    this.#parts.push("\n", this.#attributeIndent)
   }
 }

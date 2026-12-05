@@ -1,17 +1,19 @@
 /**
- * Local XML Beautifier content script.
+ * Code Language Beautifier content script.
  *
  * @remarks
- * Runs only on local files whose address ends in `.xml` (see manifest.json). It takes the
- * XML that the browser has already parsed, removes the browser's built-in viewer and shows
- * its own view in the same tab. It makes no network requests, stores nothing and sends no
- * messages. Besides the page, it only uses the clipboard, when a Copy button is clicked.
+ * Runs only on local files whose address ends in one of the extensions in manifest.json. It
+ * picks the language by the extension, takes the file out of the page and shows its own view
+ * in the same tab. It makes no network requests, stores nothing and sends no messages.
+ * Besides the page, it only uses the clipboard, when a Copy button is clicked.
  *
  * @packageDocumentation
  */
-import { XmlDocument } from "./document/xml-document"
+import { languageOf } from "./languages"
+import { DEFAULT_SETTINGS } from "./settings"
 import { CLASS } from "./view/classes"
 import { Viewer } from "./view/viewer"
 
 const isAlreadyShown = document.getElementsByClassName(CLASS.root).length > 0
-if (!isAlreadyShown) new Viewer(XmlDocument.fromPage()).mount()
+const language = languageOf(location.pathname)
+if (language && !isAlreadyShown) new Viewer(language.open(document, DEFAULT_SETTINGS), DEFAULT_SETTINGS).mount()

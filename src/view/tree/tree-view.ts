@@ -1,53 +1,50 @@
-import type { ParseError } from "../../document/parse-error"
-import type { XmlDocument } from "../../document/xml-document"
-import { ancestorsOf } from "../../xml/nodes"
+import type { ParseError } from "../../language/language"
+import type { Syntax } from "../../language/syntax"
 import { CLASS } from "../classes"
 import type { Component } from "../component"
 import { createElement } from "../dom"
 import { arriveAt, revealIn } from "../motion"
 import { Observable } from "../observable"
 import { type Block, FoldableBlock } from "./block"
-import { DomMarkupWriter } from "./dom-markup-writer"
 import { expandLongValue } from "./long-values"
-import { type RenderOptions, setLineNumber, TreeRenderer } from "./tree-renderer"
+import { type RenderOptions, TreeRenderer } from "./tree-renderer"
 
 const UNSURE_TITLE = "The browser stopped reading near here, so this closing tag may be missing from the file"
 
 /**
- * The beautified, foldable view of a document.
+ * The beautified, foldable view of a file.
  *
  * @remarks
  * It handles every click and hover inside it: arrows and `…` badges fold, badges of shortened
- * values show the rest, and a click on a tag selects its element. The hovered and the selected block are {@link Observable} values,
- * so other parts of the page, like the status bar, can follow them.
+ * values show the rest, and a click on the first or last line of an entry selects it. The
+ * hovered and the selected block are {@link Observable} values, so other parts of the page,
+ * like the status bar, can follow them.
+ *
+ * @typeParam N - The type of the nodes.
  */
-export class TreeView implements Component {
+export class TreeView<N extends object = object> implements Component {
   readonly element: HTMLElement = createElement("div", CLASS.tree)
   /** The block under the mouse pointer. */
-  readonly hovered = new Observable<Block | null>(null)
+  readonly hovered = new Observable<Block<N> | null>(null)
   /** The block that was clicked last. */
-  readonly selected = new Observable<Block | null>(null)
+  readonly selected = new Observable<Block<N> | null>(null)
+  /** How the nodes are laid out and written. */
+  readonly syntax: Syntax<N>
 
-  readonly #topLevel: ReadonlySet<Node>
-  readonly #renderer: TreeRenderer
-  readonly #topBlocks: readonly Block[]
+  readonly #renderer: TreeRenderer<N>
+  readonly #topBlocks: readonly Block<N>[]
 
   /**
-   * Draws a document. Every element starts folded.
+   * Draws a file. Every entry starts folded.
    *
-   * @param xml - The document.
-   * @param options - The layout, which values are shortened, and the line numbers.
+   * @param nodes - The top-level nodes of the file.
+   * @param options - The syntax, which values are shortened, and the line numbers.
    */
-  constructor(xml: XmlDocument, options: RenderOptions) {
-    this.#topLevel = xml.topLevel
+  constructor(nodes: readonly N[], options: RenderOptions<N>) {
+    this.syntax = options.syntax
     this.#renderer = new TreeRenderer(options)
     this.element.style.setProperty("--line-number-width", `${String(options.lineNumbers.count).length.toString()}ch`)
-    if (xml.declaration) {
-      const line = this.element.appendChild(createElement("div", CLASS.line))
-      setLineNumber(line, 1)
-      new DomMarkupWriter(line).declaration(xml.declaration)
-    }
-    this.#topBlocks = this.#renderer.drawNodes(xml.nodes, this.element, null)
+    this.#topBlocks = this.#renderer.drawNodes(nodes, this.element, null)
 
     this.element.addEventListener("click", (event) => {
       this.#onClick(event)
@@ -76,7 +73,7 @@ export class TreeView implements Component {
    * @param target - Usually the target of a mouse event.
    * @returns The innermost block around it, or null if there is none.
    */
-  blockAt(target: EventTarget | null): Block | null {
+  blockAt(target: EventTarget | null): Block<N> | null {
     if (!(target instanceof Element)) return null
     const view = target.closest(`.${CLASS.element}`)
     return view ? (this.#renderer.blockOfView(view) ?? null) : null
@@ -88,7 +85,7 @@ export class TreeView implements Component {
    * @param level - How many levels are shown. 0 folds everything, `Infinity` unfolds everything.
    */
   showLevels(level: number): void {
-    const show = (block: FoldableBlock, depth: number): void => {
+    const show = (block: FoldableBlock<N>, depth: number): void => {
       if (depth >= level) {
         block.setFolded(true, true)
         return
@@ -120,60 +117,60 @@ export class TreeView implements Component {
   }
 
   /**
-   * Unfolds everything around an XML node and returns the line that shows it.
+   * Unfolds everything around a node and returns the line that shows it.
    *
    * @remarks
    * Nodes without a line of their own, such as text inside an element drawn on one line,
-   * are shown on the opening line of their element.
+   * are shown on the first line of the entry they are in.
    *
-   * @param node - Any node of the document.
+   * @param node - Any node of the file.
    * @returns The line, or null if the node is not shown.
    */
-  reveal(node: Node): HTMLElement | null {
-    for (const ancestor of ancestorsOf(node, this.#topLevel)) {
-      const view = this.#renderer.viewOfNode(ancestor)
-      const block = view && this.#renderer.blockOfView(view)
+  reveal(node: N): HTMLElement | null {
+    const { syntax } = this
+    const ancestors: N[] = []
+    for (let parent = syntax.parentOf(node); parent; parent = syntax.parentOf(parent)) ancestors.unshift(parent)
+    for (const ancestor of ancestors) {
+      const block = this.#blockOf(ancestor)
       if (!(block instanceof FoldableBlock)) break
       block.setFolded(false)
     }
-    let current: Node | null = node
-    while (current && !this.#renderer.viewOfNode(current)) current = current.parentNode
+    let current: N | null = node
+    while (current && !this.#renderer.viewOfNode(current)) current = syntax.parentOf(current)
     const view = current && this.#renderer.viewOfNode(current)
     if (!view) return null
     return this.#renderer.blockOfView(view)?.openingLine ?? view
   }
 
   /**
-   * Unfolds an element and everything around it and returns the line of its closing tag.
+   * Unfolds an entry and everything around it and returns its last line, such as its closing tag.
    *
-   * @param element - An element of the document.
-   * @returns The closing tag's line, or the element's only line if it is drawn on one.
+   * @param node - An entry of the file.
+   * @returns The last line, or the entry's only line if it is drawn on one.
    */
-  revealClosingTag(element: Element): HTMLElement | null {
-    const line = this.reveal(element)
-    const view = this.#renderer.viewOfNode(element)
-    const block = view && this.#renderer.blockOfView(view)
+  revealClosingLine(node: N): HTMLElement | null {
+    const line = this.reveal(node)
+    const block = this.#blockOf(node)
     if (!(block instanceof FoldableBlock)) return line
     block.setFolded(false)
-    return block.closingLine
+    return block.closingLine ?? line
   }
 
   /**
-   * Selects an element and goes to it: unfolds the way there, then scrolls its opening line
+   * Selects an entry and goes to it: unfolds the way there, then scrolls its first line
    * into view with a glow.
    *
    * @remarks
-   * An element drawn inside another element's line, such as `<b>` in mixed content, selects
-   * the element whose line it is on.
+   * A node drawn inside another entry's line, such as `<b>` in mixed content, selects the
+   * entry whose line it is on.
    *
-   * @param element - An element of the document.
+   * @param node - An entry of the file.
    */
-  goTo(element: Element): void {
-    this.reveal(element)
-    let block: Block | undefined
-    for (let node: Node | null = element; node && !block; node = node.parentNode) {
-      const view = this.#renderer.viewOfNode(node)
-      block = view && this.#renderer.blockOfView(view)
+  goTo(node: N): void {
+    this.reveal(node)
+    let block: Block<N> | undefined
+    for (let current: N | null = node; current && !block; current = this.syntax.parentOf(current)) {
+      block = this.#blockOf(current)
     }
     if (!block) return
     this.selected.set(block)
@@ -186,7 +183,7 @@ export class TreeView implements Component {
    *
    * @param block - The block.
    */
-  scrollToBlock(block: Block): void {
+  scrollToBlock(block: Block<N>): void {
     for (const ancestor of block.ancestors) ancestor.setFolded(false)
     arriveAt(block.openingLine, "--glow-select")
   }
@@ -204,11 +201,11 @@ export class TreeView implements Component {
    */
   markWhereReadingStopped(error: ParseError): HTMLElement {
     let box = this.element
-    let block: Block | undefined = this.#foldableTopBlocks.at(-1)
+    let block: Block<N> | undefined = this.#foldableTopBlocks.at(-1)
     while (block instanceof FoldableBlock) {
       block.setFolded(false)
       block.view.classList.add(CLASS.unsure)
-      block.closingLine.title = UNSURE_TITLE
+      if (block.closingLine) block.closingLine.title = UNSURE_TITLE
       box = block.childBox
       const last = box.lastElementChild ? this.#renderer.blockOfView(box.lastElementChild) : undefined
       if (last && !(last instanceof FoldableBlock)) {
@@ -229,8 +226,19 @@ export class TreeView implements Component {
    *
    * @returns The blocks.
    */
-  get #foldableTopBlocks(): FoldableBlock[] {
+  get #foldableTopBlocks(): FoldableBlock<N>[] {
     return this.#topBlocks.filter((block) => block instanceof FoldableBlock)
+  }
+
+  /**
+   * Returns the block drawn for an entry.
+   *
+   * @param node - The entry.
+   * @returns Its block, or undefined if it is not drawn.
+   */
+  #blockOf(node: N): Block<N> | undefined {
+    const view = this.#renderer.viewOfNode(node)
+    return view && this.#renderer.blockOfView(view)
   }
 
   /**
@@ -255,7 +263,7 @@ export class TreeView implements Component {
     if (block instanceof FoldableBlock && target.closest(`.${CLASS.foldToggle}, .${CLASS.foldedMore}`)) {
       const unfolding = block.isFolded
       block.setFolded(!unfolding, event.altKey)
-      if (unfolding) revealIn(block.childBox, block.closingLine)
+      if (unfolding) revealIn(...(block.closingLine ? [block.childBox, block.closingLine] : [block.childBox]))
     } else if (target.closest(`.${CLASS.openingLine}, .${CLASS.closingLine}`)) {
       // A click that ends a text selection should not change the selected element.
       if (window.getSelection()?.isCollapsed !== true) return
@@ -274,7 +282,7 @@ export class TreeView implements Component {
  * @param block - The hovered block, or null.
  * @returns The block itself if it can fold, otherwise its parent.
  */
-function hoverScopeOf(block: Block | null): FoldableBlock | null {
+function hoverScopeOf<N extends object>(block: Block<N> | null): FoldableBlock<N> | null {
   if (!block) return null
   return block instanceof FoldableBlock ? block : block.parent
 }

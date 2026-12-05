@@ -1,7 +1,7 @@
 {
-  "name": "xml-beautifier",
+  "name": "code-language-beautifier",
   "version": "1.0.0",
-  "description": "Browser extension for Edge, Chrome and other Chromium browsers that shows local XML files highlighted, indented and foldable.",
+  "description": "Browser extension for Edge, Chrome and other Chromium browsers that shows local XML and YAML files highlighted, indented and foldable.",
   "private": true,
   "type": "module",
   "license": "MIT",
@@ -34,5 +34,8 @@
     "puppeteer-core": "^26.0.0",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.74.0"
+  },
+  "dependencies": {
+    "yaml": "^2.9.1"
   }
 }

@@ -1,4 +1,4 @@
-/* Local XML Beautifier: the banner and markers shown for files that are not well-formed. */
+/* Code Language Beautifier: the banner and markers shown for files that are not well-formed. */
 
 @layer components {
   .xb-error-banner {

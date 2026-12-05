@@ -85,6 +85,25 @@ export function isNamespaceDeclaration(attribute: Attr): boolean {
 }
 
 /**
+ * Returns whether a node is of a kind the view shows: an element, text, CDATA, a comment, a
+ * processing instruction or a document type declaration.
+ *
+ * @param node - Any node.
+ * @returns Whether it is shown.
+ */
+export function isShown(node: Node): boolean {
+  return visitNode(node, {
+    element: () => true,
+    text: () => true,
+    cdata: () => true,
+    comment: () => true,
+    processingInstruction: () => true,
+    doctype: () => true,
+    other: () => false,
+  })
+}
+
+/**
  * One handler for each kind of node in an XML document.
  *
  * @typeParam R - What every handler returns.
@@ -126,13 +145,16 @@ export function visitNode<R>(node: Node, visitor: NodeVisitor<R>): R {
  * Returns the children of an element that are shown.
  *
  * @remarks
- * Text that is only whitespace between tags is indentation in the file, not content, so it is left out.
+ * Text that is only whitespace between tags is indentation in the file, not content, so it is
+ * left out, and so are kinds of nodes the view does not show.
  *
  * @param element - The element.
  * @returns Its children without whitespace-only text.
  */
 export function visibleChildren(element: Element): Node[] {
-  return Array.from(element.childNodes).filter((child) => !(isText(child) && isWhitespace(child.data)))
+  return Array.from(element.childNodes).filter(
+    (child) => isShown(child) && !(isText(child) && isWhitespace(child.data)),
+  )
 }
 
 /**

@@ -1,4 +1,4 @@
-import type { DocumentStats } from "../../document/xml-document"
+import type { FileStats } from "../../language/language"
 import { CLASS } from "../classes"
 import type { Component } from "../component"
 import { createButton, createDivider, createElement, setPressed } from "../dom"
@@ -9,17 +9,19 @@ import { pluralize } from "../plural"
 import type { TreeView } from "../tree/tree-view"
 import type { ViewMode } from "../viewer"
 import { CopyButton } from "./copy-button"
-import type { SearchBox } from "./search-box"
 
 const LEVELS = [1, 2, 3, 4, 5] as const
 
 /** What the toolbar shows and controls. */
 export interface ToolbarOptions {
   readonly fileName: string
-  readonly stats: DocumentStats
-  readonly search: SearchBox
+  readonly stats: FileStats
+  /** What an entry is called, in the singular and the plural. */
+  readonly entryNoun: readonly [string, string]
+  /** The search box, shown between the title and the controls. */
+  readonly search: Component
   /** The view the fold buttons act on. */
-  readonly tree: TreeView
+  readonly tree: Pick<TreeView, "showLevels">
   /** Whether the formatted view or the source is shown. */
   readonly mode: Observable<ViewMode>
   /** Whether long lines wrap. */
@@ -47,13 +49,14 @@ export class Toolbar implements Component {
    *
    * @param options - What it shows and controls.
    */
-  constructor({ fileName, stats, search, tree, mode, wrap, copyText, copyFeedbackMs }: ToolbarOptions) {
+  constructor({ fileName, stats, entryNoun, search, tree, mode, wrap, copyText, copyFeedbackMs }: ToolbarOptions) {
     const title = createElement("div", CLASS.toolbarTitle)
-    const statsText = `${pluralize(stats.elementCount, "element")} · depth ${stats.depth}`
+    const [one, many] = entryNoun
+    const statsText = `${pluralize(stats.entries, one, many)} · depth ${stats.depth}`
     const name = createElement("span", CLASS.fileName, fileName)
     name.title = fileName
     const statsElement = createElement("span", CLASS.stats, statsText)
-    statsElement.title = "Depth: how many levels of elements are nested, the root element counted as level 1"
+    statsElement.title = `Depth: how many levels of ${many} are nested, the top level counted as level 1`
     title.append(createIcon("file"), name, statsElement)
 
     const controls = createElement("div", CLASS.toolbarControls)
@@ -133,7 +136,7 @@ function switchView(mode: Observable<ViewMode>, next: ViewMode): void {
  * @param tree - The view they fold.
  * @returns The button group.
  */
-function createFoldButtons(tree: TreeView): HTMLElement {
+function createFoldButtons(tree: Pick<TreeView, "showLevels">): HTMLElement {
   const group = createElement("span", [CLASS.buttonGroup, CLASS.formattedOnly])
   group.setAttribute("role", "group")
   group.setAttribute("aria-label", "Fold to depth")

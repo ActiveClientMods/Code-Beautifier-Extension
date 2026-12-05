@@ -1,9 +1,20 @@
 import { describe, expect, test } from "bun:test"
-import { XmlFormatter } from "../../src/xml/formatter.ts"
+import { Formatter } from "../../src/language/formatter.ts"
 import { LayoutPolicy } from "../../src/xml/layout.ts"
+import { XmlSyntax } from "../../src/xml/xml-syntax.ts"
 import { parseXml } from "./xml.ts"
 
-const formatter = new XmlFormatter(new LayoutPolicy({ inlineTextMaxLength: 80, openingTagMaxLength: 60 }), "  ")
+const policy = new LayoutPolicy({ inlineTextMaxLength: 80, openingTagMaxLength: 60 })
+
+/**
+ * Creates a formatter for XML whose top-level nodes are known.
+ *
+ * @param nodes - The top-level nodes.
+ * @returns The formatter.
+ */
+function xmlFormatter(nodes: readonly Node[]): Formatter<Node> {
+  return new Formatter(new XmlSyntax(policy, new Set(nodes)), "  ")
+}
 
 /**
  * Formats a document that has only a root element.
@@ -12,7 +23,8 @@ const formatter = new XmlFormatter(new LayoutPolicy({ inlineTextMaxLength: 80, o
  * @returns What Copy would put on the clipboard.
  */
 function format(xml: string): string {
-  return formatter.formatDocument({ nodes: [parseXml(xml)], declaration: "" })
+  const root = parseXml(xml)
+  return xmlFormatter([root]).formatAll([root])
 }
 
 describe("XmlFormatter", () => {
@@ -33,7 +45,9 @@ describe("XmlFormatter", () => {
   })
 
   test("puts the declaration first", () => {
-    const text = formatter.formatDocument({ nodes: [parseXml("<a/>")], declaration: `<?xml version="1.0"?>` })
+    const declaration = document.createProcessingInstruction("xml", `version="1.0"`)
+    const nodes = [declaration, parseXml("<a/>")]
+    const text = xmlFormatter(nodes).formatAll(nodes)
     expect(text).toBe(`<?xml version="1.0"?>\n<a/>\n`)
   })
 
@@ -52,13 +66,13 @@ describe("XmlFormatter", () => {
   test("escapes attribute values so they read back the same", () => {
     const element = parseXml("<a/>")
     element.setAttribute("title", `say "hi" & <wave>\nnow`)
-    expect(formatter.format(element)).toBe(`<a title="say &quot;hi&quot; &amp; &lt;wave>&#10;now"/>\n`)
+    expect(xmlFormatter([element]).format(element)).toBe(`<a title="say &quot;hi&quot; &amp; &lt;wave>&#10;now"/>\n`)
   })
 
   test("formats one element on its own, as Copy element does", () => {
     const root = parseXml("<a><b><c>1</c></b></a>")
     const b = root.firstElementChild
-    expect(b && formatter.format(b)).toBe("<b>\n  <c>1</c>\n</b>\n")
+    expect(b && xmlFormatter([root]).format(b)).toBe("<b>\n  <c>1</c>\n</b>\n")
   })
 
   test("reads back as the same XML, and formatting it again changes nothing", () => {
@@ -85,9 +99,10 @@ describe("XmlFormatter.lineNumbers", () => {
     "<empty/>",
     "</orders>",
   ].join("")
-  const document = { nodes: [parseXml(xml)], declaration: `<?xml version="1.0"?>` }
-  const lines = formatter.formatDocument(document).split("\n")
-  const numbers = formatter.lineNumbers(document)
+  const nodes = [document.createProcessingInstruction("xml", `version="1.0"`), parseXml(xml)]
+  const formatter = xmlFormatter(nodes)
+  const lines = formatter.formatAll(nodes).split("\n")
+  const numbers = formatter.lineNumbers(nodes)
 
   test("counts every line of the formatted text", () => {
     expect(numbers.count).toBe(lines.length - 1)
@@ -99,14 +114,15 @@ describe("XmlFormatter.lineNumbers", () => {
       const text = lines[line - 1]?.trimStart() ?? ""
       if (node.nodeType === Node.ELEMENT_NODE) expect(text).toStartWith(`<${node.nodeName}`)
       else if (node.nodeType === Node.COMMENT_NODE) expect(text).toStartWith("<!--")
+      else if (node.nodeType === Node.PROCESSING_INSTRUCTION_NODE) expect(text).toBe(`<?xml version="1.0"?>`)
       else expect(text).toBe(node.textContent?.trim().split("\n")[0]?.trim() ?? "")
     }
   })
 
   test("closing tags on lines of their own are found too", () => {
-    for (const [element, line] of numbers.closingTag) {
+    for (const [element, line] of numbers.closingLine) {
       expect(lines[line - 1]?.trimStart()).toBe(`</${element.nodeName}>`)
     }
-    expect([...numbers.closingTag.keys()].map((element) => element.nodeName)).toEqual(["order", "note", "orders"])
+    expect([...numbers.closingLine.keys()].map((element) => element.nodeName)).toEqual(["order", "note", "orders"])
   })
 })

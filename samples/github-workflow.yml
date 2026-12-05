@@ -1,0 +1,55 @@
+name: Build and test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      browser:
+        description: Which browser the end-to-end test runs in
+        type: choice
+        options: [chrome, edge]
+        default: chrome
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.0
+      - name: Install
+        run: bun install --frozen-lockfile
+      - name: Lint and unit tests
+        run: |
+          bun run lint
+          bun run test:unit
+      - name: End-to-end test
+        if: matrix.os == 'ubuntu-latest'
+        env:
+          BROWSER: ${{ inputs.browser || 'chrome' }}
+        run: >-
+          bun run build &&
+          node tests/e2e.ts --browser "$BROWSER"
+      - name: Keep the screenshots
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots-${{ matrix.os }}-node${{ matrix.node }}
+          path: tests/out/
+          retention-days: 7

@@ -54,6 +54,22 @@ jobs:
       - run: bun install --frozen-lockfile
       # Ubuntu 24.04 blocks the user namespaces Chrome's sandbox needs
       - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      # Ubuntu registers .yaml and .yml as application/yaml, which Chrome downloads instead of showing.
+      # Registering them as plain text, as Windows treats them, lets the test open the YAML samples.
+      - name: Show YAML files as text
+        run: |
+          mkdir -p ~/.local/share/mime/packages
+          cat > ~/.local/share/mime/packages/yaml-as-text.xml <<'XML'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+            <mime-type type="text/plain">
+              <glob pattern="*.yaml" weight="80"/>
+              <glob pattern="*.yml" weight="80"/>
+            </mime-type>
+          </mime-info>
+          XML
+          update-mime-database ~/.local/share/mime
+          grep -i yaml ~/.local/share/mime/globs2
       - run: bun run build
       - run: node tests/e2e.ts --browser chrome
       - if: failure()
