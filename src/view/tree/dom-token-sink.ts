@@ -17,6 +17,11 @@ const TOKEN_CLASSES: Readonly<Record<TokenKind, string | readonly string[] | und
   cdata: CLASS.cdata,
   comment: CLASS.comment,
   processingInstruction: CLASS.processingInstruction,
+  key: CLASS.key,
+  number: CLASS.number,
+  keyword: CLASS.keyword,
+  anchor: CLASS.anchor,
+  typeTag: CLASS.typeTag,
 }
 
 /** The classes of the parts of a line that are styled as a whole. */

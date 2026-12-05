@@ -18,6 +18,11 @@ export type TokenKind =
   | "cdata"
   | "comment"
   | "processingInstruction"
+  | "key"
+  | "number"
+  | "keyword"
+  | "anchor"
+  | "typeTag"
 
 /**
  * How the line breaks in the text of a token continue.

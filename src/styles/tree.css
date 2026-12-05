@@ -302,8 +302,25 @@
     color: var(--syntax-entity);
   }
 
-  .xb-processing-instruction {
+  .xb-processing-instruction,
+  .xb-keyword {
     color: var(--syntax-instruction);
+  }
+
+  .xb-key {
+    color: var(--syntax-tag);
+  }
+
+  .xb-number {
+    color: var(--syntax-entity);
+  }
+
+  .xb-anchor {
+    color: var(--syntax-attribute);
+  }
+
+  .xb-type-tag {
+    color: var(--syntax-prefix);
   }
 
   /* Source view */
