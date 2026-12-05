@@ -27,36 +27,13 @@ import path from "node:path"
 import { parseArgs } from "node:util"
 import { pathToFileURL } from "node:url"
 import puppeteer, { type Browser, type Page } from "puppeteer-core"
+import { BROWSERS, type BrowserName, findBrowser } from "../scripts/browsers.ts"
 import { CLASS, HIGHLIGHT } from "../src/view/classes.ts"
 
 const ROOT = path.resolve(import.meta.dirname, "..")
 const EXTENSION_DIR = path.join(ROOT, "dist")
 const SAMPLES_DIR = path.join(ROOT, "samples")
 const OUT_DIR = path.join(import.meta.dirname, "out")
-
-const BROWSERS = {
-  edge: {
-    extensionsPage: "edge://extensions/",
-    paths: [
-      "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
-      "C:/Program Files/Microsoft/Edge/Application/msedge.exe",
-      "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
-      "/usr/bin/microsoft-edge",
-    ],
-  },
-  chrome: {
-    extensionsPage: "chrome://extensions/",
-    paths: [
-      "C:/Program Files/Google/Chrome/Application/chrome.exe",
-      "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe",
-      "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-      "/usr/bin/google-chrome",
-    ],
-  },
-} as const
-
-/** A browser the test can run in. */
-type BrowserName = keyof typeof BROWSERS
 
 /** A CSS selector for every class name of the view, such as `SELECTOR.tree` for `.xb-tree`. */
 const SELECTOR = Object.fromEntries(Object.entries(CLASS).map(([key, name]) => [key, `.${name}`])) as {
@@ -124,19 +101,6 @@ class Report {
  */
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms))
-}
-
-/**
- * Finds the executable of a browser.
- *
- * @param name - Which browser.
- * @returns The path of its executable.
- * @throws When the browser is not installed in a known place and `BROWSER_PATH` is not set.
- */
-function findBrowser(name: BrowserName): string {
-  const found = process.env["BROWSER_PATH"] ?? BROWSERS[name].paths.find((candidate) => fs.existsSync(candidate))
-  if (!found) throw new Error(`${name} not found. Set BROWSER_PATH to its executable.`)
-  return found
 }
 
 /**

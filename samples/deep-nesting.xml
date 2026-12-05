@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- 40 levels of nesting: indent guides cycle through six colours. Try the Levels buttons and Alt+click. -->
+<!-- 40 levels of nesting. Try folding to a depth with the buttons 1 to 5, and Alt+click on an arrow. -->
 <level1 level="1">
   <level2 level="2">
     <level3 level="3">

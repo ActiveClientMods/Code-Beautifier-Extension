@@ -1,0 +1,77 @@
+import { describe, expect, test } from "bun:test"
+import { XmlFormatter } from "../../src/xml/formatter.ts"
+import { LayoutPolicy } from "../../src/xml/layout.ts"
+import { parseXml } from "./xml.ts"
+
+const formatter = new XmlFormatter(new LayoutPolicy({ inlineTextMaxLength: 80, openingTagMaxLength: 60 }), "  ")
+
+/**
+ * Formats a document that has only a root element.
+ *
+ * @param xml - The XML.
+ * @returns What Copy would put on the clipboard.
+ */
+function format(xml: string): string {
+  return formatter.formatDocument({ nodes: [parseXml(xml)], declaration: "" })
+}
+
+describe("XmlFormatter", () => {
+  test("indents nested elements and keeps short text inline", () => {
+    const xml = `<orders><order id="1"><name>Jane &amp; John</name><empty/></order><!-- end --></orders>`
+    expect(format(xml)).toBe(
+      [
+        "<orders>",
+        `  <order id="1">`,
+        "    <name>Jane &amp; John</name>",
+        "    <empty/>",
+        "  </order>",
+        "  <!-- end -->",
+        "</orders>",
+        "",
+      ].join("\n"),
+    )
+  })
+
+  test("puts the declaration first", () => {
+    const text = formatter.formatDocument({ nodes: [parseXml("<a/>")], declaration: `<?xml version="1.0"?>` })
+    expect(text).toBe(`<?xml version="1.0"?>\n<a/>\n`)
+  })
+
+  test("removes the indent of multi-line text but keeps its inner indent", () => {
+    const xml = "<a><note>\n      Leave at the door.\n        Ring twice.\n    </note></a>"
+    expect(format(xml)).toBe("<a>\n  <note>\n    Leave at the door.\n      Ring twice.\n  </note>\n</a>\n")
+  })
+
+  test("puts each attribute on a line of its own when the opening tag is long", () => {
+    const xml = `<a><address street="12 Long Street Name" city="Springfield" country="US"/></a>`
+    expect(format(xml)).toBe(
+      `<a>\n  <address\n    street="12 Long Street Name"\n    city="Springfield"\n    country="US"/>\n</a>\n`,
+    )
+  })
+
+  test("escapes attribute values so they read back the same", () => {
+    const element = parseXml("<a/>")
+    element.setAttribute("title", `say "hi" & <wave>\nnow`)
+    expect(formatter.format(element)).toBe(`<a title="say &quot;hi&quot; &amp; &lt;wave>&#10;now"/>\n`)
+  })
+
+  test("formats one element on its own, as Copy element does", () => {
+    const root = parseXml("<a><b><c>1</c></b></a>")
+    const b = root.firstElementChild
+    expect(b && formatter.format(b)).toBe("<b>\n  <c>1</c>\n</b>\n")
+  })
+
+  test("reads back as the same XML, and formatting it again changes nothing", () => {
+    const xml = `<ord:orders xmlns:ord="urn:o" note="a &amp; b"><ord:order id="A-1"><title>USB-C cable &lt;1m&gt;</title><text>
+        First line
+          second line
+      </text><!-- awaiting payment --><empty/></ord:order></ord:orders>`
+    const formatted = format(xml)
+    expect(format(formatted)).toBe(formatted)
+    const original = parseXml(xml)
+    const copy = parseXml(formatted)
+    expect(copy.getElementsByTagName("*").length).toBe(original.getElementsByTagName("*").length)
+    expect(copy.getAttribute("note")).toBe("a & b")
+    expect(copy.getElementsByTagName("title")[0]?.textContent).toBe("USB-C cable <1m>")
+  })
+})

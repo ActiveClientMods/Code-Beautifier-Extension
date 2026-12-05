@@ -12,8 +12,12 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p scripts && tsc --noEmit -p tests",
     "lint": "bun run typecheck && eslint --max-warnings=0 . && prettier --check .",
     "format": "prettier --write . && eslint --fix .",
+    "test:unit": "bun test",
     "test:e2e": "bun run build && node tests/e2e.ts",
-    "test": "bun run test:e2e",
+    "test": "bun run test:unit && bun run test:e2e",
+    "package": "bun scripts/package.ts",
+    "icons": "bun scripts/render-icons.ts",
+    "samples": "bun scripts/generate-samples.ts",
     "prepare": "husky"
   },
   "devDependencies": {
