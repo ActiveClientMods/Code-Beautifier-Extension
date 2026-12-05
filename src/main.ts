@@ -1,5 +1,5 @@
 /**
- * Local XML Beautifier content script.
+ * Code Language Beautifier content script.
  *
  * @remarks
  * Runs only on local files whose address ends in one of the extensions in manifest.json. It

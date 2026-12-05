@@ -1,4 +1,4 @@
-/* Local XML Beautifier: the status bar at the bottom, with the path of the element and its copy buttons. */
+/* Code Language Beautifier: the status bar at the bottom, with the path of the element and its copy buttons. */
 
 @layer components {
   .xb-status-bar {

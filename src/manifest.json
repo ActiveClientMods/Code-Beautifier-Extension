@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Local XML Beautifier",
+  "name": "Code Language Beautifier",
   "version": "1.0.0",
   "description": "Shows local XML and YAML files highlighted, indented and foldable, with search and copy. No network access, no storage.",
   "minimum_chrome_version": "123",

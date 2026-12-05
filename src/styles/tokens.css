@@ -1,5 +1,5 @@
 /*
- * Local XML Beautifier: design tokens.
+ * Code Language Beautifier: design tokens.
  *
  * Every style is scoped to .xb-root, the page the extension builds, and sits in a cascade layer.
  * Colours are OKLCH and defined once with light-dark(), so they follow the browser's light or dark

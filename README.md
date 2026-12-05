@@ -1,4 +1,4 @@
-# Local XML Beautifier
+# Code Language Beautifier
 
 A small extension for Microsoft Edge and Google Chrome that turns local `.xml`, `.yaml` and `.yml` files into a readable view: syntax highlighting, indentation, indent guides, folding, search and one-click copying of formatted text.
 
@@ -169,7 +169,7 @@ Classes are used where something holds state or configuration together with beha
 | `bun run test:unit` | Runs the unit tests |
 | `bun run test:e2e` | Builds, then runs the end-to-end test |
 | `bun run test` | Both |
-| `bun run package` | Builds and packs `dist/` into `release/xml-beautifier-<version>.zip` for the Chrome Web Store and Edge Add-ons |
+| `bun run package` | Builds and packs `dist/` into `release/code-language-beautifier-<version>.zip` for the Chrome Web Store and Edge Add-ons |
 | `bun run icons` | Renders the extension icons from `assets/icon.svg` |
 | `bun run samples` | Re-creates the generated samples |
 

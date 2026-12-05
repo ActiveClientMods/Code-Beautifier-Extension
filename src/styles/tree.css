@@ -1,4 +1,4 @@
-/* Local XML Beautifier: the formatted tree, its syntax colours, folding, search hits and the source view. */
+/* Code Language Beautifier: the formatted tree, its syntax colours, folding, search hits and the source view. */
 
 @layer components {
   /* The left padding holds the line numbers, a gap, and the fold arrows of the top level */

@@ -2,7 +2,7 @@
   "lockfileVersion": 1,
   "workspaces": {
     "": {
-      "name": "xml-beautifier",
+      "name": "code-language-beautifier",
       "dependencies": {
         "yaml": "^2.9.1",
       },
