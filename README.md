@@ -12,15 +12,17 @@ It runs only on local XML files, needs no permissions, makes no network requests
 ## Features
 
 - **Readable at a glance:** tags, attributes, values, namespaces, entities, comments and CDATA each get their own colour. Long opening tags put one attribute per line. Light and dark mode follow the browser.
+- **Line numbers:** every line is numbered like the formatted text that Copy gives, so line 120 here is line 120 in your editor after pasting. Folded parts leave a gap, as in an editor, and the numbers are never selected along with the code.
 - **Folding:** fold any element, everything inside it (Alt+click), or the whole file to a depth (the buttons 1 to 5 unfold that many levels from the top). Large files open partly folded and draw folded parts only when you open them, so even tens of thousands of elements stay fast.
-- **Search (Ctrl+F):** finds tag names, attributes and text, also inside folded parts, which the browser's own search can't see. Each match is unfolded, highlighted and scrolled into view.
+- **Search (Ctrl+F):** searches each line as it is shown, so `<p>` finds `p` elements, `</p>` their closing tags and `&amp;` an escaped ampersand. It also finds matches inside folded parts, which the browser's own search can't see. Each match is unfolded, highlighted and scrolled into view.
 - **Go to a path:** paste a path into the search box, such as `/Invoice/cac:InvoiceLine[3]/cbc:ID` from Copy XPath, or a location from a validator report like the KoSIT validator's `/*:Invoice[namespace-uri()='…'][1]/*:InvoiceLine[namespace-uri()='…'][3]`. The view unfolds the way there and selects the element.
-- **Orientation:** hovering a line highlights its element's opening and closing tag and its indent guide. The bar at the bottom shows its path, such as `Invoice / cac:InvoiceLine[3] / cbc:ID`.
+- **Orientation:** hovering a line highlights its element's opening and closing tag and its indent guide. An element on one line keeps its parent lit, so moving across mixed content doesn't flicker. The bar at the bottom shows the path, such as `Invoice / cac:InvoiceLine[3] / cbc:ID`. Deep inside a long element, the opening tags of the elements around you stay pinned under the toolbar.
+- **Long values and attachments:** values longer than 2,000 characters, such as a PDF embedded as base64 in an e-invoice, show their start and a badge like `… 1.4 MB more` that shows the rest when clicked. Embedded files (elements with a `mimeCode` or `filename` attribute) get **Open** and **Save** buttons. Copy always copies the whole value.
 - **Copying:** copy the whole file or one element as formatted XML, or the selected element's XPath.
 - **Broken files:** a banner shows the browser's error with line and column, and the view marks where the browser stopped reading.
 - **Faithful formatting:** content inside `xml:space="preserve"` (for example `<w:t>` in Word files) is kept exactly as it is. Copy output parses back to the same XML.
-- **Smooth:** the Formatted / Source switch slides and the page cross-fades, unfolded parts fade in, search scrolls smoothly to each match and lights it up for a moment, and the toolbar casts a soft shadow once the page scrolls under it. Hover tints appear at once and fade out, so nothing lags behind the pointer.
-- **Accessible:** every control works with the keyboard and has a visible focus ring, text meets WCAG AA contrast in both modes, and Windows high contrast is respected. With reduced motion turned on in the system, every change happens at once.
+- **Smooth:** the Formatted / Source switch slides and the page cross-fades, unfolded parts fade in, search and every other jump scroll smoothly and light up the line once they arrive, and the toolbar casts a soft shadow once the page scrolls under it. Hover tints appear at once and fade out, so nothing lags behind the pointer.
+- **Accessible:** the toolbar, the search box and the bottom bar work with the keyboard and have a visible focus ring (folding and selecting in the tree need the mouse), text meets WCAG AA contrast in both modes, and Windows high contrast is respected. With reduced motion turned on in the system, every change happens at once.
 
 ## Install
 
@@ -58,6 +60,9 @@ After changing the code, run `bun run build` again and click **Reload** on the e
 | Hover a line | Highlights the element it belongs to and shows its path in the bottom bar |
 | Click an opening or closing tag | Selects the element. Click again or press Esc to deselect. |
 | Arrow before a tag, or the `…` badge | Folds or unfolds. **Alt+click** does the same for everything inside. |
+| A pinned opening tag under the toolbar | Goes to that element and selects it |
+| A badge like `… 3,980 more characters` | Shows the rest of a long value |
+| Open, Save next to an embedded file | Opens it in a new tab (PDFs, images and text) or saves it under its `filename` |
 | Collapse all, 1 to 5, Expand all | Folds everything, unfolds that many levels from the top, or unfolds everything (the arrows and numbers in the toolbar) |
 | Search box or **Ctrl+F** | Searches tags, attributes and text. **Enter** and **Shift+Enter** (or F3) go to the next and previous match, **Esc** clears. |
 | A path starting with `/` in the search box | Goes to that element and selects it. A pasted path is gone to at once, a typed one with **Enter**. Paths may use the names in the file, `*:Name[namespace-uri()='…']` or `Q{uri}Name`, each with an optional position like `[3]`. |
@@ -75,7 +80,7 @@ XPaths use the names as they appear in the file, with their prefixes. Elements i
 ## Privacy
 
 - **Permissions:** none. The manifest only lets the script run on pages whose address matches `file:///*.xml`, so it can't see websites, other tabs or your history.
-- **Code:** one content script. It reads the XML the browser has already loaded in the tab and draws the view. It makes no network requests, saves nothing and sends no messages. Besides the page it only uses the clipboard, and only when you click a Copy button.
+- **Code:** one content script. It reads the XML the browser has already loaded in the tab and draws the view. It makes no network requests, saves nothing and sends no messages. Besides the page it only uses the clipboard, when you click a Copy button, and the browser's downloads or a new tab, when you click Save or Open on an embedded file.
 - **Updates:** an extension loaded this way never updates by itself.
 
 The built `dist/content.js` is not minified, so you can read exactly what runs.
@@ -83,7 +88,7 @@ The built `dist/content.js` is not minified, so you can read exactly what runs.
 ## Customising
 
 - **More file types** (`.xsd`, `.xslt`, `.config`, `.csproj`, …): add patterns such as `"file:///*.xsd"` to `"matches"` in `src/manifest.json`. Files the browser shows as plain text (like `.config`) work too, and their error banner also quotes the broken line.
-- **Behaviour:** `src/settings.ts` sets the copy indentation, how long text may be before it moves to its own line, when attributes go one per line and how much is unfolded when a file opens.
+- **Behaviour:** `src/settings.ts` sets the copy indentation, how long text may be before it moves to its own line, when attributes go one per line, how much is unfolded when a file opens, from how many characters values are shortened and how many opening tags stay pinned under the toolbar.
 - **Colours, spacing and fonts:** the design tokens in `src/styles/tokens.css`. Colours are defined once for light and dark mode with `light-dark()`. The indent width is `--indent`, and `--duration` and its siblings set how long animations take.
 
 Rebuild and reload the extension after a change.
@@ -94,6 +99,7 @@ Rebuild and reload the extension after a change.
 - A `<!DOCTYPE …>` line is usually not shown, because the browser's own viewer drops it before the extension runs. Its entities and default attributes are still applied.
 - Empty files, and files with an error before the first element, are left to the browser's own error page. It runs no extension scripts on them.
 - In Edge, files that start with an XSLT stylesheet instruction (`<?xml-stylesheet type="text/xsl" href="…"?>`) show a **blank page**. Edge stops building the page at that line and refuses to load a local `.xsl` file, and it runs no extension scripts there either. Remove that line to view the file. Chrome removed XSLT in version 158, so there the extension shows these files normally. A CSS stylesheet instruction (`type="text/css"`) is fine in both.
+- Line numbers count the lines of the formatted view, not of the file. For most XML files the browser doesn't give extensions the original text, only what it parsed, so the file's own line numbers can't be known exactly.
 - Very large files open partly folded to stay fast. **Expand all** on them can take a second or two.
 
 ## Development
@@ -112,13 +118,13 @@ src/
     escape.ts             escaping of text and attribute values
     markup-writer.ts      writes tags, comments, CDATA and the like, as text or as DOM
     layout.ts             whether an element goes on one line or several
-    formatter.ts          formatted text for the Copy buttons
-    find.ts               which nodes match a search
+    formatter.ts          formatted text for the Copy buttons, and the line numbers
+    find.ts               which lines match a search
     whitespace.ts         xml:space handling and indentation of text
-    xpath.ts              XPath of an element
+    xpath.ts              XPath of an element, and the element a path points to
   view/                   the page
     viewer.ts             puts the page together and handles the keyboard
-    tree/                 the foldable tree: blocks, drawing, hover and selection
+    tree/                 the foldable tree: blocks, drawing, hover, selection, long values, attachments, pinned tags
     components/           toolbar, search box, Source view, status bar, error banner, copy button
     observable.ts         a value that tells listeners when it changes
     icons.ts              inline SVG icons
@@ -157,9 +163,9 @@ Classes are used where something holds state or configuration together with beha
 
 ### Tests
 
-`bun run test:unit` tests the XML rules (escaping, whitespace, layout, formatting, XPath, parse errors) on [happy-dom](https://github.com/capricorn86/happy-dom). Its XML parser can't read CDATA, doctypes or processing instructions, so those are covered by the end-to-end test.
+`bun run test:unit` tests the XML rules (escaping, whitespace, layout, formatting and line numbers, search, XPath and paths, parse errors) on [happy-dom](https://github.com/capricorn86/happy-dom). Its XML parser can't read CDATA, doctypes or processing instructions, so those are covered by the end-to-end test.
 
-`bun run test:e2e` starts Edge in the background with the built extension and checks every sample: no script errors, correct element counts, error banners for broken files, folding, Source view, Wrap, selection, search (including matches in folded parts), Copy XPath, and that Copy and Copy element give back the same XML. Screenshots in light and dark mode and the copied text of each sample are written to `tests/out`.
+`bun run test:e2e` starts Edge in the background with the built extension and checks every sample: no script errors, correct element counts, error banners for broken files, folding, Source view, Wrap, selection, hovering, search (including matches in folded parts, tags and the caret keys in the search box), Copy XPath and going back to its path, long values and attachments, pinned opening tags, line numbers that match the copied text, and that Copy and Copy element give back the same XML. Screenshots in light and dark mode and the copied text of each sample are written to `tests/out`.
 
 The end-to-end test runs on Node.js 22.18 or later, because bun can't yet drive the browser over a pipe on Windows. It needs Edge or Chrome. Pass options after `--`:
 
@@ -172,7 +178,7 @@ The end-to-end test runs on Node.js 22.18 or later, because bun can't yet drive 
 | File | What it shows |
 | --- | --- |
 | `einvoice-ubl-simple.xml` | A short UBL 2.1 e-invoice (Peppol BIS Billing 3.0): parties, payment, VAT, two lines |
-| `einvoice-xrechnung-ubl-large.xml` | A 150-line XRechnung 3.0 invoice: three VAT categories, allowances and charges, deposit, Skonto terms, an embedded CSV attachment |
+| `einvoice-xrechnung-ubl-large.xml` | A 150-line XRechnung 3.0 invoice: three VAT categories, allowances and charges, deposit, Skonto terms, an embedded CSV attachment and a PDF copy (a long value with Open and Save) |
 | `sample.xml` | Small order export written on one line: indentation, a stylesheet instruction, CDATA, entities |
 | `soap-envelope.xml` | SOAP 1.2 with WS-Security: many prefixes, a redefined and undeclared default namespace, long tags |
 | `atom-feed.xml` | Atom feed with embedded XHTML (the browser skips its own viewer for this), escaped HTML, mixed content |
