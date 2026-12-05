@@ -1,15 +1,15 @@
 import type { ParseError } from "../../document/parse-error"
 import type { XmlDocument } from "../../document/xml-document"
-import type { LayoutPolicy } from "../../xml/layout"
 import { ancestorsOf } from "../../xml/nodes"
 import { CLASS } from "../classes"
 import type { Component } from "../component"
 import { createElement } from "../dom"
-import { revealIn } from "../motion"
+import { arriveAt, revealIn } from "../motion"
 import { Observable } from "../observable"
 import { type Block, FoldableBlock } from "./block"
 import { DomMarkupWriter } from "./dom-markup-writer"
-import { TreeRenderer } from "./tree-renderer"
+import { expandLongValue } from "./long-values"
+import { type RenderOptions, setLineNumber, TreeRenderer } from "./tree-renderer"
 
 const UNSURE_TITLE = "The browser stopped reading near here, so this closing tag may be missing from the file"
 
@@ -17,8 +17,8 @@ const UNSURE_TITLE = "The browser stopped reading near here, so this closing tag
  * The beautified, foldable view of a document.
  *
  * @remarks
- * It handles every click and hover inside it: arrows and `…` badges fold, a click on a tag
- * selects its element. The hovered and the selected block are {@link Observable} values,
+ * It handles every click and hover inside it: arrows and `…` badges fold, badges of shortened
+ * values show the rest, and a click on a tag selects its element. The hovered and the selected block are {@link Observable} values,
  * so other parts of the page, like the status bar, can follow them.
  */
 export class TreeView implements Component {
@@ -36,13 +36,15 @@ export class TreeView implements Component {
    * Draws a document. Every element starts folded.
    *
    * @param xml - The document.
-   * @param layout - Decides which elements go on one line.
+   * @param options - The layout, which values are shortened, and the line numbers.
    */
-  constructor(xml: XmlDocument, layout: LayoutPolicy) {
+  constructor(xml: XmlDocument, options: RenderOptions) {
     this.#topLevel = xml.topLevel
-    this.#renderer = new TreeRenderer(layout)
+    this.#renderer = new TreeRenderer(options)
+    this.element.style.setProperty("--line-number-width", `${String(options.lineNumbers.count).length.toString()}ch`)
     if (xml.declaration) {
       const line = this.element.appendChild(createElement("div", CLASS.line))
+      setLineNumber(line, 1)
       new DomMarkupWriter(line).declaration(xml.declaration)
     }
     this.#topBlocks = this.#renderer.drawNodes(xml.nodes, this.element, null)
@@ -58,7 +60,9 @@ export class TreeView implements Component {
     })
     this.hovered.subscribe((block, previous) => {
       previous?.view.classList.remove(CLASS.hovered)
+      hoverScopeOf(previous)?.view.classList.remove(CLASS.hoverScope)
       block?.view.classList.add(CLASS.hovered)
+      hoverScopeOf(block)?.view.classList.add(CLASS.hoverScope)
     })
     this.selected.subscribe((block, previous) => {
       previous?.view.classList.remove(CLASS.selected)
@@ -140,13 +144,51 @@ export class TreeView implements Component {
   }
 
   /**
-   * Unfolds the blocks around a block and scrolls it into view.
+   * Unfolds an element and everything around it and returns the line of its closing tag.
+   *
+   * @param element - An element of the document.
+   * @returns The closing tag's line, or the element's only line if it is drawn on one.
+   */
+  revealClosingTag(element: Element): HTMLElement | null {
+    const line = this.reveal(element)
+    const view = this.#renderer.viewOfNode(element)
+    const block = view && this.#renderer.blockOfView(view)
+    if (!(block instanceof FoldableBlock)) return line
+    block.setFolded(false)
+    return block.closingLine
+  }
+
+  /**
+   * Selects an element and goes to it: unfolds the way there, then scrolls its opening line
+   * into view with a glow.
+   *
+   * @remarks
+   * An element drawn inside another element's line, such as `<b>` in mixed content, selects
+   * the element whose line it is on.
+   *
+   * @param element - An element of the document.
+   */
+  goTo(element: Element): void {
+    this.reveal(element)
+    let block: Block | undefined
+    for (let node: Node | null = element; node && !block; node = node.parentNode) {
+      const view = this.#renderer.viewOfNode(node)
+      block = view && this.#renderer.blockOfView(view)
+    }
+    if (!block) return
+    this.selected.set(block)
+    this.scrollToBlock(block)
+  }
+
+  /**
+   * Unfolds the blocks around a block, scrolls its opening line to the middle of the window
+   * and lets the line glow.
    *
    * @param block - The block.
    */
   scrollToBlock(block: Block): void {
     for (const ancestor of block.ancestors) ancestor.setFolded(false)
-    block.view.scrollIntoView({ block: "center" })
+    arriveAt(block.openingLine, "--glow-select")
   }
 
   /**
@@ -192,8 +234,9 @@ export class TreeView implements Component {
   }
 
   /**
-   * Folds or unfolds when an arrow or a `…` badge is clicked, and selects an element when
-   * one of its tags is clicked. Alt+click folds or unfolds everything inside too.
+   * Folds or unfolds when an arrow or a `…` badge is clicked, shows the rest of a shortened
+   * value when its badge is clicked, and selects an element when one of its tags is clicked.
+   * Alt+click folds or unfolds everything inside too.
    *
    * @remarks
    * The `…` badge is only shown on folded elements, so a click on it always unfolds.
@@ -202,6 +245,11 @@ export class TreeView implements Component {
    */
   #onClick(event: MouseEvent): void {
     const { target } = event
+    const more = target instanceof Element ? target.closest(`.${CLASS.more}`) : null
+    if (more) {
+      expandLongValue(more)
+      return
+    }
     const block = this.blockAt(target)
     if (!block || !(target instanceof Element)) return
     if (block instanceof FoldableBlock && target.closest(`.${CLASS.foldToggle}, .${CLASS.foldedMore}`)) {
@@ -214,4 +262,19 @@ export class TreeView implements Component {
       this.selected.set(this.selected.value === block ? null : block)
     }
   }
+}
+
+/**
+ * Returns the element whose tags and guide light up while a block is hovered.
+ *
+ * @remarks
+ * An element on one line has no guide and no closing line of its own. Its parent's light
+ * stays on, so moving the pointer across mixed content does not make it flicker.
+ *
+ * @param block - The hovered block, or null.
+ * @returns The block itself if it can fold, otherwise its parent.
+ */
+function hoverScopeOf(block: Block | null): FoldableBlock | null {
+  if (!block) return null
+  return block instanceof FoldableBlock ? block : block.parent
 }

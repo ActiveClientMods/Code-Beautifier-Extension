@@ -50,11 +50,16 @@ export const CLASS = {
   foldToggle: "xb-fold-toggle",
   foldedMore: "xb-folded-more",
   foldedClosingTag: "xb-folded-closing-tag",
+  more: "xb-more",
+  moreHasHit: "xb-more-has-hit",
+  attachment: "xb-attachment",
   openingLine: "xb-opening-line",
   closingLine: "xb-closing-line",
   children: "xb-children",
   hovered: "xb-hovered",
+  hoverScope: "xb-hover-scope",
   selected: "xb-selected",
+  arriving: "xb-arriving",
 
   punctuation: "xb-punctuation",
   tagName: "xb-tag-name",
@@ -62,6 +67,7 @@ export const CLASS = {
   closingTag: "xb-closing-tag",
   attribute: "xb-attribute",
   attributeLine: "xb-attribute-line",
+  subLine: "xb-sub-line",
   namespaceDeclaration: "xb-namespace-declaration",
   value: "xb-value",
   text: "xb-text",
@@ -77,6 +83,10 @@ export const CLASS = {
   crumbId: "xb-crumb-id",
   crumbSeparator: "xb-crumb-separator",
   hint: "xb-hint",
+
+  stickyHeaders: "xb-sticky-headers",
+  stickyLine: "xb-sticky-line",
+  stickyTag: "xb-sticky-tag",
 } as const satisfies Record<string, `xb-${string}`>
 
 /** Names of the CSS highlights that mark search hits, styled with `::highlight()` in the stylesheets. */

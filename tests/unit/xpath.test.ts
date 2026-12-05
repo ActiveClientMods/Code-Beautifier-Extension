@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { xpathOf, xpathStep } from "../../src/xml/xpath.ts"
+import { findByPath, xpathOf, xpathStep } from "../../src/xml/xpath.ts"
 import { parseXml } from "./xml.ts"
 
 const root = parseXml(
@@ -29,5 +29,54 @@ describe("xpathOf", () => {
 
   test("is just the root for the root", () => {
     expect(xpathOf(root, topLevel)).toBe("/ord:orders")
+  })
+})
+
+describe("findByPath", () => {
+  const invoice = parseXml(
+    `<Invoice xmlns="urn:inv" xmlns:cac="urn:cac" xmlns:cbc="urn:cbc">` +
+      `<cbc:ID>1</cbc:ID>` +
+      `<cac:InvoiceLine><cbc:ID>a</cbc:ID></cac:InvoiceLine>` +
+      `<cac:InvoiceLine><cbc:ID>b</cbc:ID><cbc:Amount currencyID="EUR">5</cbc:Amount></cac:InvoiceLine>` +
+      `</Invoice>`,
+  )
+  const invoiceTop = new Set<Node>([invoice])
+  const secondLine = invoice.children[2]
+  const amount = secondLine?.children[1]
+
+  test("finds every element from the path Copy XPath gives it", () => {
+    for (const element of [root, ...Array.from(root.querySelectorAll("*"))]) {
+      expect(findByPath(xpathOf(element, topLevel), topLevel)).toBe(element)
+    }
+  })
+
+  test("reads the paths of Schematron and the KoSIT validator", () => {
+    const path =
+      "/*:Invoice[namespace-uri()='urn:inv'][1]" +
+      "/*:InvoiceLine[namespace-uri()='urn:cac'][2]" +
+      "/*:Amount[namespace-uri()='urn:cbc'][1]"
+    expect(findByPath(path, invoiceTop)).toBe(amount ?? null)
+  })
+
+  test("reads Saxon's paths with namespace URIs in braces", () => {
+    expect(findByPath("/Q{urn:inv}Invoice[1]/Q{urn:cac}InvoiceLine[2]", invoiceTop)).toBe(secondLine ?? null)
+  })
+
+  test("points an attribute or text step to its element", () => {
+    expect(findByPath("/Invoice/cac:InvoiceLine[2]/cbc:Amount/@currencyID", invoiceTop)).toBe(amount ?? null)
+    expect(findByPath("/Invoice/cac:InvoiceLine[2]/cbc:Amount/text()", invoiceTop)).toBe(amount ?? null)
+  })
+
+  test("takes the first match when a step has no position", () => {
+    expect(findByPath("/Invoice/cac:InvoiceLine", invoiceTop)).toBe(invoice.children[1] ?? null)
+  })
+
+  test("returns null for missing elements, wrong namespaces and unsupported XPath", () => {
+    expect(findByPath("/Invoice/cac:InvoiceLine[3]", invoiceTop)).toBeNull()
+    expect(findByPath("/*:Invoice[namespace-uri()='urn:other']", invoiceTop)).toBeNull()
+    expect(findByPath("//cbc:ID", invoiceTop)).toBeNull()
+    expect(findByPath("/Invoice/cbc:ID[. = '1']", invoiceTop)).toBeNull()
+    expect(findByPath("Invoice", invoiceTop)).toBeNull()
+    expect(findByPath("/", invoiceTop)).toBeNull()
   })
 })

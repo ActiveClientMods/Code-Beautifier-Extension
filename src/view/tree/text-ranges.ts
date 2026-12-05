@@ -1,6 +1,17 @@
+import { lowerCaseKeepingLength } from "../../xml/find"
+import { CLASS } from "../classes"
+
+/**
+ * Classes of elements whose text is not searched: labels and buttons of the view, and the
+ * closing tag on a folded line, which search finds on the closing tag's own line.
+ */
+const SKIPPED = [CLASS.foldedMore, CLASS.foldedClosingTag, CLASS.more, CLASS.attachment]
+/** Put between the text of two lines, so no hit spans both. A query never contains it. */
+const LINE_SEPARATOR = "\0"
+
 /**
  * Returns a range for every occurrence of a query in the text under a node, also where an
- * occurrence spans several text nodes.
+ * occurrence spans several text nodes of the same line.
  *
  * @param root - The part of the view to search in.
  * @param query - The query, in lower case.
@@ -11,7 +22,14 @@ export function findTextRanges(root: Node, query: string, limit: number): Range[
   const texts: Text[] = []
   const starts: number[] = []
   let joined = ""
-  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
+    acceptNode: (node) => {
+      if (!(node instanceof Element)) return NodeFilter.FILTER_ACCEPT
+      if (SKIPPED.some((name) => node.classList.contains(name))) return NodeFilter.FILTER_REJECT
+      if (node.classList.contains(CLASS.line) || node.classList.contains(CLASS.subLine)) joined += LINE_SEPARATOR
+      return NodeFilter.FILTER_SKIP
+    },
+  })
   while (walker.nextNode()) {
     const text = walker.currentNode as Text
     starts.push(joined.length)
@@ -37,7 +55,7 @@ export function findTextRanges(root: Node, query: string, limit: number): Range[
   }
 
   const ranges: Range[] = []
-  const haystack = joined.toLowerCase()
+  const haystack = lowerCaseKeepingLength(joined)
   let at = haystack.indexOf(query)
   while (at >= 0 && ranges.length < limit) {
     const end = at + query.length

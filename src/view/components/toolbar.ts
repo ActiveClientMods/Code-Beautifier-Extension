@@ -52,7 +52,9 @@ export class Toolbar implements Component {
     const statsText = `${pluralize(stats.elementCount, "element")} · depth ${stats.depth}`
     const name = createElement("span", CLASS.fileName, fileName)
     name.title = fileName
-    title.append(createIcon("file"), name, createElement("span", CLASS.stats, statsText))
+    const statsElement = createElement("span", CLASS.stats, statsText)
+    statsElement.title = "Depth: how many levels of elements are nested, the root element counted as level 1"
+    title.append(createIcon("file"), name, statsElement)
 
     const controls = createElement("div", CLASS.toolbarControls)
     controls.append(
@@ -147,15 +149,16 @@ function createFoldButtons(tree: TreeView): HTMLElement {
     }),
   )
   for (const level of LEVELS) {
+    const description = level === 1 ? "Unfold the top level only" : `Unfold the top ${String(level)} levels`
     const button = createButton({
       label: String(level),
       action: `level-${level}`,
-      title: `Show ${pluralize(level, "level")}`,
+      title: description,
       onClick: () => {
         tree.showLevels(level)
       },
     })
-    button.setAttribute("aria-label", `Show ${pluralize(level, "level")}`)
+    button.setAttribute("aria-label", description)
     group.appendChild(button)
   }
   group.appendChild(

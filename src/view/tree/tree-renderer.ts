@@ -1,15 +1,26 @@
-import { escapeText } from "../../xml/escape"
+import type { LineNumbers } from "../../xml/formatter"
 import type { BlockLayout, Layout, LayoutPolicy } from "../../xml/layout"
-import { isElement, visitNode } from "../../xml/nodes"
-import { dedentLines, displayLines } from "../../xml/whitespace"
+import { isElement } from "../../xml/nodes"
 import { CLASS } from "../classes"
 import { appendSpan, createElement } from "../dom"
 import { pluralize } from "../plural"
+import { createAttachmentButtons, isAttachment } from "./attachment"
 import { type Block, type ChildRenderer, FoldableBlock, LeafBlock } from "./block"
 import { DomMarkupWriter } from "./dom-markup-writer"
+import type { LongValueSettings } from "./long-values"
 
 const FOLD_TOGGLE_TITLE = "Fold / unfold (Alt+click: everything inside too)"
 const VERBATIM_TITLE = 'xml:space="preserve": whitespace inside is shown exactly as in the file'
+
+/** What decides how the tree is drawn. */
+export interface RenderOptions {
+  /** Decides which elements go on one line. */
+  readonly layout: LayoutPolicy
+  /** Which values and texts are shortened. */
+  readonly longValues: LongValueSettings
+  /** The number each line shows, the same as in the text the Copy button gives. */
+  readonly lineNumbers: LineNumbers
+}
 
 /**
  * Builds the DOM of the tree: one block per element and one line per other node.
@@ -20,16 +31,20 @@ const VERBATIM_TITLE = 'xml:space="preserve": whitespace inside is shown exactly
  */
 export class TreeRenderer implements ChildRenderer {
   readonly #layout: LayoutPolicy
+  readonly #longValues: LongValueSettings
+  readonly #lineNumbers: LineNumbers
   readonly #blockOfView = new WeakMap<Element, Block>()
   readonly #viewOfNode = new WeakMap<Node, HTMLElement>()
 
   /**
    * Creates a renderer.
    *
-   * @param layout - Decides which elements go on one line.
+   * @param options - The layout, which values are shortened, and the line numbers.
    */
-  constructor(layout: LayoutPolicy) {
+  constructor({ layout, longValues, lineNumbers }: RenderOptions) {
     this.#layout = layout
+    this.#longValues = longValues
+    this.#lineNumbers = lineNumbers
   }
 
   /**
@@ -44,8 +59,9 @@ export class TreeRenderer implements ChildRenderer {
     const fragment = document.createDocumentFragment()
     const blocks: Block[] = []
     for (const node of nodes) {
-      const view = isElement(node) ? this.#drawElement(node, parent).view : drawLine(node)
+      const view = isElement(node) ? this.#drawElement(node, parent).view : drawLine(node, this.#longValues)
       if (!view) continue
+      if (!isElement(node)) setLineNumber(view, this.#lineNumbers.start.get(node))
       this.#viewOfNode.set(node, view)
       fragment.appendChild(view)
       const block = this.#blockOfView.get(view)
@@ -102,9 +118,10 @@ export class TreeRenderer implements ChildRenderer {
       block = this.#drawFoldable({ element, parent, view, openingLine }, layout, wrapAttributes)
     } else {
       view.classList.add(CLASS.leaf)
-      drawLeaf(view, openingLine, element, layout, wrapAttributes)
+      drawLeaf({ view, openingLine, element }, layout, wrapAttributes, this.#longValues)
       block = new LeafBlock({ element, parent, view, openingLine })
     }
+    setLineNumber(openingLine, this.#lineNumbers.start.get(element))
     this.#blockOfView.set(view, block)
     return block
   }
@@ -126,85 +143,55 @@ export class TreeRenderer implements ChildRenderer {
     const { element, view, openingLine } = parts
     view.classList.add(CLASS.folded)
     openingLine.appendChild(createElement("span", CLASS.foldToggle)).title = FOLD_TOGGLE_TITLE
-    new DomMarkupWriter(openingLine).openingTag(element, { selfClosing: false, wrapAttributes })
+    new DomMarkupWriter(openingLine, this.#longValues).openingTag(element, { selfClosing: false, wrapAttributes })
     appendSpan(openingLine, "…", CLASS.foldedMore).title = foldedSummary(layout.children)
     new DomMarkupWriter(openingLine.appendChild(createElement("span", CLASS.foldedClosingTag))).closingTag(element)
     const childBox = view.appendChild(createElement("div", CLASS.children))
     const closingLine = view.appendChild(createElement("div", [CLASS.line, CLASS.closingLine]))
+    setLineNumber(closingLine, this.#lineNumbers.closingTag.get(element))
     new DomMarkupWriter(closingLine).closingTag(element)
-    return new FoldableBlock({ ...parts, childBox, closingLine, childNodes: layout.children, renderer: this })
+    const block = new FoldableBlock({ ...parts, childBox, closingLine, childNodes: layout.children, renderer: this })
+    childBox.style.setProperty("--depth", String(block.depth + 1))
+    return block
   }
 }
 
 /**
- * Draws a node that is not an element as a line of its own.
+ * Draws a node that is not an element as a line of its own. A text that holds an embedded
+ * file gets buttons to open and save it.
  *
  * @param node - The node.
+ * @param longValues - Which texts are shortened.
  * @returns The line, or null for nodes that are not shown.
  */
-function drawLine(node: Node): HTMLElement | null {
-  const line = (className: string | readonly string[], write: (writer: DomMarkupWriter) => void): HTMLElement => {
-    const element = createElement("div", className)
-    write(new DomMarkupWriter(element))
-    return element
-  }
-  return visitNode<HTMLElement | null>(node, {
-    text: (text) =>
-      line([CLASS.line, CLASS.textLine], (writer) => {
-        writer.escaped(displayLines(text.data).map(escapeText).join("\n"), "text")
-      }),
-    cdata: (cdata) =>
-      line(CLASS.line, (writer) => {
-        writer.cdata(cdata.data)
-      }),
-    comment: (comment) =>
-      line(CLASS.line, (writer) => {
-        writer.comment(dedentLines(comment.data).join("\n"))
-      }),
-    processingInstruction: (instruction) =>
-      line(CLASS.line, (writer) => {
-        writer.processingInstruction(instruction)
-      }),
-    doctype: (doctype) =>
-      line(CLASS.line, (writer) => {
-        writer.doctype(doctype)
-      }),
-    element: () => null,
-    other: () => null,
-  })
+function drawLine(node: Node, longValues: LongValueSettings): HTMLElement | null {
+  const isText = node.nodeType === Node.TEXT_NODE
+  const line = createElement("div", isText ? [CLASS.line, CLASS.textLine] : CLASS.line)
+  if (!new DomMarkupWriter(line, longValues).ownLine(node)) return null
+  const { parentElement } = node
+  if (isText && isAttachment(parentElement)) line.appendChild(createAttachmentButtons(parentElement))
+  return line
 }
 
 /**
  * Draws an element that fits on its opening line.
  *
- * @param view - The block's `div`.
- * @param openingLine - The line to draw into.
- * @param element - The element.
+ * @param parts - The block's `div`, the line to draw into and the element.
  * @param layout - The element's layout.
  * @param wrapAttributes - Whether each attribute goes on a line of its own.
+ * @param longValues - Which values and texts are shortened.
  */
 function drawLeaf(
-  view: HTMLElement,
-  openingLine: HTMLElement,
-  element: Element,
+  { view, openingLine, element }: Pick<LeafBlock, "view" | "openingLine" | "element">,
   layout: Exclude<Layout, BlockLayout>,
   wrapAttributes: boolean,
+  longValues: LongValueSettings,
 ): void {
-  const writer = new DomMarkupWriter(openingLine)
-  switch (layout.kind) {
-    case "verbatim":
-      view.classList.add(CLASS.verbatim)
-      openingLine.title = VERBATIM_TITLE
-      writer.verbatim(element)
-      return
-    case "empty":
-      writer.openingTag(element, { selfClosing: true, wrapAttributes })
-      return
-    case "inline":
-      writer.openingTag(element, { selfClosing: false, wrapAttributes })
-      writer.inlineText(layout)
-      writer.closingTag(element)
+  if (layout.kind === "verbatim") {
+    view.classList.add(CLASS.verbatim)
+    openingLine.title = VERBATIM_TITLE
   }
+  new DomMarkupWriter(openingLine, longValues).leaf(element, layout, wrapAttributes)
 }
 
 /**
@@ -218,4 +205,20 @@ function foldedSummary(children: readonly Node[]): string {
   const others = children.length - elements
   const otherNodes = others ? `, ${pluralize(others, "other node")}` : ""
   return `${pluralize(elements, "child element")}${otherNodes} (click to unfold)`
+}
+
+/**
+ * Gives a line and its sub-lines the numbers shown next to them.
+ *
+ * @param line - The line, already written.
+ * @param number - The number of its first line, if it has one.
+ */
+export function setLineNumber(line: HTMLElement, number: number | undefined): void {
+  if (number === undefined) return
+  line.dataset["line"] = String(number)
+  let next = number
+  for (const subLine of line.querySelectorAll<HTMLElement>(`:scope > .${CLASS.subLine}`)) {
+    next += 1
+    subLine.dataset["line"] = String(next)
+  }
 }

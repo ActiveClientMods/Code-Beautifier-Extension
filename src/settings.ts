@@ -14,6 +14,12 @@ export interface Settings {
   readonly searchDelayMs: number
   /** How long a Copy button shows that it copied, in milliseconds. */
   readonly copyFeedbackMs: number
+  /** Values and texts longer than this many characters are shortened until they are clicked. */
+  readonly longValueLength: number
+  /** How many characters of a shortened value are shown. */
+  readonly longValuePreview: number
+  /** At most this many opening tags of the elements around the top of the window stay pinned under the toolbar. */
+  readonly stickyHeaderLines: number
 }
 
 /** The settings the extension runs with. Change them here and rebuild. */
@@ -25,4 +31,7 @@ export const DEFAULT_SETTINGS = {
   maxSearchHighlights: 5000,
   searchDelayMs: 150,
   copyFeedbackMs: 1200,
+  longValueLength: 2000,
+  longValuePreview: 300,
+  stickyHeaderLines: 5,
 } as const satisfies Settings

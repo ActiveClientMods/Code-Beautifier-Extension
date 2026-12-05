@@ -430,6 +430,32 @@ async function testSample({ browser, reference, report, hasXslt }: TestContext, 
   if (expandMs > 1000) console.log(`    Expand all took ${expandMs} ms`)
   if (expected.ok && expected.elements < 400) await page.screenshot({ path: shot("expanded"), fullPage: true })
 
+  // Long values are shortened behind a badge, embedded files get Open and Save
+  const longValues = await page.evaluate((s) => {
+    const badge = document.querySelector<HTMLElement>(`${s.tree} ${s.more}`)
+    const attachments = Array.from(document.querySelectorAll(`${s.tree} ${s.attachment}`), (box) => ({
+      open: box.querySelector('[data-action="open-attachment"]') !== null,
+      save: box.querySelector('[data-action="save-attachment"]') !== null,
+    }))
+    if (!badge) return { badges: 0, attachments, expanded: false }
+    const line = badge.closest(s.line)
+    const hidden = Number(/[\d,]+/.exec(badge.title)?.[0].replace(/,/g, ""))
+    const before = line?.textContent.length ?? 0
+    const label = badge.textContent.length
+    badge.click()
+    const after = line?.textContent.length ?? 0
+    return { badges: 1, attachments, expanded: !badge.isConnected && after === before - label + hidden }
+  }, SELECTOR)
+  if (file === "einvoice-xrechnung-ubl-large.xml") {
+    check("a long value is shortened", longValues.badges === 1)
+    check("clicking its badge shows the rest", longValues.expanded)
+    check(
+      "embedded files can be opened and saved",
+      longValues.attachments.length === 2 && longValues.attachments.every((a) => a.open && a.save),
+      JSON.stringify(longValues.attachments),
+    )
+  }
+
   await clickAction(page, "collapse-all")
   check("Collapse all folds the top level", (await countVisible(page, `${SELECTOR.tree} ${SELECTOR.children}`)) === 0)
   await clickAction(page, "level-2")
@@ -447,6 +473,19 @@ async function testSample({ browser, reference, report, hasXslt }: TestContext, 
     SELECTOR,
   )
   check("Levels 2 unfolds exactly two levels", twoLevels)
+
+  // Hovering an element on one line keeps its parent's tags and guide lit
+  const hoverScope = await page.evaluate((s) => {
+    const leafLine = document.querySelector<HTMLElement>(`${s.tree} ${s.children} > ${s.leaf} > ${s.openingLine}`)
+    if (!leafLine) return null
+    leafLine.dispatchEvent(new MouseEvent("mouseover", { bubbles: true }))
+    const parent = leafLine.closest(s.children)?.parentElement
+    if (!parent) return null
+    const lit = parent.classList.contains(s.hoverScope.slice(1))
+    document.querySelector(s.tree)?.dispatchEvent(new MouseEvent("mouseleave"))
+    return lit && !parent.classList.contains(s.hoverScope.slice(1))
+  }, SELECTOR)
+  if (hoverScope !== null) check("hovering a one-line child keeps its parent lit", hoverScope)
 
   // Selection, breadcrumbs, Copy element
   const selection = await page.evaluate((s) => {
@@ -520,6 +559,38 @@ async function testSample({ browser, reference, report, hasXslt }: TestContext, 
       const target = await reference.evaluate(resolveXPath, raw, xpath)
       check("Copy XPath points at exactly one element", target.count === 1, `${xpath} matched ${target.count}`)
       check("Copy XPath points at the selected element", target.name === selectedName, `${xpath}: ${target.name}`)
+
+      // Paste that XPath into the search box with everything folded: it goes back to the element
+      await page.keyboard.press("Escape")
+      await clickAction(page, "collapse-all")
+      await page.click(SELECTOR.searchInput)
+      await page.keyboard.down("Control")
+      await page.keyboard.press("a")
+      await page.keyboard.press("v")
+      await page.keyboard.up("Control")
+      await sleep(400)
+      const pasted = await page.evaluate(
+        (s) => ({
+          counter: document.querySelector(s.searchCounter)?.textContent ?? "",
+          visible:
+            (document.querySelector<HTMLElement>(`${s.selected} > ${s.openingLine}`)?.offsetParent ?? null) !== null,
+        }),
+        SELECTOR,
+      )
+      check("a pasted path is found", pasted.counter === "Found", pasted.counter)
+      check("a pasted path selects and shows its element", pasted.visible)
+      await clickAction(page, "copy-xpath")
+      await sleep(150)
+      const again = await readClipboard(page)
+      check("a pasted path selects the same element", again === xpath, `${xpath} became ${again}`)
+      await page.click(SELECTOR.searchInput)
+      await page.keyboard.down("Control")
+      await page.keyboard.press("a")
+      await page.keyboard.up("Control")
+      await page.keyboard.type("/no-such-element")
+      await page.keyboard.press("Enter")
+      const missing = await page.evaluate((s) => document.querySelector(s.searchCounter)?.textContent ?? "", SELECTOR)
+      check("a path that matches nothing says so", missing === "Not found", missing)
     }
 
     await page.keyboard.press("Escape")
@@ -534,7 +605,46 @@ async function testSample({ browser, reference, report, hasXslt }: TestContext, 
       CLASS.searchInput,
     )
     check("Ctrl+F focuses the search box", focused)
+
+    // Moving the caret in the search box must not scroll the page
+    await page.keyboard.type("zqxj")
+    await sleep(400)
+    await page.evaluate(() => {
+      window.scrollTo({ top: document.documentElement.scrollHeight / 2, behavior: "instant" })
+    })
+    const scrolledTo = await page.evaluate(() => window.scrollY)
+    for (const key of ["ArrowLeft", "ArrowRight", "Home", "End"] as const) await page.keyboard.press(key)
+    await sleep(300)
+    const scrolledAfter = await page.evaluate(() => window.scrollY)
+    check(
+      "arrow keys in the search box leave the page where it is",
+      scrolledAfter === scrolledTo,
+      `${scrolledTo} became ${scrolledAfter}`,
+    )
     await page.keyboard.press("Escape")
+
+    // A tag finds the elements, as the view shows them, and not escaped text that looks like it
+    if (file === "atom-feed.xml") {
+      await page.click(SELECTOR.searchInput)
+      await page.keyboard.type("<p>")
+      await page.keyboard.press("Enter")
+      const tagSearch = await page.evaluate(
+        (s, currentHit) => ({
+          count: document.querySelector(s.searchCounter)?.textContent ?? "",
+          line: document.querySelector(s.currentMatch)?.textContent ?? "",
+          hits: CSS.highlights.get(currentHit)?.size ?? 0,
+        }),
+        SELECTOR,
+        HIGHLIGHT.currentHit,
+      )
+      check("searching <p> finds the two p elements", tagSearch.count === "1 of 2", tagSearch.count)
+      check(
+        "the tag is highlighted on its line",
+        tagSearch.line.startsWith("<p>") && tagSearch.hits === 1,
+        tagSearch.line,
+      )
+      await page.keyboard.press("Escape")
+    }
   }
 
   // Copy (formatted) must parse back to the same XML
@@ -553,6 +663,28 @@ async function testSample({ browser, reference, report, hasXslt }: TestContext, 
     }
     fs.writeFileSync(path.join(OUT_DIR, `${file.replace(/\.xml$/i, "")}-copy.xml`), copied)
 
+    // Each line number points at the same line of the copied text
+    const numbered = await page.evaluate((s) => {
+      const labels = [s.foldToggle, s.foldedMore, s.foldedClosingTag, s.attachment, s.subLine].join(", ")
+      return Array.from(document.querySelectorAll<HTMLElement>(`${s.tree} ${s.line}[data-line]`))
+        .filter((line) => line.querySelector(s.more) === null)
+        .map((line) => {
+          const copy = line.cloneNode(true) as HTMLElement
+          for (const label of copy.querySelectorAll(labels)) label.remove()
+          return { number: Number(line.dataset["line"]), text: copy.textContent.trim() }
+        })
+    }, SELECTOR)
+    const copiedLines = copied.split("\n")
+    const wrong = numbered.filter(({ number, text }) => copiedLines[number - 1]?.trim() !== text)
+    check(
+      "line numbers match the lines of the copied text",
+      numbered.length > 0 && wrong.length === 0,
+      wrong
+        .slice(0, 2)
+        .map(({ number, text }) => `${number}: "${text}" vs "${copiedLines[number - 1]?.trim() ?? ""}"`)
+        .join(" | "),
+    )
+
     // Copy element on the root must give the whole document minus the prolog
     await page.evaluate((s) => {
       const root = document.querySelector(`${s.tree} > ${s.element}`)
@@ -564,6 +696,27 @@ async function testSample({ browser, reference, report, hasXslt }: TestContext, 
     await sleep(150)
     const element = await describe(await readClipboard(page))
     check("Copy element output is well-formed", element.ok, element.ok ? "" : element.error)
+  }
+
+  // Deep inside a long element, the opening tags around it stay pinned under the toolbar
+  if (file === "deep-nesting.xml") {
+    await clickAction(page, "expand-all")
+    await page.evaluate(() => {
+      window.scrollTo({ top: document.documentElement.scrollHeight / 2, behavior: "instant" })
+    })
+    await sleep(200)
+    const pinned = await page.evaluate(
+      (s) => Array.from(document.querySelectorAll<HTMLElement>(s.stickyLine), (line) => line.dataset["line"] ?? ""),
+      SELECTOR,
+    )
+    check("sticky headers show the enclosing elements", pinned.length === 5, JSON.stringify(pinned))
+    await page.click(SELECTOR.stickyLine)
+    await sleep(1500)
+    const target = await page.evaluate(
+      (s) => document.querySelector<HTMLElement>(`${s.selected} > ${s.openingLine}`)?.dataset["line"] ?? "",
+      SELECTOR,
+    )
+    check("clicking a sticky header goes to its element", target === pinned[0], `${pinned[0] ?? ""} vs ${target}`)
   }
 
   // Source view and Wrap

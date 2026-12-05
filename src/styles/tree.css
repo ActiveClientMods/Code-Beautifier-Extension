@@ -1,8 +1,42 @@
 /* Local XML Beautifier: the formatted tree, its syntax colours, folding, search hits and the source view. */
 
 @layer components {
+  /* The left padding holds the line numbers, a gap, and the fold arrows of the top level */
   .xb-tree {
-    padding: var(--space-4) var(--space-4) var(--space-6) calc(var(--space-4) + 2ch);
+    padding: var(--space-4) var(--space-4) var(--space-6)
+      calc(var(--space-4) + var(--line-number-width, 0ch) + 3ch);
+  }
+
+  /* Line numbers sit at the left edge of the tree whatever the depth of their line. They are
+     generated content, so they are never selected or copied with the text */
+  :is(.xb-line, .xb-sub-line)[data-line]::before {
+    --number-left: calc(-1 * var(--depth, 0) * var(--indent) - 3ch - var(--line-number-width, 0ch));
+
+    content: attr(data-line);
+    position: absolute;
+    top: 0;
+    left: var(--number-left);
+    width: var(--line-number-width, 0ch);
+    padding: 0;
+    color: var(--text-faint);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    pointer-events: none;
+  }
+
+  /* A line starts its box at its padding, a sub-line at the line's text */
+  .xb-line[data-line]::before {
+    left: calc(var(--line-pad) + var(--number-left));
+  }
+
+  :is(.xb-line, .xb-sub-line)[data-line]:hover::before {
+    color: var(--text-muted);
+  }
+
+  /* Wrapped attributes and the further lines of a text or comment, each with its own number */
+  .xb-sub-line {
+    display: block;
+    position: relative;
   }
 
   .xb-no-wrap .xb-tree {
@@ -19,6 +53,12 @@
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     transition: background-color var(--duration) var(--ease-out);
+  }
+
+  /* Jumps and keyboard focus never leave a line or a button under the toolbar */
+  .xb-line,
+  .xb-tree button {
+    scroll-margin-top: calc(var(--toolbar-height) + var(--space-4));
   }
 
   .xb-no-wrap :is(.xb-line, .xb-source) {
@@ -96,13 +136,16 @@
     display: inline;
   }
 
-  .xb-folded-more {
+  /* Badges in place of folded children and of the rest of a long value */
+  .xb-folded-more,
+  .xb-more {
     margin: 0 0.25ch;
     padding: 0 0.5ch;
     border-radius: var(--radius-sm);
     background: var(--surface-hover);
     color: var(--text-muted);
     cursor: pointer;
+    user-select: none;
     transition:
       background-color var(--duration-fast) var(--ease-out),
       color var(--duration-fast) var(--ease-out);
@@ -113,8 +156,48 @@
     }
   }
 
-  /* Hovered and selected elements: their tag lines are tinted and their guide turns accent */
-  .xb-element.xb-hovered > :is(.xb-opening-line, .xb-closing-line) {
+  .xb-more {
+    border: 0;
+    font: inherit;
+    white-space: nowrap;
+  }
+
+  /* The current search match is in the part of a long value that is not shown */
+  .xb-more.xb-more-has-hit {
+    background: var(--hit-current);
+    color: var(--hit-current-text);
+  }
+
+  /* Open and Save of an embedded file, after its text */
+  .xb-attachment {
+    display: inline-flex;
+    gap: var(--space-1);
+    margin-left: 1ch;
+    vertical-align: top;
+    user-select: none;
+
+    & > .xb-button {
+      gap: var(--space-1);
+      height: var(--leading);
+      padding: 0 var(--space-2);
+      border-color: var(--border);
+      color: var(--text-muted);
+      font-size: var(--text-sm);
+
+      &:hover:not(:disabled) {
+        color: var(--text);
+      }
+
+      & > .xb-icon {
+        width: var(--icon-size-sm);
+        height: var(--icon-size-sm);
+      }
+    }
+  }
+
+  /* Hovered and selected elements: their tag lines are tinted and their guide turns accent.
+     A hovered element on one line tints that line and leaves the rest to its parent */
+  .xb-element:is(.xb-hovered, .xb-hover-scope) > :is(.xb-opening-line, .xb-closing-line) {
     background: var(--line-hover);
   }
 
@@ -126,23 +209,61 @@
     background: var(--accent-faint);
   }
 
-  .xb-element:is(.xb-hovered, .xb-selected) > .xb-children {
+  .xb-element:is(.xb-hover-scope, .xb-selected) > .xb-children {
     border-left-color: var(--accent);
   }
 
   /* Hover tints appear at once and fade out, so a moving pointer leaves a short trail
      instead of lagging behind */
-  .xb-element.xb-hovered > :is(.xb-opening-line, .xb-closing-line, .xb-children) {
+  .xb-element:is(.xb-hovered, .xb-hover-scope)
+    > :is(.xb-opening-line, .xb-closing-line, .xb-children) {
     transition-duration: 0s;
   }
 
+  /* A line that was jumped to glows from script (arriveAt in motion.ts). A running transition
+     would hide the start of the glow */
+  .xb-line.xb-arriving {
+    transition: none;
+  }
+
+  /* Opening tags of the elements around the top of the window, pinned under the toolbar. They
+     are lined up with the tree: same left padding, indent and line numbers */
+  .xb-sticky-headers {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    padding: 0 var(--space-4) 0 calc(var(--space-4) + var(--line-number-width, 0ch) + 3ch);
+    border-bottom: 1px solid var(--border-subtle);
+    background: var(--surface);
+    box-shadow: 0 2px 8px -2px var(--shadow-color);
+    font: var(--text-md) / var(--leading) var(--font-code);
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  .xb-line.xb-sticky-line {
+    margin-left: calc(var(--depth) * var(--indent) - var(--line-pad));
+    cursor: pointer;
+
+    &:hover {
+      background: var(--line-hover);
+    }
+  }
+
+  .xb-sticky-tag {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
   /* Search */
-  /* Lights up when a match is reached, so the eye finds it after the page scrolls */
   .xb-line.xb-current-match {
     background: var(--match-line);
     box-shadow: inset 2px 0 0 var(--hit-current);
-    transition: none;
-    animation: xb-flash calc(var(--duration-slow) * 2) var(--ease-in-out);
   }
 
   /* Syntax */
