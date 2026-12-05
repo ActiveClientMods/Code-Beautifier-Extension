@@ -1,6 +1,7 @@
 import { escapeAttribute, escapeText, escapeVerbatimText } from "./escape"
-import type { InlineLayout } from "./layout"
+import type { BlockLayout, InlineLayout, Layout } from "./layout"
 import { isNamespaceDeclaration, visitNode } from "./nodes"
+import { dedentLines, displayLines } from "./whitespace"
 
 /** The kinds of text a writer receives. The view gives each kind its own colour, Copy ignores them. */
 export type TokenKind =
@@ -72,6 +73,61 @@ export abstract class MarkupWriter {
     this.token("punctuation", "</")
     this.#qualifiedName(element.nodeName, "tagName")
     this.token("punctuation", ">")
+  }
+
+  /**
+   * Writes an element that fits on one line: with its text, inside `xml:space="preserve"`, or empty.
+   *
+   * @param element - The element.
+   * @param layout - Its layout.
+   * @param wrapAttributes - Whether each attribute goes on a line of its own.
+   */
+  leaf(element: Element, layout: Exclude<Layout, BlockLayout>, wrapAttributes: boolean): void {
+    switch (layout.kind) {
+      case "verbatim":
+        this.verbatim(element)
+        return
+      case "empty":
+        this.openingTag(element, { selfClosing: true, wrapAttributes })
+        return
+      case "inline":
+        this.openingTag(element, { selfClosing: false, wrapAttributes })
+        this.inlineText(layout)
+        this.closingTag(element)
+    }
+  }
+
+  /**
+   * Writes a node that is not an element the way the view shows it on a line of its own.
+   *
+   * @param node - The node.
+   * @returns Whether the node is shown. Elements and nodes such as attributes are not written.
+   */
+  ownLine(node: Node): boolean {
+    return visitNode<boolean>(node, {
+      text: (text) => {
+        this.escaped(displayLines(text.data).map(escapeText).join("\n"), "text")
+        return true
+      },
+      cdata: (cdata) => {
+        this.cdata(cdata.data)
+        return true
+      },
+      comment: (comment) => {
+        this.comment(dedentLines(comment.data).join("\n"))
+        return true
+      },
+      processingInstruction: (instruction) => {
+        this.processingInstruction(instruction)
+        return true
+      },
+      doctype: (doctype) => {
+        this.doctype(doctype)
+        return true
+      },
+      element: () => false,
+      other: () => false,
+    })
   }
 
   /**

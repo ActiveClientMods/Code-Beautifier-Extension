@@ -1,7 +1,5 @@
-import { escapeText } from "../../xml/escape"
 import type { BlockLayout, Layout, LayoutPolicy } from "../../xml/layout"
-import { isElement, visitNode } from "../../xml/nodes"
-import { dedentLines, displayLines } from "../../xml/whitespace"
+import { isElement } from "../../xml/nodes"
 import { CLASS } from "../classes"
 import { appendSpan, createElement } from "../dom"
 import { pluralize } from "../plural"
@@ -150,39 +148,12 @@ export class TreeRenderer implements ChildRenderer {
  * @returns The line, or null for nodes that are not shown.
  */
 function drawLine(node: Node, longValues: LongValueSettings): HTMLElement | null {
-  const line = (className: string | readonly string[], write: (writer: DomMarkupWriter) => void): HTMLElement => {
-    const element = createElement("div", className)
-    write(new DomMarkupWriter(element, longValues))
-    return element
-  }
-  return visitNode<HTMLElement | null>(node, {
-    text: (text) => {
-      const textLine = line([CLASS.line, CLASS.textLine], (writer) => {
-        writer.escaped(displayLines(text.data).map(escapeText).join("\n"), "text")
-      })
-      const { parentElement } = text
-      if (isAttachment(parentElement)) textLine.appendChild(createAttachmentButtons(parentElement))
-      return textLine
-    },
-    cdata: (cdata) =>
-      line(CLASS.line, (writer) => {
-        writer.cdata(cdata.data)
-      }),
-    comment: (comment) =>
-      line(CLASS.line, (writer) => {
-        writer.comment(dedentLines(comment.data).join("\n"))
-      }),
-    processingInstruction: (instruction) =>
-      line(CLASS.line, (writer) => {
-        writer.processingInstruction(instruction)
-      }),
-    doctype: (doctype) =>
-      line(CLASS.line, (writer) => {
-        writer.doctype(doctype)
-      }),
-    element: () => null,
-    other: () => null,
-  })
+  const isText = node.nodeType === Node.TEXT_NODE
+  const line = createElement("div", isText ? [CLASS.line, CLASS.textLine] : CLASS.line)
+  if (!new DomMarkupWriter(line, longValues).ownLine(node)) return null
+  const { parentElement } = node
+  if (isText && isAttachment(parentElement)) line.appendChild(createAttachmentButtons(parentElement))
+  return line
 }
 
 /**
@@ -199,21 +170,11 @@ function drawLeaf(
   wrapAttributes: boolean,
   longValues: LongValueSettings,
 ): void {
-  const writer = new DomMarkupWriter(openingLine, longValues)
-  switch (layout.kind) {
-    case "verbatim":
-      view.classList.add(CLASS.verbatim)
-      openingLine.title = VERBATIM_TITLE
-      writer.verbatim(element)
-      return
-    case "empty":
-      writer.openingTag(element, { selfClosing: true, wrapAttributes })
-      return
-    case "inline":
-      writer.openingTag(element, { selfClosing: false, wrapAttributes })
-      writer.inlineText(layout)
-      writer.closingTag(element)
+  if (layout.kind === "verbatim") {
+    view.classList.add(CLASS.verbatim)
+    openingLine.title = VERBATIM_TITLE
   }
+  new DomMarkupWriter(openingLine, longValues).leaf(element, layout, wrapAttributes)
 }
 
 /**
