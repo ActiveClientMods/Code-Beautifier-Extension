@@ -1,4 +1,4 @@
-import { isElement, XHTML_NAMESPACE } from "../xml/nodes"
+import { isElement, XHTML_NAMESPACE } from "./nodes"
 
 /** A place in a file. Lines and columns are counted from 1. */
 export interface TextPosition {

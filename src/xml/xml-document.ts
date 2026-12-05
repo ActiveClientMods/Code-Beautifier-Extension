@@ -1,4 +1,4 @@
-import { isElement, isShown } from "../xml/nodes"
+import { isElement, isShown } from "./nodes"
 import { PAGE_READERS, type PageContent } from "./page-reader"
 import { extractParseError, type ParseError } from "./parse-error"
 

@@ -9,7 +9,7 @@
  *
  * @packageDocumentation
  */
-import { XmlDocument } from "./document/xml-document"
+import { XmlDocument } from "./xml/xml-document"
 import { CLASS } from "./view/classes"
 import { Viewer } from "./view/viewer"
 

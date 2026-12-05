@@ -1,4 +1,4 @@
-import type { DocumentStats } from "../../document/xml-document"
+import type { DocumentStats } from "../../xml/xml-document"
 import { CLASS } from "../classes"
 import type { Component } from "../component"
 import { createButton, createDivider, createElement, setPressed } from "../dom"

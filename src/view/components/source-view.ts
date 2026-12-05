@@ -1,4 +1,4 @@
-import type { XmlDocument } from "../../document/xml-document"
+import type { XmlDocument } from "../../xml/xml-document"
 import { CLASS } from "../classes"
 import type { Component } from "../component"
 import { createElement } from "../dom"

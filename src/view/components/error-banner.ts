@@ -1,5 +1,5 @@
-import type { ParseError } from "../../document/parse-error"
-import type { XmlDocument } from "../../document/xml-document"
+import type { ParseError } from "../../xml/parse-error"
+import type { XmlDocument } from "../../xml/xml-document"
 import { CLASS } from "../classes"
 import { createButton, createElement } from "../dom"
 import { createIcon } from "../icons"

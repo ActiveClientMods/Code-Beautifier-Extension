@@ -1,4 +1,4 @@
-import type { XmlDocument } from "../document/xml-document"
+import type { XmlDocument } from "../xml/xml-document"
 import { DEFAULT_SETTINGS, type Settings } from "../settings"
 import { Formatter } from "../language/formatter"
 import { LayoutPolicy } from "../xml/layout"

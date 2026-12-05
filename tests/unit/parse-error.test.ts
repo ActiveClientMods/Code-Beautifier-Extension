@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { extractParseError, parseErrorMessage } from "../../src/document/parse-error.ts"
+import { extractParseError, parseErrorMessage } from "../../src/xml/parse-error.ts"
 import { XHTML_NAMESPACE } from "../../src/xml/nodes.ts"
 import { parseXml } from "./xml.ts"
 

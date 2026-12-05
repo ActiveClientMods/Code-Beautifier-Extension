@@ -1,4 +1,4 @@
-import type { ParseError } from "../../document/parse-error"
+import type { ParseError } from "../../xml/parse-error"
 import type { Syntax } from "../../language/syntax"
 import { CLASS } from "../classes"
 import type { Component } from "../component"
