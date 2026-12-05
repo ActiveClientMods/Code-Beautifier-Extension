@@ -12,7 +12,7 @@ It runs only on local XML files, needs no permissions, makes no network requests
 ## Features
 
 - **Readable at a glance:** tags, attributes, values, namespaces, entities, comments and CDATA each get their own colour. Long opening tags put one attribute per line. Light and dark mode follow the browser.
-- **Folding:** fold any element, everything inside it (Alt+click), or the whole file to a depth (the buttons 1 to 5). Large files open partly folded and draw folded parts only when you open them, so even tens of thousands of elements stay fast.
+- **Folding:** fold any element, everything inside it (Alt+click), or the whole file to a depth (the buttons 1 to 5 unfold that many levels from the top). Large files open partly folded and draw folded parts only when you open them, so even tens of thousands of elements stay fast.
 - **Search (Ctrl+F):** finds tag names, attributes and text, also inside folded parts, which the browser's own search can't see. Each match is unfolded, highlighted and scrolled into view.
 - **Go to a path:** paste a path into the search box, such as `/Invoice/cac:InvoiceLine[3]/cbc:ID` from Copy XPath, or a location from a validator report like the KoSIT validator's `/*:Invoice[namespace-uri()='…'][1]/*:InvoiceLine[namespace-uri()='…'][3]`. The view unfolds the way there and selects the element.
 - **Orientation:** hovering a line highlights its element's opening and closing tag and its indent guide. The bar at the bottom shows its path, such as `Invoice / cac:InvoiceLine[3] / cbc:ID`.
@@ -58,7 +58,7 @@ After changing the code, run `bun run build` again and click **Reload** on the e
 | Hover a line | Highlights the element it belongs to and shows its path in the bottom bar |
 | Click an opening or closing tag | Selects the element. Click again or press Esc to deselect. |
 | Arrow before a tag, or the `…` badge | Folds or unfolds. **Alt+click** does the same for everything inside. |
-| Collapse all, 1 to 5, Expand all | Folds the whole file to that depth (the arrows and numbers in the toolbar) |
+| Collapse all, 1 to 5, Expand all | Folds everything, unfolds that many levels from the top, or unfolds everything (the arrows and numbers in the toolbar) |
 | Search box or **Ctrl+F** | Searches tags, attributes and text. **Enter** and **Shift+Enter** (or F3) go to the next and previous match, **Esc** clears. |
 | A path starting with `/` in the search box | Goes to that element and selects it. A pasted path is gone to at once, a typed one with **Enter**. Paths may use the names in the file, `*:Name[namespace-uri()='…']` or `Q{uri}Name`, each with an optional position like `[3]`. |
 | Path in the bottom bar | Click a name to jump to that element |
