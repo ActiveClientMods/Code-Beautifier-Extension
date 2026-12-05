@@ -51,6 +51,7 @@ export const CLASS = {
   foldedMore: "xb-folded-more",
   foldedClosingTag: "xb-folded-closing-tag",
   more: "xb-more",
+  moreHasHit: "xb-more-has-hit",
   attachment: "xb-attachment",
   openingLine: "xb-opening-line",
   closingLine: "xb-closing-line",

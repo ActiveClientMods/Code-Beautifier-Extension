@@ -122,6 +122,12 @@
     white-space: nowrap;
   }
 
+  /* The current search match is in the part of a long value that is not shown */
+  .xb-more.xb-more-has-hit {
+    background: var(--hit-current);
+    color: var(--hit-current-text);
+  }
+
   /* Open and Save of an embedded file, after its text */
   .xb-attachment {
     display: inline-flex;

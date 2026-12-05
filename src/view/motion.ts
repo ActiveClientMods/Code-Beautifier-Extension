@@ -62,14 +62,32 @@ export function revealIn(...elements: readonly Element[]): void {
  *
  * @param line - The line to go to.
  * @param color - The custom property with the colour the glow starts from, such as `--glow-match`.
+ * @param focus - The part of the line to bring to the middle instead, such as a search hit in a
+ *   line too long to fit the window.
  */
-export function arriveAt(line: HTMLElement, color: string): void {
+export function arriveAt(line: HTMLElement, color: string, focus?: Range): void {
   cancelPendingGlow?.()
-  line.scrollIntoView({ block: "center" })
+  if (focus) centerInWindow(focus)
+  else line.scrollIntoView({ block: "center" })
   const duration = durationOf("--duration-slow") * 2
   if (duration === 0) return
   cancelPendingGlow = afterScroll(() => {
     glow(line, color, duration)
+  })
+}
+
+/**
+ * Scrolls a range to the middle of the window. Sideways, it only scrolls if the range is
+ * out of view, as when lines do not wrap.
+ *
+ * @param range - The range.
+ */
+function centerInWindow(range: Range): void {
+  const rect = range.getBoundingClientRect()
+  const outside = rect.left < 0 || rect.right > window.innerWidth
+  window.scrollTo({
+    top: window.scrollY + rect.top + rect.height / 2 - window.innerHeight / 2,
+    left: outside ? window.scrollX + rect.left + rect.width / 2 - window.innerWidth / 2 : window.scrollX,
   })
 }
 

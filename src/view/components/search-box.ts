@@ -7,8 +7,12 @@ import type { Component } from "../component"
 import { createButton, createElement } from "../dom"
 import { createIcon } from "../icons"
 import { arriveAt } from "../motion"
+import { expandLongValue, hiddenTextOf } from "../tree/long-values"
 import { findTextRanges } from "../tree/text-ranges"
 import type { TreeView } from "../tree/tree-view"
+
+/** The rest of a shortened value is shown for a match in it up to this many characters. */
+const EXPAND_FOR_SEARCH_LIMIT = 50_000
 
 const INPUT_TITLE =
   "Find tags, attributes and text, also in folded parts (Ctrl+F · Enter: next · Shift+Enter: previous). " +
@@ -170,16 +174,41 @@ export class SearchBox implements Component {
    * @param line - The line of the current match, or null if there is none.
    */
   #showCurrent(line: HTMLElement | null): void {
-    this.#currentLine?.classList.remove(CLASS.currentMatch)
+    const previous = this.#currentLine
+    previous?.classList.remove(CLASS.currentMatch)
+    for (const badge of previous?.querySelectorAll(`.${CLASS.moreHasHit}`) ?? []) {
+      badge.classList.remove(CLASS.moreHasHit)
+    }
     this.#currentLine = line
     if (line) {
       line.classList.add(CLASS.currentMatch)
-      arriveAt(line, "--glow-match")
+      this.#showHiddenHits(line)
     }
     this.#counter.textContent = this.#counterText()
     const notFound = this.#path ? !this.#pathTarget : this.#query !== "" && this.#matches.length === 0
     this.element.classList.toggle(CLASS.searchNoMatch, notFound)
-    this.#highlight()
+    const currentHits = this.#highlight()
+    if (line) arriveAt(line, "--glow-match", currentHits[0])
+  }
+
+  /**
+   * Shows the rest of the shortened values on a line that hold the query, so the hit can be
+   * highlighted. A rest too long to show marks its badge instead.
+   *
+   * @param line - The line of the current match.
+   */
+  #showHiddenHits(line: HTMLElement): void {
+    const query = this.#query
+    if (!query) return
+    for (const badge of line.querySelectorAll(`.${CLASS.more}`)) {
+      const hidden = hiddenTextOf(badge) ?? ""
+      // A hit may start in the shown part and end in the hidden one.
+      const shown = badge.previousElementSibling?.textContent ?? ""
+      const shownEnd = query.length > 1 ? shown.slice(1 - query.length) : ""
+      if (!(shownEnd + hidden).toLowerCase().includes(query)) continue
+      if (hidden.length <= EXPAND_FOR_SEARCH_LIMIT) expandLongValue(badge)
+      else badge.classList.add(CLASS.moreHasHit)
+    }
   }
 
   /**
@@ -194,18 +223,22 @@ export class SearchBox implements Component {
     return `${this.#index + 1} of ${this.#matches.length}`
   }
 
-  /** Highlights every hit that is drawn, and the hits on the current line more strongly. */
-  #highlight(): void {
+  /**
+   * Highlights every hit that is drawn, and the hits on the current line more strongly.
+   *
+   * @returns The hits on the current line.
+   */
+  #highlight(): Range[] {
     CSS.highlights.delete(HIGHLIGHT.hit)
     CSS.highlights.delete(HIGHLIGHT.currentHit)
-    if (!this.#query) return
+    if (!this.#query) return []
     const limit = this.#options.settings.maxSearchHighlights
     const hits = findTextRanges(this.#options.tree.element, this.#query, limit)
     CSS.highlights.set(HIGHLIGHT.hit, new Highlight(...hits))
-    if (this.#currentLine) {
-      const currentHits = findTextRanges(this.#currentLine, this.#query, limit)
-      CSS.highlights.set(HIGHLIGHT.currentHit, new Highlight(...currentHits))
-    }
+    if (!this.#currentLine) return []
+    const currentHits = findTextRanges(this.#currentLine, this.#query, limit)
+    CSS.highlights.set(HIGHLIGHT.currentHit, new Highlight(...currentHits))
+    return currentHits
   }
 }
 
