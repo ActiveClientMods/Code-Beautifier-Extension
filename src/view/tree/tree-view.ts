@@ -9,6 +9,7 @@ import { arriveAt, revealIn } from "../motion"
 import { Observable } from "../observable"
 import { type Block, FoldableBlock } from "./block"
 import { DomMarkupWriter } from "./dom-markup-writer"
+import { expandLongValue, type LongValueSettings } from "./long-values"
 import { TreeRenderer } from "./tree-renderer"
 
 const UNSURE_TITLE = "The browser stopped reading near here, so this closing tag may be missing from the file"
@@ -17,8 +18,8 @@ const UNSURE_TITLE = "The browser stopped reading near here, so this closing tag
  * The beautified, foldable view of a document.
  *
  * @remarks
- * It handles every click and hover inside it: arrows and `…` badges fold, a click on a tag
- * selects its element. The hovered and the selected block are {@link Observable} values,
+ * It handles every click and hover inside it: arrows and `…` badges fold, badges of shortened
+ * values show the rest, and a click on a tag selects its element. The hovered and the selected block are {@link Observable} values,
  * so other parts of the page, like the status bar, can follow them.
  */
 export class TreeView implements Component {
@@ -37,10 +38,11 @@ export class TreeView implements Component {
    *
    * @param xml - The document.
    * @param layout - Decides which elements go on one line.
+   * @param longValues - Which values and texts are shortened.
    */
-  constructor(xml: XmlDocument, layout: LayoutPolicy) {
+  constructor(xml: XmlDocument, layout: LayoutPolicy, longValues: LongValueSettings) {
     this.#topLevel = xml.topLevel
-    this.#renderer = new TreeRenderer(layout)
+    this.#renderer = new TreeRenderer(layout, longValues)
     if (xml.declaration) {
       const line = this.element.appendChild(createElement("div", CLASS.line))
       new DomMarkupWriter(line).declaration(xml.declaration)
@@ -215,8 +217,9 @@ export class TreeView implements Component {
   }
 
   /**
-   * Folds or unfolds when an arrow or a `…` badge is clicked, and selects an element when
-   * one of its tags is clicked. Alt+click folds or unfolds everything inside too.
+   * Folds or unfolds when an arrow or a `…` badge is clicked, shows the rest of a shortened
+   * value when its badge is clicked, and selects an element when one of its tags is clicked.
+   * Alt+click folds or unfolds everything inside too.
    *
    * @remarks
    * The `…` badge is only shown on folded elements, so a click on it always unfolds.
@@ -225,6 +228,11 @@ export class TreeView implements Component {
    */
   #onClick(event: MouseEvent): void {
     const { target } = event
+    const more = target instanceof Element ? target.closest(`.${CLASS.more}`) : null
+    if (more) {
+      expandLongValue(more)
+      return
+    }
     const block = this.blockAt(target)
     if (!block || !(target instanceof Element)) return
     if (block instanceof FoldableBlock && target.closest(`.${CLASS.foldToggle}, .${CLASS.foldedMore}`)) {

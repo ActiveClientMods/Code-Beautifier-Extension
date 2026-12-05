@@ -7,6 +7,7 @@ import { appendSpan, createElement } from "../dom"
 import { pluralize } from "../plural"
 import { type Block, type ChildRenderer, FoldableBlock, LeafBlock } from "./block"
 import { DomMarkupWriter } from "./dom-markup-writer"
+import type { LongValueSettings } from "./long-values"
 
 const FOLD_TOGGLE_TITLE = "Fold / unfold (Alt+click: everything inside too)"
 const VERBATIM_TITLE = 'xml:space="preserve": whitespace inside is shown exactly as in the file'
@@ -20,6 +21,7 @@ const VERBATIM_TITLE = 'xml:space="preserve": whitespace inside is shown exactly
  */
 export class TreeRenderer implements ChildRenderer {
   readonly #layout: LayoutPolicy
+  readonly #longValues: LongValueSettings
   readonly #blockOfView = new WeakMap<Element, Block>()
   readonly #viewOfNode = new WeakMap<Node, HTMLElement>()
 
@@ -27,9 +29,11 @@ export class TreeRenderer implements ChildRenderer {
    * Creates a renderer.
    *
    * @param layout - Decides which elements go on one line.
+   * @param longValues - Which values and texts are shortened.
    */
-  constructor(layout: LayoutPolicy) {
+  constructor(layout: LayoutPolicy, longValues: LongValueSettings) {
     this.#layout = layout
+    this.#longValues = longValues
   }
 
   /**
@@ -44,7 +48,7 @@ export class TreeRenderer implements ChildRenderer {
     const fragment = document.createDocumentFragment()
     const blocks: Block[] = []
     for (const node of nodes) {
-      const view = isElement(node) ? this.#drawElement(node, parent).view : drawLine(node)
+      const view = isElement(node) ? this.#drawElement(node, parent).view : drawLine(node, this.#longValues)
       if (!view) continue
       this.#viewOfNode.set(node, view)
       fragment.appendChild(view)
@@ -102,7 +106,7 @@ export class TreeRenderer implements ChildRenderer {
       block = this.#drawFoldable({ element, parent, view, openingLine }, layout, wrapAttributes)
     } else {
       view.classList.add(CLASS.leaf)
-      drawLeaf(view, openingLine, element, layout, wrapAttributes)
+      drawLeaf({ view, openingLine, element }, layout, wrapAttributes, this.#longValues)
       block = new LeafBlock({ element, parent, view, openingLine })
     }
     this.#blockOfView.set(view, block)
@@ -126,7 +130,7 @@ export class TreeRenderer implements ChildRenderer {
     const { element, view, openingLine } = parts
     view.classList.add(CLASS.folded)
     openingLine.appendChild(createElement("span", CLASS.foldToggle)).title = FOLD_TOGGLE_TITLE
-    new DomMarkupWriter(openingLine).openingTag(element, { selfClosing: false, wrapAttributes })
+    new DomMarkupWriter(openingLine, this.#longValues).openingTag(element, { selfClosing: false, wrapAttributes })
     appendSpan(openingLine, "…", CLASS.foldedMore).title = foldedSummary(layout.children)
     new DomMarkupWriter(openingLine.appendChild(createElement("span", CLASS.foldedClosingTag))).closingTag(element)
     const childBox = view.appendChild(createElement("div", CLASS.children))
@@ -140,12 +144,13 @@ export class TreeRenderer implements ChildRenderer {
  * Draws a node that is not an element as a line of its own.
  *
  * @param node - The node.
+ * @param longValues - Which texts are shortened.
  * @returns The line, or null for nodes that are not shown.
  */
-function drawLine(node: Node): HTMLElement | null {
+function drawLine(node: Node, longValues: LongValueSettings): HTMLElement | null {
   const line = (className: string | readonly string[], write: (writer: DomMarkupWriter) => void): HTMLElement => {
     const element = createElement("div", className)
-    write(new DomMarkupWriter(element))
+    write(new DomMarkupWriter(element, longValues))
     return element
   }
   return visitNode<HTMLElement | null>(node, {
@@ -177,20 +182,18 @@ function drawLine(node: Node): HTMLElement | null {
 /**
  * Draws an element that fits on its opening line.
  *
- * @param view - The block's `div`.
- * @param openingLine - The line to draw into.
- * @param element - The element.
+ * @param parts - The block's `div`, the line to draw into and the element.
  * @param layout - The element's layout.
  * @param wrapAttributes - Whether each attribute goes on a line of its own.
+ * @param longValues - Which values and texts are shortened.
  */
 function drawLeaf(
-  view: HTMLElement,
-  openingLine: HTMLElement,
-  element: Element,
+  { view, openingLine, element }: Pick<LeafBlock, "view" | "openingLine" | "element">,
   layout: Exclude<Layout, BlockLayout>,
   wrapAttributes: boolean,
+  longValues: LongValueSettings,
 ): void {
-  const writer = new DomMarkupWriter(openingLine)
+  const writer = new DomMarkupWriter(openingLine, longValues)
   switch (layout.kind) {
     case "verbatim":
       view.classList.add(CLASS.verbatim)

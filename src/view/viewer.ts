@@ -41,7 +41,7 @@ export class Viewer {
     const formatter = new XmlFormatter(layout, settings.copyIndent)
     const { topLevel } = xml
 
-    this.#tree = new TreeView(xml, layout)
+    this.#tree = new TreeView(xml, layout, settings)
     this.#tree.unfoldWithinBudget(settings.initialLineBudget)
     this.#search = new SearchBox({ tree: this.#tree, topLevel, layout, settings })
     const sourceView = new SourceView(xml)

@@ -1,6 +1,7 @@
 import { MarkupWriter, type OpeningTagOptions, type TokenKind } from "../../xml/markup-writer"
 import { CLASS } from "../classes"
 import { appendSpan, createElement } from "../dom"
+import { appendValue, type LongValueSettings } from "./long-values"
 
 /** The classes each kind of token is drawn with. */
 const TOKEN_CLASSES: Readonly<Record<TokenKind, string | readonly string[] | undefined>> = {
@@ -21,6 +22,7 @@ const TOKEN_CLASSES: Readonly<Record<TokenKind, string | readonly string[] | und
 /** Writes markup as highlighted `span` elements into a line of the view. */
 export class DomMarkupWriter extends MarkupWriter {
   readonly #line: Element
+  readonly #longValues: LongValueSettings | undefined
   /** Where tokens go: the line, an attribute line of a wrapped opening tag, or a closing tag. */
   #target: Element
 
@@ -28,11 +30,13 @@ export class DomMarkupWriter extends MarkupWriter {
    * Creates a writer that appends to a line.
    *
    * @param line - The element to append to.
+   * @param longValues - Which values and texts are shortened. Without it, nothing is.
    */
-  constructor(line: Element) {
+  constructor(line: Element, longValues?: LongValueSettings) {
     super()
     this.#line = line
     this.#target = line
+    this.#longValues = longValues
   }
 
   /**
@@ -59,13 +63,17 @@ export class DomMarkupWriter extends MarkupWriter {
   }
 
   /**
-   * Appends a token as a `span` with the classes of its kind.
+   * Appends a token as a `span` with the classes of its kind. Long values and texts are shortened.
    *
    * @param kind - What the text is.
    * @param text - The text.
    */
   protected override token(kind: TokenKind, text: string): void {
-    appendSpan(this.#target, text, TOKEN_CLASSES[kind])
+    if (this.#longValues && (kind === "value" || kind === "text")) {
+      appendValue(this.#target, text, TOKEN_CLASSES[kind], this.#longValues)
+    } else {
+      appendSpan(this.#target, text, TOKEN_CLASSES[kind])
+    }
   }
 
   /** Starts a new attribute line inside the line. */

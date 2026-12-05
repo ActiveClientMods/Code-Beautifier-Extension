@@ -96,13 +96,16 @@
     display: inline;
   }
 
-  .xb-folded-more {
+  /* Badges in place of folded children and of the rest of a long value */
+  .xb-folded-more,
+  .xb-more {
     margin: 0 0.25ch;
     padding: 0 0.5ch;
     border-radius: var(--radius-sm);
     background: var(--surface-hover);
     color: var(--text-muted);
     cursor: pointer;
+    user-select: none;
     transition:
       background-color var(--duration-fast) var(--ease-out),
       color var(--duration-fast) var(--ease-out);
@@ -111,6 +114,12 @@
       background: var(--surface-pressed);
       color: var(--text);
     }
+  }
+
+  .xb-more {
+    border: 0;
+    font: inherit;
+    white-space: nowrap;
   }
 
   /* Hovered and selected elements: their tag lines are tinted and their guide turns accent */

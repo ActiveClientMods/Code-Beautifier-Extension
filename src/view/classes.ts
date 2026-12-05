@@ -50,6 +50,7 @@ export const CLASS = {
   foldToggle: "xb-fold-toggle",
   foldedMore: "xb-folded-more",
   foldedClosingTag: "xb-folded-closing-tag",
+  more: "xb-more",
   openingLine: "xb-opening-line",
   closingLine: "xb-closing-line",
   children: "xb-children",
