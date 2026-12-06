@@ -759,6 +759,34 @@ async function testSample({ browser, formats, report, hasXslt }: TestContext, fi
     check("the match is highlighted", found.highlighted)
     await page.screenshot({ path: shot("search") })
 
+    // The mark of the current match sits where its line is on the page, also when lines wrap
+    const placed = await page
+      .waitForFunction(
+        (s) =>
+          document.querySelector(s.searchMarkCurrent) !== null ||
+          document.querySelector<HTMLElement>(s.searchMarks)?.hidden,
+        { timeout: 3000 },
+        SELECTOR,
+      )
+      .then(() =>
+        page.evaluate((s) => {
+          const mark = document.querySelector<HTMLElement>(s.searchMarkCurrent)
+          const line = document.querySelector(s.currentMatch)
+          if (!mark || !line) return null
+          const top =
+            ((line.getBoundingClientRect().top + window.scrollY) / document.documentElement.scrollHeight) * 100
+          return { mark: parseFloat(mark.style.top), line: top }
+        }, SELECTOR),
+      )
+      .catch(() => undefined)
+    if (placed !== null) {
+      check(
+        "the current match is marked where its line is",
+        placed !== undefined && Math.abs(placed.mark - placed.line) < 0.2,
+        JSON.stringify(placed),
+      )
+    }
+
     // Quick steps with smooth scrolling on go to each match at once, so the page stays still afterwards
     if (file === "large-catalog.xml") {
       await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "no-preference" }])
@@ -779,6 +807,53 @@ async function testSample({ browser, formats, report, hasXslt }: TestContext, fi
       await emulateColorScheme(page, "light")
       check("quick steps keep up with the current match", steps.inView, JSON.stringify(steps))
       check("after quick steps the page stays still", steps.moved === 0, JSON.stringify(steps))
+
+      // The strip next to the scrollbar marks the matches, and a click on a mark goes to its match
+      const marks = await page.evaluate((s) => {
+        const all = [...document.querySelectorAll<HTMLElement>(s.searchMark)]
+        const target = all[Math.floor(all.length / 2)]
+        target?.click()
+        return {
+          shown: document.querySelector<HTMLElement>(s.searchMarks)?.hidden === false,
+          count: all.length,
+          current: document.querySelectorAll(s.searchMarkCurrent).length,
+          index: Number(target?.dataset["index"]),
+          title: target?.title.replace(/,/g, ""),
+          counter: document.querySelector(s.searchCounter)?.textContent ?? "",
+          line: document.querySelector<HTMLElement>(s.currentMatch)?.dataset["line"],
+        }
+      }, SELECTOR)
+      check("the matches are marked next to the scrollbar", marks.shown && marks.count > 10, JSON.stringify(marks))
+      check("one mark stands for the current match", marks.current === 1, JSON.stringify(marks))
+      check("a click on a mark goes to its match", marks.counter.startsWith(`${marks.index + 1} of `), marks.counter)
+      check("the mark says the line of its match", marks.title === `Line ${marks.line}`, JSON.stringify(marks))
+      await clickAction(page, "collapse-all")
+      await sleep(100)
+      const hidden = await page.$eval(SELECTOR.searchMarks, (strip) => (strip as HTMLElement).hidden === true)
+      check("without a scrollbar there are no marks", hidden)
+      await clickAction(page, "level-1")
+      await sleep(100)
+      const folded = await page.evaluate((s) => {
+        const mark = document.querySelector<HTMLElement>(s.searchMarkCurrent)
+        let outermost: Element | null = null
+        for (
+          let block = document.querySelector(s.currentMatch)?.closest(s.element);
+          block;
+          block = block.parentElement?.closest(s.element)
+        ) {
+          if (block.matches(s.folded)) outermost = block
+        }
+        const line = outermost?.querySelector(`:scope > ${s.openingLine}`)
+        const page = document.documentElement
+        const top = line ? ((line.getBoundingClientRect().top + window.scrollY) / page.scrollHeight) * 100 : NaN
+        return { mark: parseFloat(mark?.style.top ?? ""), line: top }
+      }, SELECTOR)
+      check(
+        "a match in a folded entry is marked at the entry's line",
+        Math.abs(folded.mark - folded.line) < 0.2,
+        JSON.stringify(folded),
+      )
+      await clickAction(page, "search-next")
     }
 
     // Copy XPath or Copy path of the matched entry
@@ -988,6 +1063,42 @@ async function testSample({ browser, formats, report, hasXslt }: TestContext, fi
         tagSearch.line.startsWith("<p>") && tagSearch.hits === 1,
         tagSearch.line,
       )
+      await page.keyboard.press("Escape")
+    }
+
+    // A star meant as "any text" finds nothing, and the hint offers the search that does
+    if (file === "einvoice-xrechnung-ubl-large.xml") {
+      await page.click(SELECTOR.searchInput)
+      await page.keyboard.type("Stundennachweis*2026")
+      await page.keyboard.press("Enter")
+      const hint = await page.evaluate(
+        (s) => ({
+          counter: document.querySelector(s.searchCounter)?.textContent ?? "",
+          shown: document.querySelector<HTMLElement>(s.searchHint)?.hidden === false,
+          suggestion: document.querySelector('[data-action="use-wildcard"]')?.textContent ?? "",
+          count: document.querySelector(s.searchHintCount)?.textContent ?? "",
+        }),
+        SELECTOR,
+      )
+      check("a star that finds nothing shows a hint", hint.counter === "No matches" && hint.shown, JSON.stringify(hint))
+      check("the hint reads the star as any text", hint.suggestion === "Stundennachweis.*2026", hint.suggestion)
+      await clickAction(page, "use-wildcard")
+      const used = await page.evaluate(
+        (s) => ({
+          counter: document.querySelector(s.searchCounter)?.textContent ?? "",
+          input: document.querySelector<HTMLInputElement>(s.searchInput)?.value,
+          regex: document.querySelector('[data-action="search-regex"]')?.getAttribute("aria-pressed"),
+          hidden: document.querySelector<HTMLElement>(s.searchHint)?.hidden === true,
+        }),
+        SELECTOR,
+      )
+      check(
+        "a click on the hint searches with .* on",
+        used.input === hint.suggestion && used.regex === "true" && used.hidden,
+        JSON.stringify(used),
+      )
+      check("it finds as many as the hint said", `1 of ${hint.count}` === `${used.counter} matches`, used.counter)
+      await clickAction(page, "search-regex")
       await page.keyboard.press("Escape")
     }
   }

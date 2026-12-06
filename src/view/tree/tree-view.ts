@@ -1,3 +1,4 @@
+import type { LineNumbers } from "../../language/formatter"
 import type { ParseError } from "../../language/language"
 import type { Syntax } from "../../language/syntax"
 import { CLASS } from "../classes"
@@ -9,6 +10,7 @@ import { type Block, FoldableBlock, isFoldable } from "./block"
 import { lineAt } from "./line-at"
 import { expandLongValue } from "./long-values"
 import { firstShownChild, lastShownIn, nextBlock, previousBlock, shownBlockOf } from "./navigation"
+import type { Fold } from "./shown-lines"
 import { type RenderOptions, TreeRenderer } from "./tree-renderer"
 
 const UNSURE_TITLE = "Reading stopped near here, so this closing line may be missing from the file"
@@ -37,6 +39,8 @@ export class TreeView<N extends object = object> implements Component {
   readonly selected = new Observable<Block<N> | null>(null)
   /** How the nodes are laid out and written. */
   readonly syntax: Syntax<N>
+  /** Where each entry is in the formatted file, as the line numbers show it. */
+  readonly lineNumbers: LineNumbers<N>
 
   readonly #renderer: TreeRenderer<N>
   readonly #topBlocks: readonly Block<N>[]
@@ -49,6 +53,7 @@ export class TreeView<N extends object = object> implements Component {
    */
   constructor(nodes: readonly N[], options: RenderOptions<N>) {
     this.syntax = options.syntax
+    this.lineNumbers = options.lineNumbers
     this.#renderer = new TreeRenderer(options, this.element)
     this.element.style.setProperty("--line-number-width", `${String(options.lineNumbers.count).length.toString()}ch`)
     this.#topBlocks = this.#renderer.drawNodes(nodes, this.element, null)
@@ -183,6 +188,28 @@ export class TreeView<N extends object = object> implements Component {
   }
 
   /**
+   * Returns the line a node is shown on, without unfolding anything.
+   *
+   * @param node - Any node of the file.
+   * @param isClosingLine - Whether the node's last line is meant, such as its closing tag.
+   * @returns The node's own line, or the first line of the outermost folded entry around it.
+   *   Null if the line is not drawn yet.
+   */
+  shownLineOf(node: N, isClosingLine = false): HTMLElement | null {
+    const ancestors: N[] = []
+    for (let parent = this.syntax.parentOf(node); parent; parent = this.syntax.parentOf(parent))
+      ancestors.unshift(parent)
+    for (const ancestor of ancestors) {
+      const block = this.#blockOf(ancestor)
+      if (!block) return null
+      if (isFoldable(block) && block.isFolded) return block.openingLine
+    }
+    const block = this.#blockOf(node) ?? null
+    if (isClosingLine && isFoldable(block) && !block.isFolded) return block.closingLine ?? block.openingLine
+    return this.drawnLineOf(node)
+  }
+
+  /**
    * Selects an entry and goes to it: unfolds the way there, then scrolls its first line
    * into view with a glow.
    *
@@ -212,6 +239,36 @@ export class TreeView<N extends object = object> implements Component {
   scrollToBlock(block: Block<N>): void {
     for (const ancestor of block.ancestors) ancestor.setFolded(false)
     arriveAt(block.openingLine, "--glow-select")
+  }
+
+  /**
+   * Returns the folded entries that are shown, with the lines of the formatted file they hide.
+   *
+   * @remarks
+   * Entries inside a folded one are left out. An entry that is unfolded but whose children are
+   * not drawn yet counts as showing everything inside it.
+   *
+   * @returns The folds, in order.
+   */
+  shownFolds(): Fold[] {
+    const { start, lastOpeningLine } = this.lineNumbers
+    const folds: Fold[] = []
+    const visit = (blocks: readonly Block<N>[]): void => {
+      for (const block of blocks) {
+        if (!isFoldable(block)) continue
+        if (!block.isFolded) {
+          visit(block.children)
+          continue
+        }
+        const first = start.get(block.node)
+        const last = lastOpeningLine.get(block.node)
+        if (first !== undefined && last !== undefined) {
+          folds.push({ start: first, hiddenFrom: last + 1, hiddenTo: this.#lastLineOf(block.node) })
+        }
+      }
+    }
+    visit(this.#topBlocks)
+    return folds
   }
 
   /**
@@ -256,6 +313,21 @@ export class TreeView<N extends object = object> implements Component {
    */
   get #foldableTopBlocks(): FoldableBlock<N>[] {
     return this.#topBlocks.filter((block) => block instanceof FoldableBlock)
+  }
+
+  /**
+   * Returns the last line of an entry in the formatted file.
+   *
+   * @param node - The entry.
+   * @returns Its closing line, or else the last line of what is inside it.
+   */
+  #lastLineOf(node: N): number {
+    const { closingLine, lastOpeningLine } = this.lineNumbers
+    const closing = closingLine.get(node)
+    if (closing !== undefined) return closing
+    const shape = this.syntax.shapeOf(node)
+    const last = shape.kind === "block" ? shape.children.at(-1) : undefined
+    return last ? this.#lastLineOf(last) : (lastOpeningLine.get(node) ?? 0)
   }
 
   /**

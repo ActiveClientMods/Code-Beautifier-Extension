@@ -77,6 +77,7 @@ export class Viewer {
     if (settings.stickyHeaderLines > 0) {
       toolbar.element.appendChild(new StickyHeaders(this.#tree, toolbar.element, settings).element)
     }
+    toolbar.element.appendChild(this.#search.marks.element)
 
     const head = createElement("head")
     head.appendChild(createElement("title", undefined, file.fileName))

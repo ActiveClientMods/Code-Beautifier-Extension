@@ -125,4 +125,20 @@ describe("XmlFormatter.lineNumbers", () => {
     }
     expect([...numbers.closingLine.keys()].map((element) => element.nodeName)).toEqual(["order", "note", "orders"])
   })
+
+  test("the text a node starts with may go on over several lines", () => {
+    const spans = [...numbers.start].map(([node, line]) => [
+      node.nodeName,
+      (numbers.lastOpeningLine.get(node) ?? 0) - line,
+    ])
+    expect(Object.fromEntries(spans)).toMatchObject({
+      orders: 0,
+      order: 4,
+      name: 0,
+      "#comment": 1,
+      note: 0,
+      "#text": 1,
+      empty: 0,
+    })
+  })
 })

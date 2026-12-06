@@ -39,6 +39,11 @@ export const CLASS = {
   historyText: "xb-history-text",
   historySwitches: "xb-history-switches",
   historyFooter: "xb-history-footer",
+  searchHint: "xb-search-hint",
+  searchHintCount: "xb-search-hint-count",
+  searchMarks: "xb-search-marks",
+  searchMark: "xb-search-mark",
+  searchMarkCurrent: "xb-search-mark-current",
 
   errorBanner: "xb-error-banner",
   errorTitle: "xb-error-title",
