@@ -1,3 +1,5 @@
+import type { Language } from "./i18n"
+
 /** How far a file is unfolded when it opens: as many levels as fit in a budget, a level, or all. */
 export type OpenDepth = "auto" | 1 | 2 | 3 | "all"
 
@@ -6,6 +8,8 @@ export type Theme = "system" | "light" | "dark"
 
 /** Numbers that tune how files are laid out and how the view behaves. */
 export interface Settings {
+  /** The language of the text of the page, or `auto` for the browser's. */
+  readonly language: Language
   /** Whether the page is light, dark, or follows the system. */
   readonly theme: Theme
   /** Whether long lines wrap when a file opens. The Wrap button switches it for the open file. */
@@ -41,6 +45,7 @@ export interface Settings {
  * `stored-settings.ts`). Change the others here and rebuild.
  */
 export const DEFAULT_SETTINGS = {
+  language: "auto",
   theme: "system",
   wrapLines: true,
   copyIndent: "  ",

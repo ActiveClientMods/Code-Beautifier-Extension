@@ -48,8 +48,7 @@ interface Literal {
  * value `$` stands for, so paths start inside it.
  */
 export class JsonPaths implements PathSyntax<OutlineNode> {
-  readonly name = "path"
-  readonly hint = "$.path"
+  readonly kind = "path"
   readonly example = "$.spec.containers[0].image"
   readonly queryExample = "$..containers[?(@.name == 'web')]"
   readonly #nodes: readonly OutlineNode[]

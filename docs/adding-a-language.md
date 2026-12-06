@@ -58,7 +58,7 @@ Every node has one of three shapes (`Shape<N>` in `syntax.ts`):
 
 A block may have a last line (`writeClosingLine`), like an XML closing tag. Languages without one, like YAML or Python, leave that method out. The view then has no closing line and folds to `key: …`.
 
-Decide what an entry is called (`entryNoun`, such as `["element", "elements"]`). The toolbar, the status bar and the tooltips use it.
+Decide what an entry is called (`entryKind`: `"element"`, `"entry"` or `"value"`). The toolbar, the status bar and the tooltips use it to pick their words, in every language of the page. A new kind needs its own variant in the messages that have a `kind` selector in `messages/`.
 
 ## 3. Implement `Syntax<N>`
 
@@ -68,7 +68,7 @@ Required:
 - `parentOf(node)`: the node it is in, or null at the top level. Search and paths use it to unfold the way to a node.
 - `writeLine(node, sink)`: writes the node's line, or a block's first line, into the sink.
 - `paths`: a `PathSyntax<N>` (see step 5).
-- `entryNoun`.
+- `entryKind`.
 
 Optional:
 
@@ -125,7 +125,7 @@ Settings such as `copyIndent` are passed in when the language needs them. YAML n
 
 `PathSyntax<N>` powers the breadcrumbs, Copy XPath or Copy path, and going to a path pasted into the search box:
 
-- `name` ("XPath", "path"), `hint` (shown in the empty search box, such as `$.path`) and `example` (shown in tooltips).
+- `kind` (`"xpath"` or `"path"`, which names the path on Copy XPath or Copy path and in the empty search box) and `example` (shown in tooltips).
 - `stepOf(node)`: one breadcrumb, with an optional label (XML shows `id`, YAML shows the first key of a list item).
 - `pathOf(node)` and `findAll(path)`. The entries `findAll` returns for a path from `pathOf` must include the node.
 - `isPath(text)`: whether the search box holds a path. Keep this strict. YAML only takes `$`, `$.` and `$[`, so searching for `${HOME}` or `/var/log` still searches.

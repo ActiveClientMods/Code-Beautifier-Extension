@@ -1,0 +1,46 @@
+/**
+ * Compiles the messages in `messages/` into typed functions in `src/paraglide/`, with Paraglide
+ * JS. The build runs it first. Run it with `bun run i18n` after changing a message, so the
+ * types know it too.
+ *
+ * @remarks
+ * The inlang project in `project.inlang/` names the languages. Its plugin for the message files
+ * comes from npm instead of a download, so compiling needs no network. The output is committed,
+ * and CI checks that it matches the messages.
+ *
+ * A language is picked in this order: the one chosen on the settings page, which the extension
+ * passes in through the `custom-extension` strategy, then the browser's language, then English.
+ *
+ * @packageDocumentation
+ */
+import fs from "node:fs"
+import { compileProject, writeOutput } from "@inlang/paraglide-js"
+import messageFormat from "@inlang/plugin-message-format"
+import { type InlangPlugin, loadProjectFromDirectory } from "@inlang/sdk"
+
+const PROJECT_DIR = "./project.inlang"
+const OUT_DIR = "src/paraglide"
+
+// The plugin is typed with its own settings, which the list of plugins does not know about
+const plugins = [messageFormat as InlangPlugin]
+const project = await loadProjectFromDirectory({ path: PROJECT_DIR, fs, providePlugins: plugins })
+try {
+  const errors = await project.errors.get()
+  if (errors.length > 0) throw new AggregateError(errors, "The messages could not be read.")
+  const output = await compileProject({
+    project,
+    compilerOptions: {
+      strategy: ["custom-extension", "preferredLanguage", "baseLocale"],
+      outputStructure: "locale-modules",
+      emitTsDeclarations: true,
+      emitGitIgnore: false,
+      emitPrettierIgnore: false,
+      emitReadme: false,
+    },
+  })
+  fs.rmSync(OUT_DIR, { recursive: true, force: true })
+  await writeOutput({ directory: OUT_DIR, output, fs: fs.promises })
+  console.log(`Compiled the messages into ${OUT_DIR}/`)
+} finally {
+  await project.close()
+}

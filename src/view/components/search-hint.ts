@@ -1,7 +1,7 @@
 import { CLASS } from "../classes"
 import type { Component } from "../component"
 import { appendSpan, createButton, createElement } from "../dom"
-import { pluralize } from "../plural"
+import { m } from "../../paraglide/messages"
 
 /**
  * A note under the search box when a search with `*` finds nothing. It offers the same search
@@ -42,18 +42,17 @@ export class SearchHint implements Component {
     const button = createButton({
       label: pattern,
       action: "use-wildcard",
-      title: `Search for ${pattern} as a regular expression`,
+      title: m.wildcardTitle({ pattern }),
       onClick: () => {
         this.hide()
         this.#onUse(pattern)
       },
     })
-    const reason = wasRegex ? " repeats the character before it." : " only finds a star."
     this.element.replaceChildren()
     const text = appendSpan(this.element, "")
-    text.append(createElement("code", undefined, "*"), `${reason} For any text, try`)
+    text.append(createElement("code", undefined, "*"), m.wildcardNote({ wasRegex: String(wasRegex) }))
     this.element.appendChild(button)
-    appendSpan(this.element, pluralize(count, "match", "matches"), CLASS.searchHintCount)
+    appendSpan(this.element, m.matchCount({ count }), CLASS.searchHintCount)
     this.element.hidden = false
   }
 

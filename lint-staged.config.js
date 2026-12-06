@@ -7,7 +7,7 @@
  * @type {import("lint-staged").Configuration}
  */
 export default {
-  "*.{ts,js}": ["prettier --write", "eslint --max-warnings=0"],
+  "*.{ts,js}": ["prettier --write", "eslint --max-warnings=0 --no-warn-ignored"],
   "*.{css,json,yml,yaml}": "prettier --write",
   "*.ts": () => "bun run typecheck",
 }

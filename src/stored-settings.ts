@@ -1,8 +1,10 @@
+import { LANGUAGE_CHOICES } from "./i18n"
 import { DEFAULT_SETTINGS, type OpenDepth, type Settings, type Theme } from "./settings"
 
 /** The settings the settings page changes. */
 export type UserSettings = Pick<
   Settings,
+  | "language"
   | "theme"
   | "wrapLines"
   | "stickyHeaderLines"
@@ -49,6 +51,7 @@ function isWholeNumberIn(value: unknown, range: { readonly min: number; readonly
 export function readUserSettings(stored: unknown): Partial<UserSettings> {
   if (stored === null || typeof stored !== "object") return {}
   const {
+    language,
     theme,
     wrapLines,
     stickyHeaderLines,
@@ -59,6 +62,8 @@ export function readUserSettings(stored: unknown): Partial<UserSettings> {
     searchesPerFile,
   } = stored as Record<string, unknown>
   const settings: { -readonly [K in keyof UserSettings]?: UserSettings[K] } = {}
+  const languageChoice = LANGUAGE_CHOICES.find((choice) => choice === language)
+  if (languageChoice !== undefined) settings.language = languageChoice
   const themeChoice = THEME_CHOICES.find((choice) => choice === theme)
   if (themeChoice !== undefined) settings.theme = themeChoice
   if (typeof wrapLines === "boolean") settings.wrapLines = wrapLines

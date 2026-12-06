@@ -1,13 +1,11 @@
 import type { Formatter } from "../../language/formatter"
+import { m } from "../../paraglide/messages"
 import { CLASS } from "../classes"
 import type { Component } from "../component"
 import { createElement } from "../dom"
 import type { Block } from "../tree/block"
 import type { TreeView } from "../tree/tree-view"
 import { CopyButton } from "./copy-button"
-
-const HINT =
-  "Hover a line to see where it sits · click a line to select it · Alt+click an arrow to fold everything inside"
 
 /**
  * What the status bar needs.
@@ -54,15 +52,15 @@ export class StatusBar<N extends object> implements Component {
   constructor({ tree, formatter, copyFeedbackMs, copyIndent, conversionOffBecause }: StatusBarOptions<N>) {
     this.#tree = tree
     const { paths } = tree.syntax
-    const [noun] = tree.syntax.entryNoun
-    this.#crumbs.setAttribute("aria-label", `Path of the ${noun}`)
+    const kind = tree.syntax.entryKind
+    this.#crumbs.setAttribute("aria-label", m.pathOfEntry({ kind }))
     const selected = (): N | null => tree.selected.value?.node ?? null
     const { syntax } = tree
     this.#textButton = syntax.textOf
       ? new CopyButton({
-          label: "Copy text",
+          label: m.copyText(),
           action: "copy-text",
-          title: `Copy the value of the selected ${noun} as plain text, without markup, quotes or escapes`,
+          title: m.copyTextTitle({ kind }),
           feedbackMs: copyFeedbackMs,
           getText: () => {
             const node = selected()
@@ -72,9 +70,9 @@ export class StatusBar<N extends object> implements Component {
       : null
     this.#copyButtons = [
       new CopyButton({
-        label: `Copy ${noun}`,
+        label: m.copyEntry({ kind }),
         action: "copy-element",
-        title: `Copy the selected ${noun}, formatted`,
+        title: m.copyEntryTitle({ kind }),
         feedbackMs: copyFeedbackMs,
         getText: () => {
           const node = selected()
@@ -83,9 +81,9 @@ export class StatusBar<N extends object> implements Component {
       }),
       ...(this.#textButton ? [this.#textButton] : []),
       new CopyButton({
-        label: `Copy ${paths.name}`,
+        label: m.copyPath({ pathKind: paths.kind }),
         action: "copy-path",
-        title: `Copy the selected ${noun}'s path, e.g. ${paths.example}`,
+        title: m.copyPathTitle({ kind, example: paths.example }),
         feedbackMs: copyFeedbackMs,
         getText: () => {
           const node = selected()
@@ -96,9 +94,9 @@ export class StatusBar<N extends object> implements Component {
     const { conversion } = syntax
     const convertButton = conversion
       ? new CopyButton({
-          label: `Copy as ${conversion.name}`,
+          label: m.copyAs({ language: conversion.name }),
           action: "copy-converted",
-          title: `Copy the selected ${noun} as ${conversion.name}`,
+          title: m.copyEntryAsTitle({ kind, language: conversion.name }),
           feedbackMs: copyFeedbackMs,
           getText: () => {
             const node = selected()
@@ -115,11 +113,11 @@ export class StatusBar<N extends object> implements Component {
     tree.selected.subscribe((block) => {
       for (const [button, title] of titles) {
         button.disabled = !block
-        button.title = block ? title : `${title}. Click a line to select one first.`
+        button.title = block ? title : m.selectFirst({ title })
       }
       if (this.#textButton && block && syntax.textOf?.(block.node) === null) {
         this.#textButton.disabled = true
-        this.#textButton.title = `The selected ${noun} has no text of its own. Copy ${noun} copies it whole.`
+        this.#textButton.title = m.noOwnText({ kind })
       }
       if (convertButton && conversionOffBecause !== null) {
         convertButton.disabled = true
@@ -136,7 +134,7 @@ export class StatusBar<N extends object> implements Component {
   #render(): void {
     const block = this.#tree.hovered.value ?? this.#tree.selected.value
     if (!block) {
-      this.#crumbs.replaceChildren(createElement("span", CLASS.hint, HINT))
+      this.#crumbs.replaceChildren(createElement("span", CLASS.hint, m.statusHint()))
       return
     }
     this.#crumbs.replaceChildren()
@@ -157,7 +155,7 @@ export class StatusBar<N extends object> implements Component {
     const { text, label } = this.#tree.syntax.paths.stepOf(block.node)
     const crumb = createElement("button", CLASS.crumb, text)
     crumb.type = "button"
-    crumb.title = `Select this ${this.#tree.syntax.entryNoun[0]}`
+    crumb.title = m.selectCrumb({ kind: this.#tree.syntax.entryKind })
     if (label) crumb.appendChild(createElement("span", CLASS.crumbId, ` ${label}`))
     crumb.addEventListener("click", () => {
       this.#tree.selected.set(block)

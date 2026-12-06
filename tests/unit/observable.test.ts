@@ -1,6 +1,5 @@
 import { describe, expect, test } from "bun:test"
 import { Observable } from "../../src/view/observable.ts"
-import { pluralize } from "../../src/view/plural.ts"
 
 describe("Observable", () => {
   test("calls a new listener at once with the current value", () => {
@@ -33,13 +32,5 @@ describe("Observable", () => {
     unsubscribe()
     count.set(1)
     expect(calls).toBe(1)
-  })
-})
-
-describe("pluralize", () => {
-  test("adds an s unless the count is one", () => {
-    expect(pluralize(1, "element")).toBe("1 element")
-    expect(pluralize(0, "level")).toBe("0 levels")
-    expect(pluralize(24_449, "element")).toBe(`${(24_449).toLocaleString()} elements`)
   })
 })

@@ -1,11 +1,12 @@
 import type { FileStats } from "../../language/language"
+import type { EntryKind } from "../../language/syntax"
+import { m } from "../../paraglide/messages"
 import { CLASS } from "../classes"
 import type { Component } from "../component"
 import { createButton, createDivider, createElement, setPressed } from "../dom"
 import { createIcon } from "../icons"
 import { withViewTransition } from "../motion"
 import type { Observable } from "../observable"
-import { pluralize } from "../plural"
 import type { TreeView } from "../tree/tree-view"
 import type { ViewMode } from "../viewer"
 import { CopyButton } from "./copy-button"
@@ -16,8 +17,8 @@ const LEVELS = [1, 2, 3, 4, 5] as const
 export interface ToolbarOptions {
   readonly fileName: string
   readonly stats: FileStats
-  /** What an entry is called, in the singular and the plural. */
-  readonly entryNoun: readonly [string, string]
+  /** What an entry is called. */
+  readonly entryKind: EntryKind
   /** The search box, shown between the title and the controls. */
   readonly search: Component
   /** The view the fold buttons act on. */
@@ -65,7 +66,7 @@ export class Toolbar implements Component {
   constructor({
     fileName,
     stats,
-    entryNoun,
+    entryKind,
     search,
     tree,
     mode,
@@ -75,12 +76,11 @@ export class Toolbar implements Component {
     copyConverted,
   }: ToolbarOptions) {
     const title = createElement("div", CLASS.toolbarTitle)
-    const [one, many] = entryNoun
-    const statsText = `${pluralize(stats.entries, one, many)} · depth ${stats.depth}`
+    const statsText = m.fileStats({ count: stats.entries, depth: stats.depth, kind: entryKind })
     const name = createElement("span", CLASS.fileName, fileName)
     name.title = fileName
     const statsElement = createElement("span", CLASS.stats, statsText)
-    statsElement.title = `Depth: how many levels of ${many} are nested, the top level counted as level 1`
+    statsElement.title = m.fileStatsTitle({ kind: entryKind })
     title.append(createIcon("file"), name, statsElement)
 
     const controls = createElement("div", CLASS.toolbarControls)
@@ -117,9 +117,9 @@ function createCopyButtons(
   if (copyConverted) {
     const { name, getText, offBecause } = copyConverted
     const button = new CopyButton({
-      label: `Copy as ${name}`,
+      label: m.copyAs({ language: name }),
       action: "copy-file-converted",
-      title: offBecause ?? `Copy the whole file as ${name}`,
+      title: offBecause ?? m.copyFileAs({ language: name }),
       feedbackMs,
       getText,
     })
@@ -128,9 +128,9 @@ function createCopyButtons(
   }
   group.appendChild(
     new CopyButton({
-      label: "Copy",
+      label: m.copy(),
       action: "copy",
-      title: "Copy the whole file (formatted, or as-is in Source view)",
+      title: m.copyTitle(),
       variant: "outline",
       feedbackMs,
       getText: copyText,
@@ -147,17 +147,17 @@ function createCopyButtons(
  */
 function createViewSwitch(mode: Observable<ViewMode>): HTMLElement {
   const formatted = createButton({
-    label: "Formatted",
+    label: m.viewFormatted(),
     action: "view-formatted",
-    title: "Highlighted, indented and foldable",
+    title: m.viewFormattedTitle(),
     onClick: () => {
       switchView(mode, "formatted")
     },
   })
   const source = createButton({
-    label: "Source",
+    label: m.viewSource(),
     action: "view-source",
-    title: "The XML as the browser read it, unformatted",
+    title: m.viewSourceTitle(),
     onClick: () => {
       switchView(mode, "source")
     },
@@ -168,7 +168,7 @@ function createViewSwitch(mode: Observable<ViewMode>): HTMLElement {
   })
   const group = createElement("span", CLASS.segmented)
   group.setAttribute("role", "group")
-  group.setAttribute("aria-label", "View")
+  group.setAttribute("aria-label", m.viewSwitch())
   group.append(formatted, source)
   return group
 }
@@ -196,10 +196,10 @@ function switchView(mode: Observable<ViewMode>, next: ViewMode): void {
 function createFoldButtons(tree: Pick<TreeView, "showLevels">): HTMLElement {
   const group = createElement("span", [CLASS.buttonGroup, CLASS.formattedOnly])
   group.setAttribute("role", "group")
-  group.setAttribute("aria-label", "Fold to depth")
+  group.setAttribute("aria-label", m.foldToDepth())
   group.appendChild(
     createButton({
-      label: "Collapse all",
+      label: m.collapseAll(),
       action: "collapse-all",
       icon: "collapseAll",
       iconOnly: true,
@@ -209,7 +209,7 @@ function createFoldButtons(tree: Pick<TreeView, "showLevels">): HTMLElement {
     }),
   )
   for (const level of LEVELS) {
-    const description = level === 1 ? "Unfold the top level only" : `Unfold the top ${String(level)} levels`
+    const description = m.unfoldLevels({ count: level })
     const button = createButton({
       label: String(level),
       action: `level-${level}`,
@@ -223,7 +223,7 @@ function createFoldButtons(tree: Pick<TreeView, "showLevels">): HTMLElement {
   }
   group.appendChild(
     createButton({
-      label: "Expand all",
+      label: m.expandAll(),
       action: "expand-all",
       icon: "expandAll",
       iconOnly: true,
@@ -243,7 +243,7 @@ function createFoldButtons(tree: Pick<TreeView, "showLevels">): HTMLElement {
  */
 function createWrapButton(wrap: Observable<boolean>): HTMLButtonElement {
   const button = createButton({
-    label: "Wrap long lines",
+    label: m.wrapLines(),
     action: "wrap",
     icon: "wrap",
     iconOnly: true,

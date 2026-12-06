@@ -1,3 +1,4 @@
+import { m } from "../paraglide/messages"
 import type { FileStats, Language, OpenedFile, ParseError } from "../language/language"
 import type { OutlineNode } from "../language/outline-node"
 import { buildOutline } from "./json-outline"
@@ -26,7 +27,7 @@ export class JsonFile implements OpenedFile<OutlineNode> {
   readonly sourceText: string
   readonly isSourceRebuilt = false
   readonly error: ParseError | null
-  readonly errorTitle = "This file is not valid JSON"
+  readonly errorTitle = m.errorTitleJson()
   readonly stopsAtError = true
 
   /**

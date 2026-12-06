@@ -11,6 +11,7 @@
  *
  * @packageDocumentation
  */
+import { useLanguage } from "./i18n"
 import { languageOf } from "./languages"
 import { SearchHistory } from "./search-history"
 import { loadSettings } from "./stored-settings"
@@ -22,6 +23,7 @@ const language = languageOf(location.pathname)
 if (language && !isAlreadyShown) {
   void loadSettings()
     .then((settings) => {
+      useLanguage(settings.language)
       const isPrivate = chrome.extension?.inIncognitoContext === true
       const history =
         settings.rememberSearches && !isPrivate

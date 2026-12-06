@@ -12,7 +12,7 @@ const LEAF: Shape<OutlineNode> = { kind: "leaf" }
  * values in it is a block that ends with its closing bracket.
  */
 export class JsonSyntax implements Syntax<OutlineNode> {
-  readonly entryNoun = ["value", "values"] as const
+  readonly entryKind = "value"
   readonly paths: PathSyntax<OutlineNode>
   /** Copies values as YAML. */
   readonly conversion: Conversion<OutlineNode> = {

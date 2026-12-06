@@ -1,3 +1,4 @@
+import { m } from "../../paraglide/messages"
 import type { SavedSearch, SearchHistory } from "../../search-history"
 import { CLASS } from "../classes"
 import type { Component } from "../component"
@@ -49,7 +50,7 @@ export class SearchHistoryList implements Component {
     this.#onChoose = onChoose
     this.element.id = "xb-search-history"
     this.element.setAttribute("role", "listbox")
-    this.element.setAttribute("aria-label", "Earlier searches")
+    this.element.setAttribute("aria-label", m.earlierSearches())
     this.element.hidden = true
     input.setAttribute("aria-controls", this.element.id)
     input.setAttribute("aria-expanded", "false")
@@ -123,7 +124,7 @@ export class SearchHistoryList implements Component {
     this.element.replaceChildren()
     for (const search of own) this.#addEntry(search, true)
     if (elsewhere.length > 0) {
-      const heading = createElement("div", CLASS.historyHeading, "Recent in other files")
+      const heading = createElement("div", CLASS.historyHeading, m.recentElsewhere())
       heading.setAttribute("role", "presentation")
       this.element.appendChild(heading)
       for (const search of elsewhere) this.#addEntry(search, false)
@@ -133,7 +134,7 @@ export class SearchHistoryList implements Component {
       footer.setAttribute("role", "presentation")
       footer.appendChild(
         createButton({
-          label: "Clear history of this file",
+          label: m.clearFileHistory(),
           action: "clear-file-history",
           onClick: () => {
             void this.#history.clearOwn().then(() => {
@@ -167,7 +168,7 @@ export class SearchHistoryList implements Component {
     if (switches.length > 0) appendSpan(row, switches.join(" "), CLASS.historySwitches)
     const entry = { search, isOwn, element: row }
     const remove = createButton({
-      label: isOwn ? "Remove from this file's history" : "Remove from the history of every file",
+      label: isOwn ? m.removeOwnSearch() : m.removeSearchEverywhere(),
       action: "remove-search",
       icon: "close",
       iconOnly: true,

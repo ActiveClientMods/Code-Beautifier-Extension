@@ -1,9 +1,8 @@
+import { m } from "../../paraglide/messages"
 import type { OpenedFile } from "../../language/language"
 import { CLASS } from "../classes"
 import type { Component } from "../component"
 import { createElement } from "../dom"
-
-const REBUILT_TITLE = "Rebuilt from what the browser parsed: quoting and entities may differ slightly from the file"
 
 /** The unformatted file. Its text is only built the first time it is shown, which keeps big files fast. */
 export class SourceView implements Component {
@@ -29,7 +28,7 @@ export class SourceView implements Component {
     if (visible && !this.#filled) {
       this.#filled = true
       this.element.textContent = this.#file.sourceText
-      if (this.#file.isSourceRebuilt) this.element.title = REBUILT_TITLE
+      if (this.#file.isSourceRebuilt) this.element.title = m.sourceRebuilt()
     }
     this.element.classList.toggle(CLASS.hidden, !visible)
   }

@@ -80,7 +80,8 @@ export async function launch(name: BrowserName, viewport = { width: 1100, height
 }
 
 /**
- * Starts Edge or Chrome with the extension and switches on its access to file URLs.
+ * Starts Edge or Chrome with the extension and switches on its access to file URLs. It runs
+ * in English whatever the system's language, so the view shows the texts the test expects.
  *
  * @param name - Which browser.
  * @param viewport - The size of the window.
@@ -94,6 +95,7 @@ async function launchChromium(name: Exclude<BrowserName, "firefox">, viewport: V
     pipe: true,
     enableExtensions: true,
     defaultViewport: viewport,
+    args: ["--lang=en-US"],
   })
   const { id: extensionId } = await browser.installExtension(EXTENSION_DIR)
   EXTENSION_ORIGINS.set(browser, `chrome-extension://${extensionId}`)
@@ -133,7 +135,7 @@ async function launchChromium(name: Exclude<BrowserName, "firefox">, viewport: V
  * starts with it given. Firefox's own JSON viewer is turned off, because Firefox runs no
  * extension in it. The clipboard may be read without asking, as the test checks what was
  * copied. Pages start light and with reduced motion, because Firefox cannot switch them over
- * WebDriver BiDi.
+ * WebDriver BiDi. Pages ask for English, so the view shows the texts the test expects.
  *
  * @param viewport - The size of the window.
  * @returns The running browser.
@@ -151,6 +153,7 @@ async function launchFirefox(viewport: Viewport): Promise<Browser> {
     defaultViewport: viewport,
     extraPrefsFirefox: {
       "devtools.jsonview.enabled": false,
+      "intl.accept_languages": "en-US",
       "dom.events.testing.asyncClipboard": true,
       "layout.css.prefers-color-scheme.content-override": 1,
       "ui.prefersReducedMotion": 1,

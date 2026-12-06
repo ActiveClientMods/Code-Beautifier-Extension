@@ -1,6 +1,7 @@
 import type { LineNumbers } from "../../language/formatter"
 import type { ParseError } from "../../language/language"
 import type { Syntax } from "../../language/syntax"
+import { m } from "../../paraglide/messages"
 import { CLASS } from "../classes"
 import type { Component } from "../component"
 import { createElement } from "../dom"
@@ -12,8 +13,6 @@ import { expandLongValue } from "./long-values"
 import { firstShownChild, lastShownIn, nextBlock, previousBlock, shownBlockOf } from "./navigation"
 import type { Fold } from "./shown-lines"
 import { type RenderOptions, TreeRenderer } from "./tree-renderer"
-
-const UNSURE_TITLE = "Reading stopped near here, so this closing line may be missing from the file"
 
 /**
  * The beautified, foldable view of a file.
@@ -288,21 +287,20 @@ export class TreeView<N extends object = object> implements Component {
     while (block instanceof FoldableBlock) {
       block.setFolded(false)
       block.view.classList.add(CLASS.unsure)
-      if (block.closingLine) block.closingLine.title = UNSURE_TITLE
+      if (block.closingLine) block.closingLine.title = m.closingMaybeMissing()
       box = block.childBox
       let lastView = box.lastElementChild
       if (lastView?.classList.contains(CLASS.chunk)) lastView = lastView.lastElementChild
       const last = lastView ? this.#renderer.blockOfView(lastView) : undefined
       if (last && !(last instanceof FoldableBlock)) {
         last.view.classList.add(CLASS.unsure)
-        last.view.title = UNSURE_TITLE
+        last.view.title = m.closingMaybeMissing()
       }
       block = last
     }
-    const where = error.position
-      ? `. The error is at line ${error.position.line}, column ${error.position.column}.`
-      : ""
-    const text = `⚠ Last content that could be read is above${where}`
+    const text = error.position
+      ? m.readingStoppedAt({ line: error.position.line, column: error.position.column })
+      : m.readingStopped()
     return box.appendChild(createElement("div", [CLASS.line, CLASS.readingStopped], text))
   }
 

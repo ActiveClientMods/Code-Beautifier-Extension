@@ -1,3 +1,4 @@
+import { m } from "../../paraglide/messages"
 import type { SearchMatch } from "../../language/find"
 import { CLASS } from "../classes"
 import type { Component } from "../component"
@@ -223,7 +224,7 @@ export class SearchMarks<N extends object> implements Component {
     const element = createElement("div", isCurrent ? [CLASS.searchMark, CLASS.searchMarkCurrent] : CLASS.searchMark)
     element.style.top = `${top.toFixed(2)}%`
     element.dataset["index"] = String(index)
-    element.title = `Line ${line.toLocaleString("en-US")}`
+    element.title = m.searchMarkTitle({ line })
     return element
   }
 }
