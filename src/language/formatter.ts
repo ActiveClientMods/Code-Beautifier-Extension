@@ -11,6 +11,11 @@ export interface LineNumbers<N> {
   readonly start: ReadonlyMap<N, number>
   /** The last line of each block that has one, such as a closing tag. */
   readonly closingLine: ReadonlyMap<N, number>
+  /**
+   * The last line of the text each node starts with. It is the first line, unless the text
+   * goes on over several lines, such as a tag with an attribute on each line or a comment.
+   */
+  readonly lastOpeningLine: ReadonlyMap<N, number>
   /** How many lines the formatted text has. */
   readonly count: number
 }
@@ -77,15 +82,21 @@ export class Formatter<N extends object> {
   lineNumbers(nodes: readonly N[]): LineNumbers<N> {
     const start = new Map<N, number>()
     const closingLine = new Map<N, number>()
+    const lastOpeningLine = new Map<N, number>()
     let line = 1
     for (const node of nodes) {
       for (const entry of this.#entries(node, 0)) {
-        if (entry.isClosingLine) closingLine.set(entry.node, line)
-        else if (!start.has(entry.node)) start.set(entry.node, line)
-        line += countLines(entry.text)
+        const lines = countLines(entry.text)
+        if (entry.isClosingLine) {
+          closingLine.set(entry.node, line)
+        } else if (!start.has(entry.node)) {
+          start.set(entry.node, line)
+          lastOpeningLine.set(entry.node, line + lines - 1)
+        }
+        line += lines
       }
     }
-    return { start, closingLine, count: line - 1 }
+    return { start, closingLine, lastOpeningLine, count: line - 1 }
   }
 
   /**

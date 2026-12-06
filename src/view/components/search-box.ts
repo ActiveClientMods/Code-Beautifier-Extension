@@ -12,6 +12,7 @@ import { expandLongValue, hiddenTextOf } from "../tree/long-values"
 import { findTextRanges, nameRangeOf } from "../tree/text-ranges"
 import type { TreeView } from "../tree/tree-view"
 import { SearchHistoryList } from "./search-history-list"
+import { SearchMarks } from "./search-marks"
 
 /** The rest of a shortened value is shown for a match in it up to this many characters. */
 const EXPAND_FOR_SEARCH_LIMIT = 50_000
@@ -76,6 +77,8 @@ export interface SearchBoxOptions<N extends object> {
  */
 export class SearchBox<N extends object> implements Component {
   readonly element = createElement("span", [CLASS.search, CLASS.formattedOnly])
+  /** The strip next to the scrollbar that marks the matches. The page places it. */
+  readonly marks: SearchMarks<N>
 
   readonly #options: SearchBoxOptions<N>
   readonly #paths: PathSyntax<N>
@@ -104,6 +107,9 @@ export class SearchBox<N extends object> implements Component {
    */
   constructor(options: SearchBoxOptions<N>) {
     this.#options = options
+    this.marks = new SearchMarks(options.tree, (index) => {
+      this.#showMatch(index)
+    })
     this.#history = options.history ?? null
     this.#historyList = this.#history
       ? new SearchHistoryList(this.#history, this.#input, (search) => {
@@ -225,9 +231,17 @@ export class SearchBox<N extends object> implements Component {
    */
   step(direction: SearchDirection): void {
     const count = this.#matches.length
-    if (count === 0) return
-    this.#index = (this.#index + direction + count) % count
-    const match = this.#matches[this.#index]
+    if (count > 0) this.#showMatch((this.#index + direction + count) % count)
+  }
+
+  /**
+   * Goes to a match: unfolds the way there and scrolls to it.
+   *
+   * @param index - The match's place in the list of matches.
+   */
+  #showMatch(index: number): void {
+    this.#index = index
+    const match = this.#matches[index]
     const { tree } = this.#options
     if (match && this.#path) tree.goTo(match.node)
     if (!match || this.#path) this.#showCurrent(null)
@@ -342,6 +356,7 @@ export class SearchBox<N extends object> implements Component {
     const notFound = (this.#path !== "" || this.#text !== "") && this.#matches.length === 0
     this.element.classList.toggle(CLASS.searchNoMatch, notFound)
     const currentHits = this.#highlight()
+    this.marks.show(this.#matches, this.#index)
     if (line) arriveAt(line, "--glow-match", currentHits[0])
   }
 

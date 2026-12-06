@@ -778,6 +778,53 @@ async function testSample({ browser, formats, report, hasXslt }: TestContext, fi
       await emulateColorScheme(page, "light")
       check("quick steps keep up with the current match", steps.inView, JSON.stringify(steps))
       check("after quick steps the page stays still", steps.moved === 0, JSON.stringify(steps))
+
+      // The strip next to the scrollbar marks the matches, and a click on a mark goes to its match
+      const marks = await page.evaluate((s) => {
+        const all = [...document.querySelectorAll<HTMLElement>(s.searchMark)]
+        const target = all[Math.floor(all.length / 2)]
+        target?.click()
+        return {
+          shown: document.querySelector<HTMLElement>(s.searchMarks)?.hidden === false,
+          count: all.length,
+          current: document.querySelectorAll(s.searchMarkCurrent).length,
+          index: Number(target?.dataset["index"]),
+          title: target?.title.replace(/,/g, ""),
+          counter: document.querySelector(s.searchCounter)?.textContent ?? "",
+          line: document.querySelector<HTMLElement>(s.currentMatch)?.dataset["line"],
+        }
+      }, SELECTOR)
+      check("the matches are marked next to the scrollbar", marks.shown && marks.count > 10, JSON.stringify(marks))
+      check("one mark stands for the current match", marks.current === 1, JSON.stringify(marks))
+      check("a click on a mark goes to its match", marks.counter.startsWith(`${marks.index + 1} of `), marks.counter)
+      check("the mark says the line of its match", marks.title === `Line ${marks.line}`, JSON.stringify(marks))
+      await clickAction(page, "collapse-all")
+      await sleep(100)
+      const hidden = await page.$eval(SELECTOR.searchMarks, (strip) => (strip as HTMLElement).hidden === true)
+      check("without a scrollbar there are no marks", hidden)
+      await clickAction(page, "level-1")
+      await sleep(100)
+      const folded = await page.evaluate((s) => {
+        const mark = document.querySelector<HTMLElement>(s.searchMarkCurrent)
+        let outermost: Element | null = null
+        for (
+          let block = document.querySelector(s.currentMatch)?.closest(s.element);
+          block;
+          block = block.parentElement?.closest(s.element)
+        ) {
+          if (block.matches(s.folded)) outermost = block
+        }
+        const line = outermost?.querySelector(`:scope > ${s.openingLine}`)
+        const tree = document.querySelector(s.tree)?.getBoundingClientRect()
+        const top = line && tree ? ((line.getBoundingClientRect().top - tree.top) / tree.height) * 100 : NaN
+        return { mark: parseFloat(mark?.style.top ?? ""), line: top }
+      }, SELECTOR)
+      check(
+        "a match in a folded entry is marked at the entry's line",
+        Math.abs(folded.mark - folded.line) < 1,
+        JSON.stringify(folded),
+      )
+      await clickAction(page, "search-next")
     }
 
     // Copy XPath or Copy path of the matched entry
