@@ -1543,6 +1543,22 @@ async function testCopyText(browser: Browser, report: Report): Promise<void> {
     asYaml.slice(0, 200),
   )
   await jsonPage.close()
+  for (const file of ["broken-json-trailing-comma.json", "broken-yaml-indentation.yaml"]) {
+    const broken = await open(file)
+    const offWithReason = await broken.$$eval('[data-action^="copy-"][data-action$="converted"]', (buttons) =>
+      buttons.map(
+        (button) =>
+          (button as HTMLButtonElement).disabled && (button as HTMLButtonElement).title.includes("has an error"),
+      ),
+    )
+    report.check(
+      name,
+      `${file}: both Copy as buttons are off and say why`,
+      offWithReason.length === 2 && offWithReason.every(Boolean),
+      String(offWithReason),
+    )
+    await broken.close()
+  }
   report.check(name, "no script errors", errors.length === 0, errors.join(" | "))
 }
 
