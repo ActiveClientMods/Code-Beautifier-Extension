@@ -1,8 +1,9 @@
+import type { TextQuery } from "./query"
 import type { Syntax } from "./syntax"
 import { TextSink } from "./token-sink"
 
 /**
- * A line of the view that contains the query.
+ * A line of the view with a hit of the query.
  *
  * @typeParam N - The type of the nodes.
  */
@@ -14,7 +15,7 @@ export interface SearchMatch<N> {
 }
 
 /**
- * Returns every line of the view that contains the query, in document order.
+ * Returns every line of the view with a hit of the query, in document order.
  *
  * @remarks
  * Each line is searched as the view shows it, so in XML `<p>` finds `p` elements and
@@ -24,14 +25,18 @@ export interface SearchMatch<N> {
  *
  * @typeParam N - The type of the nodes.
  * @param nodes - The top-level nodes.
- * @param query - The query, in lower case.
+ * @param query - What to find.
  * @param syntax - How the nodes are laid out and written.
- * @returns The lines that contain the query.
+ * @returns The lines with a hit.
  */
-export function findMatches<N extends object>(nodes: Iterable<N>, query: string, syntax: Syntax<N>): SearchMatch<N>[] {
+export function findMatches<N extends object>(
+  nodes: Iterable<N>,
+  query: TextQuery,
+  syntax: Syntax<N>,
+): SearchMatch<N>[] {
   const found: SearchMatch<N>[] = []
   const test = (node: N, isClosingLine: boolean, write: (sink: TextSink) => void): void => {
-    if (lowerCaseKeepingLength(TextSink.write(write, { oneLine: true })).includes(query)) {
+    if (query.test(TextSink.write(write, { oneLine: true }))) {
       found.push({ node, isClosingLine })
     }
   }
@@ -50,23 +55,4 @@ export function findMatches<N extends object>(nodes: Iterable<N>, query: string,
   }
   for (const node of nodes) visit(node)
   return found
-}
-
-/**
- * Converts text to lower case without changing where its characters are.
- *
- * @remarks
- * A few characters, such as `İ`, become longer in lower case, which would move every hit after
- * them. Those keep their case.
- *
- * @param text - The text.
- * @returns The text in lower case, as long as the original.
- */
-export function lowerCaseKeepingLength(text: string): string {
-  const lower = text.toLowerCase()
-  if (lower.length === text.length) return lower
-  return Array.from(text, (char) => {
-    const lowerChar = char.toLowerCase()
-    return lowerChar.length === char.length ? lowerChar : char
-  }).join("")
 }

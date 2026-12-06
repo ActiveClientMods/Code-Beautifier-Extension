@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test"
-import { findMatches, lowerCaseKeepingLength, type SearchMatch } from "../../src/language/find.ts"
+import { findMatches, type SearchMatch } from "../../src/language/find.ts"
+import { DEFAULT_SEARCH_OPTIONS, TextQuery } from "../../src/language/query.ts"
 import { LayoutPolicy } from "../../src/xml/layout.ts"
 import { XmlSyntax } from "../../src/xml/xml-syntax.ts"
 import { CLASS } from "../../src/view/classes.ts"
@@ -23,11 +24,21 @@ const FEED = parseXml(
 /**
  * Searches the feed.
  *
- * @param query - The query, in lower case.
+ * @param text - The text to find, matched as the search box does by default.
  * @returns Each match as the element name or node type, with `/` before closing tags.
  */
-function find(query: string): string[] {
-  return findMatches([FEED], query, new XmlSyntax(policy, new Set([FEED]))).map(describeMatch)
+function find(text: string): string[] {
+  return findMatches([FEED], query(text), new XmlSyntax(policy, new Set([FEED]))).map(describeMatch)
+}
+
+/**
+ * Creates a query with the default options of the search box.
+ *
+ * @param text - The text to find.
+ * @returns The query.
+ */
+function query(text: string): TextQuery {
+  return new TextQuery(text, DEFAULT_SEARCH_OPTIONS)
 }
 
 /**
@@ -87,21 +98,9 @@ describe("findMatches", () => {
 
   test("comments are searched as written", () => {
     const root = parseXml("<root><!-- a note --></root>")
-    expect(findMatches([root], "<!-- a note -->", new XmlSyntax(policy, new Set([root]))).map(describeMatch)).toEqual([
-      "#comment",
-    ])
-  })
-})
-
-describe("lowerCaseKeepingLength", () => {
-  test("lowers the case", () => {
-    expect(lowerCaseKeepingLength("ÄBC Straße")).toBe("äbc straße")
-  })
-
-  test("keeps characters whose lower case is longer, so positions stay the same", () => {
-    const text = "İstanbul"
-    expect(lowerCaseKeepingLength(text)).toHaveLength(text.length)
-    expect(lowerCaseKeepingLength(text)).toBe("İstanbul")
+    expect(
+      findMatches([root], query("<!-- a note -->"), new XmlSyntax(policy, new Set([root]))).map(describeMatch),
+    ).toEqual(["#comment"])
   })
 })
 
@@ -134,12 +133,12 @@ describe("findTextRanges", () => {
         [CLASS.punctuation, ">"],
       ],
     ])
-    expect(findTextRanges(tree, "<p>", 10).map(String)).toEqual(["<p>"])
+    expect(findTextRanges(tree, query("<p>"), 10).map(String)).toEqual(["<p>"])
   })
 
   test("does not join the end of one line with the start of the next", () => {
     const tree = view([[[CLASS.text, "ab"]], [[CLASS.text, "cd"]]])
-    expect(findTextRanges(tree, "bc", 10)).toHaveLength(0)
+    expect(findTextRanges(tree, query("bc"), 10)).toHaveLength(0)
   })
 
   test("skips the badges and the closing tag shown on a folded line", () => {
@@ -151,13 +150,13 @@ describe("findTextRanges", () => {
         [CLASS.more, "… 3 more characters"],
       ],
     ])
-    expect(findTextRanges(tree, "</p>", 10)).toHaveLength(0)
-    expect(findTextRanges(tree, "more", 10)).toHaveLength(0)
-    expect(findTextRanges(tree, "<p>", 10)).toHaveLength(1)
+    expect(findTextRanges(tree, query("</p>"), 10)).toHaveLength(0)
+    expect(findTextRanges(tree, query("more"), 10)).toHaveLength(0)
+    expect(findTextRanges(tree, query("<p>"), 10)).toHaveLength(1)
   })
 
   test("stops at the limit", () => {
     const tree = view([[[CLASS.text, "aaaa"]]])
-    expect(findTextRanges(tree, "a", 3)).toHaveLength(3)
+    expect(findTextRanges(tree, query("a"), 3)).toHaveLength(3)
   })
 })
