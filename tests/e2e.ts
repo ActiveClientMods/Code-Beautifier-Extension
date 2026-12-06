@@ -802,7 +802,7 @@ async function testSample({ browser, formats, report, hasXslt }: TestContext, fi
         check("Copy path points at an entry", target.count >= 1, `${xpath} matched ${target.count}`)
       }
 
-      // Paste that XPath into the search box with everything folded: it goes back to the element
+      // Paste that XPath into the search box with everything folded: Enter goes back to the element
       await page.keyboard.press("Escape")
       await clickAction(page, "collapse-all")
       await page.click(SELECTOR.searchInput)
@@ -810,7 +810,10 @@ async function testSample({ browser, formats, report, hasXslt }: TestContext, fi
       await page.keyboard.press("a")
       await page.keyboard.press("v")
       await page.keyboard.up("Control")
-      await sleep(400)
+      await sleep(300)
+      const beforeEnter = await page.$eval(SELECTOR.searchCounter, (counter) => counter.textContent)
+      check("a pasted path waits for Enter", beforeEnter === "", beforeEnter)
+      await page.keyboard.press("Enter")
       const pasted = await page.evaluate(
         (s) => ({
           counter: document.querySelector(s.searchCounter)?.textContent ?? "",
@@ -846,11 +849,15 @@ async function testSample({ browser, formats, report, hasXslt }: TestContext, fi
           },
           text,
         )
-        await sleep(400)
+        await page.focus(SELECTOR.searchInput)
+        await page.keyboard.press("Enter")
         return page.$eval(SELECTOR.searchCounter, (counter) => counter.textContent)
       }
       const total = (counter: string): number => Number(/of (\d+)/.exec(counter)?.[1] ?? 0)
       const anyCase = total(await counterFor("invoice"))
+      await page.keyboard.type("x")
+      const edited = await page.$eval(SELECTOR.searchCounter, (counter) => counter.textContent)
+      check("changing the text clears the last search", edited === "", edited)
       await clickAction(page, "search-caseSensitive")
       const sameCase = total(await counterFor("invoice"))
       await clickAction(page, "search-caseSensitive")
@@ -901,7 +908,6 @@ async function testSample({ browser, formats, report, hasXslt }: TestContext, fi
         },
         queries.several,
       )
-      await sleep(400)
       const state = (): Promise<{ counter: string; selected: string; hits: number }> =>
         page.evaluate(
           (s) => ({
@@ -912,7 +918,7 @@ async function testSample({ browser, formats, report, hasXslt }: TestContext, fi
           SELECTOR,
         )
       const typed = await state()
-      check("a typed query counts what it finds", typed.counter === `${queries.count} found`, typed.counter)
+      check("a typed query waits for Enter", typed.counter === "", typed.counter)
       await page.keyboard.press("Enter")
       const first = await state()
       check("Enter goes to the first entry a query finds", first.counter === `1 of ${queries.count}`, first.counter)
@@ -947,7 +953,6 @@ async function testSample({ browser, formats, report, hasXslt }: TestContext, fi
 
     // Moving the caret in the search box must not scroll the page
     await page.keyboard.type("zqxj")
-    await sleep(400)
     await page.evaluate(() => {
       window.scrollTo({ top: document.documentElement.scrollHeight / 2, behavior: "instant" })
     })

@@ -45,7 +45,7 @@ export interface SearchBoxOptions<N extends object> {
   readonly tree: TreeView<N>
   /** The top-level nodes of the file. */
   readonly nodes: readonly N[]
-  readonly settings: Pick<Settings, "searchDelayMs" | "maxSearchHighlights">
+  readonly settings: Pick<Settings, "maxSearchHighlights">
 }
 
 /**
@@ -56,8 +56,11 @@ export interface SearchBoxOptions<N extends object> {
  * Input the language reads as a path, such as `/orders/order[2]` in XML, goes to that entry
  * (see {@link PathSyntax}), unless regular expressions are switched on. A query that selects
  * several entries, such as `//order[@status='open']`, highlights their names, and Enter steps
- * through them. A pasted path is gone to at once. A typed one only shows what it finds until
- * Enter is pressed, so the page does not jump around while typing. Everything else is a search.
+ * through them. Everything else is a search.
+ *
+ * Nothing is looked up while typing or pasting. Enter runs the search, so the page never jumps
+ * around and large files are not searched for every key press. Changing the text clears the
+ * results of the last search, so the counter never describes text that is no longer there.
  *
  * The browser's own Ctrl+F cannot find text in folded parts, because their children are
  * not drawn yet. So matches are looked up in the nodes themselves, and each one is unfolded
@@ -86,7 +89,6 @@ export class SearchBox<N extends object> implements Component {
   #matches: SearchMatch<N>[] = []
   #index = -1
   #currentLine: HTMLElement | null = null
-  #timer: ReturnType<typeof setTimeout> | undefined
 
   /**
    * Creates the search box.
@@ -101,7 +103,7 @@ export class SearchBox<N extends object> implements Component {
     this.#input.placeholder = `Search or ${paths.hint}`
     this.#input.spellcheck = false
     this.#input.title =
-      "Find text as it is shown, also in folded parts (Ctrl+F · Enter: next · Shift+Enter: previous · " +
+      "Find text as it is shown, also in folded parts (Ctrl+F · Enter: search, then next · Shift+Enter: previous · " +
       `Alt+C, Alt+W, Alt+R: switch the options). Paste a path such as ${paths.example} to go there, ` +
       `or a query such as ${paths.queryExample} to step through what it finds.`
     this.#input.setAttribute("aria-label", "Search, or go to a path")
@@ -147,12 +149,8 @@ export class SearchBox<N extends object> implements Component {
         },
       }),
     )
-    this.#input.addEventListener("input", (event) => {
-      clearTimeout(this.#timer)
-      const pasted = event instanceof InputEvent && event.inputType === "insertFromPaste"
-      this.#timer = setTimeout(() => {
-        this.#run(this.#input.value, pasted)
-      }, options.settings.searchDelayMs)
+    this.#input.addEventListener("input", () => {
+      if (this.#hasSearched() && !this.#isSearched(this.#input.value)) this.#run("")
     })
     this.#input.addEventListener("keydown", (event) => {
       this.#onKeyDown(event)
@@ -174,7 +172,26 @@ export class SearchBox<N extends object> implements Component {
     this.#searchOptions = { ...this.#searchOptions, [option]: !this.#searchOptions[option] }
     const button = this.#switches.get(option)
     if (button) setPressed(button, this.#searchOptions[option])
-    if (this.#input.value.trim()) this.#run(this.#input.value)
+    if (this.#hasSearched()) this.#run(this.#input.value)
+  }
+
+  /**
+   * Returns whether a search or path was run and its results are shown.
+   *
+   * @returns True after Enter, until the text changes or is cleared.
+   */
+  #hasSearched(): boolean {
+    return this.#text !== "" || this.#path !== ""
+  }
+
+  /**
+   * Returns whether some text is what the last search ran with.
+   *
+   * @param value - The text in the input.
+   * @returns True if it is the same apart from surrounding spaces.
+   */
+  #isSearched(value: string): boolean {
+    return value.trim() === (this.#path || this.#text)
   }
 
   /**
@@ -203,7 +220,7 @@ export class SearchBox<N extends object> implements Component {
     if (event.key === "Enter") {
       event.preventDefault()
       const { value } = this.#input
-      const isSame = value.trim() === (this.#path || this.#text)
+      const isSame = this.#hasSearched() && this.#isSearched(value)
       if (isSame && (this.#index >= 0 || !this.#path)) this.step(event.shiftKey ? -1 : 1)
       else this.#run(value, true)
     } else if (event.altKey && OPTION_SWITCHES.some(({ key }) => key === event.key.toLowerCase())) {
@@ -224,7 +241,6 @@ export class SearchBox<N extends object> implements Component {
    * @param goToPath - Whether to go to the first entry if the input is a path that is found.
    */
   #run(value: string, goToPath = false): void {
-    clearTimeout(this.#timer)
     const { nodes, tree } = this.#options
     const text = value.trim()
     const path = !this.#searchOptions.regex && this.#paths.isPath(value) ? text : ""
