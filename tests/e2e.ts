@@ -759,6 +759,34 @@ async function testSample({ browser, formats, report, hasXslt }: TestContext, fi
     check("the match is highlighted", found.highlighted)
     await page.screenshot({ path: shot("search") })
 
+    // The mark of the current match sits where its line is on the page, also when lines wrap
+    const placed = await page
+      .waitForFunction(
+        (s) =>
+          document.querySelector(s.searchMarkCurrent) !== null ||
+          document.querySelector<HTMLElement>(s.searchMarks)?.hidden,
+        { timeout: 3000 },
+        SELECTOR,
+      )
+      .then(() =>
+        page.evaluate((s) => {
+          const mark = document.querySelector<HTMLElement>(s.searchMarkCurrent)
+          const line = document.querySelector(s.currentMatch)
+          if (!mark || !line) return null
+          const top =
+            ((line.getBoundingClientRect().top + window.scrollY) / document.documentElement.scrollHeight) * 100
+          return { mark: parseFloat(mark.style.top), line: top }
+        }, SELECTOR),
+      )
+      .catch(() => undefined)
+    if (placed !== null) {
+      check(
+        "the current match is marked where its line is",
+        placed !== undefined && Math.abs(placed.mark - placed.line) < 0.2,
+        JSON.stringify(placed),
+      )
+    }
+
     // Quick steps with smooth scrolling on go to each match at once, so the page stays still afterwards
     if (file === "large-catalog.xml") {
       await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "no-preference" }])
@@ -816,13 +844,13 @@ async function testSample({ browser, formats, report, hasXslt }: TestContext, fi
           if (block.matches(s.folded)) outermost = block
         }
         const line = outermost?.querySelector(`:scope > ${s.openingLine}`)
-        const tree = document.querySelector(s.tree)?.getBoundingClientRect()
-        const top = line && tree ? ((line.getBoundingClientRect().top - tree.top) / tree.height) * 100 : NaN
+        const page = document.documentElement
+        const top = line ? ((line.getBoundingClientRect().top + window.scrollY) / page.scrollHeight) * 100 : NaN
         return { mark: parseFloat(mark?.style.top ?? ""), line: top }
       }, SELECTOR)
       check(
         "a match in a folded entry is marked at the entry's line",
-        Math.abs(folded.mark - folded.line) < 1,
+        Math.abs(folded.mark - folded.line) < 0.2,
         JSON.stringify(folded),
       )
       await clickAction(page, "search-next")

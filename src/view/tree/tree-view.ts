@@ -188,6 +188,28 @@ export class TreeView<N extends object = object> implements Component {
   }
 
   /**
+   * Returns the line a node is shown on, without unfolding anything.
+   *
+   * @param node - Any node of the file.
+   * @param isClosingLine - Whether the node's last line is meant, such as its closing tag.
+   * @returns The node's own line, or the first line of the outermost folded entry around it.
+   *   Null if the line is not drawn yet.
+   */
+  shownLineOf(node: N, isClosingLine = false): HTMLElement | null {
+    const ancestors: N[] = []
+    for (let parent = this.syntax.parentOf(node); parent; parent = this.syntax.parentOf(parent))
+      ancestors.unshift(parent)
+    for (const ancestor of ancestors) {
+      const block = this.#blockOf(ancestor)
+      if (!block) return null
+      if (isFoldable(block) && block.isFolded) return block.openingLine
+    }
+    const block = this.#blockOf(node) ?? null
+    if (isClosingLine && isFoldable(block) && !block.isFolded) return block.closingLine ?? block.openingLine
+    return this.drawnLineOf(node)
+  }
+
+  /**
    * Selects an entry and goes to it: unfolds the way there, then scrolls its first line
    * into view with a glow.
    *
