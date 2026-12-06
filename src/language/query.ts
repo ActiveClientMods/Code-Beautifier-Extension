@@ -69,3 +69,24 @@ export class TextQuery {
     return hits
   }
 }
+
+/**
+ * Reads the `*` in a search as "any text", as in file names, and returns that search as a
+ * regular expression.
+ *
+ * @remarks
+ * Without the `regex` option, `*` only finds a star. In a regular expression it repeats what
+ * comes before it, so `Invoice*2026` means "Invoic", any number of "e", then "2026". Here
+ * both become `Invoice.*2026`. A `*` after `.`, a bracket or a backslash is left alone,
+ * because there it already means something else.
+ *
+ * @param text - The text of the search.
+ * @param options - Its options.
+ * @returns The regular expression, or null if no `*` can be read as "any text".
+ */
+export function wildcardPattern(text: string, options: SearchOptions): string | null {
+  const pattern = options.regex
+    ? text.replace(/(?<![.\\)\]}*])\*+/g, ".*")
+    : text.replace(/[.+?^${}()|[\]\\/]/g, "\\$&").replace(/\*+/g, ".*")
+  return pattern === text || !pattern.includes(".*") ? null : pattern
+}
