@@ -23,6 +23,8 @@ export interface StatusBarOptions<N extends object> {
   readonly copyFeedbackMs: number
   /** The indentation per level when an entry is copied in another language. */
   readonly copyIndent: string
+  /** Why the file can't be copied in another language, shown on that button, or null if it can. */
+  readonly conversionOffBecause: string | null
 }
 
 /**
@@ -49,7 +51,7 @@ export class StatusBar<N extends object> implements Component {
    *
    * @param options - The tree and how to copy.
    */
-  constructor({ tree, formatter, copyFeedbackMs, copyIndent }: StatusBarOptions<N>) {
+  constructor({ tree, formatter, copyFeedbackMs, copyIndent, conversionOffBecause }: StatusBarOptions<N>) {
     this.#tree = tree
     const { paths } = tree.syntax
     const [noun] = tree.syntax.entryNoun
@@ -92,9 +94,8 @@ export class StatusBar<N extends object> implements Component {
       }),
     ]
     const { conversion } = syntax
-    if (conversion) {
-      this.#copyButtons.push(
-        new CopyButton({
+    const convertButton = conversion
+      ? new CopyButton({
           label: `Copy as ${conversion.name}`,
           action: "copy-converted",
           title: `Copy the selected ${noun} as ${conversion.name}`,
@@ -103,16 +104,27 @@ export class StatusBar<N extends object> implements Component {
             const node = selected()
             return node && conversion.convert(node, copyIndent)
           },
-        }),
-      )
-    }
+        })
+      : null
+    if (convertButton) this.#copyButtons.push(convertButton)
     this.element.append(this.#crumbs, ...this.#copyButtons.map((button) => button.element))
+    const titles = new Map(this.#copyButtons.map((button) => [button, button.element.title]))
     tree.hovered.subscribe(() => {
       this.#render()
     })
     tree.selected.subscribe((block) => {
-      for (const button of this.#copyButtons) button.disabled = !block
-      if (this.#textButton) this.#textButton.disabled = !block || syntax.textOf?.(block.node) === null
+      for (const [button, title] of titles) {
+        button.disabled = !block
+        button.title = block ? title : `${title}. Click a line to select one first.`
+      }
+      if (this.#textButton && block && syntax.textOf?.(block.node) === null) {
+        this.#textButton.disabled = true
+        this.#textButton.title = `The selected ${noun} has no text of its own. Copy ${noun} copies it whole.`
+      }
+      if (convertButton && conversionOffBecause !== null) {
+        convertButton.disabled = true
+        convertButton.title = conversionOffBecause
+      }
       this.#render()
     })
   }

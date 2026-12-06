@@ -48,6 +48,15 @@ export class CopyButton implements Component {
     this.element.disabled = disabled
   }
 
+  /**
+   * Changes the tooltip, for example to say why the button is off.
+   *
+   * @param title - The new tooltip.
+   */
+  set title(title: string) {
+    this.element.title = title
+  }
+
   /** Copies the text and shows the outcome on the button. */
   async #copy(): Promise<void> {
     try {

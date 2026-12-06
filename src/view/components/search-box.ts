@@ -259,6 +259,8 @@ export class SearchBox<N extends object> implements Component {
 
   /**
    * Handles Enter (search, go to the next match, or go to the path) and Escape (clear) in the input.
+   * Escape does one thing at a time: it closes the history list or clears the search, and does
+   * not go on to clear the selection.
    *
    * @param event - The key press.
    */
@@ -270,6 +272,7 @@ export class SearchBox<N extends object> implements Component {
       event.preventDefault()
       list.open(this.#input.value)
     } else if (event.key === "Escape" && list?.isOpen) {
+      event.stopPropagation()
       list.close()
     } else if (event.key === "Enter") {
       event.preventDefault()
@@ -287,6 +290,7 @@ export class SearchBox<N extends object> implements Component {
       const found = OPTION_SWITCHES.find(({ key }) => key === event.key.toLowerCase())
       if (found) this.#toggleOption(found.option)
     } else if (event.key === "Escape") {
+      event.stopPropagation()
       this.#input.value = ""
       this.#run("")
       this.#input.blur()
