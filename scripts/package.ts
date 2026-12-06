@@ -1,11 +1,10 @@
 /**
- * Builds the extension and packs `dist/` into two zips in `release/`:
- * `code-language-beautifier-<version>.zip` for the Chrome Web Store and Microsoft Edge Add-ons,
- * and `code-language-beautifier-<version>-firefox.zip` for addons.mozilla.org.
+ * Builds the extension and packs `dist/` into `release/code-language-beautifier-<version>.zip`, the
+ * one file for the Chrome Web Store, Microsoft Edge Add-ons and addons.mozilla.org.
  *
  * @remarks
- * Both hold the same files. Only the manifest differs: each keeps just the keys its browser
- * reads, so neither warns about the other's. `dist/` itself has both, so it loads in either.
+ * The manifest holds the keys of both kinds of browser. Each one reads its own and ignores the
+ * other's without a warning.
  *
  * @packageDocumentation
  */
@@ -16,8 +15,6 @@ import packageJson from "../package.json"
 
 const DIST_DIR = "dist"
 const RELEASE_DIR = "release"
-/** The keys of the manifest only one kind of browser reads, by the zip they are left out of. */
-const OTHER_BROWSERS_KEYS = { chromium: "browser_specific_settings", firefox: "minimum_chrome_version" }
 
 const build = Bun.spawnSync([process.execPath, "run", "build"], { stdout: "inherit", stderr: "inherit" })
 if (!build.success) throw new Error("The build failed, so nothing was packed.")
@@ -28,14 +25,8 @@ for (const entry of readdirSync(DIST_DIR, { recursive: true, withFileTypes: true
   const file = path.join(entry.parentPath, entry.name)
   files[path.relative(DIST_DIR, file).replaceAll(path.sep, "/")] = await Bun.file(file).bytes()
 }
-const manifest = JSON.parse(await Bun.file(`${DIST_DIR}/manifest.json`).text()) as Record<string, unknown>
 
 mkdirSync(RELEASE_DIR, { recursive: true })
-for (const [browser, key] of Object.entries(OTHER_BROWSERS_KEYS)) {
-  const own = Object.fromEntries(Object.entries(manifest).filter(([name]) => name !== key))
-  const suffix = browser === "firefox" ? "-firefox" : ""
-  const target = `${RELEASE_DIR}/code-language-beautifier-${packageJson.version}${suffix}.zip`
-  const zipped = { ...files, "manifest.json": new TextEncoder().encode(JSON.stringify(own, null, 2)) }
-  await Bun.write(target, zipSync(zipped, { level: 9 }))
-  console.log(`${target}: ${Object.keys(zipped).sort().join(", ")}`)
-}
+const target = `${RELEASE_DIR}/code-language-beautifier-${packageJson.version}.zip`
+await Bun.write(target, zipSync(files, { level: 9 }))
+console.log(`${target}: ${Object.keys(files).sort().join(", ")}`)
