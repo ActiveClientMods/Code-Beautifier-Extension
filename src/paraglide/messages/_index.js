@@ -1130,7 +1130,7 @@ export { languagebrowser1 as "languageBrowser" }
 /**
 * | output |
 * | --- |
-* | "Browser uses the language of the browser, or English if it is not available." |
+* | "Browser uses the language the browser is shown in. Without a translation for it, the browser's preferred languages decide, then English." |
 *
 * @param {Languagedescription1Inputs} inputs
 * @param {{ locale?: "en" | "de" }} options
