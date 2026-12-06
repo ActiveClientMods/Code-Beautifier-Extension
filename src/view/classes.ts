@@ -117,6 +117,7 @@ export const CLASS = {
   optionDescription: "xb-option-description",
   optionControl: "xb-option-control",
   input: "xb-input",
+  select: "xb-select",
   optionsFooter: "xb-options-footer",
   savedNote: "xb-saved-note",
 

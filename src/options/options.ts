@@ -8,6 +8,8 @@
  *
  * @packageDocumentation
  */
+import { LANGUAGE_CHOICES, type Language, useLanguage } from "../i18n"
+import { m } from "../paraglide/messages"
 import { clearHistories, countSearches, loadHistories } from "../search-history"
 import { DEFAULT_SETTINGS, type OpenDepth, type Settings, type Theme } from "../settings"
 import {
@@ -24,13 +26,20 @@ import {
 } from "../stored-settings"
 import { CLASS } from "../view/classes"
 import { createButton, createElement, setPressed } from "../view/dom"
-import { pluralize } from "../view/plural"
 import { applyTheme } from "../view/theme"
 
-/** What each theme is called. */
-const THEME_LABELS: Readonly<Record<Theme, string>> = { system: "System", light: "Light", dark: "Dark" }
-/** What each indentation is called. */
-const INDENT_LABELS: Readonly<Record<string, string>> = { "  ": "2 spaces", "    ": "4 spaces", "\t": "Tab" }
+/** Returns what each theme is called. */
+const THEME_LABELS: Readonly<Record<Theme, () => string>> = {
+  system: m.themeSystem,
+  light: m.themeLight,
+  dark: m.themeDark,
+}
+/** The action names and labels of the indentations. */
+const INDENTS: Readonly<Record<string, { readonly key: string; readonly label: () => string }>> = {
+  "  ": { key: "2-spaces", label: m.indentTwoSpaces },
+  "    ": { key: "4-spaces", label: m.indentFourSpaces },
+  "\t": { key: "tab", label: m.indentTab },
+}
 
 /**
  * Returns what a choice of how far files unfold is called.
@@ -39,8 +48,40 @@ const INDENT_LABELS: Readonly<Record<string, string>> = { "  ": "2 spaces", "   
  * @returns Its label, such as `Auto` or `2`.
  */
 function openDepthLabel(depth: OpenDepth): string {
-  if (depth === "auto") return "Auto"
-  return depth === "all" ? "All" : String(depth)
+  if (depth === "auto") return m.depthAuto()
+  return depth === "all" ? m.depthAll() : String(depth)
+}
+
+/**
+ * Returns the action name of an on or off choice.
+ *
+ * @param on - The choice.
+ * @returns `on` or `off`.
+ */
+function onOffKey(on: boolean): string {
+  return on ? "on" : "off"
+}
+
+/**
+ * Returns what an on or off choice is called.
+ *
+ * @param on - The choice.
+ * @returns `On` or `Off`, in the language of the page.
+ */
+function onOffLabel(on: boolean): string {
+  return on ? m.on() : m.off()
+}
+
+/**
+ * Returns what a language is called in the list of languages: its own name, or Browser.
+ *
+ * @param language - The language.
+ * @returns For example `Deutsch`.
+ */
+function languageLabel(language: Language): string {
+  if (language === "auto") return m.languageBrowser()
+  const name = new Intl.DisplayNames([language], { type: "language" }).of(language) ?? language
+  return name.charAt(0).toLocaleUpperCase(language) + name.slice(1)
 }
 
 /** A field for a whole number on the settings page. */
@@ -64,62 +105,68 @@ interface NumberField {
 /** The settings page: groups of settings with one row each, and a footer with a note and the reset button. */
 class OptionsPage {
   readonly element = createElement("main", CLASS.options)
-  readonly #list = createElement("div")
   readonly #saved = createElement("span", CLASS.savedNote)
   #timer: ReturnType<typeof setTimeout> | undefined
+  /** The settings in use, with the changes made on the page. */
+  #settings: Settings = DEFAULT_SETTINGS
 
-  /** Builds the parts of the page that do not depend on the settings. */
+  /** Creates the page. It stays empty until {@link OptionsPage.show} is called. */
   constructor() {
-    const header = createElement("header", CLASS.optionsHeader)
-    const icon = createElement("img")
-    icon.src = "icons/48.png"
-    icon.alt = ""
-    const title = createElement("div")
-    title.append(createElement("h1", undefined, "Settings"), createElement("p", undefined, "Code Language Beautifier"))
-    header.append(icon, title)
-
     this.#saved.setAttribute("role", "status")
+  }
+
+  /**
+   * Shows the page for the settings, in the language they choose.
+   *
+   * @param settings - The settings in use.
+   */
+  show(settings: Settings): void {
+    this.#settings = settings
+    useLanguage(settings.language)
+    document.title = m.settingsPageTitle()
+    applyTheme(document.documentElement, settings.theme)
+    this.element.replaceChildren(createHeader(), this.#createList(settings), this.#createFooter())
+  }
+
+  /**
+   * Creates the note about where settings are kept and the reset button.
+   *
+   * @returns The footer.
+   */
+  #createFooter(): HTMLElement {
     const reset = createButton({
-      label: "Reset to defaults",
+      label: m.resetDefaults(),
       action: "reset-settings",
       icon: "reset",
       variant: "outline",
       onClick: () => {
         void clearUserSettings().then(() => {
           this.show(DEFAULT_SETTINGS)
-          this.#confirm("Defaults restored")
+          this.#confirm(m.defaultsRestored())
         })
       },
     })
     const footer = createElement("footer", CLASS.optionsFooter)
-    footer.append(
-      createElement(
-        "p",
-        undefined,
-        "Settings and searches stay in this browser, on this device. The contents of files you open are " +
-          "never stored or sent anywhere. " +
-          "Changes apply to files you open or reload afterwards.",
-      ),
-      createElement("div", undefined),
-    )
-    footer.lastElementChild?.append(reset, this.#saved)
-    this.element.append(header, this.#list, footer)
+    const actions = createElement("div")
+    actions.append(reset, this.#saved)
+    footer.append(createElement("p", undefined, m.privacyNote()), actions)
+    return footer
   }
 
   /**
-   * Shows the controls for the settings.
+   * Creates the groups of settings.
    *
    * @param settings - The settings in use.
+   * @returns The groups, in one element.
    */
-  show(settings: Settings): void {
-    applyTheme(document.documentElement, settings.theme)
+  #createList(settings: Settings): HTMLElement {
     const perFile = this.#createNumberInput({
       value: settings.searchesPerFile,
       range: SEARCHES_PER_FILE_RANGE,
       step: 5,
       action: "searches-per-file",
-      label: "Searches kept per file",
-      unit: "searches",
+      label: m.searchesPerFile(),
+      unit: m.unitSearches(),
       onChange: (searchesPerFile) => {
         this.#save({ searchesPerFile })
       },
@@ -128,19 +175,22 @@ class OptionsPage {
       const input = perFile.querySelector("input")
       if (!input) return
       input.disabled = !remember
-      input.title = remember ? "" : "Turn Remember searches on to keep searches"
+      input.title = remember ? "" : m.rememberSearchesOff()
     }
     showRemembering(settings.rememberSearches)
-    this.#list.replaceChildren(
-      createGroup("Appearance", [
+    const list = createElement("div")
+    list.append(
+      createGroup(m.groupAppearance(), [
+        createRow(m.language(), m.languageDescription(), this.#createLanguageList(settings.language)),
         createRow(
-          "Theme",
-          "System follows the light or dark setting of the browser and the system.",
+          m.theme(),
+          m.themeDescription(),
           createChoices(
-            "Theme",
+            m.theme(),
             "theme",
             THEME_CHOICES,
-            (theme) => THEME_LABELS[theme],
+            String,
+            (theme) => THEME_LABELS[theme](),
             settings.theme,
             (theme) => {
               applyTheme(document.documentElement, theme)
@@ -149,13 +199,14 @@ class OptionsPage {
           ),
         ),
         createRow(
-          "Wrap long lines",
-          "Whether long lines wrap when a file opens. The Wrap button switches it for the open file.",
+          m.wrapLines(),
+          m.wrapDescription(),
           createChoices(
-            "Wrap long lines",
+            m.wrapLines(),
             "wrap-lines",
             [true, false],
-            (wrap) => (wrap ? "On" : "Off"),
+            onOffKey,
+            onOffLabel,
             settings.wrapLines,
             (wrapLines) => {
               this.#save({ wrapLines })
@@ -163,13 +214,14 @@ class OptionsPage {
           ),
         ),
         createRow(
-          "Pinned tags",
-          "How many opening tags of the elements around the top of the window stay pinned under the toolbar.",
+          m.pinnedTags(),
+          m.pinnedTagsDescription(),
           createChoices(
-            "Pinned tags",
+            m.pinnedTags(),
             "pinned-tags",
             STICKY_LINE_CHOICES,
-            (lines) => (lines === 0 ? "Off" : String(lines)),
+            (lines) => (lines === 0 ? "off" : String(lines)),
+            (lines) => (lines === 0 ? m.off() : String(lines)),
             settings.stickyHeaderLines,
             (stickyHeaderLines) => {
               this.#save({ stickyHeaderLines })
@@ -177,14 +229,15 @@ class OptionsPage {
           ),
         ),
       ]),
-      createGroup("Opening files", [
+      createGroup(m.groupOpening(), [
         createRow(
-          "Unfold when a file opens",
-          "Auto unfolds as many levels as fit in about 3,000 lines. All unfolds everything and draws far parts in the background.",
+          m.unfoldOnOpen(),
+          m.unfoldOnOpenDescription(),
           createChoices(
-            "Unfold when a file opens",
+            m.unfoldOnOpen(),
             "open-depth",
             OPEN_DEPTH_CHOICES,
+            String,
             openDepthLabel,
             settings.openDepth,
             (openDepth) => {
@@ -193,30 +246,31 @@ class OptionsPage {
           ),
         ),
         createRow(
-          "Shorten values longer than",
-          "Longer values show their start and a badge that shows the rest. Copy always copies the whole value.",
+          m.shortenValues(),
+          m.shortenValuesDescription(),
           this.#createNumberInput({
             value: settings.longValueLength,
             range: LONG_VALUE_RANGE,
             step: 100,
             action: "long-value-length",
-            label: "Shorten values longer than this many characters",
-            unit: "characters",
+            label: m.shortenValuesLabel(),
+            unit: m.unitCharacters(),
             onChange: (longValueLength) => {
               this.#save({ longValueLength })
             },
           }),
         ),
       ]),
-      createGroup("Copy", [
+      createGroup(m.groupCopy(), [
         createRow(
-          "Copy indentation",
-          "How Copy indents each level of the formatted text.",
+          m.copyIndentation(),
+          m.copyIndentationDescription(),
           createChoices(
-            "Copy indentation",
+            m.copyIndentation(),
             "indent",
             INDENT_CHOICES,
-            (indent) => INDENT_LABELS[indent] ?? indent,
+            (indent) => INDENTS[indent]?.key ?? indent,
+            (indent) => INDENTS[indent]?.label() ?? indent,
             settings.copyIndent,
             (copyIndent) => {
               this.#save({ copyIndent })
@@ -224,15 +278,16 @@ class OptionsPage {
           ),
         ),
       ]),
-      createGroup("Search", [
+      createGroup(m.groupSearch(), [
         createRow(
-          "Remember searches",
-          "Searches run with Enter are offered again under the search box: the file's own first, then recent ones from other files. Never in private windows.",
+          m.rememberSearches(),
+          m.rememberSearchesDescription(),
           createChoices(
-            "Remember searches",
+            m.rememberSearches(),
             "remember-searches",
             [true, false],
-            (remember) => (remember ? "On" : "Off"),
+            onOffKey,
+            onOffLabel,
             settings.rememberSearches,
             (rememberSearches) => {
               showRemembering(rememberSearches)
@@ -240,10 +295,37 @@ class OptionsPage {
             },
           ),
         ),
-        createRow("Searches kept per file", "Each file keeps its newest searches. Older ones are dropped.", perFile),
+        createRow(m.searchesPerFile(), m.searchesPerFileDescription(), perFile),
         this.#createHistoryRow(),
       ]),
     )
+    return list
+  }
+
+  /**
+   * Creates the list of languages. Choosing one shows the page in it at once.
+   *
+   * @param current - The language in use.
+   * @returns The list.
+   */
+  #createLanguageList(current: Language): HTMLElement {
+    const select = createElement("select", [CLASS.input, CLASS.select])
+    select.dataset["action"] = "language"
+    select.setAttribute("aria-label", m.language())
+    for (const language of LANGUAGE_CHOICES) {
+      const option = createElement("option", undefined, languageLabel(language))
+      option.value = language
+      option.selected = language === current
+      select.appendChild(option)
+    }
+    select.addEventListener("change", () => {
+      const language = LANGUAGE_CHOICES.find((choice) => choice === select.value)
+      if (language === undefined) return
+      this.#save({ language })
+      this.show(this.#settings)
+      this.element.querySelector<HTMLElement>("[data-action='language']")?.focus()
+    })
+    return select
   }
 
   /**
@@ -253,18 +335,18 @@ class OptionsPage {
    */
   #createHistoryRow(): HTMLElement {
     const clear = createButton({
-      label: "Clear history",
+      label: m.clearHistory(),
       action: "clear-search-history",
       icon: "close",
       variant: "outline",
       onClick: () => {
         void clearHistories().then(() => {
           void showCount()
-          this.#confirm("Search history cleared")
+          this.#confirm(m.historyCleared())
         })
       },
     })
-    const row = createRow("Search history", "", clear)
+    const row = createRow(m.searchHistory(), "", clear)
     const description = row.querySelector(`.${CLASS.optionDescription}`)
     const showCount = async (): Promise<void> => {
       const { searches, files } = countSearches(await loadHistories())
@@ -309,8 +391,9 @@ class OptionsPage {
    * @param changes - The settings that changed.
    */
   #save(changes: Partial<UserSettings>): void {
+    this.#settings = { ...this.#settings, ...changes }
     void saveUserSettings(changes).then(() => {
-      this.#confirm("Saved")
+      this.#confirm(m.saved())
     })
   }
 
@@ -339,8 +422,27 @@ class OptionsPage {
  * @returns For example "34 searches in 6 files are stored", or that none are.
  */
 function searchHistoryText(searches: number, files: number): string {
-  if (searches === 0) return "No searches are stored."
-  return `${pluralize(searches, "search", "searches")} in ${pluralize(files, "file")} ${searches === 1 ? "is" : "are"} stored.`
+  if (searches === 0) return m.noSearchesStored()
+  return m.searchesStored({ searches, files })
+}
+
+/**
+ * Creates the heading of the page, with the icon and the name of the extension.
+ *
+ * @returns The header.
+ */
+function createHeader(): HTMLElement {
+  const header = createElement("header", CLASS.optionsHeader)
+  const icon = createElement("img")
+  icon.src = "icons/48.png"
+  icon.alt = ""
+  const title = createElement("div")
+  title.append(
+    createElement("h1", undefined, m.settingsTitle()),
+    createElement("p", undefined, "Code Language Beautifier"),
+  )
+  header.append(icon, title)
+  return header
 }
 
 /**
@@ -381,8 +483,9 @@ function createRow(title: string, description: string, control: HTMLElement): HT
  *
  * @typeParam T - The type of the choices.
  * @param label - The name of the switch, for screen readers.
- * @param action - The start of each button's action name, followed by its label.
+ * @param action - The start of each button's action name, followed by the choice's key.
  * @param choices - The choices, in the order they are shown.
+ * @param keyOf - Returns a choice's key, the same in every language, such as `on`.
  * @param labelOf - Returns what a choice is called.
  * @param current - The choice in use.
  * @param onChoose - Called with the choice that was clicked.
@@ -392,6 +495,7 @@ function createChoices<T>(
   label: string,
   action: string,
   choices: readonly T[],
+  keyOf: (choice: T) => string,
   labelOf: (choice: T) => string,
   current: T,
   onChoose: (choice: T) => void,
@@ -409,7 +513,7 @@ function createChoices<T>(
   const buttons = choices.map((choice, index) =>
     createButton({
       label: labelOf(choice),
-      action: `${action}-${labelOf(choice).toLowerCase().replace(/\s+/g, "-")}`,
+      action: `${action}-${keyOf(choice)}`,
       onClick: () => {
         select(index)
         onChoose(choice)
