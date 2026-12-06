@@ -55,7 +55,7 @@ After changing the code, run `bun run build` again and click **Reload** on the e
 Firefox only keeps extensions that Mozilla has signed. Newer versions also ask before an extension may read local files, as Chromium does: allow **Access local files on your computer** when Firefox asks, or turn it on later on the extension's **Permissions** tab in `about:addons`. Without it, Firefox shows the files as before.
 
 - **To try it:** open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on…** and choose `dist/manifest.json`. Firefox removes it again when it closes.
-- **To keep it:** sign `release/code-language-beautifier-<version>-firefox.zip` (from `bun run package`) as an unlisted add-on on [addons.mozilla.org](https://addons.mozilla.org/developers/). Signing is free, the add-on is not listed publicly, and you get an `.xpi` file that installs for good. Firefox Developer Edition and Nightly can also install the zip unsigned once `xpinstall.signatures.required` is `false` in `about:config`.
+- **To keep it:** sign `release/code-language-beautifier-<version>.zip` (from `bun run package`) as an unlisted add-on on [addons.mozilla.org](https://addons.mozilla.org/developers/). Signing is free, the add-on is not listed publicly, and you get an `.xpi` file that installs for good. Firefox Developer Edition and Nightly can also install the zip unsigned once `xpinstall.signatures.required` is `false` in `about:config`.
 - **For JSON files:** set `devtools.jsonview.enabled` to `false` in `about:config`. Firefox shows JSON in its own viewer and runs no extensions there. With it off, Firefox shows the plain text and the extension takes over.
 
 ## Browser support
@@ -215,7 +215,7 @@ Classes are used where something holds state or configuration together with beha
 | `bun run test:e2e` | Builds, then runs the end-to-end test |
 | `bun run test` | Both |
 | `bun run profile` | Builds, then measures how long `large-catalog.xml` (or the sample or file named after `--`) takes to open, and how long a scroll step and a mouse move take, as it opens and after Expand all |
-| `bun run package` | Builds and packs `dist/` into `release/code-language-beautifier-<version>.zip` for the Chrome Web Store and Edge Add-ons, and `release/code-language-beautifier-<version>-firefox.zip` for addons.mozilla.org. Each manifest leaves out the keys of the other browsers. |
+| `bun run package` | Builds and packs `dist/` into `release/code-language-beautifier-<version>.zip`, one file for the Chrome Web Store, Edge Add-ons and addons.mozilla.org |
 | `bun run icons` | Renders the extension icons from `assets/icon.svg` |
 | `bun run samples` | Re-creates the generated samples |
 
