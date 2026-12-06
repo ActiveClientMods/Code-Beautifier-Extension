@@ -1,6 +1,6 @@
 # Development
 
-`bun install` installs the tools and sets up the pre-commit hook, and `bun run build` builds `dist/` (see [Install](install.md)). The end-to-end test, the profiler and the screenshots also need Node.js 22.18 or later.
+`bun install` installs the tools and sets up the pre-commit hook, and `bun run build` builds `dist/` (see [Install](install.md)). Compiling the messages, the end-to-end test, the profiler and the screenshots also need Node.js 22.18 or later.
 
 ## Project layout
 
@@ -78,7 +78,7 @@ Classes are used where something holds state or configuration together with beha
 | --- | --- |
 | `bun run build` | Builds `dist/` |
 | `bun run watch` | Rebuilds on every change, and compiles the messages again when they change |
-| `bun run i18n` | Compiles `messages/` into `src/paraglide/`. The build does it first, and CI checks that the committed output is up to date |
+| `bun run i18n` | Compiles `messages/` into `src/paraglide/`, on Node.js. The output is committed, so the build only bundles it, and CI checks that it is up to date |
 | `bun run typecheck` | Checks types (strict mode) of the extension, the scripts and the tests |
 | `bun run lint` | Type check, ESLint (including deprecated APIs and TSDoc on every function) and formatting check |
 | `bun run format` | Formats the code with Prettier and fixes what ESLint can |
