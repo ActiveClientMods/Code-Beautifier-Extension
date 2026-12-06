@@ -185,7 +185,7 @@ scripts/                  build, packaging, icons and sample generator (run with
 tests/
   unit/                   unit tests (bun test)
   e2e.ts                  end-to-end test in a real browser
-  profile.ts              how smoothly a large file scrolls and hovers
+  profile.ts              how fast a large file opens, scrolls and hovers
   browser.ts              starts the browser with the extension, for both
 samples/                  XML and YAML files for trying it out (see below)
 ```
@@ -204,7 +204,7 @@ Classes are used where something holds state or configuration together with beha
 | `bun run test:unit` | Runs the unit tests |
 | `bun run test:e2e` | Builds, then runs the end-to-end test |
 | `bun run test` | Both |
-| `bun run profile` | Builds, then measures how long a scroll step and a mouse move take in `large-catalog.xml` (or the sample named after `--`), as it opens and after Expand all |
+| `bun run profile` | Builds, then measures how long `large-catalog.xml` (or the sample or file named after `--`) takes to open, and how long a scroll step and a mouse move take, as it opens and after Expand all |
 | `bun run package` | Builds and packs `dist/` into `release/code-language-beautifier-<version>.zip` for the Chrome Web Store and Edge Add-ons |
 | `bun run icons` | Renders the extension icons from `assets/icon.svg` |
 | `bun run samples` | Re-creates the generated samples |
