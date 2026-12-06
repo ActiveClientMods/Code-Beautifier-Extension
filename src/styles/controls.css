@@ -152,6 +152,7 @@
 
   /* A fixed width, so the counter takes room from the input instead of moving the toolbar */
   .xb-search {
+    position: relative;
     display: inline-flex;
     width: 320px;
     max-width: 100%;
@@ -252,6 +253,106 @@
 
     &:empty {
       display: none;
+    }
+  }
+
+  /* Earlier searches, under the search box: this file's first, then other files' */
+  .xb-history {
+    position: absolute;
+    z-index: 3;
+    top: calc(100% + var(--space-1));
+    right: -1px;
+    left: -1px;
+    max-height: min(360px, 60vh);
+    overflow-y: auto;
+    padding: var(--space-1);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface-raised);
+    box-shadow:
+      var(--shadow-raised),
+      0 4px 12px -4px var(--shadow-color);
+    color: var(--text);
+    animation: xb-fade-in var(--duration-fast) var(--ease-out);
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .xb-history-heading {
+    padding: var(--space-2) var(--space-2) var(--space-1);
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+  }
+
+  .xb-history-option {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    height: 28px;
+    padding: 0 2px 0 var(--space-2);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+
+    &:hover {
+      background: var(--surface-hover);
+    }
+
+    &[aria-selected="true"] {
+      background: var(--accent-subtle);
+    }
+
+    & > .xb-icon {
+      flex: none;
+      width: var(--icon-size-sm);
+      height: var(--icon-size-sm);
+      color: var(--text-faint);
+    }
+
+    /* Remove shows on the row under the pointer or the keyboard */
+    & > .xb-icon-button {
+      width: 22px;
+      height: 22px;
+      border-radius: var(--radius-sm);
+      opacity: 0;
+
+      & > .xb-icon {
+        width: var(--icon-size-sm);
+        height: var(--icon-size-sm);
+      }
+    }
+
+    &:hover > .xb-icon-button,
+    &[aria-selected="true"] > .xb-icon-button {
+      opacity: 1;
+    }
+  }
+
+  .xb-history-text {
+    flex: 1;
+    overflow: hidden;
+    font: var(--text-sm) / 1 var(--font-code);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .xb-history-switches {
+    flex: none;
+    color: var(--accent-text);
+    font: 500 var(--text-sm) / 1 var(--font-code);
+  }
+
+  .xb-history-footer {
+    margin-top: var(--space-1);
+    padding-top: var(--space-1);
+    border-top: 1px solid var(--border-subtle);
+
+    & > .xb-button {
+      width: 100%;
+      justify-content: flex-start;
+      color: var(--text-muted);
+      font-size: var(--text-sm);
     }
   }
 
