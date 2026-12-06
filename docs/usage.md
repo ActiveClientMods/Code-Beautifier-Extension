@@ -16,7 +16,7 @@ Everything here works the same in XML, YAML and JSON files. What is special to e
 - **Copying:** copy the whole file or one entry as formatted text, the selected entry's path, or its value as plain text. **Copy as JSON** in YAML files and **Copy as YAML** in JSON files convert the whole file from the toolbar, or the selected entry from the status bar.
 - **Broken files:** a banner shows the error with line and column, and the view marks where reading stopped.
 - **Smooth:** the Formatted / Source switch slides and the page cross-fades, unfolded parts fade in, search and every other jump scroll smoothly and light up the line once they arrive, and the toolbar casts a soft shadow once the page scrolls under it. Hover tints appear at once and fade out, so nothing lags behind the pointer.
-- **In your language:** the view and the settings page are in English and German. They follow the browser's language, or the language chosen on the settings page. Counts and sizes are written the way the language writes numbers, such as `24.308 Elemente` in German.
+- **In your language:** the view and the settings page are in English and German. They follow the language the browser is shown in, or the language chosen on the settings page. Counts and sizes are written the way the language writes numbers, such as `24.308 Elemente` in German.
 - **Accessible:** everything works with the keyboard and has a visible focus ring, including moving through the tree, folding and selecting. Text meets WCAG AA contrast in both modes, and Windows high contrast is respected. With reduced motion turned on in the system, every change happens at once.
 
 ## Mouse and keyboard

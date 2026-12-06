@@ -431,7 +431,7 @@ export const languagebrowser1 = /** @type {(inputs: Languagebrowser1Inputs) => L
 };
 
 export const languagedescription1 = /** @type {(inputs: Languagedescription1Inputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Browser uses the language of the browser, or English if it is not available.`)
+	return /** @type {LocalizedString} */ (`Browser uses the language the browser is shown in. Without a translation for it, the browser's preferred languages decide, then English.`)
 };
 
 export const matchcase1 = /** @type {(inputs: Matchcase1Inputs) => LocalizedString} */ () => {

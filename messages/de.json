@@ -303,7 +303,7 @@
   "groupCopy": "Kopieren",
   "groupSearch": "Suche",
   "language": "Sprache",
-  "languageDescription": "Browser verwendet die Sprache des Browsers, oder Englisch, wenn sie nicht verfügbar ist.",
+  "languageDescription": "Browser verwendet die Sprache, in der der Browser angezeigt wird. Ohne Übersetzung dafür entscheiden die bevorzugten Sprachen des Browsers, dann Englisch.",
   "languageBrowser": "Browser",
   "theme": "Design",
   "themeDescription": "System folgt der hellen oder dunklen Einstellung von Browser und System.",
