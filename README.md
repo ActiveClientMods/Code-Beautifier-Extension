@@ -11,7 +11,7 @@ It runs only on local XML, YAML and JSON files and makes no network requests. It
 
 ## Features
 
-- **Readable at a glance:** tags, attributes, values, namespaces, entities, comments and CDATA each get their own colour. Long opening tags put one attribute per line. Light and dark mode follow the browser.
+- **Readable at a glance:** tags, attributes, values, namespaces, entities, comments and CDATA each get their own colour. Long opening tags put one attribute per line. Light and dark mode follow the browser, or the theme chosen on the settings page.
 - **Line numbers:** every line is numbered like the formatted text that Copy gives, so line 120 here is line 120 in your editor after pasting. Folded parts leave a gap, as in an editor, and the numbers are never selected along with the code.
 - **Folding:** fold any element, everything inside it (Alt+click), or the whole file to a depth (the buttons 1 to 5 unfold that many levels from the top). Large files open partly folded and draw folded parts only when you open them. The browser only lays out and paints the lines near the screen, so scrolling and hovering stay smooth with tens of thousands of elements, and **Expand all** answers at once and draws what is far off screen in the background.
 - **Search (Ctrl+F):** searches each line as it is shown, so `<p>` finds `p` elements, `</p>` their closing tags and `&amp;` an escaped ampersand. It also finds matches inside folded parts, which the browser's own search can't see. Each match is unfolded, highlighted and scrolled into view. Switches next to the box match case (`Aa`), whole words (`ab`) or a regular expression (`.*`).
@@ -99,10 +99,16 @@ The built `dist/content.js` and `dist/options.js` are not minified, so you can r
 
 ## Customising
 
-- **Settings page:** right-click the extension's icon and choose **Options**, or open **Details** on the extensions page and then **Extension options**. It sets the copy indentation (2 spaces, 4 spaces or a tab), how far files unfold when they open (as much as fits in about 3,000 lines, levels 1 to 3, or everything) from how many characters values are shortened, whether searches are remembered and how many per file. It also shows how many searches are stored and clears them. Files you open or reload afterwards use the settings.
+- **Settings page:** right-click the extension's icon and choose **Options**, or open **Details** on the extensions page and then **Extension options**. Its settings come in four groups:
+  - **Appearance:** the theme (System, Light or Dark), whether long lines wrap when a file opens, and how many opening tags stay pinned under the toolbar (Off, 3, 5 or 8).
+  - **Opening files:** how far files unfold when they open (as much as fits in about 3,000 lines, levels 1 to 3, or everything), and from how many characters values are shortened.
+  - **Copy:** the copy indentation (2 spaces, 4 spaces or a tab).
+  - **Search:** whether searches are remembered and how many per file. It also shows how many searches are stored and clears them.
+
+  The page itself takes a new theme at once. Files you open or reload afterwards use the settings.
 - **More XML file types** (`.xsd`, `.xslt`, `.config`, `.csproj`, …): add the extension to `extensions` of `XML` in `src/xml/xml-document.ts`, and `"file:///*.xsd"` and `"file:///*.XSD"` to `"matches"` in `src/manifest.json`. Files the browser shows as plain text (like `.config`) work too, and their error banner also quotes the broken line.
 - **More languages:** [docs/adding-a-language.md](docs/adding-a-language.md) describes what a new language needs, with YAML as the example.
-- **Behaviour:** `src/settings.ts` holds the defaults of the settings page and the settings it doesn't show: how long text may be before it moves to its own line, when attributes go one per line, how many lines **Auto** unfolds and how many opening tags stay pinned under the toolbar.
+- **Behaviour:** `src/settings.ts` holds the defaults of the settings page and the settings it doesn't show: how long text may be before it moves to its own line, when attributes go one per line, and how many lines **Auto** unfolds.
 - **Colours, spacing and fonts:** the design tokens in `src/styles/tokens.css`. Colours are defined once for light and dark mode with `light-dark()`. The indent width is `--indent`, and `--duration` and its siblings set how long animations take.
 
 Rebuild and reload the extension after a change.
