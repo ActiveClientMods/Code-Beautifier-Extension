@@ -32,6 +32,12 @@ export const CLASS = {
   searchNoMatch: "xb-search-no-match",
   searchSwitch: "xb-search-switch",
   currentMatch: "xb-current-match",
+  history: "xb-history",
+  historyHeading: "xb-history-heading",
+  historyOption: "xb-history-option",
+  historyText: "xb-history-text",
+  historySwitches: "xb-history-switches",
+  historyFooter: "xb-history-footer",
 
   errorBanner: "xb-error-banner",
   errorTitle: "xb-error-title",

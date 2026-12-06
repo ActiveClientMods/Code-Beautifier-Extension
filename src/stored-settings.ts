@@ -1,7 +1,10 @@
 import { DEFAULT_SETTINGS, type OpenDepth, type Settings } from "./settings"
 
 /** The settings the settings page changes. */
-export type UserSettings = Pick<Settings, "copyIndent" | "longValueLength" | "openDepth">
+export type UserSettings = Pick<
+  Settings,
+  "copyIndent" | "longValueLength" | "openDepth" | "rememberSearches" | "searchesPerFile"
+>
 
 /** The indentations Copy can use. */
 export const INDENT_CHOICES: readonly string[] = ["  ", "    ", "\t"]
@@ -9,9 +12,22 @@ export const INDENT_CHOICES: readonly string[] = ["  ", "    ", "\t"]
 export const OPEN_DEPTH_CHOICES: readonly OpenDepth[] = ["auto", 1, 2, 3, "all"]
 /** The lengths a value can have before it is shortened. */
 export const LONG_VALUE_RANGE = { min: 200, max: 1_000_000 } as const
+/** How many searches can be kept for each file. */
+export const SEARCHES_PER_FILE_RANGE = { min: 5, max: 100 } as const
 
 /** The key the settings are stored under. */
 const STORAGE_KEY = "settings"
+
+/**
+ * Tells whether a stored value is a whole number within a range.
+ *
+ * @param value - The value.
+ * @param range - The smallest and the largest number allowed.
+ * @returns True if it is.
+ */
+function isWholeNumberIn(value: unknown, range: { readonly min: number; readonly max: number }): value is number {
+  return typeof value === "number" && Number.isInteger(value) && value >= range.min && value <= range.max
+}
 
 /**
  * Reads the settings the settings page stored, keeping only valid values.
@@ -21,19 +37,17 @@ const STORAGE_KEY = "settings"
  */
 export function readUserSettings(stored: unknown): Partial<UserSettings> {
   if (stored === null || typeof stored !== "object") return {}
-  const { copyIndent, longValueLength, openDepth } = stored as Record<string, unknown>
+  const { copyIndent, longValueLength, openDepth, rememberSearches, searchesPerFile } = stored as Record<
+    string,
+    unknown
+  >
   const settings: { -readonly [K in keyof UserSettings]?: UserSettings[K] } = {}
   if (typeof copyIndent === "string" && INDENT_CHOICES.includes(copyIndent)) settings.copyIndent = copyIndent
-  if (
-    typeof longValueLength === "number" &&
-    Number.isInteger(longValueLength) &&
-    longValueLength >= LONG_VALUE_RANGE.min &&
-    longValueLength <= LONG_VALUE_RANGE.max
-  ) {
-    settings.longValueLength = longValueLength
-  }
+  if (isWholeNumberIn(longValueLength, LONG_VALUE_RANGE)) settings.longValueLength = longValueLength
   const depth = OPEN_DEPTH_CHOICES.find((choice) => choice === openDepth)
   if (depth !== undefined) settings.openDepth = depth
+  if (typeof rememberSearches === "boolean") settings.rememberSearches = rememberSearches
+  if (isWholeNumberIn(searchesPerFile, SEARCHES_PER_FILE_RANGE)) settings.searchesPerFile = searchesPerFile
   return settings
 }
 

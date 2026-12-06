@@ -8,6 +8,7 @@
  *
  * @packageDocumentation
  */
+import { clearHistories, countSearches, loadHistories } from "../search-history"
 import { DEFAULT_SETTINGS, type OpenDepth, type Settings } from "../settings"
 import {
   clearUserSettings,
@@ -16,10 +17,12 @@ import {
   loadSettings,
   OPEN_DEPTH_CHOICES,
   saveUserSettings,
+  SEARCHES_PER_FILE_RANGE,
   type UserSettings,
 } from "../stored-settings"
 import { CLASS } from "../view/classes"
 import { createButton, createElement, setPressed } from "../view/dom"
+import { pluralize } from "../view/plural"
 
 /** What each indentation is called. */
 const INDENT_LABELS: Readonly<Record<string, string>> = { "  ": "2 spaces", "    ": "4 spaces", "\t": "Tab" }
@@ -33,6 +36,24 @@ const INDENT_LABELS: Readonly<Record<string, string>> = { "  ": "2 spaces", "   
 function openDepthLabel(depth: OpenDepth): string {
   if (depth === "auto") return "Auto"
   return depth === "all" ? "All" : String(depth)
+}
+
+/** A field for a whole number on the settings page. */
+interface NumberField {
+  /** The number in use. */
+  readonly value: number
+  /** The smallest and the largest number allowed. Others are moved into the range. */
+  readonly range: { readonly min: number; readonly max: number }
+  /** How far the arrows of the field change the number. */
+  readonly step: number
+  /** Names the field in its `data-action` attribute, which the tests use to find it. */
+  readonly action: string
+  /** Its name, for screen readers. */
+  readonly label: string
+  /** The unit shown after it. */
+  readonly unit: string
+  /** Called with a new number, already within the range. */
+  readonly onChange: (value: number) => void
 }
 
 /** The settings page: one row per setting, and a footer with a note and the reset button. */
@@ -70,7 +91,8 @@ class OptionsPage {
       createElement(
         "p",
         undefined,
-        "Settings stay in this browser, on this device. Files you open are never stored or sent anywhere. " +
+        "Settings and searches stay in this browser, on this device. The contents of files you open are " +
+          "never stored or sent anywhere. " +
           "Changes apply to files you open or reload afterwards.",
       ),
       createElement("div", undefined),
@@ -117,37 +139,106 @@ class OptionsPage {
       createRow(
         "Shorten values longer than",
         "Longer values show their start and a badge that shows the rest. Copy always copies the whole value.",
-        this.#createLengthInput(settings.longValueLength),
+        this.#createNumberInput({
+          value: settings.longValueLength,
+          range: LONG_VALUE_RANGE,
+          step: 100,
+          action: "long-value-length",
+          label: "Shorten values longer than this many characters",
+          unit: "characters",
+          onChange: (longValueLength) => {
+            this.#save({ longValueLength })
+          },
+        }),
       ),
+      createRow(
+        "Remember searches",
+        "Searches run with Enter are offered again under the search box: the file's own first, then recent ones from other files. Never in private windows.",
+        createChoices(
+          "Remember searches",
+          "remember-searches",
+          [true, false],
+          (remember) => (remember ? "On" : "Off"),
+          settings.rememberSearches,
+          (rememberSearches) => {
+            this.#save({ rememberSearches })
+          },
+        ),
+      ),
+      createRow(
+        "Searches kept per file",
+        "Each file keeps its newest searches. Older ones are dropped.",
+        this.#createNumberInput({
+          value: settings.searchesPerFile,
+          range: SEARCHES_PER_FILE_RANGE,
+          step: 5,
+          action: "searches-per-file",
+          label: "Searches kept per file",
+          unit: "searches",
+          onChange: (searchesPerFile) => {
+            this.#save({ searchesPerFile })
+          },
+        }),
+      ),
+      this.#createHistoryRow(),
     )
   }
 
   /**
-   * Creates the field for the length at which values are shortened.
+   * Creates the row that says how many searches are stored and clears them.
    *
-   * @param length - The length in use.
+   * @returns The row.
+   */
+  #createHistoryRow(): HTMLElement {
+    const clear = createButton({
+      label: "Clear history",
+      action: "clear-search-history",
+      icon: "close",
+      variant: "outline",
+      onClick: () => {
+        void clearHistories().then(() => {
+          void showCount()
+          this.#confirm("Search history cleared")
+        })
+      },
+    })
+    const row = createRow("Search history", "", clear)
+    const description = row.querySelector(`.${CLASS.optionDescription}`)
+    const showCount = async (): Promise<void> => {
+      const { searches, files } = countSearches(await loadHistories())
+      if (description) description.textContent = searchHistoryText(searches, files)
+      clear.disabled = searches === 0
+    }
+    void showCount()
+    return row
+  }
+
+  /**
+   * Creates a field for a whole number, with its unit after it.
+   *
+   * @param field - The number in use, its range, its step, its action name, its name for
+   *   screen readers, its unit and what to do with a new number.
    * @returns The field with its unit.
    */
-  #createLengthInput(length: number): HTMLElement {
+  #createNumberInput(field: NumberField): HTMLElement {
+    const { value, range, step, action, label, unit, onChange } = field
     const input = createElement("input", CLASS.input)
     input.type = "number"
-    input.min = String(LONG_VALUE_RANGE.min)
-    input.max = String(LONG_VALUE_RANGE.max)
-    input.step = "100"
-    input.value = String(length)
-    input.dataset["action"] = "long-value-length"
-    input.setAttribute("aria-label", "Shorten values longer than this many characters")
+    input.min = String(range.min)
+    input.max = String(range.max)
+    input.step = String(step)
+    input.value = String(value)
+    input.dataset["action"] = action
+    input.setAttribute("aria-label", label)
     input.addEventListener("change", () => {
       const typed = Math.round(Number(input.value))
-      const value = Number.isFinite(typed)
-        ? Math.min(LONG_VALUE_RANGE.max, Math.max(LONG_VALUE_RANGE.min, typed))
-        : DEFAULT_SETTINGS.longValueLength
-      input.value = String(value)
-      this.#save({ longValueLength: value })
+      const number = Number.isFinite(typed) ? Math.min(range.max, Math.max(range.min, typed)) : value
+      input.value = String(number)
+      onChange(number)
     })
-    const field = createElement("label")
-    field.append(input, createElement("span", undefined, "characters"))
-    return field
+    const holder = createElement("label")
+    holder.append(input, createElement("span", undefined, unit))
+    return holder
   }
 
   /**
@@ -176,6 +267,18 @@ class OptionsPage {
       this.#saved.textContent = ""
     }, DEFAULT_SETTINGS.copyFeedbackMs * 2)
   }
+}
+
+/**
+ * Says how many searches are stored.
+ *
+ * @param searches - The number of searches.
+ * @param files - The number of files they belong to.
+ * @returns For example "34 searches in 6 files are stored", or that none are.
+ */
+function searchHistoryText(searches: number, files: number): string {
+  if (searches === 0) return "No searches are stored."
+  return `${pluralize(searches, "search", "searches")} in ${pluralize(files, "file")} ${searches === 1 ? "is" : "are"} stored.`
 }
 
 /**

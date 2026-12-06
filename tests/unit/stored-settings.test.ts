@@ -10,11 +10,16 @@ describe("stored settings", () => {
       openDepth: 2,
     })
     expect(readUserSettings({ openDepth: "all" })).toEqual({ openDepth: "all" })
+    expect(readUserSettings({ rememberSearches: false, searchesPerFile: 50 })).toEqual({
+      rememberSearches: false,
+      searchesPerFile: 50,
+    })
   })
 
   test("leave out values that are not valid, so their defaults apply", () => {
     expect(readUserSettings({ copyIndent: " x ", longValueLength: 12, openDepth: 7 })).toEqual({})
     expect(readUserSettings({ longValueLength: 2500.5, openDepth: "2" })).toEqual({})
+    expect(readUserSettings({ rememberSearches: "no", searchesPerFile: 1000 })).toEqual({})
     expect(readUserSettings("settings")).toEqual({})
     expect(readUserSettings(undefined)).toEqual({})
   })

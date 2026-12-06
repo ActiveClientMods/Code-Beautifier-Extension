@@ -23,6 +23,10 @@ export interface Settings {
   readonly longValuePreview: number
   /** At most this many opening tags of the elements around the top of the window stay pinned under the toolbar. */
   readonly stickyHeaderLines: number
+  /** Whether searches run with Enter are stored and offered again. */
+  readonly rememberSearches: boolean
+  /** How many searches are kept for each file. */
+  readonly searchesPerFile: number
 }
 
 /**
@@ -40,4 +44,6 @@ export const DEFAULT_SETTINGS = {
   longValueLength: 2000,
   longValuePreview: 300,
   stickyHeaderLines: 5,
+  rememberSearches: true,
+  searchesPerFile: 20,
 } as const satisfies Settings

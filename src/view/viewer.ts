@@ -1,5 +1,6 @@
 import { Formatter } from "../language/formatter"
 import type { OpenedFile } from "../language/language"
+import type { SearchHistory } from "../search-history"
 import { DEFAULT_SETTINGS, type Settings } from "../settings"
 import { CLASS } from "./classes"
 import { createErrorBanner } from "./components/error-banner"
@@ -36,8 +37,9 @@ export class Viewer {
    *
    * @param file - The file to show.
    * @param settings - Limits for layout, search and copying.
+   * @param history - Where the searches of the file are kept, or null to keep none.
    */
-  constructor(file: OpenedFile<object>, settings: Settings = DEFAULT_SETTINGS) {
+  constructor(file: OpenedFile<object>, settings: Settings = DEFAULT_SETTINGS, history: SearchHistory | null = null) {
     const { nodes, syntax } = file
     const formatter = new Formatter(syntax, settings.copyIndent)
 
@@ -45,7 +47,7 @@ export class Viewer {
     const { openDepth } = settings
     if (openDepth === "auto") this.#tree.unfoldWithinBudget(settings.initialLineBudget)
     else this.#tree.showLevels(openDepth === "all" ? Infinity : openDepth)
-    this.#search = new SearchBox({ tree: this.#tree, nodes, settings })
+    this.#search = new SearchBox({ tree: this.#tree, nodes, settings, history })
     const sourceView = new SourceView(file)
     const statusBar = new StatusBar({
       tree: this.#tree,

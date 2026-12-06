@@ -2,7 +2,7 @@
 
 A small extension for Microsoft Edge and Google Chrome that turns local `.xml`, `.yaml`, `.yml` and `.json` files into a readable view: syntax highlighting, indentation, indent guides, folding, search and one-click copying of formatted text.
 
-It runs only on local XML, YAML and JSON files and makes no network requests. Its one permission, `storage`, keeps its own settings in your browser. Files you open are never stored.
+It runs only on local XML, YAML and JSON files and makes no network requests. Its one permission, `storage`, keeps its settings and your searches in your browser. The contents of files you open are never stored.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-dark.png">
@@ -15,6 +15,7 @@ It runs only on local XML, YAML and JSON files and makes no network requests. It
 - **Line numbers:** every line is numbered like the formatted text that Copy gives, so line 120 here is line 120 in your editor after pasting. Folded parts leave a gap, as in an editor, and the numbers are never selected along with the code.
 - **Folding:** fold any element, everything inside it (Alt+click), or the whole file to a depth (the buttons 1 to 5 unfold that many levels from the top). Large files open partly folded and draw folded parts only when you open them. The browser only lays out and paints the lines near the screen, so scrolling and hovering stay smooth with tens of thousands of elements, and **Expand all** answers at once and draws what is far off screen in the background.
 - **Search (Ctrl+F):** searches each line as it is shown, so `<p>` finds `p` elements, `</p>` their closing tags and `&amp;` an escaped ampersand. It also finds matches inside folded parts, which the browser's own search can't see. Each match is unfolded, highlighted and scrolled into view. Switches next to the box match case (`Aa`), whole words (`ab`) or a regular expression (`.*`).
+- **Search history:** searches run with Enter are kept for each file. The empty search box offers them again, newest first, with recent searches from other files below. Each one runs with the switches it had, and the **×** next to it removes it.
 - **Go to a path:** paste a path into the search box, such as `/Invoice/cac:InvoiceLine[3]/cbc:ID` from Copy XPath, or a location from a validator report like the KoSIT validator's `/*:Invoice[namespace-uri()='…'][1]/*:InvoiceLine[namespace-uri()='…'][3]`. The view unfolds the way there and selects the element.
 - **Queries:** the search box also takes any XPath, such as `//cac:InvoiceLine[cbc:ID='2']` or `//*[@currencyID!='EUR']`, and in YAML JSONPath filters like `$..containers[?(@.name == 'web')]`. The names of every entry found are highlighted, and Enter steps through them.
 - **Orientation:** hovering a line highlights its element's opening and closing tag and its indent guide. An element on one line keeps its parent lit, so moving across mixed content doesn't flicker. The bar at the bottom shows the path, such as `Invoice / cac:InvoiceLine[3] / cbc:ID`. Deep inside a long element, the opening tags of the elements around you stay pinned under the toolbar.
@@ -71,6 +72,7 @@ After changing the code, run `bun run build` again and click **Reload** on the e
 | Open, Save next to an embedded file | Opens it in a new tab (PDFs, images and text) or saves it under its `filename` |
 | Collapse all, 1 to 5, Expand all | Folds everything, unfolds that many levels from the top, or unfolds everything (the arrows and numbers in the toolbar) |
 | Search box or **Ctrl+F** | Searches tags, attributes and text when you press **Enter**, not while you type. Then **Enter** and **Shift+Enter** (or F3) go to the next and previous match, **Esc** clears. |
+| Click into the empty search box, or **Down** in it | Lists earlier searches of this file, then **Recent in other files**. **Up** and **Down** mark one, **Enter** or a click runs it, **Shift+Delete** or **×** removes it, and **Clear history of this file** removes the file's own. Typing in the box filters the list on **Down**. |
 | `Aa`, `ab`, `.*` in the search box, or **Alt+C**, **Alt+W**, **Alt+R** | Match case, match whole words, or read the search as a regular expression (JavaScript syntax). With regular expressions on, text starting with `/` is searched, not gone to as a path. |
 | A path starting with `/` in the search box | Goes to that element and selects it with **Enter**. Any XPath 1.0 works, with names as written in the file, so `/Invoice` finds the root of a UBL invoice without a namespace mapping. Validator paths with `*:Name[namespace-uri()='…']` or `Q{uri}Name` work too. |
 | A query that finds several elements, such as `//cac:InvoiceLine` | **Enter** selects the first one, the counter shows how many, such as "1 of 12", and their names are highlighted. **Enter** and **Shift+Enter** select the next and previous one. |
@@ -88,15 +90,16 @@ XPaths use the names as they appear in the file, with their prefixes. Elements i
 
 ## Privacy
 
-- **Permissions:** `storage`, for the settings page. It lets the extension keep its three settings with `chrome.storage.local`, on this device only, and the browser shows no warning for it when you install. Before the settings page the extension needed no permission at all. That was the trade-off: the settings could have been build-time constants only, but changing them then means rebuilding. The manifest only lets the script run on pages whose address matches `file:///*.xml`, `file:///*.yaml`, `file:///*.yml` or `file:///*.json`, so it can't see websites, other tabs or your history.
-- **Code:** one content script and the settings page. The script reads the file the browser has already loaded in the tab and draws the view. It reads the settings, makes no network requests, stores nothing about your files and sends no messages. Besides the page it only uses the clipboard, when you click a Copy button, and the browser's downloads or a new tab, when you click Save or Open on an embedded file.
+- **Permissions:** `storage`, for the settings page and the search history. It lets the extension keep its settings with `chrome.storage.local`, on this device only, and the browser shows no warning for it when you install. Before the settings page the extension needed no permission at all. That was the trade-off: the settings could have been build-time constants only, but changing them then means rebuilding. The manifest only lets the script run on pages whose address matches `file:///*.xml`, `file:///*.yaml`, `file:///*.yml` or `file:///*.json`, so it can't see websites, other tabs or your history.
+- **Search history:** searches you run with Enter are stored with the same storage, with their switches and the address of the file, such as `file:///C:/Invoices/RE-118734.xml`, so they are offered again. A search can contain something private, such as an IBAN you looked for. Each file keeps its newest 20 searches (5 to 100 on the settings page), at most 200 files are kept, searches longer than 500 characters are never kept and nothing is kept in private windows. Remove single searches with **×** in the list, or every search with **Clear history** on the settings page, or turn **Remember searches** off there.
+- **Code:** one content script and the settings page. The script reads the file the browser has already loaded in the tab and draws the view. It reads the settings, makes no network requests, never stores the contents of your files and sends no messages. Besides the page it only uses the clipboard, when you click a Copy button, and the browser's downloads or a new tab, when you click Save or Open on an embedded file.
 - **Updates:** an extension loaded this way never updates by itself.
 
 The built `dist/content.js` and `dist/options.js` are not minified, so you can read exactly what runs.
 
 ## Customising
 
-- **Settings page:** right-click the extension's icon and choose **Options**, or open **Details** on the extensions page and then **Extension options**. It sets the copy indentation (2 spaces, 4 spaces or a tab), how far files unfold when they open (as much as fits in about 3,000 lines, levels 1 to 3, or everything) and from how many characters values are shortened. Files you open or reload afterwards use them.
+- **Settings page:** right-click the extension's icon and choose **Options**, or open **Details** on the extensions page and then **Extension options**. It sets the copy indentation (2 spaces, 4 spaces or a tab), how far files unfold when they open (as much as fits in about 3,000 lines, levels 1 to 3, or everything) from how many characters values are shortened, whether searches are remembered and how many per file. It also shows how many searches are stored and clears them. Files you open or reload afterwards use the settings.
 - **More XML file types** (`.xsd`, `.xslt`, `.config`, `.csproj`, …): add the extension to `extensions` of `XML` in `src/xml/xml-document.ts`, and `"file:///*.xsd"` and `"file:///*.XSD"` to `"matches"` in `src/manifest.json`. Files the browser shows as plain text (like `.config`) work too, and their error banner also quotes the broken line.
 - **More languages:** [docs/adding-a-language.md](docs/adding-a-language.md) describes what a new language needs, with YAML as the example.
 - **Behaviour:** `src/settings.ts` holds the defaults of the settings page and the settings it doesn't show: how long text may be before it moves to its own line, when attributes go one per line, how many lines **Auto** unfolds and how many opening tags stay pinned under the toolbar.
@@ -126,7 +129,8 @@ src/
   languages.ts            the languages, picked by the file extension
   settings.ts             tunable numbers
   stored-settings.ts      what the settings page stored, checked and merged with the defaults
-  chrome.d.ts             the two storage methods used, typed
+  search-history.ts       the searches of each file, kept in storage
+  chrome.d.ts             the parts of the extension API used, typed
   options/                the settings page: options.html and options.ts
   manifest.json           the extension manifest (the version comes from package.json)
   language/               what every language shares, no drawing
@@ -160,7 +164,7 @@ src/
   view/                   the page
     viewer.ts             puts the page together and handles the keyboard
     tree/                 the foldable tree: blocks, drawing, hover, selection, long values, attachments, pinned tags, hints
-    components/           toolbar, search box, Source view, status bar, error banner, copy button
+    components/           toolbar, search box and its history list, Source view, status bar, error banner, copy button
     observable.ts         a value that tells listeners when it changes
     icons.ts              inline SVG icons
     classes.ts            CSS class names used by the stylesheets
