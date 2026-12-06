@@ -66,6 +66,13 @@ const QUERIES: Partial<Record<string, Query>> = {
     one: "//cac:InvoiceLine[cbc:ID='2']/cbc:ID",
     oneText: "cbc:ID>2<",
   },
+  "api-response.json": {
+    several: "$..status",
+    count: 3,
+    name: '"status"',
+    one: "$[?(@.id == 1002)].status",
+    oneText: '"shipped"',
+  },
   "kubernetes-app.yaml": {
     several: "$..containers[*]",
     count: 2,
@@ -267,23 +274,69 @@ function describeYaml(text: string): Description {
  * @returns In how many documents it leads to a value.
  */
 function resolveYamlPath(text: string, path: string): PathTarget {
+  const count = parseAllDocuments(text, { logLevel: "error" }).filter(
+    (document) => follow(document.toJS({ maxAliasCount: -1 }), path) !== undefined,
+  ).length
+  return { count, name: null }
+}
+
+/**
+ * Follows a path from Copy path down a value.
+ *
+ * @param value - The value of a document.
+ * @param path - The path, such as `$.spec.containers[0]` or `$['it\'s']`.
+ * @returns The value it leads to, or undefined if it leads nowhere.
+ */
+function follow(value: unknown, path: string): unknown {
   const steps = Array.from(
     path.slice(1).matchAll(/\.([^.[\]]+)|\[(\d+)\]|\['((?:[^'\\]|\\.)*)'\]/g),
     ([, dotted, index, quoted]) =>
       index === undefined ? (dotted ?? quoted ?? "").replace(/\\(.)/g, "$1") : Number(index),
   )
-  let count = 0
-  for (const document of parseAllDocuments(text, { logLevel: "error" })) {
-    let value: unknown = document.toJS({ maxAliasCount: -1 })
-    for (const step of steps) {
-      value =
-        value !== null && typeof value === "object" && step in value
-          ? (value as Record<string | number, unknown>)[step]
-          : undefined
-    }
-    if (value !== undefined) count++
+  let current = value
+  for (const step of steps) {
+    current =
+      current !== null && typeof current === "object" && step in current
+        ? (current as Record<string | number, unknown>)[step]
+        : undefined
   }
-  return { count, name: null }
+  return current
+}
+
+/**
+ * Parses JSON with `JSON.parse` and describes it.
+ *
+ * @remarks
+ * Every value is an entry, the one at the top included, at depth 1.
+ *
+ * @param text - The JSON text.
+ * @returns The error, or the counts, the last key and the content.
+ */
+function describeJson(text: string): Description {
+  let value: unknown
+  try {
+    value = JSON.parse(text)
+  } catch (error) {
+    const message = String(error)
+    return { ok: false, error: message, line: Number(/line (\d+)/.exec(message)?.[1] ?? "") || null }
+  }
+  let entries = 0
+  let depth = 0
+  let lastName = ""
+  const visit = (node: unknown, level: number): void => {
+    entries++
+    depth = Math.max(depth, level)
+    if (Array.isArray(node)) {
+      for (const item of node) visit(item, level + 1)
+    } else if (node !== null && typeof node === "object") {
+      for (const [key, item] of Object.entries(node)) {
+        lastName = key
+        visit(item, level + 1)
+      }
+    }
+  }
+  visit(value, 1)
+  return { ok: true, entries, depth, lastName, canon: JSON.stringify(value) }
 }
 
 /**
@@ -1047,10 +1100,18 @@ try {
     describe: (text) => Promise.resolve(describeYaml(text)),
     resolvePath: (text, yamlPath) => Promise.resolve(resolveYamlPath(text, yamlPath)),
   }
-  const formats = { xml, yaml, yml: yaml }
+  const json: Format = {
+    noun: ["value", "values"],
+    stopsAtError: true,
+    missingPath: "$.no_such_value",
+    describe: (text) => Promise.resolve(describeJson(text)),
+    resolvePath: (text, jsonPath) =>
+      Promise.resolve({ count: follow(JSON.parse(text), jsonPath) === undefined ? 0 : 1, name: null }),
+  }
+  const formats = { xml, yaml, yml: yaml, json }
   const files = fs
     .readdirSync(SAMPLES_DIR)
-    .filter((file) => /\.(?:xml|ya?ml)$/i.test(file) && file.includes(filter))
+    .filter((file) => /\.(?:xml|ya?ml|json)$/i.test(file) && file.includes(filter))
     .sort()
   const hasXslt = await reference.evaluate(() => "XSLTProcessor" in globalThis)
   for (const file of files) await testSample({ browser, reference, formats, report, hasXslt }, file)
