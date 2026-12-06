@@ -1,4 +1,4 @@
-import type { TokenSink } from "./token-sink"
+import type { TokenKind, TokenSink } from "./token-sink"
 
 /**
  * How a node is laid out, in the view and in the text that Copy gives.
@@ -141,6 +141,17 @@ export interface Syntax<N extends object> {
    * @returns The reason, shown as a tooltip, or null if the leaf is formatted.
    */
   verbatimReason?(node: N): string | null
+
+  /**
+   * Returns a hint about a token, shown while the pointer rests on it, such as the namespace a
+   * prefix stands for. Languages without hints leave this out.
+   *
+   * @param node - The entry whose line the token is on.
+   * @param kind - What the token is.
+   * @param text - The token's text.
+   * @returns The hint, or null if the token has none.
+   */
+  tokenHint?(node: N, kind: TokenKind, text: string): string | null
 
   /**
    * Returns the file a line holds, if it is an embedded file.

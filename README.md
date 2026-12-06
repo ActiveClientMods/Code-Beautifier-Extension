@@ -18,6 +18,7 @@ It runs only on local XML and YAML files, needs no permissions, makes no network
 - **Go to a path:** paste a path into the search box, such as `/Invoice/cac:InvoiceLine[3]/cbc:ID` from Copy XPath, or a location from a validator report like the KoSIT validator's `/*:Invoice[namespace-uri()='…'][1]/*:InvoiceLine[namespace-uri()='…'][3]`. The view unfolds the way there and selects the element.
 - **Queries:** the search box also takes any XPath, such as `//cac:InvoiceLine[cbc:ID='2']` or `//*[@currencyID!='EUR']`, and in YAML JSONPath filters like `$..containers[?(@.name == 'web')]`. The names of every entry found are highlighted, and Enter steps through them.
 - **Orientation:** hovering a line highlights its element's opening and closing tag and its indent guide. An element on one line keeps its parent lit, so moving across mixed content doesn't flicker. The bar at the bottom shows the path, such as `Invoice / cac:InvoiceLine[3] / cbc:ID`. Deep inside a long element, the opening tags of the elements around you stay pinned under the toolbar.
+- **Namespace hints:** resting the pointer on a prefix such as `cbc:` shows the namespace it stands for at that place, such as `xmlns:cbc="urn:oasis:…:CommonBasicComponents-2"`, or that the prefix is not declared.
 - **Long values and attachments:** values longer than 2,000 characters, such as a PDF embedded as base64 in an e-invoice, show their start and a badge like `… 1.4 MB more` that shows the rest when clicked. Embedded files (elements with a `mimeCode` or `filename` attribute) get **Open** and **Save** buttons. Copy always copies the whole value.
 - **Copying:** copy the whole file or one element as formatted XML, or the selected element's XPath.
 - **YAML:** `.yaml` and `.yml` files get the same view. Keys, strings, numbers, keywords, anchors, tags and comments each get their own colour, and every map and list folds. Paths look like `$.spec.containers[0].image`, for Copy path, for going to a pasted path and for queries. Copy indents every level by the copy indentation and keeps comments, anchors, tags and quotes as written, so the copied text reads back the same. A file with several documents shows each one under its `---`, so it folds on its own. A broken file shows everything that could be read, under a banner with the first error.
@@ -60,6 +61,7 @@ After changing the code, run `bun run build` again and click **Reload** on the e
 | Action | What it does |
 | --- | --- |
 | Hover a line | Highlights the element it belongs to and shows its path in the bottom bar |
+| Hover a prefix such as `cbc:` | Shows the namespace it stands for |
 | Click an opening or closing tag | Selects the element. Click again or press Esc to deselect. |
 | Arrow before a tag, or the `…` badge | Folds or unfolds. **Alt+click** does the same for everything inside. |
 | **Tab** into the tree, then the arrow keys | **Up** and **Down** select the entry above or below. **Right** unfolds, or goes to the first child. **Left** folds, or goes to the parent. **Home** and **End** go to the first and last entry. **Enter** folds or unfolds, **Alt+Enter** everything inside too. A click in the tree lets the keys start from there. |
@@ -147,7 +149,7 @@ src/
     yaml-paths.ts         paths of entries, and JSONPath with wildcards and filters
   view/                   the page
     viewer.ts             puts the page together and handles the keyboard
-    tree/                 the foldable tree: blocks, drawing, hover, selection, long values, attachments, pinned tags
+    tree/                 the foldable tree: blocks, drawing, hover, selection, long values, attachments, pinned tags, hints
     components/           toolbar, search box, Source view, status bar, error banner, copy button
     observable.ts         a value that tells listeners when it changes
     icons.ts              inline SVG icons
@@ -193,7 +195,7 @@ Classes are used where something holds state or configuration together with beha
 
 `bun run test:unit` tests the XML rules (escaping, whitespace, layout, formatting and line numbers, search, XPath and paths, parse errors) on [happy-dom](https://github.com/capricorn86/happy-dom), and the YAML ones (Copy reads back the same values at two and four spaces, line numbers, paths and JSONPath filters, search, errors). Its XML parser can't read CDATA, doctypes or processing instructions, so those are covered by the end-to-end test.
 
-`bun run test:e2e` starts Edge in the background with the built extension and checks every sample: no script errors, correct element counts, error banners for broken files, folding, Source view, Wrap, selection, hovering, search (including matches in folded parts, tags and the caret keys in the search box), Copy XPath and going back to its path, queries that find several entries, long values and attachments, pinned opening tags, line numbers that match the copied text, and that Copy and Copy element give back the same XML or the same YAML values. Screenshots in light and dark mode and the copied text of each sample are written to `tests/out`.
+`bun run test:e2e` starts Edge in the background with the built extension and checks every sample: no script errors, correct element counts, error banners for broken files, folding, Source view, Wrap, selection, hovering, search (including matches in folded parts, tags and the caret keys in the search box), Copy XPath and going back to its path, queries that find several entries, long values and attachments, pinned opening tags, namespace hints, line numbers that match the copied text, and that Copy and Copy element give back the same XML or the same YAML values. Screenshots in light and dark mode and the copied text of each sample are written to `tests/out`.
 
 The end-to-end test runs on Node.js 22.18 or later, because bun can't yet drive the browser over a pipe on Windows. It needs Edge or Chrome. Pass options after `--`:
 

@@ -801,6 +801,22 @@ async function testSample({ browser, formats, report, hasXslt }: TestContext, fi
       await counterFor("")
     }
 
+    // Resting the pointer on a prefix shows the namespace it stands for
+    if (file === "einvoice-ubl-simple.xml") {
+      await page.evaluate(() => {
+        window.scrollTo({ top: 0, behavior: "instant" })
+      })
+      await page.hover(`${SELECTOR.tree} ${SELECTOR.prefix}`)
+      const hint = await page.$eval(SELECTOR.tokenHint, (element) => ({
+        text: element.textContent,
+        shown: !(element as HTMLElement).hidden && element.getBoundingClientRect().height > 0,
+      }))
+      check("a prefix shows its namespace", hint.shown && /^xmlns:\w+="urn:oasis:/.test(hint.text), hint.text)
+      await page.mouse.move(5, 300)
+      const hidden = await page.$eval(SELECTOR.tokenHint, (element) => (element as HTMLElement).hidden === true)
+      check("the namespace hint hides when the pointer leaves", hidden)
+    }
+
     // A query that selects several entries counts them, and Enter steps through them
     const queries = QUERIES[file]
     if (queries) {

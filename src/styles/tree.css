@@ -294,6 +294,31 @@
     text-overflow: ellipsis;
   }
 
+  /* What a token stands for, such as the namespace of a prefix, while the pointer rests on it */
+  .xb-token-hint {
+    position: fixed;
+    z-index: 3;
+    width: max-content;
+    max-width: min(800px, calc(100vw - 12px));
+    box-sizing: border-box;
+    padding: var(--space-1) var(--space-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface-raised);
+    box-shadow:
+      var(--shadow-raised),
+      0 4px 12px -4px var(--shadow-color);
+    color: var(--text);
+    font: var(--text-sm) / var(--leading-sm) var(--font-code);
+    overflow-wrap: anywhere;
+    pointer-events: none;
+    animation: xb-fade-in var(--duration-fast) var(--ease-out);
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
   /* Search */
   .xb-line.xb-current-match {
     background: var(--match-line);

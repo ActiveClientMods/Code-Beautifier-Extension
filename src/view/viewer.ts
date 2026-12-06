@@ -10,6 +10,7 @@ import { Toolbar } from "./components/toolbar"
 import { createElement } from "./dom"
 import { Observable } from "./observable"
 import { StickyHeaders } from "./tree/sticky-headers"
+import { TokenHint } from "./tree/token-hint"
 import { TreeView } from "./tree/tree-view"
 
 /** Which view of the file is shown: the beautified tree or the unformatted source. */
@@ -77,7 +78,7 @@ export class Viewer {
         : null
       this.#body.appendChild(createErrorBanner(file, file.error, jump))
     }
-    this.#body.append(this.#tree.element, sourceView.element, statusBar.element)
+    this.#body.append(this.#tree.element, sourceView.element, statusBar.element, new TokenHint(this.#tree).element)
 
     this.#mode.subscribe((mode) => {
       this.#tree.element.classList.toggle(CLASS.hidden, mode === "source")
