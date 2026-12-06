@@ -1,0 +1,29 @@
+[
+  {
+    "id": 1001,
+    "status": "open",
+    "customer": {"name": "Erika Mustermann", "email": "erika@example.org", "vip": true},
+    "items": [
+      {"sku": "TEA-GREEN-100", "quantity": 2, "price": 4.50},
+      {"sku": "MUG-STONE", "quantity": 1, "price": 12.00}
+    ],
+    "total": 21.00,
+    "shippedAt": null
+  },
+  {
+    "id": 1002,
+    "status": "shipped",
+    "customer": {"name": "Max Mustermann", "email": "max@example.org", "vip": false},
+    "items": [{"sku": "TEA-BLACK-250", "quantity": 4, "price": 7.25}],
+    "total": 29.00,
+    "shippedAt": "2026-11-28T09:14:00Z"
+  },
+  {
+    "id": 1003,
+    "status": "open",
+    "customer": {"name": "Jan Novák", "email": "jan@example.org", "vip": false},
+    "items": [],
+    "total": 0,
+    "shippedAt": null
+  }
+]
