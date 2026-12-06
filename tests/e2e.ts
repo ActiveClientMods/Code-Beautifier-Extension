@@ -872,12 +872,18 @@ async function testSample({ browser, formats, report, hasXslt }: TestContext, fi
       check("one mark stands for the current match", marks.current === 1, JSON.stringify(marks))
       check("a click on a mark goes to its match", marks.counter.startsWith(`${marks.index + 1} of `), marks.counter)
       check("the mark says the line of its match", marks.title === `Line ${marks.line}`, JSON.stringify(marks))
+      // The marks follow the tree in the next animation frame, which can take a while on a slow machine
+      const waitFor = (test: (s: typeof SELECTOR) => boolean): Promise<boolean> =>
+        page.waitForFunction(test, { timeout: 3000 }, SELECTOR).then(
+          () => true,
+          () => false,
+        )
+      await page.bringToFront()
       await clickAction(page, "collapse-all")
-      await sleep(100)
-      const hidden = await page.$eval(SELECTOR.searchMarks, (strip) => (strip as HTMLElement).hidden === true)
+      const hidden = await waitFor((s) => document.querySelector<HTMLElement>(s.searchMarks)?.hidden === true)
       check("without a scrollbar there are no marks", hidden)
       await clickAction(page, "level-1")
-      await sleep(100)
+      await waitFor((s) => document.querySelector(s.searchMarkCurrent) !== null)
       const folded = await page.evaluate((s) => {
         const mark = document.querySelector<HTMLElement>(s.searchMarkCurrent)
         let outermost: Element | null = null
