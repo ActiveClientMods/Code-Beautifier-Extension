@@ -143,6 +143,7 @@
 /** @typedef {{ pattern: NonNullable<unknown> }} Wildcardtitle1Inputs */
 /** @typedef {{}} Wrapdescription1Inputs */
 /** @typedef {{}} Wraplines1Inputs */
+/** @typedef {{}} Wraplinestitle2Inputs */
 import * as __paraglideRegistry from "../registry.js"
 
 
@@ -758,9 +759,13 @@ export const wildcardtitle1 = /** @type {(inputs: Wildcardtitle1Inputs) => Local
 };
 
 export const wrapdescription1 = /** @type {(inputs: Wrapdescription1Inputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Whether long lines wrap when a file opens. The Wrap button switches it for the open file.`)
+	return /** @type {LocalizedString} */ (`Whether long lines wrap when a file opens. The Wrap button in a file switches it for that file only, until it is reloaded.`)
 };
 
 export const wraplines1 = /** @type {(inputs: Wraplines1Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Wrap long lines`)
+};
+
+export const wraplinestitle2 = /** @type {(inputs: Wraplinestitle2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Wrap long lines in this file. Whether files open wrapped is set on the settings page.`)
 };

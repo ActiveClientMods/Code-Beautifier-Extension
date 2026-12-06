@@ -50,6 +50,7 @@
     }
   ],
   "wrapLines": "Wrap long lines",
+  "wrapLinesTitle": "Wrap long lines in this file. Whether files open wrapped is set on the settings page.",
   "copied": "Copied",
   "copyFailed": "Copy failed",
 
@@ -309,7 +310,7 @@
   "themeSystem": "System",
   "themeLight": "Light",
   "themeDark": "Dark",
-  "wrapDescription": "Whether long lines wrap when a file opens. The Wrap button switches it for the open file.",
+  "wrapDescription": "Whether long lines wrap when a file opens. The Wrap button in a file switches it for that file only, until it is reloaded.",
   "on": "On",
   "off": "Off",
   "pinnedTags": "Pinned tags",

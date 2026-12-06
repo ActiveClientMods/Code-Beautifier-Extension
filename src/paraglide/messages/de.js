@@ -143,6 +143,7 @@
 /** @typedef {{ pattern: NonNullable<unknown> }} Wildcardtitle1Inputs */
 /** @typedef {{}} Wrapdescription1Inputs */
 /** @typedef {{}} Wraplines1Inputs */
+/** @typedef {{}} Wraplinestitle2Inputs */
 import * as __paraglideRegistry from "../registry.js"
 
 
@@ -758,9 +759,13 @@ export const wildcardtitle1 = /** @type {(inputs: Wildcardtitle1Inputs) => Local
 };
 
 export const wrapdescription1 = /** @type {(inputs: Wrapdescription1Inputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Ob lange Zeilen beim Öffnen einer Datei umbrechen. Die Umbrechen-Schaltfläche schaltet es für die offene Datei um.`)
+	return /** @type {LocalizedString} */ (`Ob lange Zeilen beim Öffnen einer Datei umbrechen. Die Umbrechen-Schaltfläche in einer Datei schaltet es nur für diese Datei um, bis sie neu geladen wird.`)
 };
 
 export const wraplines1 = /** @type {(inputs: Wraplines1Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Lange Zeilen umbrechen`)
+};
+
+export const wraplinestitle2 = /** @type {(inputs: Wraplinestitle2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Lange Zeilen in dieser Datei umbrechen. Ob Dateien umgebrochen öffnen, legt die Einstellungsseite fest.`)
 };
