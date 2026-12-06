@@ -1,6 +1,9 @@
 /** Namespace of XHTML. The view is built from XHTML elements, and Chromium reports parse errors in them. */
 export const XHTML_NAMESPACE = "http://www.w3.org/1999/xhtml"
 
+/** Namespace of the report Firefox gives instead of a document that is not well-formed. */
+export const FIREFOX_ERROR_NAMESPACE = "http://www.mozilla.org/newlayout/xml/parsererror.xml"
+
 /** Namespace bound to the reserved `xml:` prefix, as in `xml:space`. */
 export const XML_NAMESPACE = "http://www.w3.org/XML/1998/namespace"
 

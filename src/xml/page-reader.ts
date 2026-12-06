@@ -1,3 +1,6 @@
+import { FIREFOX_ERROR_NAMESPACE } from "./nodes"
+import { parseFirefoxReport, readablePart } from "./parse-error"
+
 /** What a reader takes out of the page. */
 export interface PageContent {
   /** The top-level nodes: processing instructions, comments, the doctype and the root element. */
@@ -12,8 +15,7 @@ export interface PageContent {
  * Takes the XML the browser has parsed out of the page and empties the page.
  *
  * @remarks
- * There is one reader for each way a browser presents a file. A reader for Firefox's XML
- * viewer would be added here.
+ * There is one reader for each way a browser presents a file.
  */
 export interface PageReader {
   /**
@@ -70,14 +72,58 @@ export class PlainTextReader implements PageReader {
 }
 
 /**
- * Reads XML documents the way Chromium (Edge, Chrome and others) presents them.
+ * Reads a file that is not well-formed in Firefox, which shows only an empty error report.
  *
  * @remarks
- * Chromium's built-in viewer moves the parsed nodes into a hidden element. Files the
- * viewer skips (broken ones, or ones containing XHTML or SVG) keep their nodes in the
- * document itself.
+ * Firefox replaces the whole document with a `parsererror` element, without the part of the
+ * file before the error and without the message, which only goes to the console. So the text
+ * of the file is read again and parsed, which gives a report with the message and where the
+ * error is. The part before the error is parsed on its own, so the view shows it as in Chromium.
  */
-export class ChromiumXmlReader implements PageReader {
+export class FirefoxErrorReader implements PageReader {
+  /**
+   * Returns whether the page is Firefox's report on a file that is not well-formed.
+   *
+   * @param page - The page.
+   * @returns Whether the page is that report.
+   */
+  canRead(page: Document): boolean {
+    return page.documentElement.namespaceURI === FIREFOX_ERROR_NAMESPACE
+  }
+
+  /**
+   * Reads the file again and parses its text, and the part before the error.
+   *
+   * @param page - The page.
+   * @returns The report followed by the nodes before the error, and the text of the file if it
+   *   could be read.
+   */
+  read(page: Document): PageContent {
+    const rawText = textOfFile(page.location.href)
+    if (rawText === null) {
+      const report = page.documentElement
+      page.replaceChildren()
+      return { nodes: [report], rawText: null, declaration: "" }
+    }
+    page.replaceChildren()
+    const report = parseXml(rawText).documentElement
+    const { position } = parseFirefoxReport(report.firstChild?.textContent ?? "")
+    const part = position ? parseXml(readablePart(rawText, position)) : null
+    const read =
+      part && part.documentElement.namespaceURI !== FIREFOX_ERROR_NAMESPACE ? Array.from(part.childNodes) : []
+    return { nodes: [report, ...read], rawText, declaration: "" }
+  }
+}
+
+/**
+ * Reads XML documents as the browser parsed them.
+ *
+ * @remarks
+ * Chromium (Edge, Chrome and others) has a built-in viewer that moves the parsed nodes into
+ * a hidden element. Files the viewer skips (broken ones, or ones containing XHTML or SVG)
+ * keep their nodes in the document itself, as Firefox keeps them in every file.
+ */
+export class ParsedXmlReader implements PageReader {
   static readonly #VIEWER_SOURCE_ID = "webkit-xml-viewer-source-xml"
 
   /**
@@ -96,7 +142,7 @@ export class ChromiumXmlReader implements PageReader {
    * @returns The parsed nodes and the declaration.
    */
   read(page: Document): PageContent {
-    const holder = page.getElementById(ChromiumXmlReader.#VIEWER_SOURCE_ID) ?? page
+    const holder = page.getElementById(ParsedXmlReader.#VIEWER_SOURCE_ID) ?? page
     const nodes = Array.from(holder.childNodes)
     page.replaceChildren()
     // With all children removed, the document serializes to its declaration alone.
@@ -106,4 +152,47 @@ export class ChromiumXmlReader implements PageReader {
 }
 
 /** The readers, in the order they are tried. */
-export const PAGE_READERS: readonly PageReader[] = [new PlainTextReader(), new ChromiumXmlReader()]
+export const PAGE_READERS: readonly PageReader[] = [
+  new PlainTextReader(),
+  new FirefoxErrorReader(),
+  new ParsedXmlReader(),
+]
+
+/** The part of a Firefox content script's global object that makes requests as the page. */
+interface FirefoxContentScope {
+  readonly content?: { readonly XMLHttpRequest: typeof XMLHttpRequest }
+}
+
+/**
+ * Parses an XML text.
+ *
+ * @param text - The text.
+ * @returns The document, which in Firefox is a `parsererror` element alone if the text is not well-formed.
+ */
+function parseXml(text: string): Document {
+  return new DOMParser().parseFromString(text, "application/xml")
+}
+
+/**
+ * Reads the text of a local file the page shows, as the page itself would.
+ *
+ * @remarks
+ * In Firefox a content script's own requests are made for the extension, which may not read
+ * local files, so the request is made through `content`, for the page. It waits for the
+ * answer, which is quick for a local file and keeps opening a file in one step.
+ *
+ * @param url - The address of the file.
+ * @returns The text, or null if the file could not be read.
+ */
+function textOfFile(url: string): string | null {
+  try {
+    const Request = (globalThis as FirefoxContentScope).content?.XMLHttpRequest ?? XMLHttpRequest
+    const request = new Request()
+    request.open("GET", url, false)
+    request.overrideMimeType("text/plain; charset=utf-8")
+    request.send()
+    return request.responseText
+  } catch {
+    return null
+  }
+}

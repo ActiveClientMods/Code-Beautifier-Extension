@@ -1,5 +1,5 @@
 # Checks pull requests and what lands on main: types, lint, formatting, unit tests and the build,
-# then the end-to-end test in the Google Chrome that GitHub's Ubuntu runners come with.
+# then the end-to-end test in the Google Chrome and the Firefox that GitHub's Ubuntu runners come with.
 # In a private repository the minutes count against the account's monthly allowance, so runs are
 # skipped when only documentation changes, tags and other branches don't run it twice, and a
 # newer push to the same branch cancels the run that is still going. It can also be started by hand.
@@ -44,6 +44,11 @@ jobs:
     needs: check
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chrome, firefox]
+    name: e2e (${{ matrix.browser }})
     steps:
       - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
@@ -54,8 +59,9 @@ jobs:
       - run: bun install --frozen-lockfile
       # Ubuntu 24.04 blocks the user namespaces Chrome's sandbox needs
       - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
-      # Ubuntu registers .yaml and .yml as application/yaml, which Chrome downloads instead of showing.
+      # Ubuntu registers .yaml and .yml as application/yaml, which browsers download instead of showing.
       # Registering them as plain text, as Windows treats them, lets the test open the YAML samples.
+      # Chrome reads the shared MIME database, Firefox reads ~/.mime.types first.
       - name: Show YAML files as text
         run: |
           mkdir -p ~/.local/share/mime/packages
@@ -70,11 +76,12 @@ jobs:
           XML
           update-mime-database ~/.local/share/mime
           grep -i yaml ~/.local/share/mime/globs2
+          echo "text/plain yaml yml" >> ~/.mime.types
       - run: bun run build
-      - run: node tests/e2e.ts --browser chrome
+      - run: node tests/e2e.ts --browser ${{ matrix.browser }}
       - if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: e2e-screenshots
+          name: e2e-screenshots-${{ matrix.browser }}
           path: tests/out
           retention-days: 7

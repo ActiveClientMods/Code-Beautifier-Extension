@@ -2,7 +2,7 @@
  * End-to-end test of the built extension in a real browser.
  *
  * @remarks
- * Starts Edge (or Chrome) headless with `dist/` loaded, switches on "Allow access to file
+ * Starts Edge (or Chrome or Firefox) headless with `dist/` loaded, switches on "Allow access to file
  * URLs", opens every XML and YAML file in `samples/` and checks:
  *
  * - no script errors
@@ -15,7 +15,7 @@
  *
  * Screenshots (light and dark) and the copied text are written to `tests/out/`.
  *
- * Usage: `node tests/e2e.ts [name-filter] [--browser edge|chrome]`, or `bun run test:e2e`. It runs on
+ * Usage: `node tests/e2e.ts [name-filter] [--browser edge|chrome|firefox]`, or `bun run test:e2e`. It runs on
  * Node, not Bun, because installing an extension needs a pipe to the browser that Bun cannot open
  * on Windows. Set `BROWSER_PATH` if
  * the browser is not installed in the default location.
@@ -29,7 +29,7 @@ import { pathToFileURL } from "node:url"
 import type { Browser, Page } from "puppeteer-core"
 import { isMap, isScalar, isSeq, parseAllDocuments } from "yaml"
 import { BROWSERS, type BrowserName } from "../scripts/browsers.ts"
-import { extensionPage, launch } from "./browser.ts"
+import { launch, openExtensionPage } from "./browser.ts"
 import { CLASS, HIGHLIGHT } from "../src/view/classes.ts"
 
 const ROOT = path.resolve(import.meta.dirname, "..")
@@ -376,10 +376,20 @@ function firstDifference(expected: string, actual: string): string {
  * Switches the page to light or dark mode. Motion is reduced too, so a screenshot never
  * catches a colour transition halfway.
  *
+ * @remarks
+ * Firefox has no media emulation over WebDriver BiDi. There motion is reduced from the start,
+ * and the colour scheme is set on the root, as the Theme setting does.
+ *
  * @param page - The page.
  * @param scheme - The colour scheme.
  */
 async function emulateColorScheme(page: Page, scheme: "light" | "dark"): Promise<void> {
+  if (!canEmulateMedia) {
+    await page.evaluate((value) => {
+      document.documentElement.style.colorScheme = value
+    }, scheme)
+    return
+  }
   await page.emulateMediaFeatures([
     { name: "prefers-color-scheme", value: scheme },
     { name: "prefers-reduced-motion", value: "reduce" },
@@ -420,11 +430,22 @@ function countVisible(page: Page, selector: string): Promise<number> {
 /**
  * Reads the clipboard of the page.
  *
+ * @remarks
+ * Firefox refuses to read while a copy is still writing, so a refused read is tried again for
+ * up to three seconds.
+ *
  * @param page - The page.
  * @returns The text on the clipboard.
  */
-function readClipboard(page: Page): Promise<string> {
-  return page.evaluate(() => navigator.clipboard.readText())
+async function readClipboard(page: Page): Promise<string> {
+  for (let waited = 0; ; waited += 50) {
+    try {
+      return await page.evaluate(() => navigator.clipboard.readText())
+    } catch (error) {
+      if (waited >= 3000) throw error
+      await sleep(50)
+    }
+  }
 }
 
 /**
@@ -465,9 +486,10 @@ interface TestContext {
  * Returns whether the browser runs content scripts on a sample.
  *
  * @remarks
- * Files named `limitation-*.xml` are ones the browser never runs content scripts on: empty
- * files and an error before the root element. A file starting with an XSLT
- * `<?xml-stylesheet?>` belongs there too, but only in browsers that still support XSLT.
+ * Files named `limitation-*.xml` are ones Chromium never runs content scripts on: empty
+ * files and an error before the root element. Firefox gives both to the extension as an
+ * error report. A file starting with an XSLT `<?xml-stylesheet?>` belongs there too, but only
+ * in browsers that still support XSLT, which apply the stylesheet themselves.
  *
  * @param file - The file name of the sample.
  * @param hasXslt - Whether the browser supports XSLT.
@@ -475,7 +497,7 @@ interface TestContext {
  */
 function isShownByExtension(file: string, hasXslt: boolean): boolean {
   if (/^limitation-xslt/i.test(file)) return !hasXslt
-  return !/^limitation-/i.test(file)
+  return browserName === "firefox" || !/^limitation-/i.test(file)
 }
 
 /**
@@ -509,10 +531,21 @@ async function testSample({ browser, formats, report, hasXslt }: TestContext, fi
       errors.push(text)
     }
   })
-  page.on("pageerror", (error) => errors.push(String(error)))
+  page.on("pageerror", (error) => {
+    // Firefox reports a file that is not well-formed as an error of the page
+    if (!String(error).includes("XML Parsing Error")) errors.push(String(error))
+  })
 
   const started = Date.now()
-  await page.goto(pathToFileURL(path.join(SAMPLES_DIR, file)).href, { waitUntil: "load", timeout: 60_000 })
+  // Firefox replaces the page of a file with a stylesheet, which ends the navigation without a load
+  await page
+    .goto(pathToFileURL(path.join(SAMPLES_DIR, file)).href, {
+      waitUntil: "load",
+      timeout: isLimitation ? 5000 : 60_000,
+    })
+    .catch((error: unknown) => {
+      if (!isLimitation) throw error
+    })
   const isOurs = await page
     .waitForSelector(`html${SELECTOR.root} ${SELECTOR.tree}`, { timeout: isLimitation ? 1500 : 15_000 })
     .then(() => true)
@@ -800,7 +833,7 @@ async function testSample({ browser, formats, report, hasXslt }: TestContext, fi
     }
 
     // Quick steps with smooth scrolling on go to each match at once, so the page stays still afterwards
-    if (file === "large-catalog.xml") {
+    if (file === "large-catalog.xml" && canEmulateMedia) {
       await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "no-preference" }])
       const steps = await page.evaluate(async (s) => {
         const button = document.querySelector<HTMLElement>('[data-action="search-next"]')
@@ -1245,7 +1278,7 @@ async function testSample({ browser, formats, report, hasXslt }: TestContext, fi
       treeHidden: document.querySelector<HTMLElement>(s.tree)?.offsetParent === null,
     }
   }, SELECTOR)
-  check("Source view shows the file", source.shown && source.treeHidden && source.text.length > 0)
+  check("Source view shows the file", source.shown && source.treeHidden && source.text.length > 0 === raw.length > 0)
   if (expected.ok) {
     const sourceBack = await describe(source.text)
     check("Source view text is well-formed", sourceBack.ok, sourceBack.ok ? "" : sourceBack.error)
@@ -1276,7 +1309,11 @@ async function testSettings(browser: Browser, report: Report): Promise<void> {
   const errors: string[] = []
   const options = await browser.newPage()
   options.on("pageerror", (error) => errors.push(String(error)))
-  await options.goto(extensionPage(browser, "options.html"))
+  if (!(await openExtensionPage(options, "options.html"))) {
+    console.log("    skipped: this browser does not let the test open the settings page")
+    await options.close()
+    return
+  }
   await options.waitForSelector(SELECTOR.option)
   await clickAction(options, "indent-4-spaces")
   await clickAction(options, "open-depth-1")
@@ -1374,7 +1411,11 @@ async function testSearchHistory(browser: Browser, report: Report): Promise<void
   const errors: string[] = []
   const options = await browser.newPage()
   options.on("pageerror", (error) => errors.push(String(error)))
-  await options.goto(extensionPage(browser, "options.html"))
+  if (!(await openExtensionPage(options, "options.html"))) {
+    console.log("    skipped: this browser does not let the test open the settings page")
+    await options.close()
+    return
+  }
   await options.waitForSelector(SELECTOR.option)
   await clickAction(options, "clear-search-history")
 
@@ -1450,7 +1491,7 @@ async function testSearchHistory(browser: Browser, report: Report): Promise<void
   check("a search can be removed from the list", removed === "Seller", removed)
   await second.close()
 
-  await options.reload()
+  await openExtensionPage(options, "options.html")
   await options.waitForSelector(SELECTOR.option)
   await sleep(200)
   const stored = await options.$eval(
@@ -1475,7 +1516,7 @@ async function testSearchHistory(browser: Browser, report: Report): Promise<void
   const off = await open("einvoice-ubl-simple.xml")
   await search(off, "Seller")
   await off.close()
-  await options.reload()
+  await openExtensionPage(options, "options.html")
   await options.waitForSelector(SELECTOR.option)
   await sleep(200)
   const notStored = await options.$eval(
@@ -1615,6 +1656,7 @@ if (!(browserName in BROWSERS)) {
   process.exit(2)
 }
 const filter = positionals[0] ?? ""
+const canEmulateMedia = browserName !== "firefox"
 
 fs.rmSync(OUT_DIR, { recursive: true, force: true })
 fs.mkdirSync(OUT_DIR, { recursive: true })
