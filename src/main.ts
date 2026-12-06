@@ -20,12 +20,18 @@ import { Viewer } from "./view/viewer"
 const isAlreadyShown = document.getElementsByClassName(CLASS.root).length > 0
 const language = languageOf(location.pathname)
 if (language && !isAlreadyShown) {
-  void loadSettings().then((settings) => {
-    const isPrivate = chrome.extension?.inIncognitoContext === true
-    const history =
-      settings.rememberSearches && !isPrivate
-        ? new SearchHistory(location.href.split("#")[0] ?? location.href, settings.searchesPerFile)
-        : null
-    new Viewer(language.open(document, settings), settings, history).mount()
-  })
+  void loadSettings()
+    .then((settings) => {
+      const isPrivate = chrome.extension?.inIncognitoContext === true
+      const history =
+        settings.rememberSearches && !isPrivate
+          ? new SearchHistory(location.href.split("#")[0] ?? location.href, settings.searchesPerFile)
+          : null
+      new Viewer(language.open(document, settings), settings, history).mount()
+    })
+    .catch((error: unknown) => {
+      // viewer.css hides the browser's page until the view replaces it, so it shows again
+      document.firstElementChild?.setAttribute("data-xb-failed", "")
+      throw error
+    })
 }
