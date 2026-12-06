@@ -50,8 +50,7 @@ export function createErrorBanner(
  */
 function errorNote(file: OpenedFile<object>): string {
   if (file.nodes.length === 0) return "Nothing before the error could be read."
-  if (file.stopsAtError)
-    return "The browser stops reading at the first error, so only the part before it is shown below."
+  if (file.stopsAtError) return "Reading stops at the first error, so only the part before it is shown below."
   return "Everything that could be read is shown below."
 }
 
