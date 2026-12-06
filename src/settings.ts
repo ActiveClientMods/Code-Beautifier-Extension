@@ -1,8 +1,15 @@
 /** How far a file is unfolded when it opens: as many levels as fit in a budget, a level, or all. */
 export type OpenDepth = "auto" | 1 | 2 | 3 | "all"
 
+/** Whether the page is light, dark, or follows the system. */
+export type Theme = "system" | "light" | "dark"
+
 /** Numbers that tune how files are laid out and how the view behaves. */
 export interface Settings {
+  /** Whether the page is light, dark, or follows the system. */
+  readonly theme: Theme
+  /** Whether long lines wrap when a file opens. The Wrap button switches it for the open file. */
+  readonly wrapLines: boolean
   /** Indentation per level used by the Copy buttons. */
   readonly copyIndent: string
   /** Text up to this many characters stays on one line with its tags. */
@@ -21,7 +28,7 @@ export interface Settings {
   readonly longValueLength: number
   /** How many characters of a shortened value are shown. */
   readonly longValuePreview: number
-  /** At most this many opening tags of the elements around the top of the window stay pinned under the toolbar. */
+  /** At most this many opening tags of the elements around the top of the window stay pinned under the toolbar. 0 pins none. */
   readonly stickyHeaderLines: number
   /** Whether searches run with Enter are stored and offered again. */
   readonly rememberSearches: boolean
@@ -34,6 +41,8 @@ export interface Settings {
  * `stored-settings.ts`). Change the others here and rebuild.
  */
 export const DEFAULT_SETTINGS = {
+  theme: "system",
+  wrapLines: true,
   copyIndent: "  ",
   inlineTextMaxLength: 80,
   openingTagMaxLength: 100,

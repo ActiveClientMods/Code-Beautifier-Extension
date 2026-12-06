@@ -1,11 +1,22 @@
-import { DEFAULT_SETTINGS, type OpenDepth, type Settings } from "./settings"
+import { DEFAULT_SETTINGS, type OpenDepth, type Settings, type Theme } from "./settings"
 
 /** The settings the settings page changes. */
 export type UserSettings = Pick<
   Settings,
-  "copyIndent" | "longValueLength" | "openDepth" | "rememberSearches" | "searchesPerFile"
+  | "theme"
+  | "wrapLines"
+  | "stickyHeaderLines"
+  | "copyIndent"
+  | "longValueLength"
+  | "openDepth"
+  | "rememberSearches"
+  | "searchesPerFile"
 >
 
+/** The themes, in the order the settings page shows them. */
+export const THEME_CHOICES: readonly Theme[] = ["system", "light", "dark"]
+/** How many opening tags can stay pinned under the toolbar. */
+export const STICKY_LINE_CHOICES: readonly number[] = [0, 3, 5, 8]
 /** The indentations Copy can use. */
 export const INDENT_CHOICES: readonly string[] = ["  ", "    ", "\t"]
 /** How far files can be unfolded when they open. */
@@ -37,11 +48,23 @@ function isWholeNumberIn(value: unknown, range: { readonly min: number; readonly
  */
 export function readUserSettings(stored: unknown): Partial<UserSettings> {
   if (stored === null || typeof stored !== "object") return {}
-  const { copyIndent, longValueLength, openDepth, rememberSearches, searchesPerFile } = stored as Record<
-    string,
-    unknown
-  >
+  const {
+    theme,
+    wrapLines,
+    stickyHeaderLines,
+    copyIndent,
+    longValueLength,
+    openDepth,
+    rememberSearches,
+    searchesPerFile,
+  } = stored as Record<string, unknown>
   const settings: { -readonly [K in keyof UserSettings]?: UserSettings[K] } = {}
+  const themeChoice = THEME_CHOICES.find((choice) => choice === theme)
+  if (themeChoice !== undefined) settings.theme = themeChoice
+  if (typeof wrapLines === "boolean") settings.wrapLines = wrapLines
+  if (typeof stickyHeaderLines === "number" && STICKY_LINE_CHOICES.includes(stickyHeaderLines)) {
+    settings.stickyHeaderLines = stickyHeaderLines
+  }
   if (typeof copyIndent === "string" && INDENT_CHOICES.includes(copyIndent)) settings.copyIndent = copyIndent
   if (isWholeNumberIn(longValueLength, LONG_VALUE_RANGE)) settings.longValueLength = longValueLength
   const depth = OPEN_DEPTH_CHOICES.find((choice) => choice === openDepth)
