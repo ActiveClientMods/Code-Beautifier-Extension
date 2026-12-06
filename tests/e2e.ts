@@ -427,6 +427,25 @@ function readClipboard(page: Page): Promise<string> {
   return page.evaluate(() => navigator.clipboard.readText())
 }
 
+/**
+ * Clicks Copy and waits until the copied text is on the clipboard, so a slow copy never
+ * reads what an earlier test left there.
+ *
+ * @param page - The page.
+ * @returns The copied text, or an empty string if nothing arrived within three seconds.
+ */
+async function copyToClipboard(page: Page): Promise<string> {
+  await page.bringToFront()
+  await page.evaluate(() => navigator.clipboard.writeText(""))
+  await clickAction(page, "copy")
+  for (let waited = 0; waited < 3000; waited += 50) {
+    const text = await readClipboard(page)
+    if (text) return text
+    await sleep(50)
+  }
+  return ""
+}
+
 /** What every sample's test needs. */
 interface TestContext {
   /** The browser with the extension. */
@@ -969,9 +988,7 @@ async function testSample({ browser, formats, report, hasXslt }: TestContext, fi
 
   // Copy (formatted) must parse back to the same XML
   if (expected.ok) {
-    await clickAction(page, "copy")
-    await sleep(150)
-    const copied = await readClipboard(page)
+    const copied = await copyToClipboard(page)
     const back = await describe(copied)
     check("Copy output is well-formed", back.ok, back.ok ? "" : back.error)
     if (back.ok) {
@@ -1123,11 +1140,6 @@ async function testSettings(browser: Browser, report: Report): Promise<void> {
       SELECTOR,
       text,
     )
-  const copied = async (page: Page): Promise<string> => {
-    await clickAction(page, "copy")
-    await sleep(150)
-    return readClipboard(page)
-  }
 
   const changed = await open()
   check(
@@ -1136,7 +1148,7 @@ async function testSettings(browser: Browser, report: Report): Promise<void> {
   )
   check(
     "Copy uses the chosen indentation",
-    (await copied(changed)).split("\n")[1]?.startsWith('    "strings"') === true,
+    (await copyToClipboard(changed)).split("\n")[1]?.startsWith('    "strings"') === true,
   )
   await clickAction(changed, "expand-all")
   check("values up to the chosen length are not shortened", (await countVisible(changed, SELECTOR.more)) === 0)
@@ -1147,7 +1159,7 @@ async function testSettings(browser: Browser, report: Report): Promise<void> {
   const reset = await open()
   check(
     "after a reset Copy indents by two spaces again",
-    (await copied(reset)).split("\n")[1]?.startsWith('  "strings"') === true,
+    (await copyToClipboard(reset)).split("\n")[1]?.startsWith('  "strings"') === true,
   )
   await clickAction(reset, "expand-all")
   check("after a reset long values are shortened again", (await countVisible(reset, SELECTOR.more)) === 1)

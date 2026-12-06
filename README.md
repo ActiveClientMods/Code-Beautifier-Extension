@@ -219,6 +219,8 @@ The end-to-end test runs on Node.js 22.18 or later, because bun can't yet drive 
 | --- | --- |
 | `einvoice-ubl-simple.xml` | A short UBL 2.1 e-invoice (Peppol BIS Billing 3.0): parties, payment, VAT, two lines |
 | `einvoice-xrechnung-ubl-large.xml` | A 150-line XRechnung 3.0 invoice: three VAT categories, allowances and charges, deposit, Skonto terms, an embedded CSV attachment and a PDF copy (a long value with Open and Save) |
+| `zugferd-en16931.xml` | A ZUGFeRD 2.5 / Factur-X invoice in the EN 16931 profile (CII syntax): 7 % and 19 % VAT, price discount, allowances and a freight charge, SEPA transfer, a delivery note attached as CSV |
+| `zugferd-extended.xml` | A ZUGFeRD 2.5 / Factur-X collective invoice in the EXTENDED profile: GROUP and DETAIL lines, a return, delivery notes per line, an invoicee, Incoterms, a logistics charge, an advance payment and Skonto |
 | `sample.xml` | Small order export written on one line: indentation, a stylesheet instruction, CDATA, entities |
 | `soap-envelope.xml` | SOAP 1.2 with WS-Security: many prefixes, a redefined and undeclared default namespace, long tags |
 | `atom-feed.xml` | Atom feed with embedded XHTML (the browser skips its own viewer for this), escaped HTML, mixed content |
