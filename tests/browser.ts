@@ -3,6 +3,8 @@
  *
  * @packageDocumentation
  */
+import fs from "node:fs"
+import os from "node:os"
 import path from "node:path"
 import puppeteer, { type Browser, type Page } from "puppeteer-core"
 import { BROWSERS, type BrowserName, findBrowser } from "../scripts/browsers.ts"
@@ -116,32 +118,40 @@ async function launchChromium(name: Exclude<BrowserName, "firefox">, viewport: V
 }
 
 /**
- * Starts Firefox with the extension.
+ * Starts Firefox with the extension and lets it read local files.
  *
  * @remarks
- * Firefox lets extensions read local files without a switch. Its own JSON viewer is turned off,
- * because Firefox runs no extension in it. The clipboard may be read without asking, as the
- * test checks what was copied. Pages start light and with reduced motion, because Firefox
- * cannot switch them over WebDriver BiDi.
+ * Newer Firefox versions ask the user before an extension may read local files, as Chromium
+ * does. The answer is kept with the extension's permissions in the profile, so a new profile
+ * starts with it given. Firefox's own JSON viewer is turned off, because Firefox runs no
+ * extension in it. The clipboard may be read without asking, as the test checks what was
+ * copied. Pages start light and with reduced motion, because Firefox cannot switch them over
+ * WebDriver BiDi.
  *
  * @param viewport - The size of the window.
  * @returns The running browser.
  */
 async function launchFirefox(viewport: Viewport): Promise<Browser> {
+  const { id } = manifest.browser_specific_settings.gecko
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), "xb-firefox-"))
+  const permissions = { [id]: { permissions: ["internal:fileSchemeAllowed"], origins: [] } }
+  fs.writeFileSync(path.join(profile, "extension-preferences.json"), JSON.stringify(permissions))
   const browser = await puppeteer.launch({
     browser: "firefox",
     executablePath: findBrowser("firefox"),
     headless: true,
+    userDataDir: profile,
     defaultViewport: viewport,
     extraPrefsFirefox: {
       "devtools.jsonview.enabled": false,
       "dom.events.testing.asyncClipboard": true,
       "layout.css.prefers-color-scheme.content-override": 1,
       "ui.prefersReducedMotion": 1,
-      "extensions.webextensions.uuids": JSON.stringify({
-        [manifest.browser_specific_settings.gecko.id]: FIREFOX_EXTENSION_UUID,
-      }),
+      "extensions.webextensions.uuids": JSON.stringify({ [id]: FIREFOX_EXTENSION_UUID }),
     },
+  })
+  browser.process()?.once("exit", () => {
+    fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })
   })
   await browser.installExtension(EXTENSION_DIR)
   EXTENSION_ORIGINS.set(browser, `moz-extension://${FIREFOX_EXTENSION_UUID}`)
