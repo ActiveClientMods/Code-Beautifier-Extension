@@ -1367,6 +1367,51 @@ async function testCopyText(browser: Browser, report: Report): Promise<void> {
     }
     await page.close()
   }
+
+  // Copy as JSON or YAML gives the same data: the whole file without a selection, else the entry
+  const open = async (file: string): Promise<Page> => {
+    const page = await browser.newPage()
+    page.on("pageerror", (error) => errors.push(String(error)))
+    await page.goto(pathToFileURL(path.join(SAMPLES_DIR, file)).href)
+    await page.waitForSelector(SELECTOR.tree)
+    return page
+  }
+  const k8s = fs.readFileSync(path.join(SAMPLES_DIR, "kubernetes-app.yaml"), "utf8")
+  const k8sData = parseAllDocuments(k8s).map((document) => document.toJS() as unknown)
+  const yamlPage = await open("kubernetes-app.yaml")
+  const asJson = await copyToClipboard(yamlPage, "copy-converted")
+  report.check(
+    name,
+    "Copy as JSON gives every document of the file",
+    JSON.stringify(JSON.parse(asJson)) === JSON.stringify(k8sData),
+    asJson.slice(0, 200),
+  )
+  await yamlPage.click(SELECTOR.searchInput)
+  await yamlPage.keyboard.type("containers:")
+  await yamlPage.keyboard.press("Enter")
+  await yamlPage.evaluate(
+    (s) => document.querySelector<HTMLElement>(`${s.currentMatch}${s.openingLine}`)?.click(),
+    SELECTOR,
+  )
+  const element = parseAllDocuments(await copyToClipboard(yamlPage, "copy-element"))[0]?.toJS() as unknown
+  const entryAsJson = await copyToClipboard(yamlPage, "copy-converted")
+  report.check(
+    name,
+    "Copy as JSON gives the selected entry",
+    JSON.stringify(JSON.parse(entryAsJson)) === JSON.stringify(Object.values(element ?? {})[0]),
+    entryAsJson.slice(0, 200),
+  )
+  await yamlPage.close()
+  const api = fs.readFileSync(path.join(SAMPLES_DIR, "api-response.json"), "utf8")
+  const jsonPage = await open("api-response.json")
+  const asYaml = await copyToClipboard(jsonPage, "copy-converted")
+  report.check(
+    name,
+    "Copy as YAML gives the same data",
+    JSON.stringify(parseAllDocuments(asYaml)[0]?.toJS()) === JSON.stringify(JSON.parse(api)),
+    asYaml.slice(0, 200),
+  )
+  await jsonPage.close()
   report.check(name, "no script errors", errors.length === 0, errors.join(" | "))
 }
 
