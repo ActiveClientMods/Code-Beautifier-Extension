@@ -1,0 +1,69 @@
+# XML
+
+`.xml` files open in the formatted view, as the browser parsed them. What works in every language is described in [Using it](usage.md).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/xml-dark.png">
+  <img alt="An XRechnung e-invoice with the third invoice line selected by an XPath query" src="images/xml-light.png">
+</picture>
+
+## What the view shows
+
+- **Highlighting:** tags, attributes, values, namespaces, entities, comments and CDATA each get their own colour. Long opening tags put one attribute per line.
+- **Orientation:** hovering a line highlights its element's opening and closing tag and its indent guide. An element on one line keeps its parent lit, so moving across mixed content doesn't flicker. Deep inside a long element, the opening tags of the elements around you stay pinned under the toolbar.
+- **Namespace hints:** resting the pointer on a prefix such as `cbc:` shows the namespace it stands for at that place, such as `xmlns:cbc="urn:oasis:…:CommonBasicComponents-2"`, or that the prefix is not declared.
+- **Attachments:** embedded files (elements with a `mimeCode` or `filename` attribute, as in UBL and CII e-invoices) get **Open** and **Save** buttons. Open shows PDFs, images and text in a new tab, and Save stores the file under its `filename`.
+- **Faithful formatting:** content inside `xml:space="preserve"` (for example `<w:t>` in Word files) is kept exactly as it is. Copy output parses back to the same XML.
+- **Broken files:** a banner shows the browser's error with line and column, and the view marks where the browser stopped reading.
+
+## Paths and queries
+
+| In the search box | What happens |
+| --- | --- |
+| A path starting with `/` | Goes to that element and selects it with **Enter**. Any XPath 1.0 works, with names as written in the file, so `/Invoice` finds the root of a UBL invoice without a namespace mapping. |
+| A location from a validator report | Paths with `*:Name[namespace-uri()='…']`, as the KoSIT validator and Schematron write them, or `Q{uri}Name`, as Saxon writes them, go to the element too |
+| A query that finds several elements, such as `//cac:InvoiceLine[cbc:ID='2']` or `//*[@currencyID!='EUR']` | **Enter** selects the first one, the counter shows how many, such as "1 of 12", and their names are highlighted. **Enter** and **Shift+Enter** select the next and previous one. |
+
+**Copy XPath** copies the selected element's path, such as `/Invoice/cac:InvoiceLine[3]/cbc:ID`. Paths use the names as they appear in the file, with their prefixes. Elements in a default namespace (no prefix) need a namespace mapping in most XPath tools.
+
+**Copy text** copies the selected element's text without tags, with references such as `&amp;` read as `&`.
+
+## More file types
+
+`.xsd`, `.xslt`, `.config`, `.csproj` and other XML files can be added: add the extension to `extensions` of `XML` in `src/xml/xml-document.ts`, and `"file:///*.xsd"` and `"file:///*.XSD"` to `"matches"` in `src/manifest.json`. Files the browser shows as plain text (like `.config`) work too, and their error banner also quotes the broken line.
+
+## Limitations
+
+- The view is built from what the browser parsed, not from the raw bytes. So Source view and Copy show the file as the browser read it: `<a></a>` may come back as `<a/>` and character references like `&#169;` become the character. The XML content is the same.
+- A `<!DOCTYPE …>` line is usually not shown, because the browser's own viewer drops it before the extension runs. Its entities and default attributes are still applied.
+- In Edge and Chrome, empty files and files with an error before the first element are left to the browser's own error page. It runs no extension scripts on them. Firefox shows them with the error.
+- In Edge, files that start with an XSLT stylesheet instruction (`<?xml-stylesheet type="text/xsl" href="…"?>`) show a **blank page**. Edge stops building the page at that line and refuses to load a local `.xsl` file, and it runs no extension scripts there either. Remove that line to view the file. Chrome removed XSLT in version 158, so there the extension shows these files normally. Firefox applies the stylesheet and shows its result, or its own error page if the stylesheet can't be loaded. A CSS stylesheet instruction (`type="text/css"`) is fine in all of them.
+- In Firefox, a file that is not well-formed is read a second time to find its error, and only the part before the error is shown. Where Chromium keeps an element whose prefix is not declared, Firefox stops before it.
+- Chromium reports parse errors in English, whatever the language of the page. Firefox reports them in its own language.
+- Line numbers count the lines of the formatted view, not of the file. For most XML files the browser doesn't give extensions the original text, only what it parsed, so the file's own line numbers can't be known exactly.
+- After **Expand all** on a very large file, parts far off screen are drawn in the background for a second or two. Until then, selecting everything with Ctrl+A and copying it misses those parts. The Copy button always copies the whole file.
+- XPath queries are XPath 1.0, the version browsers have. XPath 2.0 functions such as `matches()` are not available.
+
+## Samples
+
+| File | What it shows |
+| --- | --- |
+| `einvoice-ubl-simple.xml` | A short UBL 2.1 e-invoice (Peppol BIS Billing 3.0): parties, payment, VAT, two lines |
+| `einvoice-xrechnung-ubl-large.xml` | A 150-line XRechnung 3.0 invoice: three VAT categories, allowances and charges, deposit, Skonto terms, an embedded CSV attachment and a PDF copy (a long value with Open and Save) |
+| `zugferd-en16931.xml` | A ZUGFeRD 2.5 / Factur-X invoice in the EN 16931 profile (CII syntax): 7 % and 19 % VAT, price discount, allowances and a freight charge, SEPA transfer, a delivery note attached as CSV |
+| `zugferd-extended.xml` | A ZUGFeRD 2.5 / Factur-X collective invoice in the EXTENDED profile: GROUP and DETAIL lines, a return, delivery notes per line, an invoicee, Incoterms, a logistics charge, an advance payment and Skonto |
+| `sample.xml` | Small order export written on one line: indentation, a stylesheet instruction, CDATA, entities |
+| `soap-envelope.xml` | SOAP 1.2 with WS-Security: many prefixes, a redefined and undeclared default namespace, long tags |
+| `atom-feed.xml` | Atom feed with embedded XHTML (the browser skips its own viewer for this), escaped HTML, mixed content |
+| `maven-pom.xml` | Deep build file with comments, `${…}` placeholders and many same-named siblings |
+| `invoice-schema.xml` | XML Schema with nested types, multi-line documentation and regex patterns |
+| `xslt-stylesheet.xml` | An XSLT stylesheet as data: XPath with `&lt;` and `&amp;`, `{…}` attribute templates |
+| `word-document.xml` | WordprocessingML (the XML inside a .docx): many namespaces, `xml:space="preserve"`, math, a table |
+| `doctype-entities.xml` | Internal DTD: entities and default attribute values, character references |
+| `unicode-and-whitespace.xml` | Non-ASCII names, right-to-left text, emoji, tabs and newlines in attributes, preserved whitespace |
+| `encoding-latin1.xml`, `encoding-utf16-bom.xml` | Files that are not UTF-8 |
+| `svg-drawing.xml` | An SVG image saved as .xml |
+| `deep-nesting.xml` | 40 levels: indent guides, the 1 to 5 buttons, Alt+click |
+| `large-catalog.xml` | About 24,000 elements: opens partly folded |
+| `broken*.xml` | One error each: tag mismatch, bare `&`, cut-off file, unbound prefix, duplicate attribute, two root elements |
+| `limitation-*.xml` | The cases from [Limitations](#limitations) where the browser doesn't let the extension run |
