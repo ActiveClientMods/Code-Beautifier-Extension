@@ -796,6 +796,19 @@ async function testSample({ browser, formats, report, hasXslt }: TestContext, fi
         .join(" | "),
     )
 
+    // Each numbered line in view has a row of its own, empty ones too
+    const sharedRows = await page.evaluate((s) => {
+      window.scrollTo({ top: 0, behavior: "instant" })
+      const tops = Array.from(document.querySelectorAll<HTMLElement>(`${s.tree} [data-line]`), (line) => ({
+        number: line.dataset["line"] ?? "",
+        box: line.getBoundingClientRect(),
+      }))
+        .filter(({ box }) => box.width > 0 && box.top >= 0 && box.top < window.innerHeight)
+        .map(({ number, box }) => ({ number, top: box.top }))
+      return tops.filter((line, index) => index > 0 && line.top === tops[index - 1]?.top).map(({ number }) => number)
+    }, SELECTOR)
+    check("each numbered line has a row of its own", sharedRows.length === 0, sharedRows.slice(0, 5).join(", "))
+
     // Copy element on the first top-level entry must give text that parses
     await page.evaluate((s) => {
       const root = document.querySelector(`${s.tree} > ${s.element}`)
