@@ -235,7 +235,7 @@ The end-to-end test runs on Node.js 22.18 or later, because bun can't yet drive 
 
 - `bun run test:e2e -- soap` tests only files whose name contains "soap"
 - `bun run test:e2e -- --browser chrome` tests in Chrome
-- `bun run test:e2e -- --browser firefox` tests in Firefox. Firefox can't switch between light and dark or turn motion on over WebDriver BiDi, so it sets the colour scheme as the Theme setting does, and skips the one check with motion on.
+- `bun run test:e2e -- --browser firefox` tests in Firefox. Firefox can't switch between light and dark or turn motion on over WebDriver BiDi, so it sets the colour scheme as the Theme setting does, and skips the one check with motion on. Newer Firefox versions don't let the test open the settings page, so there the settings and search history checks are skipped. They run in Edge, Chrome and older Firefox versions.
 - Set `BROWSER_PATH` if the browser is not installed in the default location.
 
 ## Samples
