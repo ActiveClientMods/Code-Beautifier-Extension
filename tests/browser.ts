@@ -6,8 +6,12 @@
 import path from "node:path"
 import puppeteer, { type Browser } from "puppeteer-core"
 import { BROWSERS, type BrowserName, findBrowser } from "../scripts/browsers.ts"
+import manifest from "../src/manifest.json" with { type: "json" }
 
 const EXTENSION_DIR = path.resolve(import.meta.dirname, "..", "dist")
+
+/** The address Firefox gives the extension's pages, fixed so the settings page can be found. */
+const FIREFOX_EXTENSION_UUID = "6f1c2a4e-9b3d-4c57-8e21-0a5d7f3b9c64"
 
 /** The part of Chromium's private extensions API used on the extensions page. */
 interface DeveloperPrivate {
@@ -15,8 +19,8 @@ interface DeveloperPrivate {
   getExtensionInfo(id: string, callback: (info: { fileAccess?: { isActive: boolean } }) => void): void
 }
 
-/** The id the extension got in each browser that {@link launch} started. */
-const EXTENSION_IDS = new WeakMap<Browser, string>()
+/** Where the pages of the extension are, in each browser that {@link launch} started. */
+const EXTENSION_ORIGINS = new WeakMap<Browser, string>()
 
 /**
  * Returns the address of a page of the extension, such as its settings page.
@@ -27,13 +31,13 @@ const EXTENSION_IDS = new WeakMap<Browser, string>()
  * @throws When the browser was not started by {@link launch}.
  */
 export function extensionPage(browser: Browser, page: string): string {
-  const id = EXTENSION_IDS.get(browser)
-  if (!id) throw new Error("The browser was not started with the extension")
-  return `chrome-extension://${id}/${page}`
+  const origin = EXTENSION_ORIGINS.get(browser)
+  if (!origin) throw new Error("The browser was not started with the extension")
+  return `${origin}/${page}`
 }
 
 /**
- * Starts the browser with the extension and switches on its access to file URLs.
+ * Starts the browser with the extension and lets it read local files.
  *
  * @param name - Which browser.
  * @param viewport - The size of the window.
@@ -41,6 +45,20 @@ export function extensionPage(browser: Browser, page: string): string {
  * @throws When file access cannot be switched on.
  */
 export async function launch(name: BrowserName, viewport = { width: 1100, height: 800 }): Promise<Browser> {
+  const browser = name === "firefox" ? await launchFirefox(viewport) : await launchChromium(name, viewport)
+  console.log(`${await browser.version()} · extension ${extensionPage(browser, "")}\n`)
+  return browser
+}
+
+/**
+ * Starts Edge or Chrome with the extension and switches on its access to file URLs.
+ *
+ * @param name - Which browser.
+ * @param viewport - The size of the window.
+ * @returns The running browser.
+ * @throws When file access cannot be switched on.
+ */
+async function launchChromium(name: Exclude<BrowserName, "firefox">, viewport: Viewport): Promise<Browser> {
   const browser = await puppeteer.launch({
     executablePath: findBrowser(name),
     headless: true,
@@ -49,7 +67,7 @@ export async function launch(name: BrowserName, viewport = { width: 1100, height
     defaultViewport: viewport,
   })
   const { id: extensionId } = await browser.installExtension(EXTENSION_DIR)
-  EXTENSION_IDS.set(browser, extensionId)
+  EXTENSION_ORIGINS.set(browser, `chrome-extension://${extensionId}`)
   const page = await browser.newPage()
   await page.goto(BROWSERS[name].extensionsPage)
   const fileAccess = await page.evaluate(async (id) => {
@@ -74,6 +92,44 @@ export async function launch(name: BrowserName, viewport = { width: 1100, height
     .catch((error: unknown) => {
       console.log(`(clipboard permission override failed: ${String(error)})`)
     })
-  console.log(`${await browser.version()} · extension ${extensionId}\n`)
   return browser
+}
+
+/**
+ * Starts Firefox with the extension.
+ *
+ * @remarks
+ * Firefox lets extensions read local files without a switch. Its own JSON viewer is turned off,
+ * because Firefox runs no extension in it. The clipboard may be read without asking, as the
+ * test checks what was copied. Pages start light and with reduced motion, because Firefox
+ * cannot switch them over WebDriver BiDi.
+ *
+ * @param viewport - The size of the window.
+ * @returns The running browser.
+ */
+async function launchFirefox(viewport: Viewport): Promise<Browser> {
+  const browser = await puppeteer.launch({
+    browser: "firefox",
+    executablePath: findBrowser("firefox"),
+    headless: true,
+    defaultViewport: viewport,
+    extraPrefsFirefox: {
+      "devtools.jsonview.enabled": false,
+      "dom.events.testing.asyncClipboard": true,
+      "layout.css.prefers-color-scheme.content-override": 1,
+      "ui.prefersReducedMotion": 1,
+      "extensions.webextensions.uuids": JSON.stringify({
+        [manifest.browser_specific_settings.gecko.id]: FIREFOX_EXTENSION_UUID,
+      }),
+    },
+  })
+  await browser.installExtension(EXTENSION_DIR)
+  EXTENSION_ORIGINS.set(browser, `moz-extension://${FIREFOX_EXTENSION_UUID}`)
+  return browser
+}
+
+/** The size of the browser window. */
+interface Viewport {
+  readonly width: number
+  readonly height: number
 }

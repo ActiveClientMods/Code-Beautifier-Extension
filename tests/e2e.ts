@@ -2,7 +2,7 @@
  * End-to-end test of the built extension in a real browser.
  *
  * @remarks
- * Starts Edge (or Chrome) headless with `dist/` loaded, switches on "Allow access to file
+ * Starts Edge (or Chrome or Firefox) headless with `dist/` loaded, switches on "Allow access to file
  * URLs", opens every XML and YAML file in `samples/` and checks:
  *
  * - no script errors
@@ -15,7 +15,7 @@
  *
  * Screenshots (light and dark) and the copied text are written to `tests/out/`.
  *
- * Usage: `node tests/e2e.ts [name-filter] [--browser edge|chrome]`, or `bun run test:e2e`. It runs on
+ * Usage: `node tests/e2e.ts [name-filter] [--browser edge|chrome|firefox]`, or `bun run test:e2e`. It runs on
  * Node, not Bun, because installing an extension needs a pipe to the browser that Bun cannot open
  * on Windows. Set `BROWSER_PATH` if
  * the browser is not installed in the default location.
@@ -376,10 +376,20 @@ function firstDifference(expected: string, actual: string): string {
  * Switches the page to light or dark mode. Motion is reduced too, so a screenshot never
  * catches a colour transition halfway.
  *
+ * @remarks
+ * Firefox has no media emulation over WebDriver BiDi. There motion is reduced from the start,
+ * and the colour scheme is set on the root, as the Theme setting does.
+ *
  * @param page - The page.
  * @param scheme - The colour scheme.
  */
 async function emulateColorScheme(page: Page, scheme: "light" | "dark"): Promise<void> {
+  if (!canEmulateMedia) {
+    await page.evaluate((value) => {
+      document.documentElement.style.colorScheme = value
+    }, scheme)
+    return
+  }
   await page.emulateMediaFeatures([
     { name: "prefers-color-scheme", value: scheme },
     { name: "prefers-reduced-motion", value: "reduce" },
@@ -440,7 +450,8 @@ async function copyToClipboard(page: Page, action = "copy"): Promise<string> {
   await page.evaluate(() => navigator.clipboard.writeText(""))
   await clickAction(page, action)
   for (let waited = 0; waited < 3000; waited += 50) {
-    const text = await readClipboard(page)
+    // Firefox refuses to read while the copy is still writing
+    const text = await readClipboard(page).catch(() => "")
     if (text) return text
     await sleep(50)
   }
@@ -509,7 +520,10 @@ async function testSample({ browser, formats, report, hasXslt }: TestContext, fi
       errors.push(text)
     }
   })
-  page.on("pageerror", (error) => errors.push(String(error)))
+  page.on("pageerror", (error) => {
+    // Firefox reports a file that is not well-formed as an error of the page
+    if (!String(error).includes("XML Parsing Error")) errors.push(String(error))
+  })
 
   const started = Date.now()
   await page.goto(pathToFileURL(path.join(SAMPLES_DIR, file)).href, { waitUntil: "load", timeout: 60_000 })
@@ -788,7 +802,7 @@ async function testSample({ browser, formats, report, hasXslt }: TestContext, fi
     }
 
     // Quick steps with smooth scrolling on go to each match at once, so the page stays still afterwards
-    if (file === "large-catalog.xml") {
+    if (file === "large-catalog.xml" && canEmulateMedia) {
       await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "no-preference" }])
       const steps = await page.evaluate(async (s) => {
         const button = document.querySelector<HTMLElement>('[data-action="search-next"]')
@@ -1573,6 +1587,7 @@ if (!(browserName in BROWSERS)) {
   process.exit(2)
 }
 const filter = positionals[0] ?? ""
+const canEmulateMedia = browserName !== "firefox"
 
 fs.rmSync(OUT_DIR, { recursive: true, force: true })
 fs.mkdirSync(OUT_DIR, { recursive: true })

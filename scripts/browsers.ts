@@ -1,5 +1,5 @@
 /**
- * Where the Chromium browsers the scripts and tests drive are installed.
+ * Where the browsers the scripts and tests drive are installed.
  *
  * @packageDocumentation
  */
@@ -23,6 +23,15 @@ export const BROWSERS = {
       "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe",
       "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
       "/usr/bin/google-chrome",
+    ],
+  },
+  firefox: {
+    extensionsPage: "about:addons",
+    paths: [
+      "C:/Program Files/Mozilla Firefox/firefox.exe",
+      "C:/Program Files (x86)/Mozilla Firefox/firefox.exe",
+      "/Applications/Firefox.app/Contents/MacOS/firefox",
+      "/usr/bin/firefox",
     ],
   },
 } as const
