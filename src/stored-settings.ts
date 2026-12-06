@@ -51,14 +51,27 @@ export async function loadSettings(): Promise<Settings> {
   }
 }
 
+/** The last save, which the next one waits for. */
+let lastSave: Promise<void> = Promise.resolve()
+
 /**
  * Stores settings, keeping the stored ones that are not given.
  *
+ * @remarks
+ * Each save reads the stored settings, merges the changes and writes them back. Saves run one
+ * after the other, so quick changes, such as several clicks in a row, never read the settings
+ * before an earlier change is written and so never undo it.
+ *
  * @param changes - The settings to change.
+ * @returns A promise that settles once the changes are stored.
  */
-export async function saveUserSettings(changes: Partial<UserSettings>): Promise<void> {
-  const items = await chrome.storage.local.get(STORAGE_KEY)
-  await chrome.storage.local.set({ [STORAGE_KEY]: { ...readUserSettings(items[STORAGE_KEY]), ...changes } })
+export function saveUserSettings(changes: Partial<UserSettings>): Promise<void> {
+  const save = async (): Promise<void> => {
+    const items = await chrome.storage.local.get(STORAGE_KEY)
+    await chrome.storage.local.set({ [STORAGE_KEY]: { ...readUserSettings(items[STORAGE_KEY]), ...changes } })
+  }
+  lastSave = lastSave.then(save, save)
+  return lastSave
 }
 
 /** Removes the stored settings, so the defaults apply again. */
