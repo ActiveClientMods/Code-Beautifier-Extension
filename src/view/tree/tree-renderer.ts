@@ -18,6 +18,12 @@ const FOLD_TOGGLE_TITLE = "Fold / unfold (Alt+click: everything inside too)"
 const CHUNK_SIZE = 50
 
 /**
+ * How many views of a long list of siblings are written at once, a few screens' worth. The
+ * lines of the rest get their text once they come near the screen.
+ */
+const WRITTEN_AT_ONCE = 2 * CHUNK_SIZE
+
+/**
  * What decides how the tree is drawn.
  *
  * @typeParam N - The type of the nodes.
@@ -72,15 +78,20 @@ export class TreeRenderer<N extends object> implements ChildRenderer<N> {
   drawNodes(nodes: readonly N[], container: Element, parent: FoldableBlock<N> | null): Block<N>[] {
     const views: HTMLElement[] = []
     const blocks: Block<N>[] = []
+    const isLong = nodes.length > WRITTEN_AT_ONCE
     for (const node of nodes) {
+      const write = (view: HTMLElement, writeLines: () => void): void => {
+        if (isLong && views.length >= WRITTEN_AT_ONCE) this.#lazy.writeLater(view, writeLines)
+        else writeLines()
+      }
       const shape = this.#syntax.shapeOf(node)
       if (shape.kind === "line") {
-        const line = this.#drawLine(node)
+        const line = this.#drawLine(node, write)
         this.#viewOfNode.set(node, line)
         views.push(line)
         continue
       }
-      const block = this.#drawEntry(node, shape, parent)
+      const block = this.#drawEntry(node, shape, parent, write)
       this.#viewOfNode.set(node, block.view)
       views.push(block.view)
       blocks.push(block)
@@ -151,6 +162,7 @@ export class TreeRenderer<N extends object> implements ChildRenderer<N> {
    * @returns The block, if the element is the view of one.
    */
   blockOfView(view: Element): Block<N> | undefined {
+    this.#lazy.writeNow(view)
     return this.#blockOfView.get(view)
   }
 
@@ -161,7 +173,9 @@ export class TreeRenderer<N extends object> implements ChildRenderer<N> {
    * @returns The block's `div` or the line, if the node is drawn.
    */
   viewOfNode(node: N): HTMLElement | undefined {
-    return this.#viewOfNode.get(node)
+    const view = this.#viewOfNode.get(node)
+    if (view) this.#lazy.writeNow(view)
+    return view
   }
 
   /**
@@ -169,14 +183,19 @@ export class TreeRenderer<N extends object> implements ChildRenderer<N> {
    * file gets buttons to open and save it.
    *
    * @param node - The node.
+   * @param write - Writes the text of the line, now or later.
    * @returns The line.
    */
-  #drawLine(node: N): HTMLElement {
+  #drawLine(node: N, write: WriteLines): HTMLElement {
     const line = createElement("div", CLASS.line)
-    this.#syntax.writeLine(node, this.#sink(line))
-    const attachment = this.#syntax.attachmentOf?.(node)
-    if (attachment) line.appendChild(createAttachmentButtons(attachment))
-    setLineNumber(line, this.#lineNumbers.start.get(node))
+    const number = this.#lineNumbers.start.get(node)
+    setLineNumber(line, number)
+    write(line, () => {
+      this.#syntax.writeLine(node, this.#sink(line))
+      const attachment = this.#syntax.attachmentOf?.(node)
+      if (attachment) line.appendChild(createAttachmentButtons(attachment))
+      setLineNumber(line, number)
+    })
     return line
   }
 
@@ -186,26 +205,36 @@ export class TreeRenderer<N extends object> implements ChildRenderer<N> {
    * @param node - The entry.
    * @param shape - Its shape.
    * @param parent - The block of its parent, or null at the top level.
+   * @param write - Writes the text of its lines, now or later.
    * @returns The block.
    */
-  #drawEntry(node: N, shape: Exclude<Shape<N>, { kind: "line" }>, parent: FoldableBlock<N> | null): Block<N> {
+  #drawEntry(
+    node: N,
+    shape: Exclude<Shape<N>, { kind: "line" }>,
+    parent: FoldableBlock<N> | null,
+    write: WriteLines,
+  ): Block<N> {
     const view = createElement("div", CLASS.element)
     const openingLine = view.appendChild(createElement("div", [CLASS.line, CLASS.openingLine]))
+    const number = this.#lineNumbers.start.get(node)
+    setLineNumber(openingLine, number)
     const parts = { node, parent, view, openingLine }
     let block: Block<N>
     if (shape.kind === "block") {
-      block = this.#drawFoldable(parts, shape.children)
+      block = this.#drawFoldable(parts, shape.children, write)
     } else {
       view.classList.add(CLASS.leaf)
-      const reason = this.#syntax.verbatimReason?.(node)
-      if (reason) {
-        view.classList.add(CLASS.verbatim)
-        openingLine.title = reason
-      }
-      this.#syntax.writeLine(node, this.#sink(openingLine))
+      write(view, () => {
+        const reason = this.#syntax.verbatimReason?.(node)
+        if (reason) {
+          view.classList.add(CLASS.verbatim)
+          openingLine.title = reason
+        }
+        this.#syntax.writeLine(node, this.#sink(openingLine))
+        setLineNumber(openingLine, number)
+      })
       block = new LeafBlock(parts)
     }
-    setLineNumber(openingLine, this.#lineNumbers.start.get(node))
     this.#blockOfView.set(view, block)
     return block
   }
@@ -216,24 +245,31 @@ export class TreeRenderer<N extends object> implements ChildRenderer<N> {
    *
    * @param parts - The entry, its parent block, its view and its first line.
    * @param children - The children shown when it is unfolded.
+   * @param write - Writes the text of its lines, now or later.
    * @returns The block.
    */
-  #drawFoldable(parts: BlockParts<N>, children: readonly N[]): FoldableBlock<N> {
+  #drawFoldable(parts: BlockParts<N>, children: readonly N[], write: WriteLines): FoldableBlock<N> {
     const { node, view, openingLine } = parts
     const syntax = this.#syntax
     view.classList.add(CLASS.folded)
-    openingLine.appendChild(createElement("span", CLASS.foldToggle)).title = FOLD_TOGGLE_TITLE
-    syntax.writeLine(node, this.#sink(openingLine))
-    appendSpan(openingLine, "…", CLASS.foldedMore).title = foldedSummary(children, syntax)
     const childBox = view.appendChild(createElement("div", CLASS.children))
-    let closingLine: HTMLElement | null = null
-    if (syntax.writeClosingLine) {
-      const foldedClosing = openingLine.appendChild(createElement("span", CLASS.foldedClosingTag))
-      syntax.writeClosingLine(node, new DomTokenSink(foldedClosing))
-      closingLine = view.appendChild(createElement("div", [CLASS.line, CLASS.closingLine]))
-      syntax.writeClosingLine(node, new DomTokenSink(closingLine))
-      setLineNumber(closingLine, this.#lineNumbers.closingLine.get(node))
-    }
+    const closingLine = syntax.writeClosingLine
+      ? view.appendChild(createElement("div", [CLASS.line, CLASS.closingLine]))
+      : null
+    const closingNumber = this.#lineNumbers.closingLine.get(node)
+    if (closingLine) setLineNumber(closingLine, closingNumber)
+    write(view, () => {
+      openingLine.appendChild(createElement("span", CLASS.foldToggle)).title = FOLD_TOGGLE_TITLE
+      syntax.writeLine(node, this.#sink(openingLine))
+      appendSpan(openingLine, "…", CLASS.foldedMore).title = foldedSummary(children, syntax)
+      setLineNumber(openingLine, this.#lineNumbers.start.get(node))
+      if (closingLine && syntax.writeClosingLine) {
+        const foldedClosing = openingLine.appendChild(createElement("span", CLASS.foldedClosingTag))
+        syntax.writeClosingLine(node, new DomTokenSink(foldedClosing))
+        syntax.writeClosingLine(node, new DomTokenSink(closingLine))
+        setLineNumber(closingLine, closingNumber)
+      }
+    })
     const block = new FoldableBlock({ ...parts, childBox, closingLine, childNodes: children, renderer: this })
     childBox.style.setProperty("--depth", String(block.depth + 1))
     return block
@@ -268,6 +304,9 @@ export class TreeRenderer<N extends object> implements ChildRenderer<N> {
     return new DomTokenSink(line, { longValues: this.#longValues })
   }
 }
+
+/** Writes the text of a view's lines, at once or once the view comes near the screen. */
+type WriteLines = (view: HTMLElement, writeLines: () => void) => void
 
 /**
  * Returns the tooltip of the `…` shown in place of folded children.

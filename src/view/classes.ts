@@ -71,6 +71,7 @@ export const CLASS = {
   children: "xb-children",
   chunk: "xb-chunk",
   placeholder: "xb-placeholder",
+  unwritten: "xb-unwritten",
   hovered: "xb-hovered",
   hoverScope: "xb-hover-scope",
   selected: "xb-selected",
