@@ -148,7 +148,7 @@
   /* A fixed width, so the counter takes room from the input instead of moving the toolbar */
   .xb-search {
     display: inline-flex;
-    width: 224px;
+    width: 320px;
     max-width: 100%;
     gap: 2px;
     align-items: center;
@@ -183,6 +183,21 @@
       height: var(--icon-size-sm);
       margin-right: 2px;
       transition: color var(--duration-fast) var(--ease-out);
+    }
+
+    /* The match case, whole word and regular expression switches */
+    & > .xb-search-switch {
+      width: 22px;
+      height: 22px;
+      padding: 0;
+      justify-content: center;
+      border-radius: var(--radius-sm);
+      color: var(--text-muted);
+      font: 500 var(--text-sm) / 1 var(--font-code);
+
+      &[aria-pressed="true"] {
+        color: var(--accent-text);
+      }
     }
 
     & > .xb-icon-button {

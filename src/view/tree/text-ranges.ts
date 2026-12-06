@@ -1,4 +1,4 @@
-import { lowerCaseKeepingLength } from "../../language/find"
+import type { TextQuery } from "../../language/query"
 import { CLASS } from "../classes"
 
 /**
@@ -6,19 +6,19 @@ import { CLASS } from "../classes"
  * closing tag on a folded line, which search finds on the closing tag's own line.
  */
 const SKIPPED = [CLASS.foldedMore, CLASS.foldedClosingTag, CLASS.more, CLASS.attachment]
-/** Put between the text of two lines, so no hit spans both. A query never contains it. */
+/** Put between the text of two lines. Each line is searched on its own, so no hit spans two. */
 const LINE_SEPARATOR = "\0"
 
 /**
- * Returns a range for every occurrence of a query in the text under a node, also where an
- * occurrence spans several text nodes of the same line.
+ * Returns a range for every hit of a query in the text under a node, also where a hit spans
+ * several text nodes of the same line.
  *
  * @param root - The part of the view to search in.
- * @param query - The query, in lower case.
+ * @param query - What to find.
  * @param limit - The most ranges to return.
  * @returns The ranges, in document order.
  */
-export function findTextRanges(root: Node, query: string, limit: number): Range[] {
+export function findTextRanges(root: Node, query: TextQuery, limit: number): Range[] {
   const texts: Text[] = []
   const starts: number[] = []
   let joined = ""
@@ -55,21 +55,21 @@ export function findTextRanges(root: Node, query: string, limit: number): Range[
   }
 
   const ranges: Range[] = []
-  const haystack = lowerCaseKeepingLength(joined)
-  let at = haystack.indexOf(query)
-  while (at >= 0 && ranges.length < limit) {
-    const end = at + query.length
-    const first = textIndexAt(at)
-    const last = textIndexAt(end - 1)
-    const startText = texts[first]
-    const endText = texts[last]
-    if (startText && endText) {
+  let lineStart = 0
+  for (const line of joined.split(LINE_SEPARATOR)) {
+    for (const [start, end] of query.hits(line, limit - ranges.length)) {
+      const first = textIndexAt(lineStart + start)
+      const last = textIndexAt(lineStart + end - 1)
+      const startText = texts[first]
+      const endText = texts[last]
+      if (!startText || !endText) continue
       const range = document.createRange()
-      range.setStart(startText, at - (starts[first] ?? 0))
-      range.setEnd(endText, end - (starts[last] ?? 0))
+      range.setStart(startText, lineStart + start - (starts[first] ?? 0))
+      range.setEnd(endText, lineStart + end - (starts[last] ?? 0))
       ranges.push(range)
     }
-    at = haystack.indexOf(query, end)
+    if (ranges.length >= limit) break
+    lineStart += line.length + LINE_SEPARATOR.length
   }
   return ranges
 }

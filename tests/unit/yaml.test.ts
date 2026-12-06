@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test"
 import { readFileSync } from "node:fs"
 import { parseAllDocuments } from "yaml"
 import { findMatches } from "../../src/language/find.ts"
+import { DEFAULT_SEARCH_OPTIONS, TextQuery } from "../../src/language/query.ts"
 import { Formatter } from "../../src/language/formatter.ts"
 import { YamlFile } from "../../src/yaml/yaml-file.ts"
 import type { YamlNode } from "../../src/yaml/yaml-node.ts"
@@ -117,7 +118,9 @@ describe("YAML outline", () => {
 
   test("search finds lines as they are shown", () => {
     const file = open("a: 1 # note\nlist:\n  - x\n")
-    const found = findMatches(file.nodes, "1 # no", file.syntax).map((match) => match.node.key)
+    const found = findMatches(file.nodes, new TextQuery("1 # no", DEFAULT_SEARCH_OPTIONS), file.syntax).map(
+      (match) => match.node.key,
+    )
     expect(found).toEqual(["a"])
   })
 })

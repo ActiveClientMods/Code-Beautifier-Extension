@@ -30,6 +30,7 @@ export const CLASS = {
   searchInput: "xb-search-input",
   searchCounter: "xb-search-counter",
   searchNoMatch: "xb-search-no-match",
+  searchSwitch: "xb-search-switch",
   currentMatch: "xb-current-match",
 
   errorBanner: "xb-error-banner",
