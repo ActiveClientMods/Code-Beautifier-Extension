@@ -610,6 +610,28 @@ async function testSample({ browser, formats, report, hasXslt }: TestContext, fi
     check("the match is highlighted", found.highlighted)
     await page.screenshot({ path: shot("search") })
 
+    // Quick steps with smooth scrolling on go to each match at once, so the page stays still afterwards
+    if (file === "large-catalog.xml") {
+      await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "no-preference" }])
+      const steps = await page.evaluate(async (s) => {
+        const button = document.querySelector<HTMLElement>('[data-action="search-next"]')
+        for (let step = 0; step < 10; step++) {
+          button?.click()
+          await new Promise((resolve) => setTimeout(resolve, 50))
+        }
+        const box = document.querySelector(s.currentMatch)?.getBoundingClientRect()
+        const scrolledTo = window.scrollY
+        await new Promise((resolve) => setTimeout(resolve, 800))
+        return {
+          inView: box !== undefined && box.top >= 0 && box.bottom <= window.innerHeight,
+          moved: window.scrollY - scrolledTo,
+        }
+      }, SELECTOR)
+      await emulateColorScheme(page, "light")
+      check("quick steps keep up with the current match", steps.inView, JSON.stringify(steps))
+      check("after quick steps the page stays still", steps.moved === 0, JSON.stringify(steps))
+    }
+
     // Copy XPath or Copy path of the matched entry
     const selectedName = await page.evaluate((s) => {
       const line = document.querySelector<HTMLElement>(`${s.currentMatch}${s.openingLine}`)
