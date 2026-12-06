@@ -174,6 +174,8 @@ export class SearchHistory {
   readonly #file: string
   readonly #limit: number
   #histories: Histories = {}
+  /** The last change, which the next one waits for. */
+  #lastChange: Promise<void> = Promise.resolve()
 
   /**
    * Creates the history of a file. Call {@link SearchHistory.load} before reading it.
@@ -236,14 +238,23 @@ export class SearchHistory {
   /**
    * Reads the stored searches, changes them and stores them.
    *
+   * @remarks
+   * Changes run one after the other, so a quick second change never reads the searches before
+   * the first one is written and so never undoes it.
+   *
    * @param change - Returns the changed searches.
+   * @returns A promise that settles once the change is stored.
    */
-  async #change(change: (histories: Histories) => Histories): Promise<void> {
-    this.#histories = change(await loadHistories())
-    try {
-      await chrome.storage.local.set({ [STORAGE_KEY]: this.#histories })
-    } catch {
-      // Without storage the searches are kept until the page closes.
+  #change(change: (histories: Histories) => Histories): Promise<void> {
+    const run = async (): Promise<void> => {
+      this.#histories = change(await loadHistories())
+      try {
+        await chrome.storage.local.set({ [STORAGE_KEY]: this.#histories })
+      } catch {
+        // Without storage the searches are kept until the page closes.
+      }
     }
+    this.#lastChange = this.#lastChange.then(run, run)
+    return this.#lastChange
   }
 }
