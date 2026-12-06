@@ -1,10 +1,10 @@
 import { defineCustomClientStrategy, getLocale, locales, type Locale, toLocale } from "./paraglide/runtime"
 
-/** The language the page is shown in: one of the translations, or `auto` for the browser's. */
-export type Language = "auto" | Locale
+/** The languages, in the order the settings page shows them: `auto` for the browser's, then the translations. */
+export const LANGUAGE_CHOICES = ["auto", ...locales] as const
 
-/** The languages, in the order the settings page shows them. */
-export const LANGUAGE_CHOICES: readonly Language[] = ["auto", ...locales]
+/** The language the page is shown in: one of the translations, or `auto` for the browser's. */
+export type Language = (typeof LANGUAGE_CHOICES)[number]
 
 /** The language the settings chose. */
 let chosen: Language = "auto"
