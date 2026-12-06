@@ -43,6 +43,8 @@ export interface PathSyntax<N> {
   readonly hint: string
   /** A path shown in tooltips, such as `/orders/order[2]/items`. */
   readonly example: string
+  /** A query that selects several entries, shown in the search box's tooltip. */
+  readonly queryExample: string
 
   /**
    * Returns the last step of the path of an entry.
@@ -69,12 +71,14 @@ export interface PathSyntax<N> {
   isPath(text: string): boolean
 
   /**
-   * Finds the entry a path points to.
+   * Finds the entries a path or query selects.
    *
-   * @param path - The path.
-   * @returns The entry, or null if nothing matches.
+   * @param path - The path, such as `/orders/order[2]`, or a query that selects several
+   *   entries, such as `//order[@status='open']`.
+   * @returns The entries in the order of the file, empty if nothing matches, or null if the
+   *   path cannot be read.
    */
-  find(path: string): N | null
+  findAll(path: string): readonly N[] | null
 }
 
 /**

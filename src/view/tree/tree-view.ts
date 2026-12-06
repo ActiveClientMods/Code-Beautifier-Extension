@@ -171,6 +171,18 @@ export class TreeView<N extends object = object> implements Component {
   }
 
   /**
+   * Returns the line drawn for a node, without unfolding anything.
+   *
+   * @param node - Any node of the file.
+   * @returns The node's line, the first line of its block, or null if it is not drawn yet.
+   */
+  drawnLineOf(node: N): HTMLElement | null {
+    const view = this.#renderer.viewOfNode(node)
+    if (!view) return null
+    return this.#renderer.blockOfView(view)?.openingLine ?? view
+  }
+
+  /**
    * Selects an entry and goes to it: unfolds the way there, then scrolls its first line
    * into view with a glow.
    *

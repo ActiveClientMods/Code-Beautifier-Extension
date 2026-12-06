@@ -3,7 +3,8 @@ import type { TokenSink } from "../language/token-sink"
 import type { Layout, LayoutPolicy } from "./layout"
 import { isElement, isText } from "./nodes"
 import { XmlWriter } from "./xml-writer"
-import { findByPath, xpathOf, xpathStep } from "./xpath"
+import { canReadPath, findByPath, xpathOf, xpathStep } from "./xpath"
+import { evaluateXPath } from "./xpath-query"
 
 const LINE: Shape<Node> = { kind: "line" }
 const LEAF: Shape<Node> = { kind: "leaf" }
@@ -138,12 +139,14 @@ export class XmlSyntax implements Syntax<Node> {
   }
 }
 
-/** XPaths, as written by Copy XPath and by validators. */
+/** XPaths, as written by Copy XPath and by validators, and XPath queries. */
 class XmlPaths implements PathSyntax<Node> {
   readonly name = "XPath"
   readonly hint = "/path"
   readonly example = "/orders/order[2]/items"
+  readonly queryExample = "//order[@status='open']"
   readonly #topLevel: ReadonlySet<Node>
+  #root: Node | null = null
 
   /**
    * Creates the paths of one document.
@@ -186,12 +189,58 @@ class XmlPaths implements PathSyntax<Node> {
   }
 
   /**
-   * Finds the element an XPath points to.
+   * Finds the nodes an XPath selects.
    *
-   * @param path - The path.
-   * @returns The element, or null.
+   * @remarks
+   * The browser evaluates XPath 1.0, with names read as written in the file. The paths of
+   * validators that XPath 1.0 cannot read, such as `*:Invoice` or `Q{uri}Invoice`, are looked
+   * up by {@link findByPath}.
+   *
+   * @param path - The XPath.
+   * @returns The nodes, or null if the XPath cannot be read.
    */
-  find(path: string): Node | null {
-    return findByPath(path, this.#topLevel)
+  findAll(path: string): readonly Node[] | null {
+    const found = evaluateXPath(path, this.#rootNode())
+    if (found) return found.filter((node) => this.#isInFile(node))
+    if (!canReadPath(path)) return null
+    const element = findByPath(path, this.#topLevel)
+    return element ? [element] : []
+  }
+
+  /**
+   * Returns the node absolute paths start from: the parent of the top-level nodes.
+   *
+   * @remarks
+   * The top-level nodes are taken out of the page before they are shown. Where they lost their
+   * parent, they are put into an element of their own, so `/` has one node to start from. It is
+   * not a fragment, because the browser does not evaluate XPath from one.
+   *
+   * @returns The parent of the top-level nodes.
+   */
+  #rootNode(): Node {
+    if (this.#root) return this.#root
+    const nodes = [...this.#topLevel]
+    const parent = nodes[0]?.parentNode
+    if (parent && nodes.every((node) => node.parentNode === parent)) {
+      this.#root = parent
+    } else {
+      const holder = (nodes[0]?.ownerDocument ?? document).createElementNS(null, "file")
+      holder.append(...nodes.filter((node) => node.nodeType !== Node.DOCUMENT_TYPE_NODE))
+      this.#root = holder
+    }
+    return this.#root
+  }
+
+  /**
+   * Tells whether a node is part of the file rather than the node paths start from.
+   *
+   * @param node - A node an XPath selected.
+   * @returns Whether it is a top-level node or inside one.
+   */
+  #isInFile(node: Node): boolean {
+    for (let current: Node | null = node; current; current = current.parentNode) {
+      if (this.#topLevel.has(current)) return true
+    }
+    return false
   }
 }

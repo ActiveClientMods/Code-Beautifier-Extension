@@ -75,6 +75,16 @@ export function findByPath(path: string, topLevel: ReadonlySet<Node>): Element |
 }
 
 /**
+ * Tells whether {@link findByPath} can read a path.
+ *
+ * @param path - The path.
+ * @returns Whether it is an absolute path of names, positions and namespace tests.
+ */
+export function canReadPath(path: string): boolean {
+  return parsePath(path) !== null
+}
+
+/**
  * Parses an absolute path into steps.
  *
  * @param path - The path, starting with `/`.

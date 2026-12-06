@@ -73,3 +73,22 @@ export function findTextRanges(root: Node, query: TextQuery, limit: number): Ran
   }
   return ranges
 }
+
+/**
+ * Returns a range over the name on a line: the tag name with its prefix, or the key.
+ *
+ * @param line - A line of the view.
+ * @returns The range, over the whole line if it has no name.
+ */
+export function nameRangeOf(line: HTMLElement): Range {
+  const range = document.createRange()
+  const name = line.querySelector(`.${CLASS.tagName}, .${CLASS.key}`)
+  if (!name) {
+    range.selectNodeContents(line)
+    return range
+  }
+  const prefix = name.previousElementSibling
+  range.setStartBefore(prefix?.classList.contains(CLASS.prefix) ? prefix : name)
+  range.setEndAfter(name)
+  return range
+}

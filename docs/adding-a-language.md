@@ -127,7 +127,7 @@ Settings such as `copyIndent` are passed in when the language needs them. YAML n
 
 - `name` ("XPath", "path"), `hint` (shown in the empty search box, such as `$.path`) and `example` (shown in tooltips).
 - `stepOf(node)`: one breadcrumb, with an optional label (XML shows `id`, YAML shows the first key of a list item).
-- `pathOf(node)` and `find(path)`, which must lead back to the same node.
+- `pathOf(node)` and `findAll(path)`. The entries `findAll` returns for a path from `pathOf` must include the node.
 - `isPath(text)`: whether the search box holds a path. Keep this strict. YAML only takes `$`, `$.` and `$[`, so searching for `${HOME}` or `/var/log` still searches.
 
 ## 6. Register it
