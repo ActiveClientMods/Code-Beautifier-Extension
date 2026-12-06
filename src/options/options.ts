@@ -8,6 +8,7 @@
  *
  * @packageDocumentation
  */
+import { clearHistories, countSearches, loadHistories } from "../search-history"
 import { DEFAULT_SETTINGS, type OpenDepth, type Settings } from "../settings"
 import {
   clearUserSettings,
@@ -16,10 +17,12 @@ import {
   loadSettings,
   OPEN_DEPTH_CHOICES,
   saveUserSettings,
+  SEARCHES_PER_FILE_RANGE,
   type UserSettings,
 } from "../stored-settings"
 import { CLASS } from "../view/classes"
 import { createButton, createElement, setPressed } from "../view/dom"
+import { pluralize } from "../view/plural"
 
 /** What each indentation is called. */
 const INDENT_LABELS: Readonly<Record<string, string>> = { "  ": "2 spaces", "    ": "4 spaces", "\t": "Tab" }
@@ -88,7 +91,8 @@ class OptionsPage {
       createElement(
         "p",
         undefined,
-        "Settings stay in this browser, on this device. Files you open are never stored or sent anywhere. " +
+        "Settings and searches stay in this browser, on this device. The contents of files you open are " +
+          "never stored or sent anywhere. " +
           "Changes apply to files you open or reload afterwards.",
       ),
       createElement("div", undefined),
@@ -147,7 +151,66 @@ class OptionsPage {
           },
         }),
       ),
+      createRow(
+        "Remember searches",
+        "Searches run with Enter are offered again under the search box: the file's own first, then recent ones from other files. Never in private windows.",
+        createChoices(
+          "Remember searches",
+          "remember-searches",
+          [true, false],
+          (remember) => (remember ? "On" : "Off"),
+          settings.rememberSearches,
+          (rememberSearches) => {
+            this.#save({ rememberSearches })
+          },
+        ),
+      ),
+      createRow(
+        "Searches kept per file",
+        "Each file keeps its newest searches. Older ones are dropped.",
+        this.#createNumberInput({
+          value: settings.searchesPerFile,
+          range: SEARCHES_PER_FILE_RANGE,
+          step: 5,
+          action: "searches-per-file",
+          label: "Searches kept per file",
+          unit: "searches",
+          onChange: (searchesPerFile) => {
+            this.#save({ searchesPerFile })
+          },
+        }),
+      ),
+      this.#createHistoryRow(),
     )
+  }
+
+  /**
+   * Creates the row that says how many searches are stored and clears them.
+   *
+   * @returns The row.
+   */
+  #createHistoryRow(): HTMLElement {
+    const clear = createButton({
+      label: "Clear history",
+      action: "clear-search-history",
+      icon: "close",
+      variant: "outline",
+      onClick: () => {
+        void clearHistories().then(() => {
+          void showCount()
+          this.#confirm("Search history cleared")
+        })
+      },
+    })
+    const row = createRow("Search history", "", clear)
+    const description = row.querySelector(`.${CLASS.optionDescription}`)
+    const showCount = async (): Promise<void> => {
+      const { searches, files } = countSearches(await loadHistories())
+      if (description) description.textContent = searchHistoryText(searches, files)
+      clear.disabled = searches === 0
+    }
+    void showCount()
+    return row
   }
 
   /**
@@ -204,6 +267,18 @@ class OptionsPage {
       this.#saved.textContent = ""
     }, DEFAULT_SETTINGS.copyFeedbackMs * 2)
   }
+}
+
+/**
+ * Says how many searches are stored.
+ *
+ * @param searches - The number of searches.
+ * @param files - The number of files they belong to.
+ * @returns For example "34 searches in 6 files are stored", or that none are.
+ */
+function searchHistoryText(searches: number, files: number): string {
+  if (searches === 0) return "No searches are stored."
+  return `${pluralize(searches, "search", "searches")} in ${pluralize(files, "file")} ${searches === 1 ? "is" : "are"} stored.`
 }
 
 /**
