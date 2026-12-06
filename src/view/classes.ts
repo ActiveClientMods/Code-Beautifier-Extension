@@ -91,6 +91,7 @@ export const CLASS = {
   crumbId: "xb-crumb-id",
   crumbSeparator: "xb-crumb-separator",
   hint: "xb-hint",
+  tokenHint: "xb-token-hint",
 
   stickyHeaders: "xb-sticky-headers",
   stickyLine: "xb-sticky-line",

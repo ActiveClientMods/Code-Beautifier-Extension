@@ -1,5 +1,5 @@
 import type { Attachment, PathStep, PathSyntax, Shape, Syntax } from "../language/syntax"
-import type { TokenSink } from "../language/token-sink"
+import type { TokenKind, TokenSink } from "../language/token-sink"
 import type { Layout, LayoutPolicy } from "./layout"
 import { isElement, isText } from "./nodes"
 import { XmlWriter } from "./xml-writer"
@@ -99,6 +99,21 @@ export class XmlSyntax implements Syntax<Node> {
    */
   verbatimReason(node: Node): string | null {
     return isElement(node) && this.#layoutOf(node).kind === "verbatim" ? VERBATIM_REASON : null
+  }
+
+  /**
+   * Returns the namespace a prefix stands for, as the declaration that binds it.
+   *
+   * @param node - The element whose line the prefix is on. Its scope decides the namespace.
+   * @param kind - What the token is. Only prefixes have hints.
+   * @param text - The prefix with its colon, such as `cbc:`.
+   * @returns For example `xmlns:cbc="urn:…"`, a note that the prefix is not declared, or null.
+   */
+  tokenHint(node: Node, kind: TokenKind, text: string): string | null {
+    if (kind !== "prefix" || !isElement(node)) return null
+    const prefix = text.replace(/:$/, "")
+    const uri = node.lookupNamespaceURI(prefix)
+    return uri === null ? `The prefix ${prefix} is not declared` : `xmlns:${prefix}="${uri}"`
   }
 
   /**
