@@ -37,6 +37,8 @@
   .xb-sub-line {
     display: block;
     position: relative;
+    /* An empty line, such as a blank line in a comment, keeps its height and its number */
+    min-height: var(--leading);
   }
 
   .xb-no-wrap .xb-tree {
