@@ -42,6 +42,7 @@ export class Viewer {
    */
   constructor(file: OpenedFile<object>, settings: Settings = DEFAULT_SETTINGS, history: SearchHistory | null = null) {
     const { nodes, syntax } = file
+    const { conversion } = syntax
     applyTheme(this.#root, settings.theme)
     this.#wrap = new Observable(settings.wrapLines)
     const formatter = new Formatter(syntax, settings.copyIndent)
@@ -68,6 +69,9 @@ export class Viewer {
       wrap: this.#wrap,
       copyText: () => (this.#mode.value === "source" ? file.sourceText : formatter.formatAll(nodes)),
       copyFeedbackMs: settings.copyFeedbackMs,
+      copyConverted: conversion
+        ? { name: conversion.name, getText: () => conversion.convert(null, settings.copyIndent) }
+        : null,
     })
 
     if (settings.stickyHeaderLines > 0) {

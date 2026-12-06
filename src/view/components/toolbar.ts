@@ -30,6 +30,16 @@ export interface ToolbarOptions {
   readonly copyText: () => string
   /** How long the Copy button shows the outcome, in milliseconds. */
   readonly copyFeedbackMs: number
+  /** Copies the whole file in another language, or null in languages that have none. */
+  readonly copyConverted: ConvertedCopy | null
+}
+
+/** Copies the whole file in another language. */
+export interface ConvertedCopy {
+  /** The name of the other language, such as JSON. */
+  readonly name: string
+  /** Returns the file in the other language. */
+  readonly getText: () => string
 }
 
 /**
@@ -37,7 +47,8 @@ export interface ToolbarOptions {
  *
  * @remarks
  * The file name and its counts on the left. On the right: search, then the switch between
- * the formatted view and the source, folding to a depth, line wrapping and Copy. Controls
+ * the formatted view and the source, folding to a depth, line wrapping and Copy, in YAML and
+ * JSON also Copy as JSON or YAML. Controls
  * that only apply to the formatted view are hidden in Source view. In a narrow window the
  * buttons move to a second row together, below the title and search.
  */
@@ -49,7 +60,18 @@ export class Toolbar implements Component {
    *
    * @param options - What it shows and controls.
    */
-  constructor({ fileName, stats, entryNoun, search, tree, mode, wrap, copyText, copyFeedbackMs }: ToolbarOptions) {
+  constructor({
+    fileName,
+    stats,
+    entryNoun,
+    search,
+    tree,
+    mode,
+    wrap,
+    copyText,
+    copyFeedbackMs,
+    copyConverted,
+  }: ToolbarOptions) {
     const title = createElement("div", CLASS.toolbarTitle)
     const [one, many] = entryNoun
     const statsText = `${pluralize(stats.entries, one, many)} · depth ${stats.depth}`
@@ -66,20 +88,52 @@ export class Toolbar implements Component {
       createFoldButtons(tree),
       createDivider(),
       createWrapButton(wrap),
-      new CopyButton({
-        label: "Copy",
-        action: "copy",
-        title: "Copy the whole file (formatted, or as-is in Source view)",
-        variant: "outline",
-        feedbackMs: copyFeedbackMs,
-        getText: copyText,
-      }).element,
+      createCopyButtons(copyText, copyConverted, copyFeedbackMs),
     )
     this.element.append(title, search.element, controls)
     mode.subscribe((current) => {
       this.element.classList.toggle(CLASS.toolbarInSource, current === "source")
     })
   }
+}
+
+/**
+ * Creates Copy, and before it Copy as JSON or YAML where the language has another. They wrap
+ * to a new row together.
+ *
+ * @param copyText - Returns the text Copy copies.
+ * @param copyConverted - Copies the file in another language, or null.
+ * @param feedbackMs - How long the buttons show the outcome, in milliseconds.
+ * @returns The buttons, in a group.
+ */
+function createCopyButtons(
+  copyText: () => string,
+  copyConverted: ConvertedCopy | null,
+  feedbackMs: number,
+): HTMLElement {
+  const group = createElement("span", CLASS.copyGroup)
+  if (copyConverted) {
+    group.appendChild(
+      new CopyButton({
+        label: `Copy as ${copyConverted.name}`,
+        action: "copy-file-converted",
+        title: `Copy the whole file as ${copyConverted.name}`,
+        feedbackMs,
+        getText: copyConverted.getText,
+      }).element,
+    )
+  }
+  group.appendChild(
+    new CopyButton({
+      label: "Copy",
+      action: "copy",
+      title: "Copy the whole file (formatted, or as-is in Source view)",
+      variant: "outline",
+      feedbackMs,
+      getText: copyText,
+    }).element,
+  )
+  return group
 }
 
 /**
