@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Code Language Beautifier",
   "version": "1.1.0",
-  "description": "Shows local XML and YAML files highlighted, indented and foldable, with search and copy. No network access, no storage.",
+  "description": "Shows local XML, YAML and JSON files highlighted, indented and foldable, with search and copy. No network access, no storage.",
   "minimum_chrome_version": "123",
   "icons": {
     "16": "icons/16.png",
@@ -18,7 +18,9 @@
         "file:///*.yaml",
         "file:///*.YAML",
         "file:///*.yml",
-        "file:///*.YML"
+        "file:///*.YML",
+        "file:///*.json",
+        "file:///*.JSON"
       ],
       "js": ["content.js"],
       "css": ["viewer.css"],

@@ -5,7 +5,7 @@ import { findMatches } from "../../src/language/find.ts"
 import { DEFAULT_SEARCH_OPTIONS, TextQuery } from "../../src/language/query.ts"
 import { Formatter } from "../../src/language/formatter.ts"
 import { YamlFile } from "../../src/yaml/yaml-file.ts"
-import type { YamlNode } from "../../src/yaml/yaml-node.ts"
+import type { OutlineNode } from "../../src/language/outline-node.ts"
 
 /**
  * Opens YAML text the way the extension does.
@@ -48,7 +48,7 @@ function values(text: string): unknown[] {
  * @param nodes - The top-level nodes.
  * @returns The entries.
  */
-function entriesOf(nodes: readonly YamlNode[]): YamlNode[] {
+function entriesOf(nodes: readonly OutlineNode[]): OutlineNode[] {
   return nodes.flatMap((node) => [...(node.kind === "entry" ? [node] : []), ...entriesOf(node.children)])
 }
 

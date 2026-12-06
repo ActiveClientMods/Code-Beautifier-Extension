@@ -11,7 +11,7 @@ import { expandLongValue } from "./long-values"
 import { firstShownChild, lastShownIn, nextBlock, previousBlock, shownBlockOf } from "./navigation"
 import { type RenderOptions, TreeRenderer } from "./tree-renderer"
 
-const UNSURE_TITLE = "The browser stopped reading near here, so this closing tag may be missing from the file"
+const UNSURE_TITLE = "Reading stopped near here, so this closing line may be missing from the file"
 
 /**
  * The beautified, foldable view of a file.
@@ -215,12 +215,12 @@ export class TreeView<N extends object = object> implements Component {
   }
 
   /**
-   * Shows where the browser stopped reading a broken file and returns the marker line.
+   * Shows where reading a broken file stopped and returns the marker line.
    *
    * @remarks
-   * The last branch is unfolded, so the end of what the browser read is visible. The
-   * closing tags along it are marked as unsure, because the browser added them itself and
-   * they may be missing from the file.
+   * The last branch is unfolded, so the end of what was read is visible. The closing lines
+   * along it are marked as unsure, because the parser added them itself and they may be
+   * missing from the file.
    *
    * @param error - Where and why reading stopped.
    * @returns The marker line.
@@ -245,7 +245,7 @@ export class TreeView<N extends object = object> implements Component {
     const where = error.position
       ? `. The error is at line ${error.position.line}, column ${error.position.column}.`
       : ""
-    const text = `⚠ Last content the browser could read is above${where}`
+    const text = `⚠ Last content that could be read is above${where}`
     return box.appendChild(createElement("div", [CLASS.line, CLASS.readingStopped], text))
   }
 

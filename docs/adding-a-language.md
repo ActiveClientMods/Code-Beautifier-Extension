@@ -1,6 +1,6 @@
 # Adding a language
 
-The extension shows XML and YAML. Both go through the same view, Copy, line numbers, search, paths and pinned lines. A new language only says how its files are read and how their lines are written. This page lists what that takes, in the order to do it. YAML (`src/yaml/`) is the worked example.
+The extension shows XML, YAML and JSON. All three go through the same view, Copy, line numbers, search, paths and pinned lines. A new language only says how its files are read and how their lines are written. This page lists what that takes, in the order to do it. YAML (`src/yaml/`) is the worked example. JSON (`src/json/`) is a smaller one, with its own parser and closing lines.
 
 ## How it fits together
 
@@ -35,14 +35,14 @@ Three patterns carry the design:
 - **Bridge:** a language writes a line as tokens into a `TokenSink`. `DomTokenSink` draws them, `TextSink` joins them into text. So what is copied always matches what is shown, and line numbers match the copied text.
 - **Registry:** `LANGUAGES` in `src/languages.ts` picks the language by the file extension.
 
-`N` is the type of the language's nodes. XML uses the browser's DOM `Node`. YAML builds its own `YamlNode` tree. Use whatever is easiest, as long as each node is an object (the view keeps nodes in `WeakMap`s).
+`N` is the type of the language's nodes. XML uses the browser's DOM `Node`. YAML builds an outline of `OutlineNode`s (`src/language/outline-node.ts`), which also gets it JSONPath for free (`JsonPaths` in `json-path.ts`). Use whatever is easiest, as long as each node is an object (the view keeps nodes in `WeakMap`s).
 
 ## 1. Check how the browser shows the file
 
 The content script only runs on pages the browser shows. Open a local file of the new type in Edge and Chrome before writing code:
 
 - Is it shown, or downloaded? Downloads can't be fixed by an extension.
-- What is `document.contentType`? XML is parsed by the browser. Most other text types are shown as `text/plain` with the whole text in `document.body.textContent`, which is the easy case.
+- What is `document.contentType`? XML is parsed by the browser. Most other text types are shown as `text/plain` with the whole text in `document.body.textContent`, which is the easy case. JSON is `application/json`, with the text in a `pre` and an empty element next to it for the browser's own viewer, so it reads the `pre`.
 
 The type comes from the system. On Windows, YAML is shown as `text/plain` in both browsers, even without a registered type. Ubuntu registers it as `application/yaml`, which Chrome downloads, so the CI workflow registers `.yaml` and `.yml` as plain text before the end-to-end test. Check the new type on Linux too, and add it to that step if it is downloaded there.
 

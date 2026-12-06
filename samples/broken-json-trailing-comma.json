@@ -1,0 +1,9 @@
+{
+  "name": "settings",
+  "theme": {"mode": "dark", "accent": "blue"},
+  "recent": [
+    "invoice.xml",
+    "deploy.yaml",
+  ],
+  "fontSize": 14
+}

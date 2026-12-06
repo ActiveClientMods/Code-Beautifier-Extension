@@ -1,4 +1,4 @@
-import type { BreakIndent, TokenKind } from "../language/token-sink"
+import type { BreakIndent, TokenKind, TokenSink } from "./token-sink"
 
 /** A piece of a line: a token, or a break that starts a new line inside it. */
 export type LinePiece =
@@ -12,22 +12,22 @@ export type LinePiece =
  * - `document`: one document of a file with several, under its `---` line.
  * - `line`: a comment, a directive or a `---` or `...` marker.
  */
-export type YamlNodeKind = "entry" | "document" | "line"
+export type OutlineNodeKind = "entry" | "document" | "line"
 
 /**
- * One line of the YAML outline, with the lines nested under it.
+ * One line of an outline, with the lines nested under it. YAML files are shown as one.
  *
  * @remarks
- * The outline is built from the parser's concrete syntax tree, so it keeps comments, anchors,
- * tags and the quoting of every scalar as they are written. Each node knows the pieces of its
- * line, so writing it only replays them.
+ * A language builds the outline from what its parser read, keeping comments and the spelling
+ * of every scalar as written. Each node knows the pieces of its line, so writing it only
+ * replays them. {@link JsonPaths} finds entries in any outline.
  */
-export class YamlNode {
-  readonly kind: YamlNodeKind
+export class OutlineNode {
+  readonly kind: OutlineNodeKind
   /** The node it is nested in, or null at the top level. */
-  readonly parent: YamlNode | null
+  readonly parent: OutlineNode | null
   /** The nodes nested under it. An entry with children is a block that can be folded. */
-  readonly children: YamlNode[] = []
+  readonly children: OutlineNode[] = []
   /** What its line consists of. */
   readonly pieces: LinePiece[] = []
   /** Its key in a map, its index in a list, or null for documents and lines. */
@@ -39,6 +39,8 @@ export class YamlNode {
   mergedKey: string | null = null
   /** The value written on its line, as in the file, when it is a scalar. */
   value: string | null = null
+  /** What the last line of a block consists of, such as `},` in JSON, or null without one. */
+  closingPieces: LinePiece[] | null = null
 
   /**
    * Creates an empty node.
@@ -46,8 +48,21 @@ export class YamlNode {
    * @param kind - What it stands for.
    * @param parent - The node it is nested in, or null at the top level.
    */
-  constructor(kind: YamlNodeKind, parent: YamlNode | null) {
+  constructor(kind: OutlineNodeKind, parent: OutlineNode | null) {
     this.kind = kind
     this.parent = parent
+  }
+}
+
+/**
+ * Writes the pieces of a line into a sink.
+ *
+ * @param pieces - The pieces, such as {@link OutlineNode.pieces}.
+ * @param sink - Where the tokens go.
+ */
+export function writePieces(pieces: readonly LinePiece[], sink: TokenSink): void {
+  for (const piece of pieces) {
+    if ("lineBreak" in piece) sink.lineBreak(piece.lineBreak)
+    else sink.token(piece.kind, piece.text, piece.breaks)
   }
 }

@@ -1,8 +1,8 @@
 # Code Language Beautifier
 
-A small extension for Microsoft Edge and Google Chrome that turns local `.xml`, `.yaml` and `.yml` files into a readable view: syntax highlighting, indentation, indent guides, folding, search and one-click copying of formatted text.
+A small extension for Microsoft Edge and Google Chrome that turns local `.xml`, `.yaml`, `.yml` and `.json` files into a readable view: syntax highlighting, indentation, indent guides, folding, search and one-click copying of formatted text.
 
-It runs only on local XML and YAML files, needs no permissions, makes no network requests and stores nothing.
+It runs only on local XML, YAML and JSON files, needs no permissions, makes no network requests and stores nothing.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-dark.png">
@@ -22,6 +22,7 @@ It runs only on local XML and YAML files, needs no permissions, makes no network
 - **Long values and attachments:** values longer than 2,000 characters, such as a PDF embedded as base64 in an e-invoice, show their start and a badge like `… 1.4 MB more` that shows the rest when clicked. Embedded files (elements with a `mimeCode` or `filename` attribute) get **Open** and **Save** buttons. Copy always copies the whole value.
 - **Copying:** copy the whole file or one element as formatted XML, or the selected element's XPath.
 - **YAML:** `.yaml` and `.yml` files get the same view. Keys, strings, numbers, keywords, anchors, tags and comments each get their own colour, and every map and list folds. Paths look like `$.spec.containers[0].image`, for Copy path, for going to a pasted path and for queries. Copy indents every level by the copy indentation and keeps comments, anchors, tags and quotes as written, so the copied text reads back the same. A file with several documents shows each one under its `---`, so it folds on its own. A broken file shows everything that could be read, under a banner with the first error.
+- **JSON:** `.json` files get the same view too, with every object and array folding to `"key": { … }`. Numbers and strings stay exactly as written, so `1.50`, `9007199254740993` and escapes in strings are not changed by Copy. Paths, queries and filters work as in YAML, such as `$[?(@.status == 'open')].id`. A broken file shows what was read up to the error, which is marked, under a banner with its line and column. The browser's own JSON viewer is replaced.
 - **Broken files:** a banner shows the browser's error with line and column, and the view marks where the browser stopped reading.
 - **Faithful formatting:** content inside `xml:space="preserve"` (for example `<w:t>` in Word files) is kept exactly as it is. Copy output parses back to the same XML.
 - **Smooth:** the Formatted / Source switch slides and the page cross-fades, unfolded parts fade in, search and every other jump scroll smoothly and light up the line once they arrive, and the toolbar casts a soft shadow once the page scrolls under it. Hover tints appear at once and fade out, so nothing lags behind the pointer.
@@ -113,6 +114,7 @@ Rebuild and reload the extension after a change.
 - YAML Copy changes indentation to the copy indentation. A comment in the middle of a line, such as between `-` and the map after it, moves to the end of that line. The values stay the same.
 - On Linux, the browser downloads `.yaml` and `.yml` files instead of showing them, because most distributions register them as `application/yaml`, a type the browser doesn't show. An extension can't change that. Registering them as plain text for your user, as the CI workflow does, makes the browser show them: put the `mime-info` file from the **Show YAML files as text** step in `.github/workflows/ci.yml` into `~/.local/share/mime/packages/` and run `update-mime-database ~/.local/share/mime`. macOS is not tested.
 - In a YAML file with several documents, a path such as `$.spec` is looked up in each document and finds the entry in each one that has it.
+- JSON with comments or trailing commas (JSONC, as in VS Code settings) is not valid JSON, so it shows the first comment or comma as the error.
 - XPath queries are XPath 1.0, the version browsers have. XPath 2.0 functions such as `matches()` are not available. JSONPath filters hold one comparison, without `&&` or `||`.
 
 ## Development
@@ -129,6 +131,8 @@ src/
     token-sink.ts         where lines are written to, and the sink that joins them into text
     formatter.ts          formatted text for the Copy buttons, and the line numbers
     find.ts               which lines match a search
+    outline-node.ts       the lines and entries of an outline, as YAML builds it
+    json-path.ts          paths of outline entries, and JSONPath with wildcards and filters
   xml/                    XML
     xml-document.ts       the parsed file, its statistics and its source text
     page-reader.ts        reads the XML the browser parsed (one reader per kind of page)
@@ -144,9 +148,11 @@ src/
   yaml/                   YAML
     yaml-file.ts          reads the file, with the first error
     yaml-outline.ts       turns the parser's syntax tree into lines
-    yaml-node.ts          the lines and entries of the outline
     yaml-syntax.ts        the syntax of YAML
-    yaml-paths.ts         paths of entries, and JSONPath with wildcards and filters
+  json/                   JSON
+    json-file.ts          reads the file, with the first error
+    json-outline.ts       reads JSON into an outline, keeping how values are written
+    json-syntax.ts        the syntax of JSON
   view/                   the page
     viewer.ts             puts the page together and handles the keyboard
     tree/                 the foldable tree: blocks, drawing, hover, selection, long values, attachments, pinned tags, hints
@@ -193,7 +199,7 @@ Classes are used where something holds state or configuration together with beha
 
 ### Tests
 
-`bun run test:unit` tests the XML rules (escaping, whitespace, layout, formatting and line numbers, search, XPath and paths, parse errors) on [happy-dom](https://github.com/capricorn86/happy-dom), and the YAML ones (Copy reads back the same values at two and four spaces, line numbers, paths and JSONPath filters, search, errors). Its XML parser can't read CDATA, doctypes or processing instructions, so those are covered by the end-to-end test.
+`bun run test:unit` tests the XML rules (escaping, whitespace, layout, formatting and line numbers, search, XPath and paths, parse errors) on [happy-dom](https://github.com/capricorn86/happy-dom), the YAML ones (Copy reads back the same values at two and four spaces, line numbers, paths and JSONPath filters, search, errors) and the JSON ones (the same, plus values kept as written and errors that keep what was read). Its XML parser can't read CDATA, doctypes or processing instructions, so those are covered by the end-to-end test.
 
 `bun run test:e2e` starts Edge in the background with the built extension and checks every sample: no script errors, correct element counts, error banners for broken files, folding, Source view, Wrap, selection, hovering, search (including matches in folded parts, tags and the caret keys in the search box), Copy XPath and going back to its path, queries that find several entries, long values and attachments, pinned opening tags, namespace hints, line numbers that match the copied text, and that Copy and Copy element give back the same XML or the same YAML values. Screenshots in light and dark mode and the copied text of each sample are written to `tests/out`.
 
@@ -228,6 +234,10 @@ The end-to-end test runs on Node.js 22.18 or later, because bun can't yet drive 
 | `github-workflow.yml` | A GitHub Actions workflow: `${{ … }}` expressions, flow lists, literal and folded block scalars |
 | `yaml-features.yaml` | Most of what YAML can say: every kind of scalar, tags, merge keys, block scalar indicators, complex keys, a long value |
 | `broken-yaml-indentation.yaml` | A key indented one space too little |
+| `package-manifest.json` | A package manifest: scripts, dependencies, an empty array |
+| `api-response.json` | An array of orders at the top, for queries such as `$[?(@.status == 'open')]` |
+| `json-features.json` | Escapes, numbers written in every way JSON allows, empty and nested objects and arrays, unusual keys, a long string |
+| `broken-json-trailing-comma.json` | A comma after the last item of an array |
 
 `bun run samples` re-creates the generated ones (encodings, deep nesting, the large catalogue, the large e-invoice and the empty file). Their random content comes from a fixed seed, so the files only change when the generator does.
 
