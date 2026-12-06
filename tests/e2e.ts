@@ -428,16 +428,17 @@ function readClipboard(page: Page): Promise<string> {
 }
 
 /**
- * Clicks Copy and waits until the copied text is on the clipboard, so a slow copy never
- * reads what an earlier test left there.
+ * Clicks a copy button and waits until the copied text is on the clipboard, so a slow copy
+ * never reads what an earlier test left there.
  *
  * @param page - The page.
+ * @param action - The button's action. Copy in the toolbar by default.
  * @returns The copied text, or an empty string if nothing arrived within three seconds.
  */
-async function copyToClipboard(page: Page): Promise<string> {
+async function copyToClipboard(page: Page, action = "copy"): Promise<string> {
   await page.bringToFront()
   await page.evaluate(() => navigator.clipboard.writeText(""))
-  await clickAction(page, "copy")
+  await clickAction(page, action)
   for (let waited = 0; waited < 3000; waited += 50) {
     const text = await readClipboard(page)
     if (text) return text
@@ -1407,6 +1408,51 @@ async function testSearchHistory(browser: Browser, report: Report): Promise<void
   check("no script errors", errors.length === 0, errors.join(" | "))
 }
 
+/** Entries whose text Copy text is checked on: the first match of a search, and its text. */
+const COPY_TEXT_CASES = [
+  { file: "doctype-entities.xml", search: "Crime", text: "Crime & Punishment" },
+  { file: "json-features.json", search: '"escapes"', text: 'Tab\tquote " backslash \\ slash / line\nbreak' },
+  { file: "github-workflow.yml", search: "run: |", text: "bun run lint\nbun run test:unit\n" },
+  { file: "github-workflow.yml", search: "run: >-", text: 'bun run build && node tests/e2e.ts --browser "$BROWSER"' },
+  { file: "github-workflow.yml", search: "actions/checkout", text: "actions/checkout@v4" },
+  { file: "github-workflow.yml", search: "steps:", text: null },
+] as const
+
+/**
+ * Selects entries in a few samples and checks what Copy text gives: references, escapes and
+ * block scalars resolved, and nothing for entries that hold others.
+ *
+ * @param browser - The browser with the extension.
+ * @param report - Where results go.
+ */
+async function testCopyText(browser: Browser, report: Report): Promise<void> {
+  const name = "copy text"
+  console.log(name)
+  const errors: string[] = []
+  for (const { file, search, text } of COPY_TEXT_CASES) {
+    const page = await browser.newPage()
+    page.on("pageerror", (error) => errors.push(String(error)))
+    await page.goto(pathToFileURL(path.join(SAMPLES_DIR, file)).href)
+    await page.waitForSelector(SELECTOR.tree)
+    await page.click(SELECTOR.searchInput)
+    await page.keyboard.type(search)
+    await page.keyboard.press("Enter")
+    await page.evaluate(
+      (s) => document.querySelector<HTMLElement>(`${s.currentMatch}${s.openingLine}`)?.click(),
+      SELECTOR,
+    )
+    const disabled = await page.$eval('[data-action="copy-text"]', (button) => (button as HTMLButtonElement).disabled)
+    if (text === null) {
+      report.check(name, `${file}: ${search} has no text of its own`, disabled)
+    } else {
+      const copied = disabled ? "" : (await copyToClipboard(page, "copy-text")).replace(/\r\n/g, "\n")
+      report.check(name, `${file}: ${search} copies its text`, copied === text, JSON.stringify(copied))
+    }
+    await page.close()
+  }
+  report.check(name, "no script errors", errors.length === 0, errors.join(" | "))
+}
+
 const { values: options, positionals } = parseArgs({
   args: process.argv.slice(2),
   options: { browser: { type: "string", default: "edge" } },
@@ -1459,6 +1505,7 @@ try {
   for (const file of files) await testSample({ browser, reference, formats, report, hasXslt }, file)
   if ("settings page".includes(filter)) await testSettings(browser, report)
   if ("search history".includes(filter)) await testSearchHistory(browser, report)
+  if ("copy text".includes(filter)) await testCopyText(browser, report)
   passed = report.summarize()
 } catch (error) {
   console.error(error)

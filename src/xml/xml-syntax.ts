@@ -117,6 +117,26 @@ export class XmlSyntax implements Syntax<Node> {
   }
 
   /**
+   * Returns the text of an element, with entity and character references resolved.
+   *
+   * @remarks
+   * Elements with other elements inside have no text of their own, except inside
+   * `xml:space="preserve"`, where they are shown as in the file. Then the text of all of them is
+   * given.
+   *
+   * @param node - An element.
+   * @returns Its text, without the whitespace around it unless `xml:space="preserve"` keeps
+   *   it, or null for an element that holds other elements.
+   */
+  textOf(node: Node): string | null {
+    if (!isElement(node)) return null
+    const layout = this.#layoutOf(node)
+    if (node.firstElementChild && layout.kind !== "verbatim") return null
+    const isVerbatim = layout.kind === "verbatim" || (layout.kind === "inline" && layout.isVerbatim)
+    return isVerbatim ? node.textContent : node.textContent.trim()
+  }
+
+  /**
    * Returns the file a text holds when its element is an embedded file.
    *
    * @remarks

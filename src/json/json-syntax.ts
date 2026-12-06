@@ -61,4 +61,17 @@ export class JsonSyntax implements Syntax<OutlineNode> {
   writeClosingLine(node: OutlineNode, sink: TokenSink): void {
     writePieces(node.closingPieces ?? [], sink)
   }
+
+  /**
+   * Returns a value as plain text: a string without its quotes and escapes, anything else as
+   * written.
+   *
+   * @param node - A value.
+   * @returns The text, or null for an object or an array.
+   */
+  textOf(node: OutlineNode): string | null {
+    const { value } = node
+    if (value === null) return null
+    return value.startsWith('"') ? (JSON.parse(value) as string) : value
+  }
 }
