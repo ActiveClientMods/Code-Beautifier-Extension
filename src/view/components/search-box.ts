@@ -1,6 +1,6 @@
 import type { Settings } from "../../settings"
 import { findMatches, type SearchMatch } from "../../language/find"
-import { DEFAULT_SEARCH_OPTIONS, type SearchOptions, TextQuery } from "../../language/query"
+import { DEFAULT_SEARCH_OPTIONS, type SearchOptions, TextQuery, wildcardPattern } from "../../language/query"
 import type { PathSyntax } from "../../language/syntax"
 import type { SavedSearch, SearchHistory } from "../../search-history"
 import { CLASS, HIGHLIGHT } from "../classes"
@@ -11,7 +11,9 @@ import { arriveAt } from "../motion"
 import { expandLongValue, hiddenTextOf } from "../tree/long-values"
 import { findTextRanges, nameRangeOf } from "../tree/text-ranges"
 import type { TreeView } from "../tree/tree-view"
+import { SearchHint } from "./search-hint"
 import { SearchHistoryList } from "./search-history-list"
+import { SearchMarks } from "./search-marks"
 
 /** The rest of a shortened value is shown for a match in it up to this many characters. */
 const EXPAND_FOR_SEARCH_LIMIT = 50_000
@@ -76,6 +78,8 @@ export interface SearchBoxOptions<N extends object> {
  */
 export class SearchBox<N extends object> implements Component {
   readonly element = createElement("span", [CLASS.search, CLASS.formattedOnly])
+  /** The strip next to the scrollbar that marks the matches. The page places it. */
+  readonly marks: SearchMarks<N>
 
   readonly #options: SearchBoxOptions<N>
   readonly #paths: PathSyntax<N>
@@ -96,6 +100,9 @@ export class SearchBox<N extends object> implements Component {
   #currentLine: HTMLElement | null = null
   readonly #history: SearchHistory | null
   readonly #historyList: SearchHistoryList | null
+  readonly #hint = new SearchHint((pattern) => {
+    this.#runSaved({ text: pattern, options: { ...this.#searchOptions, regex: true } })
+  })
 
   /**
    * Creates the search box.
@@ -104,6 +111,9 @@ export class SearchBox<N extends object> implements Component {
    */
   constructor(options: SearchBoxOptions<N>) {
     this.#options = options
+    this.marks = new SearchMarks(options.tree, (index) => {
+      this.#showMatch(index)
+    })
     this.#history = options.history ?? null
     this.#historyList = this.#history
       ? new SearchHistoryList(this.#history, this.#input, (search) => {
@@ -165,6 +175,10 @@ export class SearchBox<N extends object> implements Component {
       }),
     )
     if (this.#historyList) this.element.appendChild(this.#historyList.element)
+    this.element.appendChild(this.#hint.element)
+    this.element.addEventListener("focusout", (event) => {
+      if (!(event.relatedTarget instanceof Node && this.element.contains(event.relatedTarget))) this.#hint.hide()
+    })
     this.#input.addEventListener("input", () => {
       if (this.#hasSearched() && !this.#isSearched(this.#input.value)) this.#run("")
       if (this.#input.value === "") this.#historyList?.open("")
@@ -225,9 +239,17 @@ export class SearchBox<N extends object> implements Component {
    */
   step(direction: SearchDirection): void {
     const count = this.#matches.length
-    if (count === 0) return
-    this.#index = (this.#index + direction + count) % count
-    const match = this.#matches[this.#index]
+    if (count > 0) this.#showMatch((this.#index + direction + count) % count)
+  }
+
+  /**
+   * Goes to a match: unfolds the way there and scrolls to it.
+   *
+   * @param index - The match's place in the list of matches.
+   */
+  #showMatch(index: number): void {
+    this.#index = index
+    const match = this.#matches[index]
     const { tree } = this.#options
     if (match && this.#path) tree.goTo(match.node)
     if (!match || this.#path) this.#showCurrent(null)
@@ -318,8 +340,27 @@ export class SearchBox<N extends object> implements Component {
       }
     }
     this.#index = -1
+    this.#hint.hide()
     if (this.#matches.length > 0 && (goToPath || !path)) this.step(1)
     else this.#showCurrent(null)
+    if (this.#text && this.#matches.length === 0) this.#suggestWildcard()
+  }
+
+  /**
+   * Offers the search with `*` read as any text, when a search with `*` found nothing and
+   * that one finds something.
+   */
+  #suggestWildcard(): void {
+    const pattern = wildcardPattern(this.#text, this.#searchOptions)
+    if (!pattern) return
+    const { nodes, tree } = this.#options
+    let count = 0
+    try {
+      count = findMatches(nodes, new TextQuery(pattern, { ...this.#searchOptions, regex: true }), tree.syntax).length
+    } catch {
+      // Still not a valid regular expression, such as `(a*`
+    }
+    if (count > 0) this.#hint.show(pattern, this.#searchOptions.regex, count)
   }
 
   /**
@@ -342,6 +383,7 @@ export class SearchBox<N extends object> implements Component {
     const notFound = (this.#path !== "" || this.#text !== "") && this.#matches.length === 0
     this.element.classList.toggle(CLASS.searchNoMatch, notFound)
     const currentHits = this.#highlight()
+    this.marks.show(this.#matches, this.#index)
     if (line) arriveAt(line, "--glow-match", currentHits[0])
   }
 
