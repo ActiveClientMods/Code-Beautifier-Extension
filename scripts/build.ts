@@ -3,10 +3,11 @@
  *
  * @remarks
  * `src/main.ts` is bundled into the content script and `src/options/options.ts` into the
- * settings page, and `manifest.json` is written with the version from `package.json`. The stylesheets are joined in order but otherwise left as
- * written: Bun's CSS bundler would rewrite modern CSS such as `light-dark()` for old
- * browsers, which the extension does not support anyway. Run with `--watch` to rebuild
- * on every change in `src/` and `messages/`.
+ * settings page, and `manifest.json` is written with the version from `package.json`. The
+ * description in the browser's list of extensions comes from `_locales/`. The stylesheets
+ * are joined in order but otherwise left as written: Bun's CSS bundler would rewrite modern
+ * CSS such as `light-dark()` for old browsers, which the extension does not support anyway.
+ * Run with `--watch` to rebuild on every change in `src/` and `messages/`.
  *
  * @packageDocumentation
  */
@@ -15,6 +16,8 @@ import packageJson from "../package.json"
 import manifest from "../src/manifest.json"
 
 const OUT_DIR = "dist"
+/** The name and description of the extension in each language, as the browser reads them. */
+const LOCALES_DIR = "src/_locales"
 /** The scripts, each bundled into one file. */
 const SCRIPTS = [
   { entry: "src/main.ts", name: "content.js" },
@@ -53,6 +56,7 @@ async function build(): Promise<boolean> {
   cpSync(OPTIONS_PAGE, `${OUT_DIR}/options.html`)
   await Bun.write(`${OUT_DIR}/manifest.json`, JSON.stringify({ ...manifest, version: packageJson.version }, null, 2))
   if (existsSync(ICON_DIR)) cpSync(ICON_DIR, `${OUT_DIR}/icons`, { recursive: true })
+  cpSync(LOCALES_DIR, `${OUT_DIR}/_locales`, { recursive: true })
   console.log(`Built ${OUT_DIR}/ in ${Math.round(performance.now() - started)} ms`)
   return true
 }
