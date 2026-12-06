@@ -1012,6 +1012,12 @@ async function testSample({ browser, formats, report, hasXslt }: TestContext, fi
       check("a query with a filter finds its entry", one.counter === "Found", one.counter)
       check("a query with a filter selects its entry", one.selected.includes(queries.oneText), one.selected)
       await page.keyboard.press("Escape")
+      const cleared = await state()
+      check(
+        "Escape in the search box clears the search and keeps the selection",
+        cleared.counter === "" && cleared.selected.includes(queries.oneText),
+        `${cleared.counter} · ${cleared.selected}`,
+      )
     }
 
     await page.keyboard.press("Escape")
@@ -1419,6 +1425,11 @@ async function testSearchHistory(browser: Browser, report: Report): Promise<void
 
   await clickAction(options, "remember-searches-off")
   await sleep(200)
+  const perFileOff = await options.$eval(
+    '[data-action="searches-per-file"]',
+    (input) => (input as HTMLInputElement).disabled,
+  )
+  check("the number of searches per file is off while searches are not remembered", perFileOff)
   const off = await open("einvoice-ubl-simple.xml")
   await search(off, "Seller")
   await off.close()
@@ -1469,9 +1480,13 @@ async function testCopyText(browser: Browser, report: Report): Promise<void> {
       (s) => document.querySelector<HTMLElement>(`${s.currentMatch}${s.openingLine}`)?.click(),
       SELECTOR,
     )
-    const disabled = await page.$eval('[data-action="copy-text"]', (button) => (button as HTMLButtonElement).disabled)
+    const { disabled, title } = await page.$eval('[data-action="copy-text"]', (button) => ({
+      disabled: (button as HTMLButtonElement).disabled,
+      title: (button as HTMLButtonElement).title,
+    }))
     if (text === null) {
       report.check(name, `${file}: ${search} has no text of its own`, disabled)
+      report.check(name, `${file}: ${search} says why Copy text is off`, title.includes("no text of its own"), title)
     } else {
       const copied = disabled ? "" : (await copyToClipboard(page, "copy-text")).replace(/\r\n/g, "\n")
       report.check(name, `${file}: ${search} copies its text`, copied === text, JSON.stringify(copied))
