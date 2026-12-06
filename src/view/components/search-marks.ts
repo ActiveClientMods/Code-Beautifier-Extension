@@ -2,7 +2,7 @@ import type { SearchMatch } from "../../language/find"
 import { CLASS } from "../classes"
 import type { Component } from "../component"
 import { createElement } from "../dom"
-import { shownLines } from "../tree/shown-lines"
+import { type Fold, shownLines } from "../tree/shown-lines"
 import type { TreeView } from "../tree/tree-view"
 
 /** Marks closer together than this share one mark, in percent of the strip's height. */
@@ -18,14 +18,28 @@ interface Mark {
   readonly line: number
 }
 
+/** The lines of a chunk the browser skips, and where its box is on the page. */
+interface ChunkSpan {
+  /** The place of its first line among the shown lines. */
+  readonly first: number
+  /** How many shown lines it has. */
+  readonly count: number
+  /** The top of its box, in pixels from the top of the page. */
+  readonly top: number
+  /** The height of its box in pixels. */
+  readonly height: number
+}
+
 /**
  * A strip next to the scrollbar with a mark for every search match. Clicking a mark goes to
  * its match.
  *
  * @remarks
- * Marks are placed by counting lines rather than by where the browser lays lines out, because
- * it only lays out the lines near the screen. A match inside a folded entry sits on the
- * entry's line. The marks move when the tree changes height, such as after folding.
+ * Marks sit where the lines are on the page, as the scrollbar sees it, so lines that wrap or
+ * long values take their real room. The browser only lays out the chunks near the screen, so
+ * in the others a mark is placed by counting lines within the chunk's box. A match inside a
+ * folded entry sits on the entry's line. The marks move when the tree changes height, such as
+ * after folding.
  *
  * @typeParam N - The type of the nodes.
  */
@@ -51,6 +65,8 @@ export class SearchMarks<N extends object> implements Component {
       if (this.#matches.length > 0) this.#scheduleRender()
     }
     new ResizeObserver(update).observe(tree.element)
+    // A chunk laid out for the first time takes its real height
+    tree.element.addEventListener("contentvisibilityautostatechange", update)
     window.addEventListener("resize", update, { passive: true })
     this.element.addEventListener("click", (event) => {
       const mark = event.target instanceof HTMLElement ? event.target.closest(`.${CLASS.searchMark}`) : null
@@ -114,19 +130,69 @@ export class SearchMarks<N extends object> implements Component {
    */
   #marks(): Mark[] {
     const { lineNumbers } = this.#tree
+    const folds = this.#tree.shownFolds()
     const matches = this.#matches
-      .map((match, index) => ({ index, line: this.#lineOf(match) }))
+      .map((match, index) => ({ match, index, line: this.#lineOf(match) }))
       .sort((a, b) => a.line - b.line)
     const shown = shownLines(
       matches.map(({ line }) => line),
-      this.#tree.shownFolds(),
+      folds,
       lineNumbers.count,
     )
-    return matches.map(({ index, line }, i) => ({
-      top: (((shown.lines[i] ?? 1) - 0.5) / Math.max(1, shown.count)) * 100,
-      index,
-      line,
-    }))
+    const pageHeight = Math.max(1, document.documentElement.scrollHeight)
+    const spans = new Map<Element, ChunkSpan | null>()
+    return matches.map(({ match, index, line }, i) => {
+      const shownLine = shown.lines[i] ?? 1
+      const element = this.#tree.shownLineOf(match.node, match.isClosingLine)
+      const y = element ? this.#pageY(element, shownLine, (chunk) => this.#spanOf(chunk, folds, spans)) : null
+      const top = y === null ? ((shownLine - 0.5) / Math.max(1, shown.count)) * 100 : (y / pageHeight) * 100
+      return { top, index, line }
+    })
+  }
+
+  /**
+   * Returns how far down the page a line is.
+   *
+   * @remarks
+   * A line in a chunk that the browser skips for being off screen is not laid out, and
+   * measuring it would lay out the whole chunk. Its place is worked out from the chunk's box
+   * instead, by counting lines. The scrollbar goes by the same box.
+   *
+   * @param line - The line, which is shown.
+   * @param shownLine - Its place among the shown lines.
+   * @param spanOf - Returns the lines and the box of a chunk.
+   * @returns The distance from the top of the page in pixels, or null if it cannot be found.
+   */
+  #pageY(line: HTMLElement, shownLine: number, spanOf: (chunk: Element) => ChunkSpan | null): number | null {
+    if (line.checkVisibility({ contentVisibilityAuto: true })) return line.getBoundingClientRect().top + window.scrollY
+    const chunk = skippedChunkOf(line)
+    const span = chunk && spanOf(chunk)
+    if (!span) return null
+    return span.top + ((shownLine - span.first) / span.count) * span.height
+  }
+
+  /**
+   * Returns the shown lines of a chunk and its box, once for each chunk while marks are drawn.
+   *
+   * @param chunk - The chunk.
+   * @param folds - The folded entries that are shown.
+   * @param spans - The chunks already looked at.
+   * @returns The span, or null if the chunk has no numbered lines.
+   */
+  #spanOf(chunk: Element, folds: readonly Fold[], spans: Map<Element, ChunkSpan | null>): ChunkSpan | null {
+    const known = spans.get(chunk)
+    if (known !== undefined) return known
+    const numbered = chunk.querySelectorAll<HTMLElement>("[data-line]")
+    const first = Number(numbered[0]?.dataset["line"])
+    const last = Number(numbered[numbered.length - 1]?.dataset["line"])
+    let span: ChunkSpan | null = null
+    if (Number.isInteger(first) && Number.isInteger(last)) {
+      const [from = first, to = last] = shownLines([first, last], folds, this.#tree.lineNumbers.count).lines
+      const box = chunk.getBoundingClientRect()
+      span = { first: from, count: Math.max(1, to - from + 1), top: box.top + window.scrollY, height: box.height }
+    }
+    spans.set(chunk, span)
+    return span
   }
 
   /**
@@ -160,4 +226,18 @@ export class SearchMarks<N extends object> implements Component {
     element.title = `Line ${line.toLocaleString("en-US")}`
     return element
   }
+}
+
+/**
+ * Returns the chunk whose content the browser skips around a line that is not laid out.
+ *
+ * @param line - The line.
+ * @returns The outermost such chunk, whose own box is laid out, or null if there is none.
+ */
+function skippedChunkOf(line: Element): Element | null {
+  const selector = `.${CLASS.chunk}`
+  for (let chunk = line.parentElement?.closest(selector); chunk; chunk = chunk.parentElement?.closest(selector)) {
+    if (chunk.checkVisibility({ contentVisibilityAuto: true })) return chunk
+  }
+  return null
 }
