@@ -1036,6 +1036,42 @@ async function testSample({ browser, formats, report, hasXslt }: TestContext, fi
       )
       await page.keyboard.press("Escape")
     }
+
+    // A star meant as "any text" finds nothing, and the hint offers the search that does
+    if (file === "einvoice-xrechnung-ubl-large.xml") {
+      await page.click(SELECTOR.searchInput)
+      await page.keyboard.type("Stundennachweis*2026")
+      await page.keyboard.press("Enter")
+      const hint = await page.evaluate(
+        (s) => ({
+          counter: document.querySelector(s.searchCounter)?.textContent ?? "",
+          shown: document.querySelector<HTMLElement>(s.searchHint)?.hidden === false,
+          suggestion: document.querySelector('[data-action="use-wildcard"]')?.textContent ?? "",
+          count: document.querySelector(s.searchHintCount)?.textContent ?? "",
+        }),
+        SELECTOR,
+      )
+      check("a star that finds nothing shows a hint", hint.counter === "No matches" && hint.shown, JSON.stringify(hint))
+      check("the hint reads the star as any text", hint.suggestion === "Stundennachweis.*2026", hint.suggestion)
+      await clickAction(page, "use-wildcard")
+      const used = await page.evaluate(
+        (s) => ({
+          counter: document.querySelector(s.searchCounter)?.textContent ?? "",
+          input: document.querySelector<HTMLInputElement>(s.searchInput)?.value,
+          regex: document.querySelector('[data-action="search-regex"]')?.getAttribute("aria-pressed"),
+          hidden: document.querySelector<HTMLElement>(s.searchHint)?.hidden === true,
+        }),
+        SELECTOR,
+      )
+      check(
+        "a click on the hint searches with .* on",
+        used.input === hint.suggestion && used.regex === "true" && used.hidden,
+        JSON.stringify(used),
+      )
+      check("it finds as many as the hint said", `1 of ${hint.count}` === `${used.counter} matches`, used.counter)
+      await clickAction(page, "search-regex")
+      await page.keyboard.press("Escape")
+    }
   }
 
   // Copy (formatted) must parse back to the same XML
