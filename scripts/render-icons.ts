@@ -1,6 +1,8 @@
 /**
  * Renders the extension's icons from `assets/icon.svg` into `src/icons/`, at the sizes the
- * browsers and the stores ask for. Run it with `bun run icons` after changing the SVG.
+ * browsers and the stores ask for. The 16 pixel icon comes from `assets/icon-small.svg`, a
+ * simpler drawing that stays clear at that size. Run it with `bun run icons` after changing
+ * either SVG.
  *
  * @packageDocumentation
  */
@@ -8,6 +10,8 @@ import puppeteer from "puppeteer-core"
 import { findAnyBrowser } from "./browsers"
 
 const SOURCE = "assets/icon.svg"
+const SMALL_SOURCE = "assets/icon-small.svg"
+const SMALL_SIZE = 16
 const OUT_DIR = "src/icons"
 const SIZES = [16, 32, 48, 128] as const
 
@@ -25,7 +29,18 @@ function paddingOf(size: number): number {
   return size === 128 ? 16 : 0
 }
 
-const svg = Buffer.from(await Bun.file(SOURCE).arrayBuffer()).toString("base64")
+/**
+ * Reads an SVG file for an image source.
+ *
+ * @param file - The SVG file.
+ * @returns Its contents in base64.
+ */
+async function base64Of(file: string): Promise<string> {
+  return Buffer.from(await Bun.file(file).arrayBuffer()).toString("base64")
+}
+
+const svg = await base64Of(SOURCE)
+const smallSvg = await base64Of(SMALL_SOURCE)
 const browser = await puppeteer.launch({ executablePath: findAnyBrowser(), headless: true })
 try {
   const page = await browser.newPage()
@@ -34,7 +49,7 @@ try {
     const artwork = size - 2 * padding
     await page.setViewport({ width: size, height: size, deviceScaleFactor: 1 })
     await page.setContent(
-      `<body style="margin:0"><img style="display:block;margin:${padding}px;width:${artwork}px;height:${artwork}px" src="data:image/svg+xml;base64,${svg}"></body>`,
+      `<body style="margin:0"><img style="display:block;margin:${padding}px;width:${artwork}px;height:${artwork}px" src="data:image/svg+xml;base64,${size === SMALL_SIZE ? smallSvg : svg}"></body>`,
       { waitUntil: "load" },
     )
     await page.screenshot({ path: `${OUT_DIR}/${size}.png`, omitBackground: true })
