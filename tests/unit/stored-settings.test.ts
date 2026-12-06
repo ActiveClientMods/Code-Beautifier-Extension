@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { loadSettings, readUserSettings } from "../../src/stored-settings.ts"
+import { loadSettings, readUserSettings, saveUserSettings } from "../../src/stored-settings.ts"
 import { DEFAULT_SETTINGS } from "../../src/settings.ts"
 
 describe("stored settings", () => {
@@ -21,5 +21,29 @@ describe("stored settings", () => {
 
   test("are the defaults where storage cannot be read", async () => {
     expect(await loadSettings()).toEqual(DEFAULT_SETTINGS)
+  })
+
+  test("keep every change of quick saves in a row", async () => {
+    let stored: Record<string, unknown> = {}
+    const later = <T>(value: () => T): Promise<T> =>
+      new Promise((resolve) =>
+        setTimeout(() => {
+          resolve(value())
+        }, 5),
+      )
+    const local = {
+      get: () => later(() => ({ ...stored })),
+      set: (items: Record<string, unknown>) =>
+        later(() => {
+          stored = { ...stored, ...items }
+        }),
+    }
+    Object.assign(globalThis, { chrome: { storage: { local } } })
+    try {
+      await Promise.all([saveUserSettings({ copyIndent: "    " }), saveUserSettings({ openDepth: 1 })])
+      expect(readUserSettings(stored["settings"])).toEqual({ copyIndent: "    ", openDepth: 1 })
+    } finally {
+      Reflect.deleteProperty(globalThis, "chrome")
+    }
   })
 })
