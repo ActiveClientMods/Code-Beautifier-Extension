@@ -1204,6 +1204,36 @@ async function testSample({ browser, formats, report, hasXslt }: TestContext, fi
     check("clicking a sticky header goes to its element", target === pinned[0], `${pinned[0] ?? ""} vs ${target}`)
   }
 
+  // Scrolling down past the end of nested elements takes their pinned tags away one by one,
+  // innermost first, without coming back in between
+  if (file === "invoice-schema.xml") {
+    await clickAction(page, "expand-all")
+    await sleep(200)
+    const counts = await page.evaluate(async (s) => {
+      const frames = (): Promise<unknown> =>
+        new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+      const note = Array.from(document.querySelectorAll<HTMLElement>(s.openingLine)).find((line) =>
+        line.textContent.includes('name="Note"'),
+      )
+      const top = document.querySelector(s.toolbar)?.getBoundingClientRect().bottom ?? 0
+      if (!note) return []
+      const lineHeight = note.getBoundingClientRect().height
+      window.scrollTo({ top: note.getBoundingClientRect().top + window.scrollY - top, behavior: "instant" })
+      const seen: number[] = []
+      for (let moved = 0; moved < 7 * lineHeight; moved += 4) {
+        window.scrollBy({ top: 4, behavior: "instant" })
+        await frames()
+        seen.push(document.querySelectorAll(s.stickyLine).length)
+      }
+      return seen
+    }, SELECTOR)
+    check(
+      "pinned tags go away one by one while scrolling down",
+      counts.length > 0 && counts.every((count, index) => index === 0 || count <= (counts[index - 1] ?? 0)),
+      counts.join(","),
+    )
+  }
+
   // Source view and Wrap
   await clickAction(page, "view-source")
   await sleep(100)
