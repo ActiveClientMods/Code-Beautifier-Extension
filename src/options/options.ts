@@ -9,7 +9,7 @@
  * @packageDocumentation
  */
 import { clearHistories, countSearches, loadHistories } from "../search-history"
-import { DEFAULT_SETTINGS, type OpenDepth, type Settings } from "../settings"
+import { DEFAULT_SETTINGS, type OpenDepth, type Settings, type Theme } from "../settings"
 import {
   clearUserSettings,
   INDENT_CHOICES,
@@ -18,12 +18,17 @@ import {
   OPEN_DEPTH_CHOICES,
   saveUserSettings,
   SEARCHES_PER_FILE_RANGE,
+  STICKY_LINE_CHOICES,
+  THEME_CHOICES,
   type UserSettings,
 } from "../stored-settings"
 import { CLASS } from "../view/classes"
 import { createButton, createElement, setPressed } from "../view/dom"
 import { pluralize } from "../view/plural"
+import { applyTheme } from "../view/theme"
 
+/** What each theme is called. */
+const THEME_LABELS: Readonly<Record<Theme, string>> = { system: "System", light: "Light", dark: "Dark" }
 /** What each indentation is called. */
 const INDENT_LABELS: Readonly<Record<string, string>> = { "  ": "2 spaces", "    ": "4 spaces", "\t": "Tab" }
 
@@ -107,7 +112,53 @@ class OptionsPage {
    * @param settings - The settings in use.
    */
   show(settings: Settings): void {
+    applyTheme(document.documentElement, settings.theme)
     this.#list.replaceChildren(
+      createGroup("Appearance", [
+        createRow(
+          "Theme",
+          "System follows the light or dark setting of the browser and the system.",
+          createChoices(
+            "Theme",
+            "theme",
+            THEME_CHOICES,
+            (theme) => THEME_LABELS[theme],
+            settings.theme,
+            (theme) => {
+              applyTheme(document.documentElement, theme)
+              this.#save({ theme })
+            },
+          ),
+        ),
+        createRow(
+          "Wrap long lines",
+          "Whether long lines wrap when a file opens. The Wrap button switches it for the open file.",
+          createChoices(
+            "Wrap long lines",
+            "wrap-lines",
+            [true, false],
+            (wrap) => (wrap ? "On" : "Off"),
+            settings.wrapLines,
+            (wrapLines) => {
+              this.#save({ wrapLines })
+            },
+          ),
+        ),
+        createRow(
+          "Pinned tags",
+          "How many opening tags of the elements around the top of the window stay pinned under the toolbar.",
+          createChoices(
+            "Pinned tags",
+            "pinned-tags",
+            STICKY_LINE_CHOICES,
+            (lines) => (lines === 0 ? "Off" : String(lines)),
+            settings.stickyHeaderLines,
+            (stickyHeaderLines) => {
+              this.#save({ stickyHeaderLines })
+            },
+          ),
+        ),
+      ]),
       createGroup("Opening files", [
         createRow(
           "Unfold when a file opens",
