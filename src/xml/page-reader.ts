@@ -1,4 +1,5 @@
 import { FIREFOX_ERROR_NAMESPACE } from "./nodes"
+import { parseFirefoxReport, readablePart } from "./parse-error"
 
 /** What a reader takes out of the page. */
 export interface PageContent {
@@ -77,8 +78,7 @@ export class PlainTextReader implements PageReader {
  * Firefox replaces the whole document with a `parsererror` element, without the part of the
  * file before the error and without the message, which only goes to the console. So the text
  * of the file is read again and parsed, which gives a report with the message and where the
- * error is. Nothing of the file can be shown in the formatted view, but Source view shows its
- * exact text.
+ * error is. The part before the error is parsed on its own, so the view shows it as in Chromium.
  */
 export class FirefoxErrorReader implements PageReader {
   /**
@@ -92,18 +92,26 @@ export class FirefoxErrorReader implements PageReader {
   }
 
   /**
-   * Reads the file again and parses its text.
+   * Reads the file again and parses its text, and the part before the error.
    *
    * @param page - The page.
-   * @returns The report, and the text of the file if it could be read.
+   * @returns The report followed by the nodes before the error, and the text of the file if it
+   *   could be read.
    */
   read(page: Document): PageContent {
-    const report = page.documentElement
     const rawText = textOfFile(page.location.href)
+    if (rawText === null) {
+      const report = page.documentElement
+      page.replaceChildren()
+      return { nodes: [report], rawText: null, declaration: "" }
+    }
     page.replaceChildren()
-    if (rawText === null) return { nodes: [report], rawText: null, declaration: "" }
-    const parsed = new DOMParser().parseFromString(rawText, "application/xml")
-    return { nodes: Array.from(parsed.childNodes), rawText, declaration: "" }
+    const report = parseXml(rawText).documentElement
+    const { position } = parseFirefoxReport(report.firstChild?.textContent ?? "")
+    const part = position ? parseXml(readablePart(rawText, position)) : null
+    const read =
+      part && part.documentElement.namespaceURI !== FIREFOX_ERROR_NAMESPACE ? Array.from(part.childNodes) : []
+    return { nodes: [report, ...read], rawText, declaration: "" }
   }
 }
 
@@ -153,6 +161,16 @@ export const PAGE_READERS: readonly PageReader[] = [
 /** The part of a Firefox content script's global object that makes requests as the page. */
 interface FirefoxContentScope {
   readonly content?: { readonly XMLHttpRequest: typeof XMLHttpRequest }
+}
+
+/**
+ * Parses an XML text.
+ *
+ * @param text - The text.
+ * @returns The document, which in Firefox is a `parsererror` element alone if the text is not well-formed.
+ */
+function parseXml(text: string): Document {
+  return new DOMParser().parseFromString(text, "application/xml")
 }
 
 /**

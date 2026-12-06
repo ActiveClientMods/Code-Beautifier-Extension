@@ -1,4 +1,4 @@
-import type { ParseError } from "../language/language"
+import type { ParseError, TextPosition } from "../language/language"
 import { FIREFOX_ERROR_NAMESPACE, isElement, XHTML_NAMESPACE } from "./nodes"
 
 /** The nodes of a file once the browser's error reports are taken out, and the first report. */
@@ -74,6 +74,44 @@ export function parseFirefoxReport(text: string): ParseError {
     message: (match[1] ?? "").trim(),
     position: { line: Number(match[2]), column: Number(match[3]) },
   }
+}
+
+/** The markup of an XML text, with the name of a closing tag, or the name of an opening tag and its `/` if it closes itself. */
+const MARKUP_PATTERN =
+  /<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>|<\?[\s\S]*?\?>|<!DOCTYPE(?:[^[>]|\[[\s\S]*?\])*>|<\/([^\s>]+)\s*>|<([^\s/>!?]+)(?:"[^"]*"|'[^']*'|[^"'>])*?(\/?)>/gi
+
+/**
+ * Returns the part of an XML text before its first error, with the elements still open there
+ * closed, so that it parses.
+ *
+ * @remarks
+ * Chromium shows what it read before the error. Firefox reads nothing, so its reader parses
+ * this part again.
+ *
+ * @param text - The text of the file.
+ * @param position - Where the error is.
+ * @returns The part, which is empty if the error comes before any markup.
+ */
+export function readablePart(text: string, position: TextPosition): string {
+  const lines = text.split("\n").slice(0, position.line - 1)
+  const offset = lines.reduce((sum, line) => sum + line.length + 1, 0) + position.column - 1
+  let part = text.slice(0, offset)
+  // A tag or a reference the error is in is left out
+  const tagStart = part.lastIndexOf("<")
+  if (tagStart > part.lastIndexOf(">")) part = part.slice(0, tagStart)
+  part = part.replace(/&[^;<>]*$/, "")
+  const open: string[] = []
+  for (const [, closing, opening, selfClosing] of part.matchAll(MARKUP_PATTERN)) {
+    if (opening && !selfClosing) open.push(opening)
+    else if (closing) open.pop()
+  }
+  return (
+    part +
+    open
+      .reverse()
+      .map((name) => `</${name}>`)
+      .join("")
+  )
 }
 
 /**
