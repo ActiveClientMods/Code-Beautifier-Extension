@@ -1,0 +1,140 @@
+/* Code Language Beautifier: the settings page. It uses the viewer's tokens, base styles and
+   controls, so it looks like the toolbar of the view. */
+
+@layer components {
+  .xb-options {
+    box-sizing: border-box;
+    max-width: 680px;
+    margin: 0 auto;
+    padding: var(--space-6) var(--space-4);
+    font: var(--text-md) / var(--leading) var(--font-ui);
+
+    & h1,
+    & h2,
+    & p {
+      margin: 0;
+    }
+  }
+
+  .xb-options-header {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+    margin-bottom: var(--space-4);
+
+    & > img {
+      width: 32px;
+      height: 32px;
+    }
+
+    & h1 {
+      font-size: var(--text-md);
+      font-weight: 600;
+    }
+
+    & p {
+      color: var(--text-muted);
+      font-size: var(--text-sm);
+    }
+  }
+
+  /* The settings, as one raised card with a line between the rows */
+  .xb-options-list {
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius);
+    background: var(--surface-raised);
+    box-shadow: var(--shadow-raised);
+  }
+
+  .xb-option {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-3) var(--space-4);
+
+    & + & {
+      border-top: 1px solid var(--border-subtle);
+    }
+  }
+
+  .xb-option-text {
+    flex: 1 1 260px;
+  }
+
+  .xb-option-title {
+    font-size: var(--text-md);
+    font-weight: 500;
+  }
+
+  .xb-option-description {
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+    line-height: var(--leading-sm);
+  }
+
+  .xb-option-control {
+    flex: none;
+
+    & > label {
+      display: inline-flex;
+      gap: var(--space-2);
+      align-items: center;
+      color: var(--text-muted);
+    }
+  }
+
+  /* A field like the search box: a border that turns accent with a soft halo when focused */
+  .xb-input {
+    box-sizing: border-box;
+    width: 104px;
+    height: var(--control-height);
+    padding: 0 var(--space-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+    transition:
+      border-color var(--duration-fast) var(--ease-out),
+      box-shadow var(--duration) var(--ease-out);
+
+    &:hover {
+      border-color: var(--border-strong);
+    }
+
+    &:focus-visible {
+      border-color: var(--accent);
+      outline: none;
+      box-shadow: 0 0 0 3px var(--accent-ring);
+    }
+  }
+
+  .xb-options-footer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin-top: var(--space-4);
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+    line-height: var(--leading-sm);
+
+    & > div {
+      display: flex;
+      gap: var(--space-3);
+      align-items: center;
+    }
+  }
+
+  .xb-saved-note {
+    display: inline-flex;
+    color: var(--success-text);
+    animation: xb-fade-in var(--duration) var(--ease-out);
+
+    &:empty {
+      display: none;
+    }
+  }
+}

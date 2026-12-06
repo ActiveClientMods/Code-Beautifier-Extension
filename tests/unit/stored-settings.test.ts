@@ -1,0 +1,25 @@
+import { describe, expect, test } from "bun:test"
+import { loadSettings, readUserSettings } from "../../src/stored-settings.ts"
+import { DEFAULT_SETTINGS } from "../../src/settings.ts"
+
+describe("stored settings", () => {
+  test("keep valid values", () => {
+    expect(readUserSettings({ copyIndent: "    ", longValueLength: 5000, openDepth: 2 })).toEqual({
+      copyIndent: "    ",
+      longValueLength: 5000,
+      openDepth: 2,
+    })
+    expect(readUserSettings({ openDepth: "all" })).toEqual({ openDepth: "all" })
+  })
+
+  test("leave out values that are not valid, so their defaults apply", () => {
+    expect(readUserSettings({ copyIndent: " x ", longValueLength: 12, openDepth: 7 })).toEqual({})
+    expect(readUserSettings({ longValueLength: 2500.5, openDepth: "2" })).toEqual({})
+    expect(readUserSettings("settings")).toEqual({})
+    expect(readUserSettings(undefined)).toEqual({})
+  })
+
+  test("are the defaults where storage cannot be read", async () => {
+    expect(await loadSettings()).toEqual(DEFAULT_SETTINGS)
+  })
+})

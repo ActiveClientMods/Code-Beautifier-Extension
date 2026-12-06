@@ -2,7 +2,7 @@
 
 A small extension for Microsoft Edge and Google Chrome that turns local `.xml`, `.yaml`, `.yml` and `.json` files into a readable view: syntax highlighting, indentation, indent guides, folding, search and one-click copying of formatted text.
 
-It runs only on local XML, YAML and JSON files, needs no permissions, makes no network requests and stores nothing.
+It runs only on local XML, YAML and JSON files and makes no network requests. Its one permission, `storage`, keeps its own settings in your browser. Files you open are never stored.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-dark.png">
@@ -88,17 +88,18 @@ XPaths use the names as they appear in the file, with their prefixes. Elements i
 
 ## Privacy
 
-- **Permissions:** none. The manifest only lets the script run on pages whose address matches `file:///*.xml`, `file:///*.yaml` or `file:///*.yml`, so it can't see websites, other tabs or your history.
-- **Code:** one content script. It reads the file the browser has already loaded in the tab and draws the view. It makes no network requests, saves nothing and sends no messages. Besides the page it only uses the clipboard, when you click a Copy button, and the browser's downloads or a new tab, when you click Save or Open on an embedded file.
+- **Permissions:** `storage`, for the settings page. It lets the extension keep its three settings with `chrome.storage.local`, on this device only, and the browser shows no warning for it when you install. Before the settings page the extension needed no permission at all. That was the trade-off: the settings could have been build-time constants only, but changing them then means rebuilding. The manifest only lets the script run on pages whose address matches `file:///*.xml`, `file:///*.yaml`, `file:///*.yml` or `file:///*.json`, so it can't see websites, other tabs or your history.
+- **Code:** one content script and the settings page. The script reads the file the browser has already loaded in the tab and draws the view. It reads the settings, makes no network requests, stores nothing about your files and sends no messages. Besides the page it only uses the clipboard, when you click a Copy button, and the browser's downloads or a new tab, when you click Save or Open on an embedded file.
 - **Updates:** an extension loaded this way never updates by itself.
 
-The built `dist/content.js` is not minified, so you can read exactly what runs.
+The built `dist/content.js` and `dist/options.js` are not minified, so you can read exactly what runs.
 
 ## Customising
 
+- **Settings page:** right-click the extension's icon and choose **Options**, or open **Details** on the extensions page and then **Extension options**. It sets the copy indentation (2 spaces, 4 spaces or a tab), how far files unfold when they open (as much as fits in about 3,000 lines, levels 1 to 3, or everything) and from how many characters values are shortened. Files you open or reload afterwards use them.
 - **More XML file types** (`.xsd`, `.xslt`, `.config`, `.csproj`, …): add the extension to `extensions` of `XML` in `src/xml/xml-document.ts`, and `"file:///*.xsd"` and `"file:///*.XSD"` to `"matches"` in `src/manifest.json`. Files the browser shows as plain text (like `.config`) work too, and their error banner also quotes the broken line.
 - **More languages:** [docs/adding-a-language.md](docs/adding-a-language.md) describes what a new language needs, with YAML as the example.
-- **Behaviour:** `src/settings.ts` sets the copy indentation, how long text may be before it moves to its own line, when attributes go one per line, how much is unfolded when a file opens, from how many characters values are shortened and how many opening tags stay pinned under the toolbar.
+- **Behaviour:** `src/settings.ts` holds the defaults of the settings page and the settings it doesn't show: how long text may be before it moves to its own line, when attributes go one per line, how many lines **Auto** unfolds and how many opening tags stay pinned under the toolbar.
 - **Colours, spacing and fonts:** the design tokens in `src/styles/tokens.css`. Colours are defined once for light and dark mode with `light-dark()`. The indent width is `--indent`, and `--duration` and its siblings set how long animations take.
 
 Rebuild and reload the extension after a change.
@@ -124,6 +125,9 @@ src/
   main.ts                 entry point of the content script
   languages.ts            the languages, picked by the file extension
   settings.ts             tunable numbers
+  stored-settings.ts      what the settings page stored, checked and merged with the defaults
+  chrome.d.ts             the two storage methods used, typed
+  options/                the settings page: options.html and options.ts
   manifest.json           the extension manifest (the version comes from package.json)
   language/               what every language shares, no drawing
     language.ts           a language, the file it opened, parse errors and statistics
@@ -201,7 +205,7 @@ Classes are used where something holds state or configuration together with beha
 
 `bun run test:unit` tests the XML rules (escaping, whitespace, layout, formatting and line numbers, search, XPath and paths, parse errors) on [happy-dom](https://github.com/capricorn86/happy-dom), the YAML ones (Copy reads back the same values at two and four spaces, line numbers, paths and JSONPath filters, search, errors) and the JSON ones (the same, plus values kept as written and errors that keep what was read). Its XML parser can't read CDATA, doctypes or processing instructions, so those are covered by the end-to-end test.
 
-`bun run test:e2e` starts Edge in the background with the built extension and checks every sample: no script errors, correct element counts, error banners for broken files, folding, Source view, Wrap, selection, hovering, search (including matches in folded parts, tags and the caret keys in the search box), Copy XPath and going back to its path, queries that find several entries, long values and attachments, pinned opening tags, namespace hints, line numbers that match the copied text, and that Copy and Copy element give back the same XML or the same YAML values. Screenshots in light and dark mode and the copied text of each sample are written to `tests/out`.
+`bun run test:e2e` starts Edge in the background with the built extension and checks every sample: no script errors, correct element counts, error banners for broken files, folding, Source view, Wrap, selection, hovering, search (including matches in folded parts, tags and the caret keys in the search box), Copy XPath and going back to its path, queries that find several entries, long values and attachments, pinned opening tags, namespace hints, line numbers that match the copied text, and that Copy and Copy element give back the same XML or the same YAML values. Last, it changes every setting on the settings page and checks that a file opened afterwards uses them, and that a reset brings the defaults back. Screenshots in light and dark mode and the copied text of each sample are written to `tests/out`.
 
 The end-to-end test runs on Node.js 22.18 or later, because bun can't yet drive the browser over a pipe on Windows. It needs Edge or Chrome. Pass options after `--`:
 

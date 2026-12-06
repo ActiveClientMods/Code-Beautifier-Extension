@@ -91,8 +91,12 @@
 
   /* A sunken track with one raised thumb. The thumb is a single pseudo-element that slides
      under the pressed button, so the switch moves like a real one. Equal columns keep the
-     distance the same both ways */
+     distance the same both ways. A switch with more than two buttons sets --segment-count, and
+     --segment-index to the pressed one */
   .xb-segmented {
+    --segment-count: 2;
+    --segment-index: 0;
+
     position: relative;
     display: inline-grid;
     grid-auto-columns: 1fr;
@@ -108,7 +112,7 @@
     &::before {
       position: absolute;
       inset: 2px auto 2px 2px;
-      width: calc((100% - 6px) / 2);
+      width: calc((100% - 2px - var(--segment-count) * 2px) / var(--segment-count));
       border-radius: var(--radius-sm);
       background: var(--segment-active);
       box-shadow:
@@ -116,11 +120,12 @@
         0 0 0 1px var(--segment-ring),
         var(--shadow-sm);
       content: "";
+      translate: calc(var(--segment-index) * (100% + 2px));
       transition: translate var(--duration) var(--ease-out);
     }
 
-    &:has(> .xb-button:last-child[aria-pressed="true"])::before {
-      translate: calc(100% + 2px);
+    &:has(> .xb-button:last-child[aria-pressed="true"]) {
+      --segment-index: 1;
     }
 
     & > .xb-button {

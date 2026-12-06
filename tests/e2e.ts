@@ -29,7 +29,7 @@ import { pathToFileURL } from "node:url"
 import type { Browser, Page } from "puppeteer-core"
 import { isMap, isScalar, isSeq, parseAllDocuments } from "yaml"
 import { BROWSERS, type BrowserName } from "../scripts/browsers.ts"
-import { launch } from "./browser.ts"
+import { extensionPage, launch } from "./browser.ts"
 import { CLASS, HIGHLIGHT } from "../src/view/classes.ts"
 
 const ROOT = path.resolve(import.meta.dirname, "..")
@@ -1078,6 +1078,84 @@ async function testSample({ browser, formats, report, hasXslt }: TestContext, fi
   await page.close()
 }
 
+/**
+ * Changes the settings on the settings page and checks that a file opened afterwards uses them,
+ * then resets them.
+ *
+ * @param browser - The browser with the extension.
+ * @param report - Where results go.
+ */
+async function testSettings(browser: Browser, report: Report): Promise<void> {
+  const name = "settings page"
+  console.log(name)
+  const check = (checkName: string, ok: boolean, detail?: string): void => {
+    report.check(name, checkName, ok, detail)
+  }
+  const errors: string[] = []
+  const options = await browser.newPage()
+  options.on("pageerror", (error) => errors.push(String(error)))
+  await options.goto(extensionPage(browser, "options.html"))
+  await options.waitForSelector(SELECTOR.option)
+  await clickAction(options, "indent-4-spaces")
+  await clickAction(options, "open-depth-1")
+  await options.$eval(`[data-action="long-value-length"]`, (input) => {
+    ;(input as HTMLInputElement).value = "5000"
+    input.dispatchEvent(new Event("change"))
+  })
+  await sleep(300)
+  const saved = await options.$eval(SELECTOR.savedNote, (note) => note.textContent)
+  check("a change is saved", saved === "Saved", saved)
+  await options.screenshot({ path: path.join(OUT_DIR, "settings-page-light.png") })
+
+  const open = async (): Promise<Page> => {
+    const page = await browser.newPage()
+    page.on("pageerror", (error) => errors.push(String(error)))
+    await page.goto(pathToFileURL(path.join(SAMPLES_DIR, "json-features.json")).href)
+    await page.waitForSelector(SELECTOR.tree)
+    return page
+  }
+  const shown = (page: Page, text: string): Promise<boolean> =>
+    page.evaluate(
+      (s, text) =>
+        Array.from(document.querySelectorAll<HTMLElement>(`${s.tree} ${s.line}`)).some(
+          (line) => line.offsetParent !== null && line.textContent.includes(text),
+        ),
+      SELECTOR,
+      text,
+    )
+  const copied = async (page: Page): Promise<string> => {
+    await clickAction(page, "copy")
+    await sleep(150)
+    return readClipboard(page)
+  }
+
+  const changed = await open()
+  check(
+    "a file opens unfolded to the chosen level",
+    (await shown(changed, '"strings"')) && !(await shown(changed, '"plain"')),
+  )
+  check(
+    "Copy uses the chosen indentation",
+    (await copied(changed)).split("\n")[1]?.startsWith('    "strings"') === true,
+  )
+  await clickAction(changed, "expand-all")
+  check("values up to the chosen length are not shortened", (await countVisible(changed, SELECTOR.more)) === 0)
+  await changed.close()
+
+  await clickAction(options, "reset-settings")
+  await sleep(300)
+  const reset = await open()
+  check(
+    "after a reset Copy indents by two spaces again",
+    (await copied(reset)).split("\n")[1]?.startsWith('  "strings"') === true,
+  )
+  await clickAction(reset, "expand-all")
+  check("after a reset long values are shortened again", (await countVisible(reset, SELECTOR.more)) === 1)
+  await reset.close()
+  await options.close()
+  check("no script errors", errors.length === 0, errors.join(" | "))
+}
+
 const { values: options, positionals } = parseArgs({
   args: process.argv.slice(2),
   options: { browser: { type: "string", default: "edge" } },
@@ -1128,6 +1206,7 @@ try {
     .sort()
   const hasXslt = await reference.evaluate(() => "XSLTProcessor" in globalThis)
   for (const file of files) await testSample({ browser, reference, formats, report, hasXslt }, file)
+  if ("settings page".includes(filter)) await testSettings(browser, report)
   passed = report.summarize()
 } catch (error) {
   console.error(error)
