@@ -37,7 +37,7 @@ Everything here works the same in XML, YAML and JSON files. What is special to e
 | A path or query in the search box | Goes to the entry it names, or steps through the entries it finds, see [XML](xml.md#paths-and-queries) and [YAML](yaml.md#paths-and-queries) |
 | Path in the bottom bar | Click a name to jump to that entry |
 | Formatted / Source | Switches between the formatted view and the unformatted file |
-| Wrap (the button left of Copy) | Switches line wrapping on or off |
+| Wrap (the button left of Copy) | Switches line wrapping on or off in this file until it is reloaded. Whether files open wrapped is set on the settings page. |
 | Copy | Copies the whole file, formatted (in Source view: as the browser read it) |
 | Copy element, Copy entry, Copy value | Copies the selected entry, formatted |
 | Copy text | Copies the selected entry's value as plain text. It is off for entries that hold others. |
