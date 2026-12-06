@@ -1279,7 +1279,11 @@ async function testSettings(browser: Browser, report: Report): Promise<void> {
   const errors: string[] = []
   const options = await browser.newPage()
   options.on("pageerror", (error) => errors.push(String(error)))
-  await openExtensionPage(options, "options.html")
+  if (!(await openExtensionPage(options, "options.html"))) {
+    console.log("    skipped: this browser does not let the test open the settings page")
+    await options.close()
+    return
+  }
   await options.waitForSelector(SELECTOR.option)
   await clickAction(options, "indent-4-spaces")
   await clickAction(options, "open-depth-1")
@@ -1377,7 +1381,11 @@ async function testSearchHistory(browser: Browser, report: Report): Promise<void
   const errors: string[] = []
   const options = await browser.newPage()
   options.on("pageerror", (error) => errors.push(String(error)))
-  await openExtensionPage(options, "options.html")
+  if (!(await openExtensionPage(options, "options.html"))) {
+    console.log("    skipped: this browser does not let the test open the settings page")
+    await options.close()
+    return
+  }
   await options.waitForSelector(SELECTOR.option)
   await clickAction(options, "clear-search-history")
 

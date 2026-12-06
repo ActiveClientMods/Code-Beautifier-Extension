@@ -43,19 +43,26 @@ export function extensionPage(browser: Browser, page: string): string {
  *
  * @remarks
  * Firefox loads extension pages in a process of their own, and puppeteer does not see such a
- * navigation end. So it waits for the page itself instead.
+ * navigation end. So it waits for the page itself instead. Newer Firefox versions refuse to
+ * open extension pages over WebDriver BiDi at all.
  *
  * @param tab - The tab, in a browser that {@link launch} started.
  * @param file - The page's file, such as `options.html`.
+ * @returns Whether the page could be opened.
  */
-export async function openExtensionPage(tab: Page, file: string): Promise<void> {
+export async function openExtensionPage(tab: Page, file: string): Promise<boolean> {
   const url = extensionPage(tab.browser(), file)
   if (!url.startsWith("moz-extension:")) {
     await tab.goto(url)
-    return
+    return true
   }
-  await tab.goto(url, { timeout: 1000 }).catch(() => undefined)
+  const refused = await tab
+    .goto(url, { timeout: 1000 })
+    .then(() => false)
+    .catch((error: unknown) => String(error).includes("unsupported operation"))
+  if (refused) return false
   await tab.waitForFunction((address) => location.href === address && document.readyState === "complete", {}, url)
+  return true
 }
 
 /**
