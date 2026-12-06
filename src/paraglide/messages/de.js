@@ -675,7 +675,7 @@ export const sourcerebuilt1 = /** @type {(inputs: Sourcerebuilt1Inputs) => Local
 };
 
 export const statushint1 = /** @type {(inputs: Statushint1Inputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Zeile berühren, um zu sehen, wo sie steht · Zeile anklicken, um sie auszuwählen · Alt+Klick auf einen Pfeil faltet alles darin`)
+	return /** @type {LocalizedString} */ (`Mit der Maus auf eine Zeile zeigen, um zu sehen, wo sie steht · Zeile anklicken, um sie auszuwählen · Alt+Klick auf einen Pfeil faltet alles darin`)
 };
 
 export const switchtitle1 = /** @type {(inputs: Switchtitle1Inputs) => LocalizedString} */ (i) => {

@@ -53,7 +53,7 @@
   "copied": "Kopiert",
   "copyFailed": "Kopieren fehlgeschlagen",
 
-  "statusHint": "Zeile berühren, um zu sehen, wo sie steht · Zeile anklicken, um sie auszuwählen · Alt+Klick auf einen Pfeil faltet alles darin",
+  "statusHint": "Mit der Maus auf eine Zeile zeigen, um zu sehen, wo sie steht · Zeile anklicken, um sie auszuwählen · Alt+Klick auf einen Pfeil faltet alles darin",
   "pathOfEntry": [
     {
       "declarations": ["input kind"],
