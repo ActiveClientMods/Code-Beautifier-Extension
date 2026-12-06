@@ -1368,7 +1368,7 @@ async function testCopyText(browser: Browser, report: Report): Promise<void> {
     await page.close()
   }
 
-  // Copy as JSON or YAML gives the same data: the whole file without a selection, else the entry
+  // Copy as JSON or YAML gives the same data: the whole file in the toolbar, the selected entry below
   const open = async (file: string): Promise<Page> => {
     const page = await browser.newPage()
     page.on("pageerror", (error) => errors.push(String(error)))
@@ -1379,7 +1379,12 @@ async function testCopyText(browser: Browser, report: Report): Promise<void> {
   const k8s = fs.readFileSync(path.join(SAMPLES_DIR, "kubernetes-app.yaml"), "utf8")
   const k8sData = parseAllDocuments(k8s).map((document) => document.toJS() as unknown)
   const yamlPage = await open("kubernetes-app.yaml")
-  const asJson = await copyToClipboard(yamlPage, "copy-converted")
+  const entryButtonOff = await yamlPage.$eval(
+    '[data-action="copy-converted"]',
+    (button) => (button as HTMLButtonElement).disabled,
+  )
+  report.check(name, "Copy as JSON for an entry waits for a selection", entryButtonOff)
+  const asJson = await copyToClipboard(yamlPage, "copy-file-converted")
   report.check(
     name,
     "Copy as JSON gives every document of the file",
@@ -1404,7 +1409,7 @@ async function testCopyText(browser: Browser, report: Report): Promise<void> {
   await yamlPage.close()
   const api = fs.readFileSync(path.join(SAMPLES_DIR, "api-response.json"), "utf8")
   const jsonPage = await open("api-response.json")
-  const asYaml = await copyToClipboard(jsonPage, "copy-converted")
+  const asYaml = await copyToClipboard(jsonPage, "copy-file-converted")
   report.check(
     name,
     "Copy as YAML gives the same data",
