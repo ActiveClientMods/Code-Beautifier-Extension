@@ -28,7 +28,7 @@ export interface StatusBarOptions<N extends object> {
  *
  * @remarks
  * It shows the path of the hovered entry, or of the selected one when nothing is
- * hovered, and has buttons that copy the selected entry or its path.
+ * hovered, and has buttons that copy the selected entry, its text or its path.
  *
  * @typeParam N - The type of the nodes.
  */
@@ -38,6 +38,8 @@ export class StatusBar<N extends object> implements Component {
   readonly #tree: TreeView<N>
   readonly #crumbs = createElement("nav", CLASS.crumbs)
   readonly #copyButtons: readonly CopyButton[]
+  /** Copies the value of the selected entry as plain text, in languages whose entries have one. */
+  readonly #textButton: CopyButton | null
 
   /**
    * Creates the status bar and starts following the tree.
@@ -50,6 +52,19 @@ export class StatusBar<N extends object> implements Component {
     const [noun] = tree.syntax.entryNoun
     this.#crumbs.setAttribute("aria-label", `Path of the ${noun}`)
     const selected = (): N | null => tree.selected.value?.node ?? null
+    const { syntax } = tree
+    this.#textButton = syntax.textOf
+      ? new CopyButton({
+          label: "Copy text",
+          action: "copy-text",
+          title: `Copy the value of the selected ${noun} as plain text, without markup, quotes or escapes`,
+          feedbackMs: copyFeedbackMs,
+          getText: () => {
+            const node = selected()
+            return node && (syntax.textOf?.(node) ?? null)
+          },
+        })
+      : null
     this.#copyButtons = [
       new CopyButton({
         label: `Copy ${noun}`,
@@ -61,6 +76,7 @@ export class StatusBar<N extends object> implements Component {
           return node && formatter.format(node)
         },
       }),
+      ...(this.#textButton ? [this.#textButton] : []),
       new CopyButton({
         label: `Copy ${paths.name}`,
         action: "copy-path",
@@ -76,19 +92,19 @@ export class StatusBar<N extends object> implements Component {
     tree.hovered.subscribe(() => {
       this.#render()
     })
-    tree.selected.subscribe(() => {
+    tree.selected.subscribe((block) => {
+      for (const button of this.#copyButtons) button.disabled = !block
+      if (this.#textButton) this.#textButton.disabled = !block || syntax.textOf?.(block.node) === null
       this.#render()
     })
   }
 
   /**
-   * Shows the path of the hovered or selected entry, and enables the copy buttons when something is selected.
-   * A path too long for the bar is scrolled to its end, so the entry itself stays visible.
+   * Shows the path of the hovered or selected entry. A path too long for the bar is scrolled
+   * to its end, so the entry itself stays visible.
    */
   #render(): void {
-    const selected = this.#tree.selected.value
-    for (const button of this.#copyButtons) button.disabled = !selected
-    const block = this.#tree.hovered.value ?? selected
+    const block = this.#tree.hovered.value ?? this.#tree.selected.value
     if (!block) {
       this.#crumbs.replaceChildren(createElement("span", CLASS.hint, HINT))
       return
