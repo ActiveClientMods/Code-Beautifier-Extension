@@ -72,7 +72,7 @@ function watchSources(): void {
     timer = setTimeout(() => void build(), REBUILD_DELAY_MS)
   })
   watch("messages", () => {
-    Bun.spawnSync([process.execPath, "scripts/i18n.ts"], { stdout: "inherit", stderr: "inherit" })
+    Bun.spawnSync(["node", "scripts/i18n.ts"], { stdout: "inherit", stderr: "inherit" })
   })
   console.log("Watching src/ and messages/ for changes")
 }
