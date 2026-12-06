@@ -160,4 +160,13 @@ export interface Syntax<N extends object> {
    * @returns The file, or null.
    */
   attachmentOf?(node: N): Attachment | null
+
+  /**
+   * Returns the value of an entry as plain text, for Copy text: without markup, quotes or
+   * escapes. Languages without values leave this out.
+   *
+   * @param node - An entry.
+   * @returns The text, or null if the entry holds other entries rather than a value.
+   */
+  textOf?(node: N): string | null
 }
