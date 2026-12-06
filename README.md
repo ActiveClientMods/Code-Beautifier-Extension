@@ -1,6 +1,6 @@
 # Code Language Beautifier
 
-A small extension for Microsoft Edge and Google Chrome that turns local `.xml`, `.yaml`, `.yml` and `.json` files into a readable view: syntax highlighting, indentation, indent guides, folding, search and one-click copying of formatted text.
+A small extension for Microsoft Edge, Google Chrome and Firefox that turns local `.xml`, `.yaml`, `.yml` and `.json` files into a readable view: syntax highlighting, indentation, indent guides, folding, search and one-click copying of formatted text.
 
 It runs only on local XML, YAML and JSON files and makes no network requests. Its one permission, `storage`, keeps its settings and your searches in your browser. The contents of files you open are never stored.
 
@@ -46,17 +46,26 @@ The extension is written in TypeScript, so it is built once before the browser c
 2. Open `edge://extensions` in Edge or `chrome://extensions` in Chrome, and turn on **Developer mode**.
 3. Click **Load unpacked** and choose the `dist` folder.
 4. Click **Details** on the new extension and turn on **Allow access to file URLs**. Without it, the browser doesn't run extensions on local files.
-5. Open any `.xml`, `.yaml` or `.yml` file in the browser, by dragging it into a tab or with Ctrl+O.
+5. Open any `.xml`, `.yaml`, `.yml` or `.json` file in the browser, by dragging it into a tab or with Ctrl+O.
 
 After changing the code, run `bun run build` again and click **Reload** on the extensions page. The browser may show a banner about developer-mode extensions. That's expected for extensions you load yourself.
+
+### Firefox
+
+Firefox runs extensions on local files without a switch, but it only keeps extensions that Mozilla has signed.
+
+- **To try it:** open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on…** and choose `dist/manifest.json`. Firefox removes it again when it closes.
+- **To keep it:** sign `release/code-language-beautifier-<version>-firefox.zip` (from `bun run package`) as an unlisted add-on on [addons.mozilla.org](https://addons.mozilla.org/developers/). Signing is free, the add-on is not listed publicly, and you get an `.xpi` file that installs for good. Firefox Developer Edition and Nightly can also install the zip unsigned once `xpinstall.signatures.required` is `false` in `about:config`.
+- **For JSON files:** set `devtools.jsonview.enabled` to `false` in `about:config`. Firefox shows JSON in its own viewer and runs no extensions there. With it off, Firefox shows the plain text and the extension takes over.
 
 ## Browser support
 
 | Browser | Support |
 | --- | --- |
 | Microsoft Edge, Google Chrome | Yes, version 123 or later. Both are tested. |
+| Firefox | Yes, version 140 or later, and tested. JSON files need Firefox's own JSON viewer turned off (see [Firefox](#firefox)). Without scroll timelines the toolbar casts no shadow, and before version 144 Formatted and Source switch without a cross-fade. |
 | Brave, Vivaldi, Opera and other Chromium browsers | Should work the same way (same extension format, same XML viewer, same file access switch), but they are not tested |
-| Firefox | Not yet. Firefox shows XML and parse errors differently, and its extensions need signing. Reading the page sits behind one small interface (`PageReader` in `src/xml/page-reader.ts`), so Firefox support means adding a reader for its viewer. |
+| Zen, LibreWolf and other Firefox browsers | Should work as in Firefox, but they are not tested |
 | Safari | No. Safari extensions need an app wrapper built in Xcode and can't run on local files. |
 
 ## Using it
@@ -121,8 +130,9 @@ Rebuild and reload the extension after a change.
 
 - The view is built from what the browser parsed, not from the raw bytes. So Source view and Copy show the file as the browser read it: `<a></a>` may come back as `<a/>` and character references like `&#169;` become the character. The XML content is the same.
 - A `<!DOCTYPE …>` line is usually not shown, because the browser's own viewer drops it before the extension runs. Its entities and default attributes are still applied.
-- Empty files, and files with an error before the first element, are left to the browser's own error page. It runs no extension scripts on them.
-- In Edge, files that start with an XSLT stylesheet instruction (`<?xml-stylesheet type="text/xsl" href="…"?>`) show a **blank page**. Edge stops building the page at that line and refuses to load a local `.xsl` file, and it runs no extension scripts there either. Remove that line to view the file. Chrome removed XSLT in version 158, so there the extension shows these files normally. A CSS stylesheet instruction (`type="text/css"`) is fine in both.
+- In Edge and Chrome, empty files and files with an error before the first element are left to the browser's own error page. It runs no extension scripts on them. Firefox shows them with the error.
+- In Edge, files that start with an XSLT stylesheet instruction (`<?xml-stylesheet type="text/xsl" href="…"?>`) show a **blank page**. Edge stops building the page at that line and refuses to load a local `.xsl` file, and it runs no extension scripts there either. Remove that line to view the file. Chrome removed XSLT in version 158, so there the extension shows these files normally. Firefox applies the stylesheet and shows its result, or its own error page if the stylesheet can't be loaded. A CSS stylesheet instruction (`type="text/css"`) is fine in all of them.
+- In Firefox, a file that is not well-formed is read a second time to find its error, and only the part before the error is shown. Where Chromium keeps an element whose prefix is not declared, Firefox stops before it.
 - Line numbers count the lines of the formatted view, not of the file. For most XML files the browser doesn't give extensions the original text, only what it parsed, so the file's own line numbers can't be known exactly.
 - After **Expand all** on a very large file, parts far off screen are drawn in the background for a second or two. Until then, selecting everything with Ctrl+A and copying it misses those parts. The Copy button always copies the whole file.
 - YAML Copy changes indentation to the copy indentation. A comment in the middle of a line, such as between `-` and the map after it, moves to the end of that line. The values stay the same.
@@ -205,7 +215,7 @@ Classes are used where something holds state or configuration together with beha
 | `bun run test:e2e` | Builds, then runs the end-to-end test |
 | `bun run test` | Both |
 | `bun run profile` | Builds, then measures how long a scroll step and a mouse move take in `large-catalog.xml` (or the sample named after `--`), as it opens and after Expand all |
-| `bun run package` | Builds and packs `dist/` into `release/code-language-beautifier-<version>.zip` for the Chrome Web Store and Edge Add-ons |
+| `bun run package` | Builds and packs `dist/` into `release/code-language-beautifier-<version>.zip` for the Chrome Web Store and Edge Add-ons, and `release/code-language-beautifier-<version>-firefox.zip` for addons.mozilla.org. Each manifest leaves out the keys of the other browsers. |
 | `bun run icons` | Renders the extension icons from `assets/icon.svg` |
 | `bun run samples` | Re-creates the generated samples |
 
@@ -213,7 +223,7 @@ Classes are used where something holds state or configuration together with beha
 
 `bun install` sets up a pre-commit hook. It formats the staged files with Prettier, then stops the commit if ESLint reports anything or the types don't check.
 
-`.github/workflows/ci.yml` runs lint, the unit tests and the build on GitHub for every pull request and every push to `main`, and then the end-to-end test in the Google Chrome that GitHub's Ubuntu runners come with. If it fails, the screenshots are attached to the run. Changes that only touch documentation (Markdown files, `LICENSE`, `docs/`) don't start it, and neither do tags, so a release doesn't test the same commit again. **Run workflow** on the Actions tab starts it by hand. In a private repository the runs use the account's monthly Actions minutes. One run takes about two minutes, and a newer push to the same branch cancels the run still going.
+`.github/workflows/ci.yml` runs lint, the unit tests and the build on GitHub for every pull request and every push to `main`, and then the end-to-end test in the Google Chrome and the Firefox that GitHub's Ubuntu runners come with, side by side. If it fails, the screenshots are attached to the run. Changes that only touch documentation (Markdown files, `LICENSE`, `docs/`) don't start it, and neither do tags, so a release doesn't test the same commit again. **Run workflow** on the Actions tab starts it by hand. In a private repository the runs use the account's monthly Actions minutes. One run takes about two minutes and uses about five, as the two browsers run on runners of their own, and a newer push to the same branch cancels the run still going.
 
 ### Tests
 
@@ -221,10 +231,11 @@ Classes are used where something holds state or configuration together with beha
 
 `bun run test:e2e` starts Edge in the background with the built extension and checks every sample: no script errors, correct element counts, error banners for broken files, folding, Source view, Wrap, selection, hovering, search (including matches in folded parts, tags, the caret keys in the search box and the marks next to the scrollbar), Copy XPath and going back to its path, Copy text, Copy as JSON and YAML, queries that find several entries, long values and attachments, pinned opening tags, namespace hints, line numbers that match the copied text, and that Copy and Copy element give back the same XML or the same YAML values. Last, it changes every setting on the settings page and checks that a file opened afterwards uses them, and that a reset brings the defaults back. Screenshots in light and dark mode and the copied text of each sample are written to `tests/out`.
 
-The end-to-end test runs on Node.js 22.18 or later, because bun can't yet drive the browser over a pipe on Windows. It needs Edge or Chrome. Pass options after `--`:
+The end-to-end test runs on Node.js 22.18 or later, because bun can't yet drive the browser over a pipe on Windows. It needs Edge, Chrome or Firefox. Pass options after `--`:
 
 - `bun run test:e2e -- soap` tests only files whose name contains "soap"
 - `bun run test:e2e -- --browser chrome` tests in Chrome
+- `bun run test:e2e -- --browser firefox` tests in Firefox. Firefox can't switch between light and dark or turn motion on over WebDriver BiDi, so it sets the colour scheme as the Theme setting does, and skips the one check with motion on.
 - Set `BROWSER_PATH` if the browser is not installed in the default location.
 
 ## Samples
