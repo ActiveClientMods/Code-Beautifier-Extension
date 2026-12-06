@@ -16,10 +16,11 @@ It runs only on local XML and YAML files, needs no permissions, makes no network
 - **Folding:** fold any element, everything inside it (Alt+click), or the whole file to a depth (the buttons 1 to 5 unfold that many levels from the top). Large files open partly folded and draw folded parts only when you open them. The browser only lays out and paints the lines near the screen, so scrolling and hovering stay smooth with tens of thousands of elements, and **Expand all** answers at once and draws what is far off screen in the background.
 - **Search (Ctrl+F):** searches each line as it is shown, so `<p>` finds `p` elements, `</p>` their closing tags and `&amp;` an escaped ampersand. It also finds matches inside folded parts, which the browser's own search can't see. Each match is unfolded, highlighted and scrolled into view. Switches next to the box match case (`Aa`), whole words (`ab`) or a regular expression (`.*`).
 - **Go to a path:** paste a path into the search box, such as `/Invoice/cac:InvoiceLine[3]/cbc:ID` from Copy XPath, or a location from a validator report like the KoSIT validator's `/*:Invoice[namespace-uri()='…'][1]/*:InvoiceLine[namespace-uri()='…'][3]`. The view unfolds the way there and selects the element.
+- **Queries:** the search box also takes any XPath, such as `//cac:InvoiceLine[cbc:ID='2']` or `//*[@currencyID!='EUR']`, and in YAML JSONPath filters like `$..containers[?(@.name == 'web')]`. The names of every entry found are highlighted, and Enter steps through them.
 - **Orientation:** hovering a line highlights its element's opening and closing tag and its indent guide. An element on one line keeps its parent lit, so moving across mixed content doesn't flicker. The bar at the bottom shows the path, such as `Invoice / cac:InvoiceLine[3] / cbc:ID`. Deep inside a long element, the opening tags of the elements around you stay pinned under the toolbar.
 - **Long values and attachments:** values longer than 2,000 characters, such as a PDF embedded as base64 in an e-invoice, show their start and a badge like `… 1.4 MB more` that shows the rest when clicked. Embedded files (elements with a `mimeCode` or `filename` attribute) get **Open** and **Save** buttons. Copy always copies the whole value.
 - **Copying:** copy the whole file or one element as formatted XML, or the selected element's XPath.
-- **YAML:** `.yaml` and `.yml` files get the same view. Keys, strings, numbers, keywords, anchors, tags and comments each get their own colour, and every map and list folds. Paths look like `$.spec.containers[0].image`, for Copy path and for going to a pasted path. Copy indents every level by the copy indentation and keeps comments, anchors, tags and quotes as written, so the copied text reads back the same. A file with several documents shows each one under its `---`, so it folds on its own. A broken file shows everything that could be read, under a banner with the first error.
+- **YAML:** `.yaml` and `.yml` files get the same view. Keys, strings, numbers, keywords, anchors, tags and comments each get their own colour, and every map and list folds. Paths look like `$.spec.containers[0].image`, for Copy path, for going to a pasted path and for queries. Copy indents every level by the copy indentation and keeps comments, anchors, tags and quotes as written, so the copied text reads back the same. A file with several documents shows each one under its `---`, so it folds on its own. A broken file shows everything that could be read, under a banner with the first error.
 - **Broken files:** a banner shows the browser's error with line and column, and the view marks where the browser stopped reading.
 - **Faithful formatting:** content inside `xml:space="preserve"` (for example `<w:t>` in Word files) is kept exactly as it is. Copy output parses back to the same XML.
 - **Smooth:** the Formatted / Source switch slides and the page cross-fades, unfolded parts fade in, search and every other jump scroll smoothly and light up the line once they arrive, and the toolbar casts a soft shadow once the page scrolls under it. Hover tints appear at once and fade out, so nothing lags behind the pointer.
@@ -68,8 +69,9 @@ After changing the code, run `bun run build` again and click **Reload** on the e
 | Collapse all, 1 to 5, Expand all | Folds everything, unfolds that many levels from the top, or unfolds everything (the arrows and numbers in the toolbar) |
 | Search box or **Ctrl+F** | Searches tags, attributes and text. **Enter** and **Shift+Enter** (or F3) go to the next and previous match, **Esc** clears. |
 | `Aa`, `ab`, `.*` in the search box, or **Alt+C**, **Alt+W**, **Alt+R** | Match case, match whole words, or read the search as a regular expression (JavaScript syntax). With regular expressions on, text starting with `/` is searched, not gone to as a path. |
-| A path starting with `/` in the search box | Goes to that element and selects it. A pasted path is gone to at once, a typed one with **Enter**. Paths may use the names in the file, `*:Name[namespace-uri()='…']` or `Q{uri}Name`, each with an optional position like `[3]`. |
-| A path starting with `$` in the search box (YAML) | The same for YAML, with keys after `.` or in brackets and list positions from 0, such as `$.jobs.test.steps[2]` or `$.metadata.labels['app.kubernetes.io/name']` |
+| A path starting with `/` in the search box | Goes to that element and selects it. A pasted path is gone to at once, a typed one with **Enter**. Any XPath 1.0 works, with names as written in the file, so `/Invoice` finds the root of a UBL invoice without a namespace mapping. Validator paths with `*:Name[namespace-uri()='…']` or `Q{uri}Name` work too. |
+| A query that finds several elements, such as `//cac:InvoiceLine` | The counter shows how many, such as "12 found", and their names are highlighted. **Enter** and **Shift+Enter** select the next and previous one. |
+| A path starting with `$` in the search box (YAML) | The same for YAML, with keys after `.` or in brackets and list positions from 0, such as `$.jobs.test.steps[2]` or `$.metadata.labels['app.kubernetes.io/name']`. `*` selects every entry, `..` searches at any depth, `[-1]` is the last item, and a filter such as `[?(@.replicas > 1)]` compares a value with a string, a number, `true`, `false` or `null`, or `[?(@.ports)]` asks that a key is there. |
 | Path in the bottom bar | Click a name to jump to that element |
 | Formatted / Source | Switches between the formatted view and the unformatted file |
 | Wrap (the button left of Copy) | Switches line wrapping on or off |
@@ -108,7 +110,8 @@ Rebuild and reload the extension after a change.
 - After **Expand all** on a very large file, parts far off screen are drawn in the background for a second or two. Until then, selecting everything with Ctrl+A and copying it misses those parts. The Copy button always copies the whole file.
 - YAML Copy changes indentation to the copy indentation. A comment in the middle of a line, such as between `-` and the map after it, moves to the end of that line. The values stay the same.
 - On Linux, the browser downloads `.yaml` and `.yml` files instead of showing them, because most distributions register them as `application/yaml`, a type the browser doesn't show. An extension can't change that. Registering them as plain text for your user, as the CI workflow does, makes the browser show them: put the `mime-info` file from the **Show YAML files as text** step in `.github/workflows/ci.yml` into `~/.local/share/mime/packages/` and run `update-mime-database ~/.local/share/mime`. macOS is not tested.
-- In a YAML file with several documents, a path such as `$.spec` is looked up in each document in turn and leads to the first match.
+- In a YAML file with several documents, a path such as `$.spec` is looked up in each document and finds the entry in each one that has it.
+- XPath queries are XPath 1.0, the version browsers have. XPath 2.0 functions such as `matches()` are not available. JSONPath filters hold one comparison, without `&&` or `||`.
 
 ## Development
 
@@ -128,18 +131,20 @@ src/
     xml-document.ts       the parsed file, its statistics and its source text
     page-reader.ts        reads the XML the browser parsed (one reader per kind of page)
     parse-error.ts        the browser's parse error, with line and column
-    xml-syntax.ts         the syntax of XML, and its XPaths
+    xml-syntax.ts         the syntax of XML, and its XPaths and queries
     xml-writer.ts         writes tags, comments, CDATA and the like as tokens
     nodes.ts              node type checks, a visitor and tree walking
     escape.ts             escaping of text and attribute values
     layout.ts             whether an element goes on one line or several
     whitespace.ts         xml:space handling and indentation of text
-    xpath.ts              XPath of an element, and the element a path points to
+    xpath.ts              XPath of an element, and the element a validator's path points to
+    xpath-query.ts        evaluates XPath queries with names as written in the file
   yaml/                   YAML
     yaml-file.ts          reads the file, with the first error
     yaml-outline.ts       turns the parser's syntax tree into lines
     yaml-node.ts          the lines and entries of the outline
-    yaml-syntax.ts        the syntax of YAML, and its paths
+    yaml-syntax.ts        the syntax of YAML
+    yaml-paths.ts         paths of entries, and JSONPath with wildcards and filters
   view/                   the page
     viewer.ts             puts the page together and handles the keyboard
     tree/                 the foldable tree: blocks, drawing, hover, selection, long values, attachments, pinned tags
@@ -186,9 +191,9 @@ Classes are used where something holds state or configuration together with beha
 
 ### Tests
 
-`bun run test:unit` tests the XML rules (escaping, whitespace, layout, formatting and line numbers, search, XPath and paths, parse errors) on [happy-dom](https://github.com/capricorn86/happy-dom), and the YAML ones (Copy reads back the same values at two and four spaces, line numbers, paths, search, errors). Its XML parser can't read CDATA, doctypes or processing instructions, so those are covered by the end-to-end test.
+`bun run test:unit` tests the XML rules (escaping, whitespace, layout, formatting and line numbers, search, XPath and paths, parse errors) on [happy-dom](https://github.com/capricorn86/happy-dom), and the YAML ones (Copy reads back the same values at two and four spaces, line numbers, paths and JSONPath filters, search, errors). Its XML parser can't read CDATA, doctypes or processing instructions, so those are covered by the end-to-end test.
 
-`bun run test:e2e` starts Edge in the background with the built extension and checks every sample: no script errors, correct element counts, error banners for broken files, folding, Source view, Wrap, selection, hovering, search (including matches in folded parts, tags and the caret keys in the search box), Copy XPath and going back to its path, long values and attachments, pinned opening tags, line numbers that match the copied text, and that Copy and Copy element give back the same XML or the same YAML values. Screenshots in light and dark mode and the copied text of each sample are written to `tests/out`.
+`bun run test:e2e` starts Edge in the background with the built extension and checks every sample: no script errors, correct element counts, error banners for broken files, folding, Source view, Wrap, selection, hovering, search (including matches in folded parts, tags and the caret keys in the search box), Copy XPath and going back to its path, queries that find several entries, long values and attachments, pinned opening tags, line numbers that match the copied text, and that Copy and Copy element give back the same XML or the same YAML values. Screenshots in light and dark mode and the copied text of each sample are written to `tests/out`.
 
 The end-to-end test runs on Node.js 22.18 or later, because bun can't yet drive the browser over a pipe on Windows. It needs Edge or Chrome. Pass options after `--`:
 

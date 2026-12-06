@@ -126,10 +126,22 @@ describe("YAML outline", () => {
 })
 
 describe("YAML paths", () => {
+  /**
+   * Finds the entries a path selects in a file.
+   *
+   * @param source - The YAML.
+   * @param path - The path.
+   * @returns The keys of the entries, or null if the path cannot be read.
+   */
+  const keysOf = (source: string, path: string): (string | number | null)[] | null =>
+    open(source)
+      .syntax.paths.findAll(path)
+      ?.map((node) => node.key) ?? null
+
   test("every entry's path leads back to it", () => {
     const file = open(SAMPLES[2] ?? "")
     for (const entry of entriesOf(file.nodes)) {
-      expect(file.syntax.paths.find(file.syntax.paths.pathOf(entry))).toBe(entry)
+      expect(file.syntax.paths.findAll(file.syntax.paths.pathOf(entry))).toContain(entry)
     }
   })
 
@@ -145,17 +157,48 @@ describe("YAML paths", () => {
   })
 
   test("a key on its list item's line leads to the item", () => {
-    const file = open("containers:\n  - name: web\n    image: nginx\n")
-    const item = file.syntax.paths.find("$.containers[0].name")
-    expect(item?.key).toBe(0)
-    expect(file.syntax.paths.find("$.containers[0].image")?.key).toBe("image")
+    const source = "containers:\n  - name: web\n    image: nginx\n"
+    expect(keysOf(source, "$.containers[0].name")).toEqual([0])
+    expect(keysOf(source, "$.containers[0].image")).toEqual(["image"])
   })
 
   test("looks a path up in each document of a file with several", () => {
     const file = open("kind: A\n---\nkind: B\nspec: {}\n")
-    expect(file.syntax.paths.find("$.spec")?.key).toBe("spec")
-    expect(file.syntax.paths.find('$["kind"]')?.parent?.key).toBe(1)
-    expect(file.syntax.paths.find("$.missing")).toBeNull()
+    expect(file.syntax.paths.findAll("$.spec")?.map((node) => node.key)).toEqual(["spec"])
+    expect(file.syntax.paths.findAll('$["kind"]')?.map((node) => node.parent?.key)).toEqual([1, 2])
+    expect(file.syntax.paths.findAll("$.missing")).toEqual([])
+    expect(file.syntax.paths.findAll("$.a b")).toBeNull()
+  })
+
+  test("selects every entry with * and at any depth with ..", () => {
+    const source = "a:\n  x: 1\n  y: 2\nb:\n  - x: 3\n  - z: 4\n"
+    expect(keysOf(source, "$.a.*")).toEqual(["x", "y"])
+    expect(keysOf(source, "$.b[*]")).toEqual([0, 1])
+    expect(keysOf(source, "$..x")).toEqual(["x", 0])
+    expect(keysOf(source, "$.b[-1]")).toEqual([1])
+  })
+
+  test("filters entries by their values", () => {
+    const source = [
+      "containers:",
+      "  - name: web",
+      "    replicas: 3",
+      "  - name: 'db'",
+      "    replicas: 1",
+      "    ports: [5432]",
+      "  - name: cache",
+      "    enabled: True",
+    ].join("\n")
+    const names = (path: string): string[] | null =>
+      open(source)
+        .syntax.paths.findAll(path)
+        ?.map((node) => node.value ?? "") ?? null
+    expect(names("$.containers[?(@.name == 'db')]")).toEqual(["'db'"])
+    expect(names("$..[?(@.replicas > 1)]")).toEqual(["web"])
+    expect(names('$.containers[?@.name != "web"]')).toEqual(["'db'", "cache"])
+    expect(names("$.containers[?(@.ports)]")).toEqual(["'db'"])
+    expect(names("$.containers[?(@.enabled == true)]")).toEqual(["cache"])
+    expect(names("$.containers[?(@.name == web)]")).toBeNull()
   })
 
   test("tells paths from searches", () => {

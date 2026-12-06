@@ -8,7 +8,7 @@ import { createButton, createElement, setPressed } from "../dom"
 import { createIcon } from "../icons"
 import { arriveAt } from "../motion"
 import { expandLongValue, hiddenTextOf } from "../tree/long-values"
-import { findTextRanges } from "../tree/text-ranges"
+import { findTextRanges, nameRangeOf } from "../tree/text-ranges"
 import type { TreeView } from "../tree/tree-view"
 
 /** The rest of a shortened value is shown for a match in it up to this many characters. */
@@ -54,9 +54,10 @@ export interface SearchBoxOptions<N extends object> {
  * @remarks
  * Three switches change how the text is matched: case, whole words and regular expressions.
  * Input the language reads as a path, such as `/orders/order[2]` in XML, goes to that entry
- * (see {@link PathSyntax}), unless regular expressions are switched on. A pasted path is gone to at once. A typed one only shows whether
- * it is found until Enter is pressed, so the page does not jump around while typing.
- * Everything else is a search.
+ * (see {@link PathSyntax}), unless regular expressions are switched on. A query that selects
+ * several entries, such as `//order[@status='open']`, highlights their names, and Enter steps
+ * through them. A pasted path is gone to at once. A typed one only shows what it finds until
+ * Enter is pressed, so the page does not jump around while typing. Everything else is a search.
  *
  * The browser's own Ctrl+F cannot find text in folded parts, because their children are
  * not drawn yet. So matches are looked up in the nodes themselves, and each one is unfolded
@@ -77,11 +78,11 @@ export class SearchBox<N extends object> implements Component {
   /** The text searched for, as typed but without surrounding spaces. */
   #text = ""
   #query: TextQuery | null = null
-  /** Whether the text is not a valid regular expression. */
+  /** Whether the text is not a valid regular expression, or the path cannot be read. */
   #isInvalid = false
   /** The path in the input, or an empty string while it holds a search. */
   #path = ""
-  #pathTarget: N | null = null
+  /** The lines with a hit, or the entries the path selects. */
   #matches: SearchMatch<N>[] = []
   #index = -1
   #currentLine: HTMLElement | null = null
@@ -101,7 +102,8 @@ export class SearchBox<N extends object> implements Component {
     this.#input.spellcheck = false
     this.#input.title =
       "Find text as it is shown, also in folded parts (Ctrl+F · Enter: next · Shift+Enter: previous · " +
-      `Alt+C, Alt+W, Alt+R: switch the options). Paste a path such as ${paths.example} to go there.`
+      `Alt+C, Alt+W, Alt+R: switch the options). Paste a path such as ${paths.example} to go there, ` +
+      `or a query such as ${paths.queryExample} to step through what it finds.`
     this.#input.setAttribute("aria-label", "Search, or go to a path")
     this.#counter.setAttribute("aria-live", "polite")
     const switches = OPTION_SWITCHES.map(({ option, text, label, key }) => {
@@ -186,7 +188,8 @@ export class SearchBox<N extends object> implements Component {
     this.#index = (this.#index + direction + count) % count
     const match = this.#matches[this.#index]
     const { tree } = this.#options
-    if (!match) this.#showCurrent(null)
+    if (match && this.#path) tree.goTo(match.node)
+    if (!match || this.#path) this.#showCurrent(null)
     else if (match.isClosingLine) this.#showCurrent(tree.revealClosingLine(match.node))
     else this.#showCurrent(tree.reveal(match.node))
   }
@@ -200,9 +203,9 @@ export class SearchBox<N extends object> implements Component {
     if (event.key === "Enter") {
       event.preventDefault()
       const { value } = this.#input
-      if (this.#paths.isPath(value)) this.#run(value, true)
-      else if (value.trim() === this.#text && !this.#path) this.step(event.shiftKey ? -1 : 1)
-      else this.#run(value)
+      const isSame = value.trim() === (this.#path || this.#text)
+      if (isSame && (this.#index >= 0 || !this.#path)) this.step(event.shiftKey ? -1 : 1)
+      else this.#run(value, true)
     } else if (event.altKey && OPTION_SWITCHES.some(({ key }) => key === event.key.toLowerCase())) {
       event.preventDefault()
       const found = OPTION_SWITCHES.find(({ key }) => key === event.key.toLowerCase())
@@ -218,7 +221,7 @@ export class SearchBox<N extends object> implements Component {
    * Searches and goes to the first match, or looks up a path.
    *
    * @param value - The text in the input.
-   * @param goToPath - Whether to go to the element if the input is a path that is found.
+   * @param goToPath - Whether to go to the first entry if the input is a path that is found.
    */
   #run(value: string, goToPath = false): void {
     clearTimeout(this.#timer)
@@ -226,22 +229,25 @@ export class SearchBox<N extends object> implements Component {
     const text = value.trim()
     const path = !this.#searchOptions.regex && this.#paths.isPath(value) ? text : ""
     this.#path = path
-    this.#pathTarget = path ? this.#paths.find(path) : null
     this.#text = path ? "" : text
     this.#query = null
     this.#isInvalid = false
-    if (this.#text) {
+    this.#matches = []
+    if (path) {
+      const found = this.#paths.findAll(path)
+      this.#isInvalid = found === null
+      this.#matches = (found ?? []).map((node) => ({ node, isClosingLine: false }))
+    } else if (this.#text) {
       try {
         this.#query = new TextQuery(this.#text, this.#searchOptions)
+        this.#matches = findMatches(nodes, this.#query, tree.syntax)
       } catch {
         this.#isInvalid = true
       }
     }
-    this.#matches = this.#query ? findMatches(nodes, this.#query, tree.syntax) : []
     this.#index = -1
-    if (this.#matches.length > 0) this.step(1)
+    if (this.#matches.length > 0 && (goToPath || !path)) this.step(1)
     else this.#showCurrent(null)
-    if (goToPath && this.#pathTarget) tree.goTo(this.#pathTarget)
   }
 
   /**
@@ -261,7 +267,7 @@ export class SearchBox<N extends object> implements Component {
       this.#showHiddenHits(line)
     }
     this.#counter.textContent = this.#counterText()
-    const notFound = this.#path ? !this.#pathTarget : this.#text !== "" && this.#matches.length === 0
+    const notFound = (this.#path !== "" || this.#text !== "") && this.#matches.length === 0
     this.element.classList.toggle(CLASS.searchNoMatch, notFound)
     const currentHits = this.#highlight()
     if (line) arriveAt(line, "--glow-match", currentHits[0])
@@ -289,14 +295,20 @@ export class SearchBox<N extends object> implements Component {
   /**
    * Returns what the counter shows.
    *
-   * @returns For example "3 of 14", "No matches", "Found" for a path, or nothing without a query.
+   * @returns For example "3 of 14", "No matches", "Found" or "12 found" for a path, or nothing
+   *   without a query.
    */
   #counterText(): string {
-    if (this.#path) return this.#pathTarget ? "Found" : "Not found"
-    if (this.#isInvalid) return "Invalid pattern"
+    const count = this.#matches.length
+    if (this.#isInvalid) return this.#path ? "Invalid path" : "Invalid pattern"
+    if (this.#path) {
+      if (count === 0) return "Not found"
+      if (count === 1) return "Found"
+      return this.#index < 0 ? `${count.toLocaleString("en-US")} found` : `${this.#index + 1} of ${count}`
+    }
     if (!this.#query) return ""
-    if (this.#matches.length === 0) return "No matches"
-    return `${this.#index + 1} of ${this.#matches.length}`
+    if (count === 0) return "No matches"
+    return `${this.#index + 1} of ${count}`
   }
 
   /**
@@ -307,6 +319,10 @@ export class SearchBox<N extends object> implements Component {
   #highlight(): Range[] {
     CSS.highlights.delete(HIGHLIGHT.hit)
     CSS.highlights.delete(HIGHLIGHT.currentHit)
+    if (this.#path) {
+      this.#highlightNames()
+      return []
+    }
     if (!this.#query) return []
     const limit = this.#options.settings.maxSearchHighlights
     const hits = findTextRanges(this.#options.tree.element, this.#query, limit)
@@ -315,5 +331,26 @@ export class SearchBox<N extends object> implements Component {
     const currentHits = findTextRanges(this.#currentLine, this.#query, limit)
     CSS.highlights.set(HIGHLIGHT.currentHit, new Highlight(...currentHits))
     return currentHits
+  }
+
+  /**
+   * Highlights the names of the drawn entries a query selects, and the current one more strongly.
+   *
+   * @remarks
+   * A path to one entry selects it instead, so nothing is highlighted.
+   */
+  #highlightNames(): void {
+    if (this.#matches.length < 2) return
+    const { tree, settings } = this.#options
+    const ranges: Range[] = []
+    for (const { node } of this.#matches) {
+      const line = tree.drawnLineOf(node)
+      if (line) ranges.push(nameRangeOf(line))
+      if (ranges.length >= settings.maxSearchHighlights) break
+    }
+    CSS.highlights.set(HIGHLIGHT.hit, new Highlight(...ranges))
+    const current = this.#matches[this.#index]
+    const line = current && tree.drawnLineOf(current.node)
+    if (line) CSS.highlights.set(HIGHLIGHT.currentHit, new Highlight(nameRangeOf(line)))
   }
 }
