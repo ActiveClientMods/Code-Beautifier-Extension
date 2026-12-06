@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test"
-import { extractParseError, parseErrorMessage } from "../../src/xml/parse-error.ts"
-import { XHTML_NAMESPACE } from "../../src/xml/nodes.ts"
+import { extractParseError, parseErrorMessage, parseFirefoxReport } from "../../src/xml/parse-error.ts"
+import { FIREFOX_ERROR_NAMESPACE, XHTML_NAMESPACE } from "../../src/xml/nodes.ts"
 import { parseXml } from "./xml.ts"
 
 const REPORT = "error on line 14 at column 1: Extra content at the end of the document\n"
@@ -16,6 +16,23 @@ function errorReport(message: string): Element {
   const heading = report.appendChild(document.createElementNS(XHTML_NAMESPACE, "h3"))
   heading.textContent = "This page contains the following errors:"
   report.appendChild(document.createElementNS(XHTML_NAMESPACE, "div")).textContent = message
+  return report
+}
+
+const FIREFOX_REPORT =
+  "XML Parsing Error: mismatched tag. Expected: </retries>.\nLocation: file:///C:/samples/broken.xml\nLine Number 5, Column 17:"
+
+/**
+ * Builds the report Firefox gives instead of a document that is not well-formed.
+ *
+ * @param message - The text of the report, before the broken line.
+ * @returns The `parsererror` element.
+ */
+function firefoxReport(message: string): Element {
+  const report = document.createElementNS(FIREFOX_ERROR_NAMESPACE, "parsererror")
+  report.append(message)
+  report.appendChild(document.createElementNS(FIREFOX_ERROR_NAMESPACE, "sourcetext")).textContent =
+    "    <retries>3</retry>\n----------------^"
   return report
 }
 
@@ -55,5 +72,36 @@ describe("extractParseError", () => {
     const { nodes, error } = extractParseError([page])
     expect(error?.message).toBe("Extra content at the end of the document")
     expect(nodes).toEqual([])
+  })
+
+  test("reads a report Firefox gives alone, in place of the document", () => {
+    const { nodes, error } = extractParseError([firefoxReport(FIREFOX_REPORT)])
+    expect(error).toEqual({
+      message: "mismatched tag. Expected: </retries>.",
+      position: { line: 5, column: 17 },
+    })
+    expect(nodes).toEqual([])
+  })
+})
+
+describe("parseFirefoxReport", () => {
+  test("reads the message and the position", () => {
+    expect(parseFirefoxReport(FIREFOX_REPORT)).toEqual({
+      message: "mismatched tag. Expected: </retries>.",
+      position: { line: 5, column: 17 },
+    })
+  })
+
+  test("reads a translated report by its shape", () => {
+    const german =
+      "XML-Verarbeitungsfehler: Nicht übereinstimmendes Tag.\nAdresse: file:///C:/a.xml\nZeile Nr. 5, Spalte 17:"
+    expect(parseFirefoxReport(german)).toEqual({
+      message: "Nicht übereinstimmendes Tag.",
+      position: { line: 5, column: 17 },
+    })
+  })
+
+  test("keeps a report of another shape as it is", () => {
+    expect(parseFirefoxReport("Something went wrong")).toEqual({ message: "Something went wrong" })
   })
 })
