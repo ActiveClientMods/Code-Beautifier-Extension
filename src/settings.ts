@@ -1,10 +1,19 @@
 import type { Language } from "./i18n"
 
-/** How far a file is unfolded when it opens: as many levels as fit in a budget, a level, or all. */
-export type OpenDepth = "auto" | 1 | 2 | 3 | "all"
+/**
+ * How far files can be unfolded when they open: as many levels as fit in a budget, a level, or
+ * all. In the order the settings page shows them.
+ */
+export const OPEN_DEPTH_CHOICES = ["auto", 1, 2, 3, "all"] as const
+
+/** How far a file is unfolded when it opens. */
+export type OpenDepth = (typeof OPEN_DEPTH_CHOICES)[number]
+
+/** The themes, in the order the settings page shows them. */
+export const THEME_CHOICES = ["system", "light", "dark"] as const
 
 /** Whether the page is light, dark, or follows the system. */
-export type Theme = "system" | "light" | "dark"
+export type Theme = (typeof THEME_CHOICES)[number]
 
 /** Numbers that tune how files are laid out and how the view behaves. */
 export interface Settings {

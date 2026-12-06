@@ -11,17 +11,22 @@
 import { LANGUAGE_CHOICES, type Language, useLanguage } from "../i18n"
 import { m } from "../paraglide/messages"
 import { clearHistories, countSearches, loadHistories } from "../search-history"
-import { DEFAULT_SETTINGS, type OpenDepth, type Settings, type Theme } from "../settings"
+import {
+  DEFAULT_SETTINGS,
+  OPEN_DEPTH_CHOICES,
+  type OpenDepth,
+  type Settings,
+  THEME_CHOICES,
+  type Theme,
+} from "../settings"
 import {
   clearUserSettings,
   INDENT_CHOICES,
   LONG_VALUE_RANGE,
   loadSettings,
-  OPEN_DEPTH_CHOICES,
   saveUserSettings,
   SEARCHES_PER_FILE_RANGE,
   STICKY_LINE_CHOICES,
-  THEME_CHOICES,
   type UserSettings,
 } from "../stored-settings"
 import { CLASS } from "../view/classes"

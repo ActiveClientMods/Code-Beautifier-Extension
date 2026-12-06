@@ -1,5 +1,5 @@
 import { LANGUAGE_CHOICES } from "./i18n"
-import { DEFAULT_SETTINGS, type OpenDepth, type Settings, type Theme } from "./settings"
+import { DEFAULT_SETTINGS, OPEN_DEPTH_CHOICES, type Settings, THEME_CHOICES } from "./settings"
 
 /** The settings the settings page changes. */
 export type UserSettings = Pick<
@@ -15,14 +15,10 @@ export type UserSettings = Pick<
   | "searchesPerFile"
 >
 
-/** The themes, in the order the settings page shows them. */
-export const THEME_CHOICES: readonly Theme[] = ["system", "light", "dark"]
 /** How many opening tags can stay pinned under the toolbar. */
 export const STICKY_LINE_CHOICES: readonly number[] = [0, 3, 5, 8]
 /** The indentations Copy can use. */
 export const INDENT_CHOICES: readonly string[] = ["  ", "    ", "\t"]
-/** How far files can be unfolded when they open. */
-export const OPEN_DEPTH_CHOICES: readonly OpenDepth[] = ["auto", 1, 2, 3, "all"]
 /** The lengths a value can have before it is shortened. */
 export const LONG_VALUE_RANGE = { min: 200, max: 1_000_000 } as const
 /** How many searches can be kept for each file. */
