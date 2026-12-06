@@ -1,6 +1,14 @@
 /* Code Language Beautifier: page, focus ring, icons, motion, utility classes and high contrast mode. */
 
 @layer base {
+  /* The page the browser shows before the view replaces it: Chromium's own tree of an XML file,
+     or the text of a YAML or JSON file. Hidden from the start, it is never laid out and painted,
+     which took most of the time to open a large file. If the view can't be built, the content
+     script marks the page and it shows again */
+  :root:not(.xb-root, [data-xb-failed]) {
+    display: none !important;
+  }
+
   html.xb-root {
     /* Jumps never end up under the status bar. The toolbar's share is a scroll margin on the
        lines (tree.css): as padding here it would also apply to the caret in the search box,

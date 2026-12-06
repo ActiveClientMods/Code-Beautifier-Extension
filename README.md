@@ -13,7 +13,7 @@ It runs only on local XML, YAML and JSON files and makes no network requests. It
 
 - **Readable at a glance:** tags, attributes, values, namespaces, entities, comments and CDATA each get their own colour. Long opening tags put one attribute per line. Light and dark mode follow the browser, or the theme chosen on the settings page.
 - **Line numbers:** every line is numbered like the formatted text that Copy gives, so line 120 here is line 120 in your editor after pasting. Folded parts leave a gap, as in an editor, and the numbers are never selected along with the code.
-- **Folding:** fold any element, everything inside it (Alt+click), or the whole file to a depth (the buttons 1 to 5 unfold that many levels from the top). Large files open partly folded and draw folded parts only when you open them. The browser only lays out and paints the lines near the screen, so scrolling and hovering stay smooth with tens of thousands of elements, and **Expand all** answers at once and draws what is far off screen in the background.
+- **Folding:** fold any element, everything inside it (Alt+click), or the whole file to a depth (the buttons 1 to 5 unfold that many levels from the top). Large files open partly folded and draw folded parts only when you open them. In a long list of entries, such as thousands of products, the lines far down get their text as they come near the screen or while the browser is idle, so the file shows sooner. The browser only lays out and paints the lines near the screen, so scrolling and hovering stay smooth with tens of thousands of elements, and **Expand all** answers at once and draws what is far off screen in the background.
 - **Search (Ctrl+F):** searches each line as it is shown, so `<p>` finds `p` elements, `</p>` their closing tags and `&amp;` an escaped ampersand. It also finds matches inside folded parts, which the browser's own search can't see. Each match is unfolded, highlighted and scrolled into view. Switches next to the box match case (`Aa`), whole words (`ab`) or a regular expression (`.*`). When a search with `*` finds nothing, because `*` is meant as any text like in file names, a hint offers the search that does, such as `Invoice.*2026` for `Invoice*2026`.
 - **Search marks:** a strip next to the scrollbar marks where the matches are in the file, with the current one stronger. A click on a mark goes to its match. Matches inside a folded part are marked at its line.
 - **Search history:** searches run with Enter are kept for each file. The empty search box offers them again, newest first, with recent searches from other files below. Each one runs with the switches it had, and the **×** next to it removes it.
@@ -195,7 +195,7 @@ scripts/                  build, packaging, icons and sample generator (run with
 tests/
   unit/                   unit tests (bun test)
   e2e.ts                  end-to-end test in a real browser
-  profile.ts              how smoothly a large file scrolls and hovers
+  profile.ts              how fast a large file opens, scrolls and hovers
   browser.ts              starts the browser with the extension, for both
 samples/                  XML and YAML files for trying it out (see below)
 ```
@@ -214,7 +214,7 @@ Classes are used where something holds state or configuration together with beha
 | `bun run test:unit` | Runs the unit tests |
 | `bun run test:e2e` | Builds, then runs the end-to-end test |
 | `bun run test` | Both |
-| `bun run profile` | Builds, then measures how long a scroll step and a mouse move take in `large-catalog.xml` (or the sample named after `--`), as it opens and after Expand all |
+| `bun run profile` | Builds, then measures how long `large-catalog.xml` (or the sample or file named after `--`) takes to open, and how long a scroll step and a mouse move take, as it opens and after Expand all |
 | `bun run package` | Builds and packs `dist/` into `release/code-language-beautifier-<version>.zip` for the Chrome Web Store and Edge Add-ons, and `release/code-language-beautifier-<version>-firefox.zip` for addons.mozilla.org. Each manifest leaves out the keys of the other browsers. |
 | `bun run icons` | Renders the extension icons from `assets/icon.svg` |
 | `bun run samples` | Re-creates the generated samples |

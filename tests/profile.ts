@@ -2,13 +2,16 @@
  * Measures how smoothly the built extension scrolls and hovers in a large file.
  *
  * @remarks
- * Opens a sample twice, once as it opens and once after Expand all, and reports the time the
- * browser's main thread spends per scroll step and per mouse move, split into style, layout and
- * script. A smooth page stays well under one frame, about 16.7 ms at 60 frames per second. It
- * also reports how long Expand all takes to answer and to finish drawing in the background.
+ * Reports how long a sample takes to open: until the browser has read it, until the view is
+ * painted, and until every line is written in the background. Then it measures the page twice, once as it opens and once after Expand all: the
+ * time the browser's main thread spends per scroll step and per mouse move, split into style,
+ * layout and script. A smooth page stays well under one frame, about 16.7 ms at 60 frames per
+ * second. It also reports how long Expand all takes to answer and to finish drawing in the
+ * background.
  *
  * Usage: `node tests/profile.ts [sample] [--browser edge|chrome]`, or `bun run profile`. The
- * sample defaults to `large-catalog.xml`. Run `bun run build` first.
+ * sample is a file in `samples` or the path of any file, and defaults to `large-catalog.xml`.
+ * Run `bun run build` first.
  *
  * @packageDocumentation
  */
@@ -110,14 +113,39 @@ const { values, positionals } = parseArgs({
   options: { browser: { type: "string", default: "edge" } },
 })
 const sample = positionals[0] ?? "large-catalog.xml"
+const file = path.isAbsolute(sample) ? sample : path.join(SAMPLES_DIR, sample)
 const browser = await launch(values.browser as BrowserName, { width: 1400, height: 900 })
 const page = await browser.newPage()
 const client = await page.createCDPSession()
 await client.send("Performance.enable")
 await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }])
-await page.goto(pathToFileURL(path.join(SAMPLES_DIR, sample)).href)
-await page.waitForSelector("html.xb-root .xb-tree")
-await profileScrollAndHover(page, client, `${sample} as it opens`)
+await page.evaluateOnNewDocument(() => {
+  // Notes when the first frame with the view is painted
+  new MutationObserver((_, observer) => {
+    if (!document.querySelector(".xb-tree")) return
+    observer.disconnect()
+    requestAnimationFrame(() =>
+      setTimeout(() => {
+        document.documentElement.dataset["painted"] = String(performance.now())
+      }),
+    )
+  }).observe(document, { childList: true, subtree: true })
+})
+await page.goto(pathToFileURL(file).href, { timeout: 0 })
+await page.waitForSelector("html.xb-root[data-painted]", { timeout: 0 })
+const opening = await page.evaluate(() => {
+  const [navigation] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[]
+  return { read: navigation?.domInteractive ?? 0, painted: Number(document.documentElement.dataset["painted"]) }
+})
+console.log(
+  `Opening ${path.basename(file)}: read by the browser after ${opening.read.toFixed(0)} ms, ` +
+    `view painted after ${opening.painted.toFixed(0)} ms`,
+)
+// Lines far down long lists are written in the background. Scrolling is measured once they all are
+await page.waitForFunction(() => document.querySelector(".xb-tree .xb-unwritten") === null, { timeout: 0 })
+const written = await page.evaluate(() => performance.now())
+console.log(`  every line written after ${written.toFixed(0)} ms`)
+await profileScrollAndHover(page, client, `${path.basename(file)} as it opens`)
 
 const started = Date.now()
 await page.evaluate(() => {

@@ -109,6 +109,12 @@
     height: calc(var(--lines) * var(--leading));
   }
 
+  /* A line whose text is written once it comes near the screen keeps the height of one line */
+  .xb-line.xb-unwritten,
+  .xb-unwritten > .xb-line {
+    min-height: var(--leading);
+  }
+
   /* Folding */
   .xb-fold-toggle {
     position: absolute;
