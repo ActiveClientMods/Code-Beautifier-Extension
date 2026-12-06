@@ -44,7 +44,8 @@ export class YamlFile implements OpenedFile<OutlineNode> {
     this.sourceText = text
     const normalized = text.replace(/\r\n?/g, "\n")
     const tokens = Array.from(new Parser().parse(normalized))
-    const documents = Array.from(new Composer().compose(tokens))
+    // Integers stay exact when they are copied as JSON, also those too large for a number
+    const documents = Array.from(new Composer({ intAsBigInt: true }).compose(tokens))
     const first = documents.flatMap((document) => document.errors)[0]
     this.error = first
       ? { message: first.message.split("\n")[0] ?? "", position: positionAt(normalized, first.pos[0]) }

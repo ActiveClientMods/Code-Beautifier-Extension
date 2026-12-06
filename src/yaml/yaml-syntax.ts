@@ -1,6 +1,7 @@
 import type { Document } from "yaml"
+import { toJson } from "../language/convert"
 import { dataAt, scalarText } from "../language/outline-data"
-import type { PathSyntax, Shape, Syntax } from "../language/syntax"
+import type { Conversion, PathSyntax, Shape, Syntax } from "../language/syntax"
 import type { TokenSink } from "../language/token-sink"
 import { type OutlineNode, writePieces } from "../language/outline-node"
 import { JsonPaths } from "../language/json-path"
@@ -17,6 +18,11 @@ const LEAF: Shape<OutlineNode> = { kind: "leaf" }
 export class YamlSyntax implements Syntax<OutlineNode> {
   readonly entryNoun = ["entry", "entries"] as const
   readonly paths: PathSyntax<OutlineNode>
+  /** Copies entries as JSON. A file with several documents becomes a list of them. */
+  readonly conversion: Conversion<OutlineNode> = {
+    name: "JSON",
+    convert: (node, indent) => toJson(this.#dataOf(node), indent),
+  }
   readonly #documents: readonly Document[]
   /** The data of the file, once it is first needed. */
   #data: { readonly value: unknown } | null = null
@@ -71,6 +77,20 @@ export class YamlSyntax implements Syntax<OutlineNode> {
    */
   textOf(node: OutlineNode): string | null {
     return node.kind === "entry" ? scalarText(node, dataAt(node, this.#fileData())) : null
+  }
+
+  /**
+   * Returns the data of an entry or of the whole file.
+   *
+   * @param node - The entry, or null for the whole file.
+   * @returns The data.
+   * @throws When the data cannot be built.
+   */
+  #dataOf(node: OutlineNode | null): unknown {
+    const file = this.#fileData()
+    const data = node ? dataAt(node, file) : file
+    if (data === undefined) throw new Error("The data of this YAML cannot be read")
+    return data
   }
 
   /**
