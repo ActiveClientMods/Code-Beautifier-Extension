@@ -42,7 +42,9 @@ export class Viewer {
     const formatter = new Formatter(syntax, settings.copyIndent)
 
     this.#tree = new TreeView(nodes, { syntax, longValues: settings, lineNumbers: formatter.lineNumbers(nodes) })
-    this.#tree.unfoldWithinBudget(settings.initialLineBudget)
+    const { openDepth } = settings
+    if (openDepth === "auto") this.#tree.unfoldWithinBudget(settings.initialLineBudget)
+    else this.#tree.showLevels(openDepth === "all" ? Infinity : openDepth)
     this.#search = new SearchBox({ tree: this.#tree, nodes, settings })
     const sourceView = new SourceView(file)
     const statusBar = new StatusBar({

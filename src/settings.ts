@@ -1,3 +1,6 @@
+/** How far a file is unfolded when it opens: as many levels as fit in a budget, a level, or all. */
+export type OpenDepth = "auto" | 1 | 2 | 3 | "all"
+
 /** Numbers that tune how files are laid out and how the view behaves. */
 export interface Settings {
   /** Indentation per level used by the Copy buttons. */
@@ -6,7 +9,9 @@ export interface Settings {
   readonly inlineTextMaxLength: number
   /** Opening tags longer than this many characters put each attribute on a line of its own. */
   readonly openingTagMaxLength: number
-  /** When a file opens, whole levels are unfolded as long as about this many lines or fewer are shown. */
+  /** How far a file is unfolded when it opens. */
+  readonly openDepth: OpenDepth
+  /** With `openDepth` at `auto`, whole levels are unfolded as long as about this many lines or fewer are shown. */
   readonly initialLineBudget: number
   /** At most this many search hits are highlighted at the same time. */
   readonly maxSearchHighlights: number
@@ -22,11 +27,15 @@ export interface Settings {
   readonly stickyHeaderLines: number
 }
 
-/** The settings the extension runs with. Change them here and rebuild. */
+/**
+ * The settings the extension runs with. The settings page changes some of them (see
+ * `stored-settings.ts`). Change the others here and rebuild.
+ */
 export const DEFAULT_SETTINGS = {
   copyIndent: "  ",
   inlineTextMaxLength: 80,
   openingTagMaxLength: 100,
+  openDepth: "auto",
   initialLineBudget: 3000,
   maxSearchHighlights: 5000,
   searchDelayMs: 150,
