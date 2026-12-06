@@ -30,6 +30,8 @@ export class StickyHeaders<N extends object> implements Component {
   readonly #toolbar: HTMLElement
   readonly #maxLines: number
   #blocks: readonly FoldableBlock<N>[] = []
+  /** The line drawn for each element shown, kept while it stays shown. */
+  #lines = new Map<FoldableBlock<N>, HTMLElement>()
   /** How much of the top of the window the toolbar and these lines cover, as a CSS length. */
   #covered = ""
   #frame = 0
@@ -77,19 +79,27 @@ export class StickyHeaders<N extends object> implements Component {
   }
 
   /**
-   * Finds the elements whose opening tags are above the top edge of the window while their
-   * content is still below it, and shows their opening tags.
+   * Finds the elements whose opening tags have scrolled under the headers while their content
+   * is still below them, and shows their opening tags.
    *
    * @remarks
-   * The headers cover lines themselves, so the edge moves down by their height. A second
-   * look from that edge settles which elements they show.
+   * The headers fill their places from the top, one line each. A place shows the next element
+   * inside the one above it if that element's opening tag has reached the place and the line
+   * just below the place still belongs to the element. So the headers depend only on where the
+   * page is scrolled, and as closing tags come up, the innermost headers go away one by one.
    */
   #update(): void {
     const top = this.#toolbar.getBoundingClientRect().bottom
     const lineHeight = parseFloat(getComputedStyle(this.#tree.element).lineHeight) || 20
-    const first = this.#enclosingBlocks(top, lineHeight)
-    const edge = top + Math.min(first.length, this.#maxLines) * lineHeight
-    const shown = this.#enclosingBlocks(edge, lineHeight).slice(-this.#maxLines)
+    const shown: FoldableBlock<N>[] = []
+    while (shown.length < this.#maxLines) {
+      const place = top + shown.length * lineHeight
+      const next = this.#enclosingBlocks(place + lineHeight, place + lineHeight / 2)[shown.length]
+      // Each place shows an element inside the one above it, not one in a document further down
+      const above = shown.at(-1)
+      if (!next || (above && next.parent !== above)) break
+      shown.push(next)
+    }
     const covered = `${String(Math.round(top + shown.length * lineHeight))}px`
     if (covered !== this.#covered) {
       this.#covered = covered
@@ -101,36 +111,49 @@ export class StickyHeaders<N extends object> implements Component {
   }
 
   /**
-   * Returns the elements that started above a line of the window and go on below it.
+   * Returns the elements around a line of the window whose opening tags are above a height.
    *
-   * @param edge - The line, in pixels from the top of the window.
-   * @param lineHeight - The height of a line. An opening tag counts as above the edge once more
-   *   than half of its line is.
+   * @param y - The line, in pixels from the top of the window.
+   * @param openedAbove - The height, in pixels from the top of the window. An opening tag counts
+   *   as above it once its top is.
    * @returns The elements, outermost first.
    */
-  #enclosingBlocks(edge: number, lineHeight: number): FoldableBlock<N>[] {
-    const block: Block<N> | null = this.#tree.blockAt(lineAt(this.#tree.element, edge + 1))
+  #enclosingBlocks(y: number, openedAbove: number): FoldableBlock<N>[] {
+    const block: Block<N> | null = this.#tree.blockAt(lineAt(this.#tree.element, y + 1))
     if (!block) return []
     return block.path.filter(
       (candidate): candidate is FoldableBlock<N> =>
-        candidate instanceof FoldableBlock && candidate.openingLine.getBoundingClientRect().top < edge - lineHeight / 2,
+        candidate instanceof FoldableBlock && candidate.openingLine.getBoundingClientRect().top < openedAbove,
     )
   }
 
-  /** Draws one line for each element shown. */
+  /** Draws one line for each element shown, keeping the lines of elements still shown. */
   #render(): void {
-    const lines = this.#blocks.map((block) => {
-      const line = createElement("div", [CLASS.line, CLASS.stickyLine])
-      line.style.setProperty("--depth", String(block.depth))
-      const number = block.openingLine.dataset["line"]
-      if (number !== undefined) line.dataset["line"] = number
-      const tag = line.appendChild(createElement("span", CLASS.stickyTag))
-      this.#tree.syntax.writeLine(block.node, new DomTokenSink(tag, { oneLine: true }))
-      return line
-    })
+    const lines = new Map(this.#blocks.map((block) => [block, this.#lines.get(block) ?? this.#createLine(block)]))
+    this.#lines = lines
     const width = this.#tree.element.style.getPropertyValue("--line-number-width")
     this.element.style.setProperty("--line-number-width", width)
-    this.element.replaceChildren(...lines)
+    const wanted = [...lines.values()]
+    const current = Array.from(this.element.children)
+    const kept = current.filter((line, index) => line === wanted[index]).length
+    for (const line of current.slice(kept)) line.remove()
+    this.element.append(...wanted.slice(kept))
+  }
+
+  /**
+   * Draws the line of an element: its opening tag on one line, with its line number.
+   *
+   * @param block - The element.
+   * @returns The line.
+   */
+  #createLine(block: FoldableBlock<N>): HTMLElement {
+    const line = createElement("div", [CLASS.line, CLASS.stickyLine])
+    line.style.setProperty("--depth", String(block.depth))
+    const number = block.openingLine.dataset["line"]
+    if (number !== undefined) line.dataset["line"] = number
+    const tag = line.appendChild(createElement("span", CLASS.stickyTag))
+    this.#tree.syntax.writeLine(block.node, new DomTokenSink(tag, { oneLine: true }))
+    return line
   }
 
   /**
