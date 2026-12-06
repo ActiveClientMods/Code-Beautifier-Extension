@@ -166,11 +166,12 @@ function afterScroll(callback: () => void): () => void {
  *
  * @remarks
  * Uses the View Transitions API. The stylesheet decides what fades and what stays still.
- * With reduced motion the change happens at once.
+ * With reduced motion, or in a browser without the API such as Firefox before 144, the change
+ * happens at once.
  *
  * @param update - Changes the page.
  */
 export function withViewTransition(update: () => void): void {
-  if (durationOf("--duration") === 0) update()
+  if (durationOf("--duration") === 0 || !("startViewTransition" in document)) update()
   else document.startViewTransition(update)
 }

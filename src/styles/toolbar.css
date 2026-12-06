@@ -18,10 +18,13 @@
     font: var(--text-md) / var(--leading) var(--font-ui);
 
     /* Lifts off the page with a soft shadow once the page scrolls under it. The timeline
-       comes after the shorthand, which resets it */
-    animation: xb-lift linear both;
-    animation-timeline: scroll(root);
-    animation-range: 0 var(--space-6);
+       comes after the shorthand, which resets it. A browser without scroll timelines, such
+       as Firefox, would run the animation at once and keep the shadow, so it shows none */
+    @supports (animation-timeline: scroll()) {
+      animation: xb-lift linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 var(--space-6);
+    }
   }
 
   @keyframes xb-lift {
