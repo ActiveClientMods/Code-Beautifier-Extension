@@ -61,6 +61,7 @@ jobs:
       - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       # Ubuntu registers .yaml and .yml as application/yaml, which browsers download instead of showing.
       # Registering them as plain text, as Windows treats them, lets the test open the YAML samples.
+      # Chrome reads the shared MIME database, Firefox reads ~/.mime.types first.
       - name: Show YAML files as text
         run: |
           mkdir -p ~/.local/share/mime/packages
@@ -75,6 +76,7 @@ jobs:
           XML
           update-mime-database ~/.local/share/mime
           grep -i yaml ~/.local/share/mime/globs2
+          echo "text/plain yaml yml" >> ~/.mime.types
       - run: bun run build
       - run: node tests/e2e.ts --browser ${{ matrix.browser }}
       - if: failure()
