@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { extractParseError, parseErrorMessage, parseFirefoxReport } from "../../src/xml/parse-error.ts"
+import { extractParseError, parseErrorMessage, parseFirefoxReport, readablePart } from "../../src/xml/parse-error.ts"
 import { FIREFOX_ERROR_NAMESPACE, XHTML_NAMESPACE } from "../../src/xml/nodes.ts"
 import { parseXml } from "./xml.ts"
 
@@ -103,5 +103,33 @@ describe("parseFirefoxReport", () => {
 
   test("keeps a report of another shape as it is", () => {
     expect(parseFirefoxReport("Something went wrong")).toEqual({ message: "Something went wrong" })
+  })
+})
+
+describe("readablePart", () => {
+  test("closes the elements open before a broken closing tag", () => {
+    const text = '<a>\n  <b x="1"/>\n  <c>3</d>\n</a>'
+    expect(readablePart(text, { line: 3, column: 9 })).toBe('<a>\n  <b x="1"/>\n  <c>3</c></a>')
+  })
+
+  test("leaves out a tag the error is in", () => {
+    expect(readablePart('<a><b x="1" x="2"/></a>', { line: 1, column: 13 })).toBe("<a></a>")
+  })
+
+  test("leaves out a reference the error is in", () => {
+    expect(readablePart("<a>Tom & Jerry</a>", { line: 1, column: 9 })).toBe("<a>Tom </a>")
+  })
+
+  test("keeps a whole document followed by a second root", () => {
+    expect(readablePart("<a><b/></a>\n<c/>", { line: 2, column: 1 })).toBe("<a><b/></a>\n")
+  })
+
+  test("skips markup in comments, CDATA and instructions", () => {
+    const text = "<?xml version='1.0'?><a><!-- <x> --><![CDATA[<y>]]><?pi <z>?><b>oops"
+    expect(readablePart(text, { line: 1, column: text.length + 1 })).toBe(`${text}</b></a>`)
+  })
+
+  test("is empty when the error comes before any markup", () => {
+    expect(readablePart("oops<a/>", { line: 1, column: 1 })).toBe("")
   })
 })
