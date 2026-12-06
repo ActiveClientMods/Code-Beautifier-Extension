@@ -92,7 +92,7 @@ export class Viewer {
     this.#root.append(head, this.#body)
     this.#body.appendChild(toolbar.element)
     if (file.error) {
-      const marker = file.stopsAtError ? this.#tree.markWhereReadingStopped(file.error) : null
+      const marker = file.stopsAtError && file.nodes.length > 0 ? this.#tree.markWhereReadingStopped(file.error) : null
       const jump = marker
         ? (): void => {
             this.#mode.set("formatted")

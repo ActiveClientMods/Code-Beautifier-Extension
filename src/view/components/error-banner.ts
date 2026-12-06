@@ -49,7 +49,11 @@ export function createErrorBanner(
  * @returns The note.
  */
 function errorNote(file: OpenedFile<object>): string {
-  if (file.nodes.length === 0) return "Nothing before the error could be read."
+  if (file.nodes.length === 0) {
+    return file.isSourceRebuilt
+      ? "Nothing before the error could be read."
+      : "Nothing before the error could be read. Source view shows the whole text of the file."
+  }
   if (file.stopsAtError) return "Reading stops at the first error, so only the part before it is shown below."
   return "Everything that could be read is shown below."
 }
