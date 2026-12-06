@@ -18,6 +18,7 @@
     "profile": "bun run build && node tests/profile.ts",
     "test": "bun run test:unit && bun run test:e2e",
     "package": "bun scripts/package.ts",
+    "screenshots": "bun run build && node tests/screenshots.ts",
     "icons": "bun scripts/render-icons.ts",
     "samples": "bun scripts/generate-samples.ts",
     "prepare": "husky"
