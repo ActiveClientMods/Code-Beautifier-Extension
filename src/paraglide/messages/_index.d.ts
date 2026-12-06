@@ -534,7 +534,7 @@ export { languagebrowser1 as "languageBrowser" };
 /**
 * | output |
 * | --- |
-* | "Browser uses the language of the browser, or English if it is not available." |
+* | "Browser uses the language the browser is shown in. Without a translation for it, the browser's preferred languages decide, then English." |
 *
 */
 declare const languagedescription1: ((inputs?: Languagedescription1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Languagedescription1Inputs, { locale?: "en" | "de" }, {}>;

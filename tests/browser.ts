@@ -154,6 +154,7 @@ async function launchFirefox(viewport: Viewport): Promise<Browser> {
     extraPrefsFirefox: {
       "devtools.jsonview.enabled": false,
       "intl.accept_languages": "en-US",
+      "intl.locale.requested": "en-US",
       "dom.events.testing.asyncClipboard": true,
       "layout.css.prefers-color-scheme.content-override": 1,
       "ui.prefersReducedMotion": 1,
