@@ -1,0 +1,30 @@
+# Opens pull requests that update the dependencies in bun.lock and the actions in the workflows.
+# Updates come once a month and grouped, so each one runs CI only once: in a private repository
+# those runs count against the monthly Actions minutes. Security updates, which are switched on in
+# the repository's settings, come as soon as an advisory is published.
+version: 2
+updates:
+  - package-ecosystem: bun
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    groups:
+      # yaml is the one library that ships in the extension, so it gets a pull request of its own
+      runtime:
+        dependency-type: production
+      tooling:
+        dependency-type: development
+        update-types: [minor, patch]
+    ignore:
+      # The project stays on TypeScript 6
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
