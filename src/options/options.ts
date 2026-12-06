@@ -35,6 +35,24 @@ function openDepthLabel(depth: OpenDepth): string {
   return depth === "all" ? "All" : String(depth)
 }
 
+/** A field for a whole number on the settings page. */
+interface NumberField {
+  /** The number in use. */
+  readonly value: number
+  /** The smallest and the largest number allowed. Others are moved into the range. */
+  readonly range: { readonly min: number; readonly max: number }
+  /** How far the arrows of the field change the number. */
+  readonly step: number
+  /** Names the field in its `data-action` attribute, which the tests use to find it. */
+  readonly action: string
+  /** Its name, for screen readers. */
+  readonly label: string
+  /** The unit shown after it. */
+  readonly unit: string
+  /** Called with a new number, already within the range. */
+  readonly onChange: (value: number) => void
+}
+
 /** The settings page: one row per setting, and a footer with a note and the reset button. */
 class OptionsPage {
   readonly element = createElement("main", CLASS.options)
@@ -117,37 +135,47 @@ class OptionsPage {
       createRow(
         "Shorten values longer than",
         "Longer values show their start and a badge that shows the rest. Copy always copies the whole value.",
-        this.#createLengthInput(settings.longValueLength),
+        this.#createNumberInput({
+          value: settings.longValueLength,
+          range: LONG_VALUE_RANGE,
+          step: 100,
+          action: "long-value-length",
+          label: "Shorten values longer than this many characters",
+          unit: "characters",
+          onChange: (longValueLength) => {
+            this.#save({ longValueLength })
+          },
+        }),
       ),
     )
   }
 
   /**
-   * Creates the field for the length at which values are shortened.
+   * Creates a field for a whole number, with its unit after it.
    *
-   * @param length - The length in use.
+   * @param field - The number in use, its range, its step, its action name, its name for
+   *   screen readers, its unit and what to do with a new number.
    * @returns The field with its unit.
    */
-  #createLengthInput(length: number): HTMLElement {
+  #createNumberInput(field: NumberField): HTMLElement {
+    const { value, range, step, action, label, unit, onChange } = field
     const input = createElement("input", CLASS.input)
     input.type = "number"
-    input.min = String(LONG_VALUE_RANGE.min)
-    input.max = String(LONG_VALUE_RANGE.max)
-    input.step = "100"
-    input.value = String(length)
-    input.dataset["action"] = "long-value-length"
-    input.setAttribute("aria-label", "Shorten values longer than this many characters")
+    input.min = String(range.min)
+    input.max = String(range.max)
+    input.step = String(step)
+    input.value = String(value)
+    input.dataset["action"] = action
+    input.setAttribute("aria-label", label)
     input.addEventListener("change", () => {
       const typed = Math.round(Number(input.value))
-      const value = Number.isFinite(typed)
-        ? Math.min(LONG_VALUE_RANGE.max, Math.max(LONG_VALUE_RANGE.min, typed))
-        : DEFAULT_SETTINGS.longValueLength
-      input.value = String(value)
-      this.#save({ longValueLength: value })
+      const number = Number.isFinite(typed) ? Math.min(range.max, Math.max(range.min, typed)) : value
+      input.value = String(number)
+      onChange(number)
     })
-    const field = createElement("label")
-    field.append(input, createElement("span", undefined, "characters"))
-    return field
+    const holder = createElement("label")
+    holder.append(input, createElement("span", undefined, unit))
+    return holder
   }
 
   /**
