@@ -1332,6 +1332,18 @@ async function testSettings(browser: Browser, report: Report): Promise<void> {
   const pageScheme = await options.evaluate(() => getComputedStyle(document.documentElement).colorScheme)
   check("the settings page takes the chosen theme at once", pageScheme === "dark", pageScheme)
   await options.screenshot({ path: path.join(OUT_DIR, "settings-page-dark.png"), fullPage: true })
+  await options.select(`[data-action="language"]`, "de")
+  await sleep(300)
+  const german = await options.evaluate(() => ({
+    lang: document.documentElement.lang,
+    heading: document.querySelector("h1")?.textContent ?? "",
+    language: document.querySelector<HTMLSelectElement>(`[data-action="language"]`)?.value ?? "",
+  }))
+  check(
+    "the settings page switches to the chosen language at once",
+    german.lang === "de" && german.heading === "Einstellungen" && german.language === "de",
+    JSON.stringify(german),
+  )
 
   const open = async (): Promise<Page> => {
     const page = await browser.newPage()
@@ -1375,6 +1387,8 @@ async function testSettings(browser: Browser, report: Report): Promise<void> {
   check("a file takes the chosen theme", changedLooks.scheme === "dark", changedLooks.scheme)
   check("lines do not wrap with Wrap long lines off", !changedLooks.wraps)
   check("no tags are pinned with Pinned tags off", !changedLooks.pinned)
+  const changedSource = await changed.$eval(`[data-action="view-source"]`, (button) => button.textContent)
+  check("a file is shown in the chosen language", changedSource === "Quelltext", changedSource)
   await changed.close()
 
   await clickAction(options, "reset-settings")
@@ -1389,6 +1403,8 @@ async function testSettings(browser: Browser, report: Report): Promise<void> {
   const resetLooks = await looks(reset)
   check("after a reset the theme follows the system", resetLooks.scheme === "light dark", resetLooks.scheme)
   check("after a reset lines wrap and tags are pinned", resetLooks.wraps && resetLooks.pinned)
+  const resetSource = await reset.$eval(`[data-action="view-source"]`, (button) => button.textContent)
+  check("after a reset a file is shown in the browser's language", resetSource === "Source", resetSource)
   await reset.close()
   await options.close()
   check("no script errors", errors.length === 0, errors.join(" | "))
