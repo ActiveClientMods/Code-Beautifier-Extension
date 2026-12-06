@@ -15,6 +15,23 @@ interface DeveloperPrivate {
   getExtensionInfo(id: string, callback: (info: { fileAccess?: { isActive: boolean } }) => void): void
 }
 
+/** The id the extension got in each browser that {@link launch} started. */
+const EXTENSION_IDS = new WeakMap<Browser, string>()
+
+/**
+ * Returns the address of a page of the extension, such as its settings page.
+ *
+ * @param browser - A browser that {@link launch} started.
+ * @param page - The page's file, such as `options.html`.
+ * @returns The address.
+ * @throws When the browser was not started by {@link launch}.
+ */
+export function extensionPage(browser: Browser, page: string): string {
+  const id = EXTENSION_IDS.get(browser)
+  if (!id) throw new Error("The browser was not started with the extension")
+  return `chrome-extension://${id}/${page}`
+}
+
 /**
  * Starts the browser with the extension and switches on its access to file URLs.
  *
@@ -32,6 +49,7 @@ export async function launch(name: BrowserName, viewport = { width: 1100, height
     defaultViewport: viewport,
   })
   const { id: extensionId } = await browser.installExtension(EXTENSION_DIR)
+  EXTENSION_IDS.set(browser, extensionId)
   const page = await browser.newPage()
   await page.goto(BROWSERS[name].extensionsPage)
   const fileAccess = await page.evaluate(async (id) => {
