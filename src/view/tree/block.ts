@@ -13,6 +13,23 @@ export interface ChildRenderer<N extends object> {
    * @returns The blocks of the child entries.
    */
   drawChildren(block: FoldableBlock<N>): Block<N>[]
+
+  /**
+   * Tells whether a block may be on screen soon, so its children should be drawn now.
+   *
+   * @param block - The block.
+   * @returns False if the block is in a part of the page the browser skips for being far off screen.
+   */
+  isNearScreen(block: FoldableBlock<N>): boolean
+
+  /**
+   * Holds the place of a block's children until they are drawn, with about their height, and
+   * draws them once the block comes near the screen or the browser has time.
+   *
+   * @param block - The block, unfolded but with its children not drawn.
+   * @param levels - How many levels are unfolded, counting the block's own.
+   */
+  drawLater(block: FoldableBlock<N>, levels: number): void
 }
 
 /**
@@ -117,6 +134,8 @@ export class FoldableBlock<N extends object = object> extends Block<N> {
   readonly #renderer: ChildRenderer<N>
   /** The blocks of the child entries, or null while the children are not drawn. */
   #children: Block<N>[] | null = null
+  /** How many levels to unfold once the children are drawn, or null if none wait for that. */
+  #pendingLevels: number | null = null
 
   /**
    * Creates the block of a foldable entry whose DOM is already built.
@@ -156,8 +175,49 @@ export class FoldableBlock<N extends object = object> extends Block<N> {
    * @param deep - Whether every block inside it changes too.
    */
   setFolded(folded: boolean, deep = false): void {
-    if (!folded) this.#children ??= this.#renderer.drawChildren(this)
+    if (folded && deep) this.#pendingLevels = null
+    if (!folded) this.#draw()
     this.view.classList.toggle(CLASS.folded, folded)
     if (deep) for (const child of this.foldableChildren) child.setFolded(folded, true)
+  }
+
+  /**
+   * Unfolds the block and the levels inside it, and folds everything deeper.
+   *
+   * @remarks
+   * The children of a block far off screen are not drawn yet. They are drawn when the block
+   * comes near the screen or the browser has time, so unfolding a large file answers at once.
+   *
+   * @param levels - How many levels are unfolded, counting the block's own. 0 folds it with
+   *   everything inside, `Infinity` unfolds everything.
+   */
+  unfoldLevels(levels: number): void {
+    if (levels <= 0) {
+      this.setFolded(true, true)
+      return
+    }
+    if (!this.#children && !this.#renderer.isNearScreen(this)) {
+      this.#pendingLevels = levels
+      this.view.classList.remove(CLASS.folded)
+      this.#renderer.drawLater(this, levels)
+      return
+    }
+    this.setFolded(false)
+    for (const child of this.foldableChildren) child.unfoldLevels(levels - 1)
+  }
+
+  /** Draws the children that wait to be drawn, unless the block is folded. */
+  drawPending(): void {
+    if (this.#pendingLevels !== null && !this.isFolded) this.#draw()
+  }
+
+  /** Draws the children if they are not drawn yet, and unfolds the levels that waited for them. */
+  #draw(): void {
+    if (this.#children) return
+    this.childBox.replaceChildren()
+    this.#children = this.#renderer.drawChildren(this)
+    const levels = this.#pendingLevels
+    this.#pendingLevels = null
+    if (levels !== null) for (const child of this.foldableChildren) child.unfoldLevels(levels - 1)
   }
 }

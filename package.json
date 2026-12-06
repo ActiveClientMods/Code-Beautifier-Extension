@@ -14,6 +14,7 @@
     "format": "prettier --write . && eslint --fix .",
     "test:unit": "bun test",
     "test:e2e": "bun run build && node tests/e2e.ts",
+    "profile": "bun run build && node tests/profile.ts",
     "test": "bun run test:unit && bun run test:e2e",
     "package": "bun scripts/package.ts",
     "icons": "bun scripts/render-icons.ts",

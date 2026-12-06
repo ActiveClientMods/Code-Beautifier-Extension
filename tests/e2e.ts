@@ -26,25 +26,19 @@ import fs from "node:fs"
 import path from "node:path"
 import { parseArgs } from "node:util"
 import { pathToFileURL } from "node:url"
-import puppeteer, { type Browser, type Page } from "puppeteer-core"
+import type { Browser, Page } from "puppeteer-core"
 import { isMap, isScalar, isSeq, parseAllDocuments } from "yaml"
-import { BROWSERS, type BrowserName, findBrowser } from "../scripts/browsers.ts"
+import { BROWSERS, type BrowserName } from "../scripts/browsers.ts"
+import { launch } from "./browser.ts"
 import { CLASS, HIGHLIGHT } from "../src/view/classes.ts"
 
 const ROOT = path.resolve(import.meta.dirname, "..")
-const EXTENSION_DIR = path.join(ROOT, "dist")
 const SAMPLES_DIR = path.join(ROOT, "samples")
 const OUT_DIR = path.join(import.meta.dirname, "out")
 
 /** A CSS selector for every class name of the view, such as `SELECTOR.tree` for `.xb-tree`. */
 const SELECTOR = Object.fromEntries(Object.entries(CLASS).map(([key, name]) => [key, `.${name}`])) as {
   [K in keyof typeof CLASS]: `.${(typeof CLASS)[K]}`
-}
-
-/** The part of Chromium's private extensions API that the test uses on the extensions page. */
-interface DeveloperPrivate {
-  updateExtensionConfiguration(update: { extensionId: string; fileAccess: boolean }): Promise<void>
-  getExtensionInfo(id: string, callback: (info: { fileAccess?: { isActive: boolean } }) => void): void
 }
 
 /** What an independent parse of a file found: its error, or a canonical description of its content. */
@@ -297,50 +291,6 @@ function firstDifference(expected: string, actual: string): string {
 }
 
 /**
- * Starts the browser with the extension and switches on its access to file URLs.
- *
- * @param name - Which browser.
- * @returns The running browser.
- * @throws When file access cannot be switched on.
- */
-async function launch(name: BrowserName): Promise<Browser> {
-  const browser = await puppeteer.launch({
-    executablePath: findBrowser(name),
-    headless: true,
-    pipe: true,
-    enableExtensions: true,
-    defaultViewport: { width: 1100, height: 800 },
-  })
-  const { id: extensionId } = await browser.installExtension(EXTENSION_DIR)
-  const page = await browser.newPage()
-  await page.goto(BROWSERS[name].extensionsPage)
-  const fileAccess = await page.evaluate(async (id) => {
-    const api = (globalThis as unknown as { chrome: { developerPrivate: DeveloperPrivate } }).chrome.developerPrivate
-    await api.updateExtensionConfiguration({ extensionId: id, fileAccess: true })
-    return new Promise<boolean>((resolve) => {
-      api.getExtensionInfo(id, (info) => {
-        resolve(info.fileAccess?.isActive === true)
-      })
-    })
-  }, extensionId)
-  await page.close()
-  if (!fileAccess) throw new Error("Could not switch on file access for the extension")
-  await sleep(500)
-  await browser
-    .defaultBrowserContext()
-    .setPermission(
-      "file://",
-      { permission: { name: "clipboard-read" }, state: "granted" },
-      { permission: { name: "clipboard-write" }, state: "granted" },
-    )
-    .catch((error: unknown) => {
-      console.log(`(clipboard permission override failed: ${String(error)})`)
-    })
-  console.log(`${await browser.version()} · extension ${extensionId}\n`)
-  return browser
-}
-
-/**
  * Switches the page to light or dark mode. Motion is reduced too, so a screenshot never
  * catches a colour transition halfway.
  *
@@ -512,10 +462,20 @@ async function testSample({ browser, formats, report, hasXslt }: TestContext, fi
   await page.screenshot({ path: shot("dark") })
   await emulateColorScheme(page, "light")
 
-  // Folding
+  // Folding. Expand all answers at once and draws what is far off screen in the background.
   const expandStarted = Date.now()
   await clickAction(page, "expand-all")
   const expandMs = Date.now() - expandStarted
+  const drawnAll = await page
+    .waitForFunction(
+      (s) => document.querySelector(`${s.tree} ${s.placeholder}`) === null,
+      { timeout: 30_000 },
+      SELECTOR,
+    )
+    .then(() => true)
+    .catch(() => false)
+  check("Expand all draws everything in the background", drawnAll)
+  const drawAllMs = Date.now() - expandStarted
   // Elements inside an xml:space="preserve" block are drawn inline, not as blocks of their own.
   const drawn = await page.evaluate(
     (s) =>
@@ -530,7 +490,8 @@ async function testSample({ browser, formats, report, hasXslt }: TestContext, fi
     check("Expand all draws every element", drawn === expected.entries, `${drawn} of ${expected.entries}`)
   }
   check("Expand all leaves nothing folded", folded === 0, `${folded} folded`)
-  if (expandMs > 1000) console.log(`    Expand all took ${expandMs} ms`)
+  if (expandMs > 300) console.log(`    Expand all took ${expandMs} ms`)
+  if (drawAllMs > 3000) console.log(`    Drawing everything after Expand all took ${drawAllMs} ms`)
   if (expected.ok && expected.entries < 400) await page.screenshot({ path: shot("expanded"), fullPage: true })
 
   // Long values are shortened behind a badge, embedded files get Open and Save

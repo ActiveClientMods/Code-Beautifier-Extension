@@ -13,7 +13,7 @@ It runs only on local XML and YAML files, needs no permissions, makes no network
 
 - **Readable at a glance:** tags, attributes, values, namespaces, entities, comments and CDATA each get their own colour. Long opening tags put one attribute per line. Light and dark mode follow the browser.
 - **Line numbers:** every line is numbered like the formatted text that Copy gives, so line 120 here is line 120 in your editor after pasting. Folded parts leave a gap, as in an editor, and the numbers are never selected along with the code.
-- **Folding:** fold any element, everything inside it (Alt+click), or the whole file to a depth (the buttons 1 to 5 unfold that many levels from the top). Large files open partly folded and draw folded parts only when you open them, so even tens of thousands of elements stay fast.
+- **Folding:** fold any element, everything inside it (Alt+click), or the whole file to a depth (the buttons 1 to 5 unfold that many levels from the top). Large files open partly folded and draw folded parts only when you open them. The browser only lays out and paints the lines near the screen, so scrolling and hovering stay smooth with tens of thousands of elements, and **Expand all** answers at once and draws what is far off screen in the background.
 - **Search (Ctrl+F):** searches each line as it is shown, so `<p>` finds `p` elements, `</p>` their closing tags and `&amp;` an escaped ampersand. It also finds matches inside folded parts, which the browser's own search can't see. Each match is unfolded, highlighted and scrolled into view.
 - **Go to a path:** paste a path into the search box, such as `/Invoice/cac:InvoiceLine[3]/cbc:ID` from Copy XPath, or a location from a validator report like the KoSIT validator's `/*:Invoice[namespace-uri()='…'][1]/*:InvoiceLine[namespace-uri()='…'][3]`. The view unfolds the way there and selects the element.
 - **Orientation:** hovering a line highlights its element's opening and closing tag and its indent guide. An element on one line keeps its parent lit, so moving across mixed content doesn't flicker. The bar at the bottom shows the path, such as `Invoice / cac:InvoiceLine[3] / cbc:ID`. Deep inside a long element, the opening tags of the elements around you stay pinned under the toolbar.
@@ -103,7 +103,7 @@ Rebuild and reload the extension after a change.
 - Empty files, and files with an error before the first element, are left to the browser's own error page. It runs no extension scripts on them.
 - In Edge, files that start with an XSLT stylesheet instruction (`<?xml-stylesheet type="text/xsl" href="…"?>`) show a **blank page**. Edge stops building the page at that line and refuses to load a local `.xsl` file, and it runs no extension scripts there either. Remove that line to view the file. Chrome removed XSLT in version 158, so there the extension shows these files normally. A CSS stylesheet instruction (`type="text/css"`) is fine in both.
 - Line numbers count the lines of the formatted view, not of the file. For most XML files the browser doesn't give extensions the original text, only what it parsed, so the file's own line numbers can't be known exactly.
-- Very large files open partly folded to stay fast. **Expand all** on them can take a second or two.
+- After **Expand all** on a very large file, parts far off screen are drawn in the background for a second or two. Until then, selecting everything with Ctrl+A and copying it misses those parts. The Copy button always copies the whole file.
 - YAML Copy changes indentation to the copy indentation. A comment in the middle of a line, such as between `-` and the map after it, moves to the end of that line. The values stay the same.
 - On Linux, the browser downloads `.yaml` and `.yml` files instead of showing them, because most distributions register them as `application/yaml`, a type the browser doesn't show. An extension can't change that. Registering them as plain text for your user, as the CI workflow does, makes the browser show them: put the `mime-info` file from the **Show YAML files as text** step in `.github/workflows/ci.yml` into `~/.local/share/mime/packages/` and run `update-mime-database ~/.local/share/mime`. macOS is not tested.
 - In a YAML file with several documents, a path such as `$.spec` is looked up in each document in turn and leads to the first match.
@@ -152,6 +152,8 @@ scripts/                  build, packaging, icons and sample generator (run with
 tests/
   unit/                   unit tests (bun test)
   e2e.ts                  end-to-end test in a real browser
+  profile.ts              how smoothly a large file scrolls and hovers
+  browser.ts              starts the browser with the extension, for both
 samples/                  XML and YAML files for trying it out (see below)
 ```
 
@@ -169,6 +171,7 @@ Classes are used where something holds state or configuration together with beha
 | `bun run test:unit` | Runs the unit tests |
 | `bun run test:e2e` | Builds, then runs the end-to-end test |
 | `bun run test` | Both |
+| `bun run profile` | Builds, then measures how long a scroll step and a mouse move take in `large-catalog.xml` (or the sample named after `--`), as it opens and after Expand all |
 | `bun run package` | Builds and packs `dist/` into `release/code-language-beautifier-<version>.zip` for the Chrome Web Store and Edge Add-ons |
 | `bun run icons` | Renders the extension icons from `assets/icon.svg` |
 | `bun run samples` | Re-creates the generated samples |

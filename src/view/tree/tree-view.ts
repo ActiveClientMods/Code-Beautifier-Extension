@@ -42,7 +42,7 @@ export class TreeView<N extends object = object> implements Component {
    */
   constructor(nodes: readonly N[], options: RenderOptions<N>) {
     this.syntax = options.syntax
-    this.#renderer = new TreeRenderer(options)
+    this.#renderer = new TreeRenderer(options, this.element)
     this.element.style.setProperty("--line-number-width", `${String(options.lineNumbers.count).length.toString()}ch`)
     this.#topBlocks = this.#renderer.drawNodes(nodes, this.element, null)
 
@@ -85,15 +85,8 @@ export class TreeView<N extends object = object> implements Component {
    * @param level - How many levels are shown. 0 folds everything, `Infinity` unfolds everything.
    */
   showLevels(level: number): void {
-    const show = (block: FoldableBlock<N>, depth: number): void => {
-      if (depth >= level) {
-        block.setFolded(true, true)
-        return
-      }
-      block.setFolded(false)
-      for (const child of block.foldableChildren) show(child, depth + 1)
-    }
-    for (const block of this.#foldableTopBlocks) show(block, 0)
+    for (const block of this.#foldableTopBlocks) block.unfoldLevels(level)
+    this.#renderer.renewChunks(this.element)
   }
 
   /**
@@ -108,12 +101,13 @@ export class TreeView<N extends object = object> implements Component {
     let isTopLevel = true
     while (level.length > 0) {
       const lines = level.reduce((sum, block) => sum + block.childNodes.length, 0)
-      if (!isTopLevel && lines > remaining) return
+      if (!isTopLevel && lines > remaining) break
       remaining -= lines
       isTopLevel = false
       for (const block of level) block.setFolded(false)
       level = level.flatMap((block) => block.foldableChildren)
     }
+    this.#renderer.renewChunks(this.element)
   }
 
   /**
@@ -207,7 +201,9 @@ export class TreeView<N extends object = object> implements Component {
       block.view.classList.add(CLASS.unsure)
       if (block.closingLine) block.closingLine.title = UNSURE_TITLE
       box = block.childBox
-      const last = box.lastElementChild ? this.#renderer.blockOfView(box.lastElementChild) : undefined
+      let lastView = box.lastElementChild
+      if (lastView?.classList.contains(CLASS.chunk)) lastView = lastView.lastElementChild
+      const last = lastView ? this.#renderer.blockOfView(lastView) : undefined
       if (last && !(last instanceof FoldableBlock)) {
         last.view.classList.add(CLASS.unsure)
         last.view.title = UNSURE_TITLE
@@ -262,7 +258,9 @@ export class TreeView<N extends object = object> implements Component {
     if (!block || !(target instanceof Element)) return
     if (block instanceof FoldableBlock && target.closest(`.${CLASS.foldToggle}, .${CLASS.foldedMore}`)) {
       const unfolding = block.isFolded
-      block.setFolded(!unfolding, event.altKey)
+      if (unfolding && event.altKey) block.unfoldLevels(Infinity)
+      else block.setFolded(!unfolding, event.altKey)
+      if (event.altKey) this.#renderer.renewChunks(block.view)
       if (unfolding) revealIn(...(block.closingLine ? [block.childBox, block.closingLine] : [block.childBox]))
     } else if (target.closest(`.${CLASS.openingLine}, .${CLASS.closingLine}`)) {
       // A click that ends a text selection should not change the selected element.
