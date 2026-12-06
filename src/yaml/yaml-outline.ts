@@ -1,11 +1,11 @@
 import { CST } from "yaml"
 import type { BreakIndent, TokenKind } from "../language/token-sink"
-import { type LinePiece, YamlNode } from "./yaml-node"
+import { type LinePiece, OutlineNode } from "../language/outline-node"
 
 /** The outline of a YAML file and its counts. */
 export interface YamlOutline {
   /** The top-level nodes. */
-  readonly nodes: readonly YamlNode[]
+  readonly nodes: readonly OutlineNode[]
   /** How many keys and list items there are. */
   readonly entries: number
   /** How deeply they nest, where the top level is level 1. */
@@ -72,7 +72,7 @@ class OutlineBuilder {
    * @returns The outline.
    */
   build(tokens: readonly CST.Token[]): YamlOutline {
-    const nodes: YamlNode[] = []
+    const nodes: OutlineNode[] = []
     const isMultiDocument = tokens.filter((token) => token.type === "document").length > 1
     let index = 0
     for (const token of tokens) {
@@ -96,15 +96,15 @@ class OutlineBuilder {
    * @param index - Which document it is, counted from 1.
    * @returns The nodes it adds to the top level.
    */
-  #document(document: CST.Document, isMultiDocument: boolean, index: number): YamlNode[] {
+  #document(document: CST.Document, isMultiDocument: boolean, index: number): OutlineNode[] {
     const line = new LineBuilder(this.#dashGap)
     const comments: Comments = { before: [], inside: [] }
     const hasStart = document.start.some((token) => token.type === "doc-start")
     if (isMultiDocument && !hasStart) line.word("punctuation", "---")
     this.#sourceTokens(document.start, line, comments)
-    const holder = isMultiDocument ? new YamlNode("document", null) : null
+    const holder = isMultiDocument ? new OutlineNode("document", null) : null
     if (holder) holder.key = index
-    const children: YamlNode[] = []
+    const children: OutlineNode[] = []
     let value: string | null = null
     const content = document.value
     const isBlock = content?.type === "block-map" || content?.type === "block-seq"
@@ -115,9 +115,9 @@ class OutlineBuilder {
       this.#count(1)
     }
     const after = (document.end ?? []).filter((token) => token.type === "comment").map((token) => token.source)
-    const top: YamlNode[] = linesOf(null, comments.before)
-    let node: YamlNode | null = holder
-    if (!node && (hasStart || !line.isEmpty)) node = new YamlNode(content && !isBlock ? "entry" : "line", null)
+    const top: OutlineNode[] = linesOf(null, comments.before)
+    let node: OutlineNode | null = holder
+    if (!node && (hasStart || !line.isEmpty)) node = new OutlineNode(content && !isBlock ? "entry" : "line", null)
     if (node) {
       node.pieces.push(...line.finish())
       node.value = value
@@ -135,12 +135,12 @@ class OutlineBuilder {
    * @param token - Its token.
    * @returns The line, and comments on lines after it.
    */
-  #documentEnd(token: CST.DocumentEnd): YamlNode[] {
+  #documentEnd(token: CST.DocumentEnd): OutlineNode[] {
     const line = new LineBuilder(this.#dashGap)
     const comments: Comments = { before: [], inside: [] }
     line.word("punctuation", token.source)
     this.#sourceTokens(token.end ?? [], line, comments)
-    const node = new YamlNode("line", null)
+    const node = new OutlineNode("line", null)
     node.pieces.push(...line.finish())
     return [node, ...linesOf(null, comments.inside)]
   }
@@ -153,8 +153,8 @@ class OutlineBuilder {
    * @param level - Their level, where the top level is 1.
    * @returns The entries and the comment lines among them.
    */
-  #collection(token: CST.BlockMap | CST.BlockSequence, parent: YamlNode | null, level: number): YamlNode[] {
-    const nodes: YamlNode[] = []
+  #collection(token: CST.BlockMap | CST.BlockSequence, parent: OutlineNode | null, level: number): OutlineNode[] {
+    const nodes: OutlineNode[] = []
     if (token.type === "block-map") {
       for (const item of token.items) this.#mapItem(item, parent, level, nodes)
       return nodes
@@ -174,18 +174,18 @@ class OutlineBuilder {
    * @param level - Its level.
    * @param nodes - Where it and the comments around it go.
    */
-  #mapItem(item: CST.BlockMap["items"][number], parent: YamlNode | null, level: number, nodes: YamlNode[]): void {
+  #mapItem(item: CST.BlockMap["items"][number], parent: OutlineNode | null, level: number, nodes: OutlineNode[]): void {
     if (item.sep === undefined) {
       nodes.push(...linesOf(parent, commentsIn(item.start)))
       return
     }
     const line = new LineBuilder(this.#dashGap)
     const comments: Comments = { before: [], inside: [] }
-    const entry = new YamlNode("entry", parent)
+    const entry = new OutlineNode("entry", parent)
     this.#count(level)
     entry.key = this.#pairInto(item, line, comments)
     const { value } = item
-    let children: YamlNode[] = []
+    let children: OutlineNode[] = []
     if (value?.type === "block-map" || value?.type === "block-seq") children = this.#collection(value, entry, level + 1)
     else if (value) entry.value = this.#inlineValue(value, line, comments)
     this.#place(entry, line, comments, children, nodes)
@@ -208,9 +208,9 @@ class OutlineBuilder {
   #sequenceItem(
     item: CST.BlockSequence["items"][number],
     index: number,
-    parent: YamlNode | null,
+    parent: OutlineNode | null,
     level: number,
-    nodes: YamlNode[],
+    nodes: OutlineNode[],
   ): boolean {
     if (!item.value && !item.start.some((token) => token.type === "seq-item-ind")) {
       nodes.push(...linesOf(parent, commentsIn(item.start)))
@@ -218,12 +218,12 @@ class OutlineBuilder {
     }
     const line = new LineBuilder(this.#dashGap)
     const comments: Comments = { before: [], inside: [] }
-    const entry = new YamlNode("entry", parent)
+    const entry = new OutlineNode("entry", parent)
     entry.key = index
     this.#count(level)
     this.#sourceTokens(item.start, line, comments)
     const { value } = item
-    let children: YamlNode[] = []
+    let children: OutlineNode[] = []
     const [first, ...rest] = value?.type === "block-map" ? value.items : []
     if (first?.sep !== undefined && isCompact(first)) {
       this.#count(level + 1)
@@ -437,7 +437,13 @@ class OutlineBuilder {
    * @param children - Its children.
    * @param nodes - Where it goes.
    */
-  #place(entry: YamlNode, line: LineBuilder, comments: Comments, children: YamlNode[], nodes: YamlNode[]): void {
+  #place(
+    entry: OutlineNode,
+    line: LineBuilder,
+    comments: Comments,
+    children: OutlineNode[],
+    nodes: OutlineNode[],
+  ): void {
     entry.pieces.push(...line.finish())
     nodes.push(...linesOf(entry.parent, comments.before), entry)
     if (children.length > 0) entry.children.push(...linesOf(entry, comments.inside), ...children)
@@ -592,8 +598,8 @@ class LineBuilder {
  * @param text - The text.
  * @returns The line.
  */
-function lineOf(parent: YamlNode | null, kind: TokenKind, text: string): YamlNode {
-  const node = new YamlNode("line", parent)
+function lineOf(parent: OutlineNode | null, kind: TokenKind, text: string): OutlineNode {
+  const node = new OutlineNode("line", parent)
   node.pieces.push({ kind, text })
   return node
 }
@@ -605,7 +611,7 @@ function lineOf(parent: YamlNode | null, kind: TokenKind, text: string): YamlNod
  * @param comments - The comments.
  * @returns The lines.
  */
-function linesOf(parent: YamlNode | null, comments: readonly string[]): YamlNode[] {
+function linesOf(parent: OutlineNode | null, comments: readonly string[]): OutlineNode[] {
   return comments.map((comment) => lineOf(parent, "comment", comment))
 }
 

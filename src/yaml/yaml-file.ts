@@ -1,7 +1,7 @@
 import { Composer, Parser } from "yaml"
 import type { FileStats, Language, OpenedFile, ParseError, TextPosition } from "../language/language"
 import type { Settings } from "../settings"
-import type { YamlNode } from "./yaml-node"
+import type { OutlineNode } from "../language/outline-node"
 import { buildOutline } from "./yaml-outline"
 import { YamlSyntax } from "./yaml-syntax"
 
@@ -21,9 +21,9 @@ export const YAML: Language = {
  * every value, and composing documents from it finds the errors. A file with an error is shown
  * as far as the parser understood it.
  */
-export class YamlFile implements OpenedFile<YamlNode> {
+export class YamlFile implements OpenedFile<OutlineNode> {
   readonly fileName: string
-  readonly nodes: readonly YamlNode[]
+  readonly nodes: readonly OutlineNode[]
   readonly syntax: YamlSyntax
   readonly stats: FileStats
   readonly sourceText: string

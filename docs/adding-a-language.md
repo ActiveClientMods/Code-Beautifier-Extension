@@ -35,7 +35,7 @@ Three patterns carry the design:
 - **Bridge:** a language writes a line as tokens into a `TokenSink`. `DomTokenSink` draws them, `TextSink` joins them into text. So what is copied always matches what is shown, and line numbers match the copied text.
 - **Registry:** `LANGUAGES` in `src/languages.ts` picks the language by the file extension.
 
-`N` is the type of the language's nodes. XML uses the browser's DOM `Node`. YAML builds its own `YamlNode` tree. Use whatever is easiest, as long as each node is an object (the view keeps nodes in `WeakMap`s).
+`N` is the type of the language's nodes. XML uses the browser's DOM `Node`. YAML builds an outline of `OutlineNode`s (`src/language/outline-node.ts`), which also gets it JSONPath for free (`JsonPaths` in `json-path.ts`). Use whatever is easiest, as long as each node is an object (the view keeps nodes in `WeakMap`s).
 
 ## 1. Check how the browser shows the file
 

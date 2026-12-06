@@ -129,6 +129,8 @@ src/
     token-sink.ts         where lines are written to, and the sink that joins them into text
     formatter.ts          formatted text for the Copy buttons, and the line numbers
     find.ts               which lines match a search
+    outline-node.ts       the lines and entries of an outline, as YAML builds it
+    json-path.ts          paths of outline entries, and JSONPath with wildcards and filters
   xml/                    XML
     xml-document.ts       the parsed file, its statistics and its source text
     page-reader.ts        reads the XML the browser parsed (one reader per kind of page)
@@ -144,9 +146,7 @@ src/
   yaml/                   YAML
     yaml-file.ts          reads the file, with the first error
     yaml-outline.ts       turns the parser's syntax tree into lines
-    yaml-node.ts          the lines and entries of the outline
     yaml-syntax.ts        the syntax of YAML
-    yaml-paths.ts         paths of entries, and JSONPath with wildcards and filters
   view/                   the page
     viewer.ts             puts the page together and handles the keyboard
     tree/                 the foldable tree: blocks, drawing, hover, selection, long values, attachments, pinned tags, hints

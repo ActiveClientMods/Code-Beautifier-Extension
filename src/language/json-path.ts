@@ -1,5 +1,5 @@
-import type { PathStep, PathSyntax } from "../language/syntax"
-import { YamlNode } from "./yaml-node"
+import type { PathStep, PathSyntax } from "./syntax"
+import { OutlineNode } from "./outline-node"
 
 /** A key that a path can write after a dot. Others go in brackets and quotes. */
 const PLAIN_KEY = /^[A-Za-z_][A-Za-z0-9_]*$/
@@ -19,7 +19,7 @@ type Selector =
   /** Every entry: `*` or `[*]`. */
   | { readonly kind: "any" }
   /** The entries a filter accepts: `[?(@.name == 'web')]`. */
-  | { readonly kind: "filter"; readonly accepts: (node: YamlNode) => boolean }
+  | { readonly kind: "filter"; readonly accepts: (node: OutlineNode) => boolean }
 
 /** One step of a path. */
 interface Step {
@@ -45,19 +45,19 @@ interface Literal {
  * string, a number, `true`, `false` or `null`, or only asks that a key is there:
  * `[?(@.ports)]`. In a file with several documents, a path is looked up in each document.
  */
-export class YamlPaths implements PathSyntax<YamlNode> {
+export class JsonPaths implements PathSyntax<OutlineNode> {
   readonly name = "path"
   readonly hint = "$.path"
   readonly example = "$.spec.containers[0].image"
   readonly queryExample = "$..containers[?(@.name == 'web')]"
-  readonly #nodes: readonly YamlNode[]
+  readonly #nodes: readonly OutlineNode[]
 
   /**
    * Creates the paths of one file.
    *
    * @param nodes - The top-level nodes.
    */
-  constructor(nodes: readonly YamlNode[]) {
+  constructor(nodes: readonly OutlineNode[]) {
     this.#nodes = nodes
   }
 
@@ -68,7 +68,7 @@ export class YamlPaths implements PathSyntax<YamlNode> {
    * @param node - An entry or a document.
    * @returns The step, such as `containers` or `[0]`.
    */
-  stepOf(node: YamlNode): PathStep {
+  stepOf(node: OutlineNode): PathStep {
     if (node.kind === "document") return { text: "---", label: `document ${String(node.key)}` }
     const label = node.mergedKey === null ? "" : `${node.mergedKey}: ${node.value ?? ""}`
     if (typeof node.key === "number") return { text: `[${String(node.key)}]`, label }
@@ -81,9 +81,9 @@ export class YamlPaths implements PathSyntax<YamlNode> {
    * @param node - An entry.
    * @returns The path, such as `$.metadata.labels['app.kubernetes.io/name']`.
    */
-  pathOf(node: YamlNode): string {
+  pathOf(node: OutlineNode): string {
     const steps: string[] = []
-    for (let current: YamlNode | null = node; current; current = current.parent) {
+    for (let current: OutlineNode | null = node; current; current = current.parent) {
       const { key } = current
       if (current.kind !== "entry" || key === null) continue
       if (typeof key === "number") steps.unshift(`[${String(key)}]`)
@@ -109,7 +109,7 @@ export class YamlPaths implements PathSyntax<YamlNode> {
    * @param path - The path.
    * @returns The entries in the order of the file, or null if the path cannot be read.
    */
-  findAll(path: string): readonly YamlNode[] | null {
+  findAll(path: string): readonly OutlineNode[] | null {
     const steps = parsePath(path.trim())
     if (!steps) return null
     const documents = this.#nodes.filter((node) => node.kind === "document")
@@ -117,7 +117,7 @@ export class YamlPaths implements PathSyntax<YamlNode> {
       const first = this.#nodes.find((node) => node.kind === "entry")
       return documents.length > 0 ? documents : first ? [first] : []
     }
-    let contexts: readonly YamlNode[] = documents.length > 0 ? documents : [rootOf(this.#nodes)]
+    let contexts: readonly OutlineNode[] = documents.length > 0 ? documents : [rootOf(this.#nodes)]
     for (const step of steps) {
       const from = step.deep ? contexts.flatMap(selfAndBelow) : contexts
       contexts = from.flatMap((context) => select(step.selector, context))
@@ -134,8 +134,8 @@ export class YamlPaths implements PathSyntax<YamlNode> {
  * @param nodes - The top-level nodes.
  * @returns A node that is not part of the file.
  */
-function rootOf(nodes: readonly YamlNode[]): YamlNode {
-  const root = new YamlNode("document", null)
+function rootOf(nodes: readonly OutlineNode[]): OutlineNode {
+  const root = new OutlineNode("document", null)
   root.children.push(...nodes)
   return root
 }
@@ -146,7 +146,7 @@ function rootOf(nodes: readonly YamlNode[]): YamlNode {
  * @param node - The node.
  * @returns The node first, then the ones under it.
  */
-function selfAndBelow(node: YamlNode): YamlNode[] {
+function selfAndBelow(node: OutlineNode): OutlineNode[] {
   return [node, ...entriesUnder(node).flatMap(selfAndBelow)]
 }
 
@@ -156,7 +156,7 @@ function selfAndBelow(node: YamlNode): YamlNode[] {
  * @param node - The node.
  * @returns The entries.
  */
-function entriesUnder(node: YamlNode): YamlNode[] {
+function entriesUnder(node: OutlineNode): OutlineNode[] {
   return node.children.filter((child) => child.kind !== "line")
 }
 
@@ -167,7 +167,7 @@ function entriesUnder(node: YamlNode): YamlNode[] {
  * @param node - The node the step starts from.
  * @returns The selected entries.
  */
-function select(selector: Selector, node: YamlNode): YamlNode[] {
+function select(selector: Selector, node: OutlineNode): OutlineNode[] {
   if (selector.kind === "any") return entriesUnder(node)
   if (selector.kind === "filter") return entriesUnder(node).filter(selector.accepts)
   const { key } = selector
@@ -271,7 +271,7 @@ function filterSelector(expression: string): Selector | null {
   if (!keys || keys.some((key) => key === null)) return null
   const literal = value === undefined ? null : literalOf(value)
   if (value !== undefined && !literal) return null
-  const accepts = (node: YamlNode): boolean => {
+  const accepts = (node: OutlineNode): boolean => {
     const scalar = follow(node, keys as (string | number)[])
     if (scalar === undefined) return false
     if (!operator || !literal) return true
@@ -302,7 +302,7 @@ function literalOf(text: string): Literal | null {
  * @returns The scalar the path leads to, null if it leads to a map, a list or a block scalar,
  *   or undefined if it leads nowhere.
  */
-function follow(node: YamlNode, keys: readonly (string | number)[]): string | null | undefined {
+function follow(node: OutlineNode, keys: readonly (string | number)[]): string | null | undefined {
   let current = node
   let scalar = node.mergedKey === null ? node.value : null
   let isMerged = false
