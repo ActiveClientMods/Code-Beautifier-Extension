@@ -89,12 +89,19 @@ export class StatusBar<N extends object> implements Component {
       }),
     ]
     this.element.append(this.#crumbs, ...this.#copyButtons.map((button) => button.element))
+    const titles = new Map(this.#copyButtons.map((button) => [button, button.element.title]))
     tree.hovered.subscribe(() => {
       this.#render()
     })
     tree.selected.subscribe((block) => {
-      for (const button of this.#copyButtons) button.disabled = !block
-      if (this.#textButton) this.#textButton.disabled = !block || syntax.textOf?.(block.node) === null
+      for (const [button, title] of titles) {
+        button.disabled = !block
+        button.title = block ? title : `${title}. Click a line to select one first.`
+      }
+      if (this.#textButton && block && syntax.textOf?.(block.node) === null) {
+        this.#textButton.disabled = true
+        this.#textButton.title = `The selected ${noun} has no text of its own. Copy ${noun} copies it whole.`
+      }
       this.#render()
     })
   }
