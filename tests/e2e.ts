@@ -787,6 +787,18 @@ async function testSample({ browser, formats, report, hasXslt }: TestContext, fi
       )
     }
 
+    // The lines far down the list of products are written in the background, every one of them
+    if (file === "large-catalog.xml") {
+      const allWritten = await page
+        .waitForFunction(() => document.querySelector(".xb-tree .xb-unwritten") === null, { timeout: 10_000 })
+        .then(
+          () => true,
+          () => false,
+        )
+      const empty = await page.$$eval(".xb-opening-line", (lines) => lines.filter((line) => !line.textContent).length)
+      check("every line of a long list is written", allWritten && empty === 0, `${empty} empty`)
+    }
+
     // Quick steps with smooth scrolling on go to each match at once, so the page stays still afterwards
     if (file === "large-catalog.xml") {
       await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "no-preference" }])
