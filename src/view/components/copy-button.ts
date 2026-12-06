@@ -11,7 +11,10 @@ export interface CopyButtonOptions {
   readonly variant?: "ghost" | "outline"
   /** How long the button shows the outcome of a copy, in milliseconds. */
   readonly feedbackMs: number
-  /** Returns the text to copy when the button is clicked, or null if there is nothing to copy. */
+  /**
+   * Returns the text to copy when the button is clicked, or null if there is nothing to copy.
+   * If it throws, the button shows that copying failed.
+   */
   readonly getText: () => string | null
 }
 
@@ -56,9 +59,9 @@ export class CopyButton implements Component {
 
   /** Copies the text and shows the outcome on the button. */
   async #copy(): Promise<void> {
-    const text = this.#getText()
-    if (text === null) return
     try {
+      const text = this.#getText()
+      if (text === null) return
       await navigator.clipboard.writeText(text)
       this.#showFeedback(true)
     } catch {

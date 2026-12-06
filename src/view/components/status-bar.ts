@@ -21,6 +21,8 @@ export interface StatusBarOptions<N extends object> {
   readonly formatter: Formatter<N>
   /** How long the copy buttons show the outcome, in milliseconds. */
   readonly copyFeedbackMs: number
+  /** The indentation per level when an entry is copied in another language. */
+  readonly copyIndent: string
 }
 
 /**
@@ -28,7 +30,8 @@ export interface StatusBarOptions<N extends object> {
  *
  * @remarks
  * It shows the path of the hovered entry, or of the selected one when nothing is
- * hovered, and has buttons that copy the selected entry, its text or its path.
+ * hovered, and has buttons that copy the selected entry, its text or its path. In YAML and
+ * JSON a further button copies the selected entry in the other language.
  *
  * @typeParam N - The type of the nodes.
  */
@@ -37,7 +40,7 @@ export class StatusBar<N extends object> implements Component {
 
   readonly #tree: TreeView<N>
   readonly #crumbs = createElement("nav", CLASS.crumbs)
-  readonly #copyButtons: readonly CopyButton[]
+  readonly #copyButtons: CopyButton[]
   /** Copies the value of the selected entry as plain text, in languages whose entries have one. */
   readonly #textButton: CopyButton | null
 
@@ -46,7 +49,7 @@ export class StatusBar<N extends object> implements Component {
    *
    * @param options - The tree and how to copy.
    */
-  constructor({ tree, formatter, copyFeedbackMs }: StatusBarOptions<N>) {
+  constructor({ tree, formatter, copyFeedbackMs, copyIndent }: StatusBarOptions<N>) {
     this.#tree = tree
     const { paths } = tree.syntax
     const [noun] = tree.syntax.entryNoun
@@ -88,6 +91,21 @@ export class StatusBar<N extends object> implements Component {
         },
       }),
     ]
+    const { conversion } = syntax
+    if (conversion) {
+      this.#copyButtons.push(
+        new CopyButton({
+          label: `Copy as ${conversion.name}`,
+          action: "copy-converted",
+          title: `Copy the selected ${noun} as ${conversion.name}`,
+          feedbackMs: copyFeedbackMs,
+          getText: () => {
+            const node = selected()
+            return node && conversion.convert(node, copyIndent)
+          },
+        }),
+      )
+    }
     this.element.append(this.#crumbs, ...this.#copyButtons.map((button) => button.element))
     const titles = new Map(this.#copyButtons.map((button) => [button, button.element.title]))
     tree.hovered.subscribe(() => {

@@ -15,6 +15,7 @@ export const CLASS = {
   outlineButton: "xb-outline-button",
   buttonLabel: "xb-button-label",
   buttonGroup: "xb-button-group",
+  copyGroup: "xb-copy-group",
   segmented: "xb-segmented",
   divider: "xb-divider",
 

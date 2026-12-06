@@ -23,6 +23,26 @@ export interface Attachment {
   readonly base64: string
 }
 
+/**
+ * Writes entries in another language, such as YAML as JSON.
+ *
+ * @typeParam N - The type of the nodes of the language.
+ */
+export interface Conversion<N> {
+  /** The other language, such as `JSON`. */
+  readonly name: string
+
+  /**
+   * Writes an entry, or the whole file, in the other language.
+   *
+   * @param node - The entry, or null for the whole file.
+   * @param indent - The indentation per level.
+   * @returns The text, ending with a line break.
+   * @throws When the file cannot be read as data, such as JSON with an error.
+   */
+  convert(node: N | null, indent: string): string
+}
+
 /** One step of the path of an entry, as the bar at the bottom shows it. */
 export interface PathStep {
   /** The step, such as `item[2]` or `containers`. */
@@ -100,6 +120,8 @@ export interface Syntax<N extends object> {
   readonly entryNoun: readonly [string, string]
   /** How paths of entries are written and read. */
   readonly paths: PathSyntax<N>
+  /** Another language entries can be copied as. Languages without one leave this out. */
+  readonly conversion?: Conversion<N>
 
   /**
    * Returns how a node is laid out.

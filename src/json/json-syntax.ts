@@ -1,6 +1,8 @@
+import { parseJson, toYaml } from "../language/convert"
 import { JsonPaths } from "../language/json-path"
+import { dataAt } from "../language/outline-data"
 import { type OutlineNode, writePieces } from "../language/outline-node"
-import type { PathSyntax, Shape, Syntax } from "../language/syntax"
+import type { Conversion, PathSyntax, Shape, Syntax } from "../language/syntax"
 import type { TokenSink } from "../language/token-sink"
 
 const LEAF: Shape<OutlineNode> = { kind: "leaf" }
@@ -12,14 +14,24 @@ const LEAF: Shape<OutlineNode> = { kind: "leaf" }
 export class JsonSyntax implements Syntax<OutlineNode> {
   readonly entryNoun = ["value", "values"] as const
   readonly paths: PathSyntax<OutlineNode>
+  /** Copies values as YAML. */
+  readonly conversion: Conversion<OutlineNode> = {
+    name: "YAML",
+    convert: (node, indent) => toYaml(this.#dataOf(node), indent),
+  }
+  readonly #text: string
+  /** The data of the file, once it is first needed. */
+  #data: { readonly value: unknown } | null = null
 
   /**
    * Creates the syntax of one file.
    *
    * @param nodes - The top-level nodes of the file, where paths start.
+   * @param text - The text of the file.
    */
-  constructor(nodes: readonly OutlineNode[]) {
+  constructor(nodes: readonly OutlineNode[], text: string) {
     this.paths = new JsonPaths(nodes)
+    this.#text = text
   }
 
   /**
@@ -73,5 +85,17 @@ export class JsonSyntax implements Syntax<OutlineNode> {
     const { value } = node
     if (value === null) return null
     return value.startsWith('"') ? (JSON.parse(value) as string) : value
+  }
+
+  /**
+   * Returns the data of a value or of the whole file.
+   *
+   * @param node - The value, or null for the whole file.
+   * @returns The data.
+   * @throws SyntaxError when the file is not valid JSON.
+   */
+  #dataOf(node: OutlineNode | null): unknown {
+    this.#data ??= { value: parseJson(this.#text) }
+    return node ? dataAt(node, this.#data.value) : this.#data.value
   }
 }

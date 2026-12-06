@@ -42,7 +42,7 @@ export class JsonFile implements OpenedFile<OutlineNode> {
     this.nodes = outline.nodes
     this.stats = { entries: outline.entries, depth: outline.depth }
     this.error = outline.error
-    this.syntax = new JsonSyntax(this.nodes)
+    this.syntax = new JsonSyntax(this.nodes, text)
   }
 
   /**
