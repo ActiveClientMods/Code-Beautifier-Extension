@@ -31,7 +31,7 @@ export interface StatusBarOptions<N extends object> {
  * @remarks
  * It shows the path of the hovered entry, or of the selected one when nothing is
  * hovered, and has buttons that copy the selected entry, its text or its path. In YAML and
- * JSON a further button copies the selected entry, or the whole file, in the other language.
+ * JSON a further button copies the selected entry in the other language.
  *
  * @typeParam N - The type of the nodes.
  */
@@ -40,7 +40,7 @@ export class StatusBar<N extends object> implements Component {
 
   readonly #tree: TreeView<N>
   readonly #crumbs = createElement("nav", CLASS.crumbs)
-  readonly #copyButtons: readonly CopyButton[]
+  readonly #copyButtons: CopyButton[]
   /** Copies the value of the selected entry as plain text, in languages whose entries have one. */
   readonly #textButton: CopyButton | null
 
@@ -91,18 +91,22 @@ export class StatusBar<N extends object> implements Component {
         },
       }),
     ]
-    this.element.append(this.#crumbs, ...this.#copyButtons.map((button) => button.element))
     const { conversion } = syntax
     if (conversion) {
-      const button = new CopyButton({
-        label: `Copy as ${conversion.name}`,
-        action: "copy-converted",
-        title: `Copy the selected ${noun} as ${conversion.name}, or the whole file when nothing is selected`,
-        feedbackMs: copyFeedbackMs,
-        getText: () => conversion.convert(selected(), copyIndent),
-      })
-      this.element.appendChild(button.element)
+      this.#copyButtons.push(
+        new CopyButton({
+          label: `Copy as ${conversion.name}`,
+          action: "copy-converted",
+          title: `Copy the selected ${noun} as ${conversion.name}`,
+          feedbackMs: copyFeedbackMs,
+          getText: () => {
+            const node = selected()
+            return node && conversion.convert(node, copyIndent)
+          },
+        }),
+      )
     }
+    this.element.append(this.#crumbs, ...this.#copyButtons.map((button) => button.element))
     tree.hovered.subscribe(() => {
       this.#render()
     })
