@@ -52,7 +52,7 @@ export class YamlFile implements OpenedFile<OutlineNode> {
     const outline = buildOutline(tokens, settings.copyIndent)
     this.nodes = outline.nodes
     this.stats = { entries: outline.entries, depth: outline.depth }
-    this.syntax = new YamlSyntax(this.nodes)
+    this.syntax = new YamlSyntax(this.nodes, documents)
   }
 
   /**
