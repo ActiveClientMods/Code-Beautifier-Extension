@@ -1,3 +1,4 @@
+import { m } from "../paraglide/messages"
 import type { Attachment, PathStep, PathSyntax, Shape, Syntax } from "../language/syntax"
 import type { TokenKind, TokenSink } from "../language/token-sink"
 import type { Layout, LayoutPolicy } from "./layout"
@@ -21,7 +22,7 @@ const BASE64 = /^[A-Za-z0-9+/=\s]+$/
  * each element, because the view, Copy, line numbers and search all ask.
  */
 export class XmlSyntax implements Syntax<Node> {
-  readonly entryNoun = ["element", "elements"] as const
+  readonly entryKind = "element"
   readonly paths: PathSyntax<Node>
   readonly #policy: LayoutPolicy
   readonly #topLevel: ReadonlySet<Node>
@@ -113,7 +114,7 @@ export class XmlSyntax implements Syntax<Node> {
     if (kind !== "prefix" || !isElement(node)) return null
     const prefix = text.replace(/:$/, "")
     const uri = node.lookupNamespaceURI(prefix)
-    return uri === null ? `The prefix ${prefix} is not declared` : `xmlns:${prefix}="${uri}"`
+    return uri === null ? m.prefixNotDeclared({ prefix }) : `xmlns:${prefix}="${uri}"`
   }
 
   /**
@@ -176,8 +177,7 @@ export class XmlSyntax implements Syntax<Node> {
 
 /** XPaths, as written by Copy XPath and by validators, and XPath queries. */
 class XmlPaths implements PathSyntax<Node> {
-  readonly name = "XPath"
-  readonly hint = "/path"
+  readonly kind = "xpath"
   readonly example = "/orders/order[2]/items"
   readonly queryExample = "//order[@status='open']"
   readonly #topLevel: ReadonlySet<Node>

@@ -2,6 +2,7 @@ import type { Settings } from "../../settings"
 import { findMatches, type SearchMatch } from "../../language/find"
 import { DEFAULT_SEARCH_OPTIONS, type SearchOptions, TextQuery, wildcardPattern } from "../../language/query"
 import type { PathSyntax } from "../../language/syntax"
+import { m } from "../../paraglide/messages"
 import type { SavedSearch, SearchHistory } from "../../search-history"
 import { CLASS, HIGHLIGHT } from "../classes"
 import type { Component } from "../component"
@@ -27,17 +28,17 @@ interface OptionSwitch {
   readonly option: keyof SearchOptions
   /** What the button shows. */
   readonly text: string
-  /** Its name, also the start of its tooltip. */
-  readonly label: string
+  /** Returns its name, also the start of its tooltip. */
+  readonly label: () => string
   /** The letter that switches it with Alt in the search box. */
   readonly key: string
 }
 
 /** The switches, in the order they are shown. The keys are the ones code editors use. */
 const OPTION_SWITCHES: readonly OptionSwitch[] = [
-  { option: "caseSensitive", text: "Aa", label: "Match case", key: "c" },
-  { option: "wholeWord", text: "ab", label: "Match whole word", key: "w" },
-  { option: "regex", text: ".*", label: "Use regular expression", key: "r" },
+  { option: "caseSensitive", text: "Aa", label: m.matchCase, key: "c" },
+  { option: "wholeWord", text: "ab", label: m.matchWholeWord, key: "w" },
+  { option: "regex", text: ".*", label: m.useRegex, key: "r" },
 ]
 
 /**
@@ -125,26 +126,22 @@ export class SearchBox<N extends object> implements Component {
     const paths = options.tree.syntax.paths
     this.#paths = paths
     this.#input.type = "search"
-    this.#input.placeholder = `Search or ${paths.hint}`
+    this.#input.placeholder = m.searchPlaceholder({ pathKind: paths.kind })
     this.#input.spellcheck = false
-    this.#input.title =
-      "Find text as it is shown, also in folded parts (Ctrl+F · Enter: search, then next · Shift+Enter: previous · " +
-      `Alt+C, Alt+W, Alt+R: switch the options). Paste a path such as ${paths.example} to go there, ` +
-      `or a query such as ${paths.queryExample} to step through what it finds. ` +
-      "Down arrow: earlier searches."
-    this.#input.setAttribute("aria-label", "Search, or go to a path")
+    this.#input.title = m.searchTitle({ example: paths.example, queryExample: paths.queryExample })
+    this.#input.setAttribute("aria-label", m.searchLabel())
     this.#counter.setAttribute("aria-live", "polite")
     const switches = OPTION_SWITCHES.map(({ option, text, label, key }) => {
       const button = createButton({
         label: text,
         action: `search-${option}`,
-        title: `${label} (Alt+${key.toUpperCase()})`,
+        title: m.switchTitle({ label: label(), key: key.toUpperCase() }),
         onClick: () => {
           this.#toggleOption(option)
         },
       })
       button.classList.add(CLASS.searchSwitch)
-      button.setAttribute("aria-label", label)
+      button.setAttribute("aria-label", label())
       setPressed(button, false)
       this.#switches.set(option, button)
       return button
@@ -155,9 +152,9 @@ export class SearchBox<N extends object> implements Component {
       this.#counter,
       ...switches,
       createButton({
-        label: "Previous match",
+        label: m.previousMatch(),
         action: "search-previous",
-        title: "Previous match (Shift+Enter)",
+        title: m.previousMatchTitle(),
         icon: "chevronUp",
         iconOnly: true,
         onClick: () => {
@@ -165,9 +162,9 @@ export class SearchBox<N extends object> implements Component {
         },
       }),
       createButton({
-        label: "Next match",
+        label: m.nextMatch(),
         action: "search-next",
-        title: "Next match (Enter)",
+        title: m.nextMatchTitle(),
         icon: "chevronDown",
         iconOnly: true,
         onClick: () => {
@@ -422,15 +419,16 @@ export class SearchBox<N extends object> implements Component {
    */
   #counterText(): string {
     const count = this.#matches.length
-    if (this.#isInvalid) return this.#path ? "Invalid path" : "Invalid pattern"
+    if (this.#isInvalid) return this.#path ? m.invalidPath() : m.invalidPattern()
+    const position = m.matchPosition({ position: this.#index + 1, count })
     if (this.#path) {
-      if (count === 0) return "Not found"
-      if (count === 1) return "Found"
-      return this.#index < 0 ? `${count.toLocaleString("en-US")} found` : `${this.#index + 1} of ${count}`
+      if (count === 0) return m.notFound()
+      if (count === 1) return m.found()
+      return this.#index < 0 ? m.foundCount({ count }) : position
     }
     if (!this.#query) return ""
-    if (count === 0) return "No matches"
-    return `${this.#index + 1} of ${count}`
+    if (count === 0) return m.noMatches()
+    return position
   }
 
   /**

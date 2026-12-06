@@ -1,7 +1,7 @@
 import type { Settings } from "../../settings"
 import { CLASS } from "../classes"
 import { createElement } from "../dom"
-import { pluralize } from "../plural"
+import { m } from "../../paraglide/messages"
 
 /** The settings that decide which values are shortened and how much of them is shown. */
 export type LongValueSettings = Pick<Settings, "longValueLength" | "longValuePreview">
@@ -48,7 +48,7 @@ export function shortenValue(text: string, settings: LongValueSettings): Shorten
 export function appendMoreBadge(parent: Element, hidden: string, className: Classes): void {
   const badge = parent.appendChild(createElement("button", CLASS.more, `… ${sizeLabel(hidden.length)}`))
   badge.type = "button"
-  badge.title = `Show the remaining ${pluralize(hidden.length, "character")}`
+  badge.title = m.showRemaining({ count: hidden.length })
   hiddenTexts.set(badge, { text: hidden, className })
 }
 
@@ -90,7 +90,7 @@ function isHighSurrogate(code: number): boolean {
  * @returns For example "3,980 more characters", "52 KB more" or "1.4 MB more".
  */
 function sizeLabel(count: number): string {
-  if (count < 10_000) return pluralize(count, "more character")
-  if (count < 1_000_000) return `${Math.round(count / 1000).toString()} KB more`
-  return `${(count / 1_000_000).toFixed(1)} MB more`
+  if (count < 10_000) return m.moreCharacters({ count })
+  if (count < 1_000_000) return m.moreKilobytes({ size: count / 1000 })
+  return m.moreMegabytes({ size: count / 1_000_000 })
 }

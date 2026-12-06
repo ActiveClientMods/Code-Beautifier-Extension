@@ -43,6 +43,12 @@ export interface Conversion<N> {
   convert(node: N | null, indent: string): string
 }
 
+/** What an entry is called: an XML element, a YAML entry or a JSON value. */
+export type EntryKind = "element" | "entry" | "value"
+
+/** How paths are written: XPath in XML, JSONPath in YAML and JSON. */
+export type PathKind = "xpath" | "path"
+
 /** One step of the path of an entry, as the bar at the bottom shows it. */
 export interface PathStep {
   /** The step, such as `item[2]` or `containers`. */
@@ -57,10 +63,8 @@ export interface PathStep {
  * @typeParam N - The type of the nodes of the language.
  */
 export interface PathSyntax<N> {
-  /** What a path is called on buttons, such as `XPath`. */
-  readonly name: string
-  /** The start of a path, shown in the search box, such as `/path`. */
-  readonly hint: string
+  /** What kind of path it is, which names it on buttons and in the search box. */
+  readonly kind: PathKind
   /** A path shown in tooltips, such as `/orders/order[2]/items`. */
   readonly example: string
   /** A query that selects several entries, shown in the search box's tooltip. */
@@ -116,8 +120,8 @@ export interface PathSyntax<N> {
  * @typeParam N - The type of the nodes of the language, such as `Node` for XML.
  */
 export interface Syntax<N extends object> {
-  /** What an entry is called, in the singular and the plural, such as `element`. */
-  readonly entryNoun: readonly [string, string]
+  /** What an entry is called. */
+  readonly entryKind: EntryKind
   /** How paths of entries are written and read. */
   readonly paths: PathSyntax<N>
   /** Another language entries can be copied as. Languages without one leave this out. */

@@ -2,14 +2,12 @@ import type { LineNumbers } from "../../language/formatter"
 import type { Shape, Syntax } from "../../language/syntax"
 import { CLASS } from "../classes"
 import { appendSpan, createElement } from "../dom"
-import { pluralize } from "../plural"
+import { m } from "../../paraglide/messages"
 import { createAttachmentButtons } from "./attachment"
 import { type Block, type BlockParts, type ChildRenderer, FoldableBlock, LeafBlock } from "./block"
 import { DomTokenSink } from "./dom-token-sink"
 import { LazyDrawing } from "./lazy-drawing"
 import type { LongValueSettings } from "./long-values"
-
-const FOLD_TOGGLE_TITLE = "Fold / unfold (Alt+click: everything inside too)"
 
 /**
  * How many siblings are grouped into one chunk. The browser skips laying out, painting and
@@ -259,7 +257,7 @@ export class TreeRenderer<N extends object> implements ChildRenderer<N> {
     const closingNumber = this.#lineNumbers.closingLine.get(node)
     if (closingLine) setLineNumber(closingLine, closingNumber)
     write(view, () => {
-      openingLine.appendChild(createElement("span", CLASS.foldToggle)).title = FOLD_TOGGLE_TITLE
+      openingLine.appendChild(createElement("span", CLASS.foldToggle)).title = m.foldToggle()
       syntax.writeLine(node, this.#sink(openingLine))
       appendSpan(openingLine, "…", CLASS.foldedMore).title = foldedSummary(children, syntax)
       setLineNumber(openingLine, this.#lineNumbers.start.get(node))
@@ -318,9 +316,10 @@ type WriteLines = (view: HTMLElement, writeLines: () => void) => void
 function foldedSummary<N extends object>(children: readonly N[], syntax: Syntax<N>): string {
   const entries = children.filter((child) => syntax.shapeOf(child).kind !== "line").length
   const others = children.length - entries
-  const [one, many] = syntax.entryNoun
-  const otherLines = others ? `, ${pluralize(others, "other line")}` : ""
-  return `${pluralize(entries, `child ${one}`, `child ${many}`)}${otherLines} (click to unfold)`
+  const childText = m.foldedChildren({ count: entries, kind: syntax.entryKind })
+  return others
+    ? m.foldedSummaryWithOthers({ children: childText, others: m.foldedOtherLines({ count: others }) })
+    : m.foldedSummary({ children: childText })
 }
 
 /**

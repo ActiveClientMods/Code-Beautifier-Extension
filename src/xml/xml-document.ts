@@ -1,3 +1,4 @@
+import { m } from "../paraglide/messages"
 import type { FileStats, Language, OpenedFile, ParseError } from "../language/language"
 import type { Settings } from "../settings"
 import { LayoutPolicy } from "./layout"
@@ -41,7 +42,7 @@ export class XmlDocument implements OpenedFile<Node> {
   readonly fileName: string
   /** Elements are entries, the layout policy decides which go on one line. */
   readonly syntax: XmlSyntax
-  readonly errorTitle = "This file is not well-formed XML"
+  readonly errorTitle = m.errorTitleXml()
   /** The browser stops reading at the first error. */
   readonly stopsAtError = true
 

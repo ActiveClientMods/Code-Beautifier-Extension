@@ -1,3 +1,4 @@
+import { m } from "../../paraglide/messages"
 import type { Component } from "../component"
 import { createButton, setButtonContent } from "../dom"
 
@@ -78,7 +79,7 @@ export class CopyButton implements Component {
    * @param copied - Whether the text was copied.
    */
   #showFeedback(copied: boolean): void {
-    setButtonContent(this.element, copied ? "check" : "alert", copied ? "Copied" : "Copy failed")
+    setButtonContent(this.element, copied ? "check" : "alert", copied ? m.copied() : m.copyFailed())
     this.element.dataset["feedback"] = copied ? "copied" : "failed"
     clearTimeout(this.#resetTimer)
     this.#resetTimer = setTimeout(() => {

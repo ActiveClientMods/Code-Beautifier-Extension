@@ -16,7 +16,7 @@ const LEAF: Shape<OutlineNode> = { kind: "leaf" }
  * Blocks end where their indentation ends, so they have no closing line.
  */
 export class YamlSyntax implements Syntax<OutlineNode> {
-  readonly entryNoun = ["entry", "entries"] as const
+  readonly entryKind = "entry"
   readonly paths: PathSyntax<OutlineNode>
   /** Copies entries as JSON. A file with several documents becomes a list of them. */
   readonly conversion: Conversion<OutlineNode> = {

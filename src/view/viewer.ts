@@ -1,3 +1,4 @@
+import { m } from "../paraglide/messages"
 import { Formatter } from "../language/formatter"
 import type { OpenedFile } from "../language/language"
 import type { SearchHistory } from "../search-history"
@@ -44,8 +45,7 @@ export class Viewer {
     const { nodes, syntax } = file
     const { conversion } = syntax
     // A broken file would fail to convert, or be converted from a guess at what it meant
-    const conversionOffBecause =
-      conversion && file.error ? `The file has an error, so it can't be copied as ${conversion.name}` : null
+    const conversionOffBecause = conversion && file.error ? m.conversionOff({ language: conversion.name }) : null
     applyTheme(this.#root, settings.theme)
     this.#wrap = new Observable(settings.wrapLines)
     const formatter = new Formatter(syntax, settings.copyIndent)
@@ -66,7 +66,7 @@ export class Viewer {
     const toolbar = new Toolbar({
       fileName: file.fileName,
       stats: file.stats,
-      entryNoun: syntax.entryNoun,
+      entryKind: syntax.entryKind,
       search: this.#search,
       tree: this.#tree,
       mode: this.#mode,

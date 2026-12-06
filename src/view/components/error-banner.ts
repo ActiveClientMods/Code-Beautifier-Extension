@@ -1,4 +1,5 @@
 import type { OpenedFile, ParseError } from "../../language/language"
+import { m } from "../../paraglide/messages"
 import { CLASS } from "../classes"
 import { createButton, createElement } from "../dom"
 import { createIcon } from "../icons"
@@ -22,8 +23,10 @@ export function createErrorBanner(
   const title = createElement("div", CLASS.errorTitle)
   title.append(createIcon("alert"), createElement("strong", undefined, file.errorTitle))
 
-  const where = error.position ? `Line ${error.position.line}, column ${error.position.column}: ` : ""
-  banner.append(title, createElement("p", CLASS.errorMessage, where + error.message))
+  const message = error.position
+    ? m.errorAt({ line: error.position.line, column: error.position.column, message: error.message })
+    : error.message
+  banner.append(title, createElement("p", CLASS.errorMessage, message))
 
   const excerpt = brokenLineExcerpt(error, file.isSourceRebuilt ? null : file.sourceText)
   if (excerpt) banner.appendChild(createElement("pre", CLASS.errorExcerpt, excerpt))
@@ -32,7 +35,7 @@ export function createErrorBanner(
   if (onJump && file.nodes.length > 0) {
     banner.appendChild(
       createButton({
-        label: "Jump to where reading stopped",
+        label: m.jumpToError(),
         action: "jump-to-error",
         variant: "outline",
         onClick: onJump,
@@ -50,12 +53,10 @@ export function createErrorBanner(
  */
 function errorNote(file: OpenedFile<object>): string {
   if (file.nodes.length === 0) {
-    return file.isSourceRebuilt
-      ? "Nothing before the error could be read."
-      : "Nothing before the error could be read. Source view shows the whole text of the file."
+    return file.isSourceRebuilt ? m.nothingRead() : m.nothingReadSourceHasAll()
   }
-  if (file.stopsAtError) return "Reading stops at the first error, so only the part before it is shown below."
-  return "Everything that could be read is shown below."
+  if (file.stopsAtError) return m.readingStops()
+  return m.everythingShown()
 }
 
 /**

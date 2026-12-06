@@ -1,4 +1,5 @@
 import type { Attachment } from "../../language/syntax"
+import { m } from "../../paraglide/messages"
 import { CLASS } from "../classes"
 import { createButton, createElement } from "../dom"
 
@@ -21,14 +22,14 @@ const URL_LIFETIME = 60_000
  */
 export function createAttachmentButtons(attachment: Attachment): HTMLElement {
   const box = createElement("span", CLASS.attachment)
-  const fileName = attachment.fileName || "attachment"
+  const fileName = attachment.fileName || m.attachmentFileName()
   const tabType = typeInTab(attachment.mimeType)
   if (tabType) {
     box.appendChild(
       createButton({
-        label: "Open",
+        label: m.openAttachment(),
         action: "open-attachment",
-        title: "Open the attachment in a new tab",
+        title: m.openAttachmentTitle(),
         icon: "externalLink",
         onClick: (event) => {
           const url = attachmentUrl(attachment, tabType, event)
@@ -39,9 +40,9 @@ export function createAttachmentButtons(attachment: Attachment): HTMLElement {
   }
   box.appendChild(
     createButton({
-      label: "Save",
+      label: m.saveAttachment(),
       action: "save-attachment",
-      title: `Save the attachment as ${fileName}`,
+      title: m.saveAttachmentTitle({ fileName }),
       icon: "download",
       onClick: (event) => {
         const url = attachmentUrl(attachment, "application/octet-stream", event)
@@ -87,7 +88,7 @@ function attachmentUrl(attachment: Attachment, type: string, event: MouseEvent):
   } catch {
     if (event.currentTarget instanceof HTMLButtonElement) {
       event.currentTarget.disabled = true
-      event.currentTarget.title = "The attachment is not valid base64"
+      event.currentTarget.title = m.attachmentInvalid()
     }
     return null
   }

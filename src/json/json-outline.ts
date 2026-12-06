@@ -1,3 +1,4 @@
+import { m } from "../paraglide/messages"
 import { type ParseError, positionAt } from "../language/language"
 import { type LinePiece, OutlineNode } from "../language/outline-node"
 import type { TokenKind } from "../language/token-sink"
@@ -95,11 +96,11 @@ class JsonReader {
     try {
       this.#skipSpace()
       if (this.#offset < this.#text.length) {
-        if (!VALUE_START.test(this.#text.charAt(this.#offset))) throw this.#unexpected("where a value should be")
+        if (!VALUE_START.test(this.#text.charAt(this.#offset))) throw this.#unexpected(m.jsonWhereValue())
         this.#value(null, null, null, 1)
       }
       this.#skipSpace()
-      if (this.#offset < this.#text.length) throw this.#unexpected("after the end of the value")
+      if (this.#offset < this.#text.length) throw this.#unexpected(m.jsonAfterValue())
     } catch (thrown) {
       if (!(thrown instanceof JsonSyntaxError)) throw thrown
       error = { message: thrown.message, position: positionAt(this.#text, thrown.offset) }
@@ -130,7 +131,7 @@ class JsonReader {
       return node
     }
     const scalar = this.#string("value") ?? this.#match(NUMBER, "number") ?? this.#match(KEYWORD, "keyword")
-    if (!scalar) throw this.#unexpected("where a value should be")
+    if (!scalar) throw this.#unexpected(m.jsonWhereValue())
     node.pieces.push(scalar)
     node.value = scalar.text
     return node
@@ -159,14 +160,14 @@ class JsonReader {
       let child: OutlineNode
       if (open === "{") {
         const keyText = this.#string("key")?.text
-        if (keyText === undefined) throw this.#unexpected("where a key in double quotes should be")
+        if (keyText === undefined) throw this.#unexpected(m.jsonWhereKey())
         this.#skipSpace()
-        if (this.#text.charAt(this.#offset) !== ":") throw this.#unexpected('where ":" should follow the key')
+        if (this.#text.charAt(this.#offset) !== ":") throw this.#unexpected(m.jsonWhereColon())
         this.#offset++
         this.#skipSpace()
         child = this.#value(node, JSON.parse(keyText) as string, keyText, depth + 1)
       } else {
-        if (!VALUE_START.test(this.#text.charAt(this.#offset))) throw this.#unexpected("where a value should be")
+        if (!VALUE_START.test(this.#text.charAt(this.#offset))) throw this.#unexpected(m.jsonWhereValue())
         child = this.#value(node, index, null, depth + 1)
       }
       this.#skipSpace()
@@ -175,7 +176,7 @@ class JsonReader {
         this.#offset++
         return
       }
-      if (next !== ",") throw this.#unexpected(`where "," or "${close}" should be`)
+      if (next !== ",") throw this.#unexpected(m.jsonWhereSeparator({ close }))
       this.#offset++
       ;(child.closingPieces ?? child.pieces).push(piece("punctuation", ","))
       this.#skipSpace()
@@ -210,7 +211,7 @@ class JsonReader {
     const start = this.#offset
     const token = this.#match(STRING, kind)
     if (!token || hasControlCharacter(token.text)) {
-      throw new JsonSyntaxError("This string is not closed, or holds a line break or control character", start)
+      throw new JsonSyntaxError(m.jsonStringNotClosed(), start)
     }
     return token
   }
@@ -230,8 +231,8 @@ class JsonReader {
    */
   #unexpected(where: string): JsonSyntaxError {
     const char = this.#text.charAt(this.#offset)
-    const found = char ? `Unexpected ${JSON.stringify(char)}` : "Unexpected end of the file"
-    return new JsonSyntaxError(`${found} ${where}`, this.#offset)
+    const found = char ? m.jsonUnexpectedCharacter({ character: JSON.stringify(char) }) : m.jsonUnexpectedEnd()
+    return new JsonSyntaxError(m.jsonUnexpected({ found, where }), this.#offset)
   }
 }
 

@@ -1,3 +1,4 @@
+import { m } from "../paraglide/messages"
 import { Composer, Parser } from "yaml"
 import { type FileStats, type Language, type OpenedFile, type ParseError, positionAt } from "../language/language"
 import type { Settings } from "../settings"
@@ -29,7 +30,7 @@ export class YamlFile implements OpenedFile<OutlineNode> {
   readonly sourceText: string
   readonly isSourceRebuilt = false
   readonly error: ParseError | null
-  readonly errorTitle = "This file is not valid YAML"
+  readonly errorTitle = m.errorTitleYaml()
   readonly stopsAtError = false
 
   /**
