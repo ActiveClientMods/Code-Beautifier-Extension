@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { DEFAULT_SEARCH_OPTIONS, type SearchOptions, TextQuery } from "../../src/language/query.ts"
+import { DEFAULT_SEARCH_OPTIONS, type SearchOptions, TextQuery, wildcardPattern } from "../../src/language/query.ts"
 
 /**
  * Finds the hits of a query and returns their text.
@@ -54,5 +54,38 @@ describe("TextQuery", () => {
 
   test("stops at the limit", () => {
     expect(new TextQuery("a", DEFAULT_SEARCH_OPTIONS).hits("aaaa", 2)).toHaveLength(2)
+  })
+})
+
+describe("wildcardPattern", () => {
+  const plain = DEFAULT_SEARCH_OPTIONS
+  const regex = { ...DEFAULT_SEARCH_OPTIONS, regex: true }
+
+  test("reads a star in a plain search as any text", () => {
+    expect(wildcardPattern("Stundennachweis*2026", plain)).toBe("Stundennachweis.*2026")
+    expect(wildcardPattern("*.pdf", plain)).toBe(String.raw`.*\.pdf`)
+    expect(wildcardPattern("a**b", plain)).toBe("a.*b")
+  })
+
+  test("reads a star after a letter in a regular expression as any text", () => {
+    expect(wildcardPattern("Stundennachweis*2026", regex)).toBe("Stundennachweis.*2026")
+    expect(wildcardPattern("*foo", regex)).toBe(".*foo")
+  })
+
+  test("leaves stars that already mean something in a regular expression", () => {
+    expect(wildcardPattern("a.*b", regex)).toBeNull()
+    expect(wildcardPattern(String.raw`a\*b`, regex)).toBeNull()
+    expect(wildcardPattern("(ab)*", regex)).toBeNull()
+    expect(wildcardPattern("[ab]*c", regex)).toBeNull()
+  })
+
+  test("suggests nothing without a star", () => {
+    expect(wildcardPattern("Invoice", plain)).toBeNull()
+    expect(wildcardPattern("Invoice", regex)).toBeNull()
+  })
+
+  test("the suggestion finds what the star was meant to stand for", () => {
+    const pattern = wildcardPattern("Stundennachweis*2026", plain) ?? ""
+    expect(hits(pattern, "Stundennachweis-2026-11", { regex: true })).toEqual(["Stundennachweis-2026"])
   })
 })
