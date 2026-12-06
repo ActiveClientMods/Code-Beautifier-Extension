@@ -43,6 +43,9 @@ export class Viewer {
   constructor(file: OpenedFile<object>, settings: Settings = DEFAULT_SETTINGS, history: SearchHistory | null = null) {
     const { nodes, syntax } = file
     const { conversion } = syntax
+    // A broken file would fail to convert, or be converted from a guess at what it meant
+    const conversionOffBecause =
+      conversion && file.error ? `The file has an error, so it can't be copied as ${conversion.name}` : null
     applyTheme(this.#root, settings.theme)
     this.#wrap = new Observable(settings.wrapLines)
     const formatter = new Formatter(syntax, settings.copyIndent)
@@ -58,6 +61,7 @@ export class Viewer {
       formatter,
       copyFeedbackMs: settings.copyFeedbackMs,
       copyIndent: settings.copyIndent,
+      conversionOffBecause,
     })
     const toolbar = new Toolbar({
       fileName: file.fileName,
@@ -70,7 +74,11 @@ export class Viewer {
       copyText: () => (this.#mode.value === "source" ? file.sourceText : formatter.formatAll(nodes)),
       copyFeedbackMs: settings.copyFeedbackMs,
       copyConverted: conversion
-        ? { name: conversion.name, getText: () => conversion.convert(null, settings.copyIndent) }
+        ? {
+            name: conversion.name,
+            getText: () => conversion.convert(null, settings.copyIndent),
+            offBecause: conversionOffBecause,
+          }
         : null,
     })
 

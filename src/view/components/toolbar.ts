@@ -40,6 +40,8 @@ export interface ConvertedCopy {
   readonly name: string
   /** Returns the file in the other language. */
   readonly getText: () => string
+  /** Why the file can't be converted, shown on the button while it is off, or null if it can. */
+  readonly offBecause: string | null
 }
 
 /**
@@ -113,15 +115,16 @@ function createCopyButtons(
 ): HTMLElement {
   const group = createElement("span", CLASS.copyGroup)
   if (copyConverted) {
-    group.appendChild(
-      new CopyButton({
-        label: `Copy as ${copyConverted.name}`,
-        action: "copy-file-converted",
-        title: `Copy the whole file as ${copyConverted.name}`,
-        feedbackMs,
-        getText: copyConverted.getText,
-      }).element,
-    )
+    const { name, getText, offBecause } = copyConverted
+    const button = new CopyButton({
+      label: `Copy as ${name}`,
+      action: "copy-file-converted",
+      title: offBecause ?? `Copy the whole file as ${name}`,
+      feedbackMs,
+      getText,
+    })
+    button.disabled = offBecause !== null
+    group.appendChild(button.element)
   }
   group.appendChild(
     new CopyButton({
