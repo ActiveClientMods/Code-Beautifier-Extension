@@ -8,6 +8,7 @@ import type { Component } from "../component"
 import { createButton, createElement, setPressed } from "../dom"
 import { createIcon } from "../icons"
 import { arriveAt } from "../motion"
+import { WRITTEN_EVENT } from "../tree/lazy-drawing"
 import { expandLongValue, hiddenTextOf } from "../tree/long-values"
 import { findTextRanges, nameRangeOf } from "../tree/text-ranges"
 import type { TreeView } from "../tree/tree-view"
@@ -176,6 +177,9 @@ export class SearchBox<N extends object> implements Component {
     )
     if (this.#historyList) this.element.appendChild(this.#historyList.element)
     this.element.appendChild(this.#hint.element)
+    options.tree.element.addEventListener(WRITTEN_EVENT, (event) => {
+      if (event instanceof CustomEvent) this.#highlightWritten(event.detail as readonly Element[])
+    })
     this.element.addEventListener("focusout", (event) => {
       if (!(event.relatedTarget instanceof Node && this.element.contains(event.relatedTarget))) this.#hint.hide()
     })
@@ -449,6 +453,21 @@ export class SearchBox<N extends object> implements Component {
     const currentHits = findTextRanges(this.#currentLine, this.#query, limit)
     CSS.highlights.set(HIGHLIGHT.currentHit, new Highlight(...currentHits))
     return currentHits
+  }
+
+  /**
+   * Adds the hits in lines that were just written to the highlights, up to the limit.
+   *
+   * @param views - The views whose lines were written.
+   */
+  #highlightWritten(views: readonly Element[]): void {
+    const highlight = CSS.highlights.get(HIGHLIGHT.hit)
+    if (!highlight || !this.#query || this.#path) return
+    const limit = this.#options.settings.maxSearchHighlights
+    for (const view of views) {
+      if (highlight.size >= limit) return
+      for (const range of findTextRanges(view, this.#query, limit - highlight.size)) highlight.add(range)
+    }
   }
 
   /**
