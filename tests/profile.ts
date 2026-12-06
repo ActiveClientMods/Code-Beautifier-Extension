@@ -2,8 +2,8 @@
  * Measures how smoothly the built extension scrolls and hovers in a large file.
  *
  * @remarks
- * Reports how long a sample takes to open: until the browser has read it, and until the view
- * is painted. Then it measures the page twice, once as it opens and once after Expand all: the
+ * Reports how long a sample takes to open: until the browser has read it, until the view is
+ * painted, and until every line is written in the background. Then it measures the page twice, once as it opens and once after Expand all: the
  * time the browser's main thread spends per scroll step and per mouse move, split into style,
  * layout and script. A smooth page stays well under one frame, about 16.7 ms at 60 frames per
  * second. It also reports how long Expand all takes to answer and to finish drawing in the
@@ -141,6 +141,10 @@ console.log(
   `Opening ${path.basename(file)}: read by the browser after ${opening.read.toFixed(0)} ms, ` +
     `view painted after ${opening.painted.toFixed(0)} ms`,
 )
+// Lines far down long lists are written in the background. Scrolling is measured once they all are
+await page.waitForFunction(() => document.querySelector(".xb-tree .xb-unwritten") === null, { timeout: 0 })
+const written = await page.evaluate(() => performance.now())
+console.log(`  every line written after ${written.toFixed(0)} ms`)
 await profileScrollAndHover(page, client, `${path.basename(file)} as it opens`)
 
 const started = Date.now()
