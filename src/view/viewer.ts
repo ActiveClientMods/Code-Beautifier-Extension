@@ -10,6 +10,7 @@ import { StatusBar } from "./components/status-bar"
 import { Toolbar } from "./components/toolbar"
 import { createElement } from "./dom"
 import { Observable } from "./observable"
+import { applyTheme } from "./theme"
 import { StickyHeaders } from "./tree/sticky-headers"
 import { TokenHint } from "./tree/token-hint"
 import { TreeView } from "./tree/tree-view"
@@ -28,7 +29,7 @@ export class Viewer {
   readonly #root = createElement("html", CLASS.root)
   readonly #body = createElement("body")
   readonly #mode = new Observable<ViewMode>("formatted")
-  readonly #wrap = new Observable(true)
+  readonly #wrap: Observable<boolean>
   readonly #tree: TreeView
   readonly #search: SearchBox<object>
 
@@ -41,6 +42,8 @@ export class Viewer {
    */
   constructor(file: OpenedFile<object>, settings: Settings = DEFAULT_SETTINGS, history: SearchHistory | null = null) {
     const { nodes, syntax } = file
+    applyTheme(this.#root, settings.theme)
+    this.#wrap = new Observable(settings.wrapLines)
     const formatter = new Formatter(syntax, settings.copyIndent)
 
     this.#tree = new TreeView(nodes, { syntax, longValues: settings, lineNumbers: formatter.lineNumbers(nodes) })
@@ -66,7 +69,9 @@ export class Viewer {
       copyFeedbackMs: settings.copyFeedbackMs,
     })
 
-    toolbar.element.appendChild(new StickyHeaders(this.#tree, toolbar.element, settings).element)
+    if (settings.stickyHeaderLines > 0) {
+      toolbar.element.appendChild(new StickyHeaders(this.#tree, toolbar.element, settings).element)
+    }
 
     const head = createElement("head")
     head.appendChild(createElement("title", undefined, file.fileName))

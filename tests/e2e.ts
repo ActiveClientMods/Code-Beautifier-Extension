@@ -1127,7 +1127,14 @@ async function testSettings(browser: Browser, report: Report): Promise<void> {
   await sleep(300)
   const saved = await options.$eval(SELECTOR.savedNote, (note) => note.textContent)
   check("a change is saved", saved === "Saved", saved)
-  await options.screenshot({ path: path.join(OUT_DIR, "settings-page-light.png") })
+  await options.screenshot({ path: path.join(OUT_DIR, "settings-page-light.png"), fullPage: true })
+  await clickAction(options, "theme-dark")
+  await clickAction(options, "wrap-lines-off")
+  await clickAction(options, "pinned-tags-off")
+  await sleep(300)
+  const pageScheme = await options.evaluate(() => getComputedStyle(document.documentElement).colorScheme)
+  check("the settings page takes the chosen theme at once", pageScheme === "dark", pageScheme)
+  await options.screenshot({ path: path.join(OUT_DIR, "settings-page-dark.png"), fullPage: true })
 
   const open = async (): Promise<Page> => {
     const page = await browser.newPage()
@@ -1136,6 +1143,16 @@ async function testSettings(browser: Browser, report: Report): Promise<void> {
     await page.waitForSelector(SELECTOR.tree)
     return page
   }
+  const looks = (page: Page): Promise<{ scheme: string; wraps: boolean; pinned: boolean }> =>
+    page.evaluate(
+      (s, noWrap) => ({
+        scheme: getComputedStyle(document.documentElement).colorScheme,
+        wraps: !document.body.classList.contains(noWrap),
+        pinned: document.querySelector(s.stickyHeaders) !== null,
+      }),
+      SELECTOR,
+      CLASS.noWrap,
+    )
   const shown = (page: Page, text: string): Promise<boolean> =>
     page.evaluate(
       (s, text) =>
@@ -1157,6 +1174,10 @@ async function testSettings(browser: Browser, report: Report): Promise<void> {
   )
   await clickAction(changed, "expand-all")
   check("values up to the chosen length are not shortened", (await countVisible(changed, SELECTOR.more)) === 0)
+  const changedLooks = await looks(changed)
+  check("a file takes the chosen theme", changedLooks.scheme === "dark", changedLooks.scheme)
+  check("lines do not wrap with Wrap long lines off", !changedLooks.wraps)
+  check("no tags are pinned with Pinned tags off", !changedLooks.pinned)
   await changed.close()
 
   await clickAction(options, "reset-settings")
@@ -1168,6 +1189,9 @@ async function testSettings(browser: Browser, report: Report): Promise<void> {
   )
   await clickAction(reset, "expand-all")
   check("after a reset long values are shortened again", (await countVisible(reset, SELECTOR.more)) === 1)
+  const resetLooks = await looks(reset)
+  check("after a reset the theme follows the system", resetLooks.scheme === "light dark", resetLooks.scheme)
+  check("after a reset lines wrap and tags are pinned", resetLooks.wraps && resetLooks.pinned)
   await reset.close()
   await options.close()
   check("no script errors", errors.length === 0, errors.join(" | "))

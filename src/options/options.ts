@@ -9,7 +9,7 @@
  * @packageDocumentation
  */
 import { clearHistories, countSearches, loadHistories } from "../search-history"
-import { DEFAULT_SETTINGS, type OpenDepth, type Settings } from "../settings"
+import { DEFAULT_SETTINGS, type OpenDepth, type Settings, type Theme } from "../settings"
 import {
   clearUserSettings,
   INDENT_CHOICES,
@@ -18,12 +18,17 @@ import {
   OPEN_DEPTH_CHOICES,
   saveUserSettings,
   SEARCHES_PER_FILE_RANGE,
+  STICKY_LINE_CHOICES,
+  THEME_CHOICES,
   type UserSettings,
 } from "../stored-settings"
 import { CLASS } from "../view/classes"
 import { createButton, createElement, setPressed } from "../view/dom"
 import { pluralize } from "../view/plural"
+import { applyTheme } from "../view/theme"
 
+/** What each theme is called. */
+const THEME_LABELS: Readonly<Record<Theme, string>> = { system: "System", light: "Light", dark: "Dark" }
 /** What each indentation is called. */
 const INDENT_LABELS: Readonly<Record<string, string>> = { "  ": "2 spaces", "    ": "4 spaces", "\t": "Tab" }
 
@@ -56,10 +61,10 @@ interface NumberField {
   readonly onChange: (value: number) => void
 }
 
-/** The settings page: one row per setting, and a footer with a note and the reset button. */
+/** The settings page: groups of settings with one row each, and a footer with a note and the reset button. */
 class OptionsPage {
   readonly element = createElement("main", CLASS.options)
-  readonly #list = createElement("div", CLASS.optionsList)
+  readonly #list = createElement("div")
   readonly #saved = createElement("span", CLASS.savedNote)
   #timer: ReturnType<typeof setTimeout> | undefined
 
@@ -107,80 +112,132 @@ class OptionsPage {
    * @param settings - The settings in use.
    */
   show(settings: Settings): void {
+    applyTheme(document.documentElement, settings.theme)
     this.#list.replaceChildren(
-      createRow(
-        "Copy indentation",
-        "How Copy indents each level of the formatted text.",
-        createChoices(
-          "Copy indentation",
-          "indent",
-          INDENT_CHOICES,
-          (indent) => INDENT_LABELS[indent] ?? indent,
-          settings.copyIndent,
-          (copyIndent) => {
-            this.#save({ copyIndent })
-          },
+      createGroup("Appearance", [
+        createRow(
+          "Theme",
+          "System follows the light or dark setting of the browser and the system.",
+          createChoices(
+            "Theme",
+            "theme",
+            THEME_CHOICES,
+            (theme) => THEME_LABELS[theme],
+            settings.theme,
+            (theme) => {
+              applyTheme(document.documentElement, theme)
+              this.#save({ theme })
+            },
+          ),
         ),
-      ),
-      createRow(
-        "Unfold when a file opens",
-        "Auto unfolds as many levels as fit in about 3,000 lines. All unfolds everything and draws far parts in the background.",
-        createChoices(
+        createRow(
+          "Wrap long lines",
+          "Whether long lines wrap when a file opens. The Wrap button switches it for the open file.",
+          createChoices(
+            "Wrap long lines",
+            "wrap-lines",
+            [true, false],
+            (wrap) => (wrap ? "On" : "Off"),
+            settings.wrapLines,
+            (wrapLines) => {
+              this.#save({ wrapLines })
+            },
+          ),
+        ),
+        createRow(
+          "Pinned tags",
+          "How many opening tags of the elements around the top of the window stay pinned under the toolbar.",
+          createChoices(
+            "Pinned tags",
+            "pinned-tags",
+            STICKY_LINE_CHOICES,
+            (lines) => (lines === 0 ? "Off" : String(lines)),
+            settings.stickyHeaderLines,
+            (stickyHeaderLines) => {
+              this.#save({ stickyHeaderLines })
+            },
+          ),
+        ),
+      ]),
+      createGroup("Opening files", [
+        createRow(
           "Unfold when a file opens",
-          "open-depth",
-          OPEN_DEPTH_CHOICES,
-          openDepthLabel,
-          settings.openDepth,
-          (openDepth) => {
-            this.#save({ openDepth })
-          },
+          "Auto unfolds as many levels as fit in about 3,000 lines. All unfolds everything and draws far parts in the background.",
+          createChoices(
+            "Unfold when a file opens",
+            "open-depth",
+            OPEN_DEPTH_CHOICES,
+            openDepthLabel,
+            settings.openDepth,
+            (openDepth) => {
+              this.#save({ openDepth })
+            },
+          ),
         ),
-      ),
-      createRow(
-        "Shorten values longer than",
-        "Longer values show their start and a badge that shows the rest. Copy always copies the whole value.",
-        this.#createNumberInput({
-          value: settings.longValueLength,
-          range: LONG_VALUE_RANGE,
-          step: 100,
-          action: "long-value-length",
-          label: "Shorten values longer than this many characters",
-          unit: "characters",
-          onChange: (longValueLength) => {
-            this.#save({ longValueLength })
-          },
-        }),
-      ),
-      createRow(
-        "Remember searches",
-        "Searches run with Enter are offered again under the search box: the file's own first, then recent ones from other files. Never in private windows.",
-        createChoices(
+        createRow(
+          "Shorten values longer than",
+          "Longer values show their start and a badge that shows the rest. Copy always copies the whole value.",
+          this.#createNumberInput({
+            value: settings.longValueLength,
+            range: LONG_VALUE_RANGE,
+            step: 100,
+            action: "long-value-length",
+            label: "Shorten values longer than this many characters",
+            unit: "characters",
+            onChange: (longValueLength) => {
+              this.#save({ longValueLength })
+            },
+          }),
+        ),
+      ]),
+      createGroup("Copy", [
+        createRow(
+          "Copy indentation",
+          "How Copy indents each level of the formatted text.",
+          createChoices(
+            "Copy indentation",
+            "indent",
+            INDENT_CHOICES,
+            (indent) => INDENT_LABELS[indent] ?? indent,
+            settings.copyIndent,
+            (copyIndent) => {
+              this.#save({ copyIndent })
+            },
+          ),
+        ),
+      ]),
+      createGroup("Search", [
+        createRow(
           "Remember searches",
-          "remember-searches",
-          [true, false],
-          (remember) => (remember ? "On" : "Off"),
-          settings.rememberSearches,
-          (rememberSearches) => {
-            this.#save({ rememberSearches })
-          },
+          "Searches run with Enter are offered again under the search box: the file's own first, then recent ones from other files. Never in private windows.",
+          createChoices(
+            "Remember searches",
+            "remember-searches",
+            [true, false],
+            (remember) => (remember ? "On" : "Off"),
+            settings.rememberSearches,
+            (rememberSearches) => {
+              this.#save({ rememberSearches })
+            },
+          ),
         ),
-      ),
-      createRow(
-        "Searches kept per file",
-        "Each file keeps its newest searches. Older ones are dropped.",
-        this.#createNumberInput({
-          value: settings.searchesPerFile,
-          range: SEARCHES_PER_FILE_RANGE,
-          step: 5,
-          action: "searches-per-file",
-          label: "Searches kept per file",
-          unit: "searches",
-          onChange: (searchesPerFile) => {
-            this.#save({ searchesPerFile })
-          },
-        }),
-      ),
-      this.#createHistoryRow(),
+        createRow(
+          "Searches kept per file",
+          "Each file keeps its newest searches. Older ones are dropped.",
+          this.#createNumberInput({
+            value: settings.searchesPerFile,
+            range: SEARCHES_PER_FILE_RANGE,
+            step: 5,
+            action: "searches-per-file",
+            label: "Searches kept per file",
+            unit: "searches",
+            onChange: (searchesPerFile) => {
+              this.#save({ searchesPerFile })
+            },
+          }),
+        ),
+        this.#createHistoryRow(),
+      ]),
     )
   }
 
@@ -279,6 +336,21 @@ class OptionsPage {
 function searchHistoryText(searches: number, files: number): string {
   if (searches === 0) return "No searches are stored."
   return `${pluralize(searches, "search", "searches")} in ${pluralize(files, "file")} ${searches === 1 ? "is" : "are"} stored.`
+}
+
+/**
+ * Creates a group of settings: a heading over a card with one row per setting.
+ *
+ * @param title - The heading.
+ * @param rows - The rows.
+ * @returns The group.
+ */
+function createGroup(title: string, rows: readonly HTMLElement[]): HTMLElement {
+  const group = createElement("section", CLASS.optionsGroup)
+  const list = createElement("div", CLASS.optionsList)
+  list.append(...rows)
+  group.append(createElement("h2", CLASS.optionsGroupTitle, title), list)
+  return group
 }
 
 /**
