@@ -72,7 +72,7 @@ After changing the code, run `bun run build` again and click **Reload** on the e
 | A badge like `… 3,980 more characters` | Shows the rest of a long value |
 | Open, Save next to an embedded file | Opens it in a new tab (PDFs, images and text) or saves it under its `filename` |
 | Collapse all, 1 to 5, Expand all | Folds everything, unfolds that many levels from the top, or unfolds everything (the arrows and numbers in the toolbar) |
-| Search box or **Ctrl+F** | Searches tags, attributes and text when you press **Enter**, not while you type. Then **Enter** and **Shift+Enter** (or F3) go to the next and previous match, **Esc** clears. |
+| Search box or **Ctrl+F** | Searches tags, attributes and text when you press **Enter**, not while you type. Then **Enter** and **Shift+Enter** (or F3) go to the next and previous match, **Esc** clears the search and keeps the selection. |
 | Click into the empty search box, or **Down** in it | Lists earlier searches of this file, then **Recent in other files**. **Up** and **Down** mark one, **Enter** or a click runs it, **Shift+Delete** or **×** removes it, and **Clear history of this file** removes the file's own. Typing in the box filters the list on **Down**. |
 | A mark next to the scrollbar | Goes to that match. Hover it to see the match's line number. |
 | `Aa`, `ab`, `.*` in the search box, or **Alt+C**, **Alt+W**, **Alt+R** | Match case, match whole words, or read the search as a regular expression (JavaScript syntax). With regular expressions on, text starting with `/` is searched, not gone to as a path. |
@@ -85,7 +85,7 @@ After changing the code, run `bun run build` again and click **Reload** on the e
 | Copy | Copies the whole file, formatted (in Source view: as the browser read it) |
 | Copy element (Copy entry in YAML) | Copies the selected element, formatted |
 | Copy text | Copies the selected element's text without tags, with references such as `&amp;` resolved. In YAML and JSON it copies the value without quotes or escapes. It is off for entries that hold others. |
-| Copy as JSON (YAML), Copy as YAML (JSON) | Copies the whole file in the other language from the toolbar, or the selected entry from the status bar. Comments are left out and aliases filled in. A YAML file with several documents becomes a JSON list of them. Large integers stay exact. |
+| Copy as JSON (YAML), Copy as YAML (JSON) | Copies the whole file in the other language from the toolbar, or the selected entry from the status bar. Comments are left out and aliases filled in. A YAML file with several documents becomes a JSON list of them. Large integers stay exact. It is off in a file with an error. |
 | Copy XPath (Copy path in YAML) | Copies the selected element's path, for example `/Invoice/cac:InvoiceLine[3]/cbc:ID` or `$.spec.containers[0].image` |
 
 Every icon button shows its name when you hover it.
