@@ -1,0 +1,356 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+
+  "fileStats": [
+    {
+      "declarations": ["input count", "input depth", "input kind", "local countPlural = count: plural"],
+      "selectors": ["kind", "countPlural"],
+      "match": {
+        "kind=element, countPlural=one": "{count: number} Element · Tiefe {depth}",
+        "kind=element, countPlural=*": "{count: number} Elemente · Tiefe {depth}",
+        "kind=entry, countPlural=one": "{count: number} Eintrag · Tiefe {depth}",
+        "kind=entry, countPlural=*": "{count: number} Einträge · Tiefe {depth}",
+        "kind=*, countPlural=one": "{count: number} Wert · Tiefe {depth}",
+        "kind=*, countPlural=*": "{count: number} Werte · Tiefe {depth}"
+      }
+    }
+  ],
+  "fileStatsTitle": [
+    {
+      "declarations": ["input kind"],
+      "selectors": ["kind"],
+      "match": {
+        "kind=element": "Tiefe: wie viele Ebenen von Elementen ineinander liegen, die oberste Ebene als Ebene 1 gezählt",
+        "kind=entry": "Tiefe: wie viele Ebenen von Einträgen ineinander liegen, die oberste Ebene als Ebene 1 gezählt",
+        "kind=*": "Tiefe: wie viele Ebenen von Werten ineinander liegen, die oberste Ebene als Ebene 1 gezählt"
+      }
+    }
+  ],
+  "copy": "Kopieren",
+  "copyTitle": "Die ganze Datei kopieren (formatiert, in der Quelltextansicht unverändert)",
+  "copyAs": "Als {language} kopieren",
+  "copyFileAs": "Die ganze Datei als {language} kopieren",
+  "conversionOff": "Die Datei hat einen Fehler und kann daher nicht als {language} kopiert werden",
+  "viewSwitch": "Ansicht",
+  "viewFormatted": "Formatiert",
+  "viewFormattedTitle": "Hervorgehoben, eingerückt und faltbar",
+  "viewSource": "Quelltext",
+  "viewSourceTitle": "Die Datei, wie der Browser sie gelesen hat, unformatiert",
+  "foldToDepth": "Bis zu einer Tiefe falten",
+  "collapseAll": "Alles einklappen",
+  "expandAll": "Alles ausklappen",
+  "unfoldLevels": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Nur die oberste Ebene ausklappen",
+        "countPlural=*": "Die obersten {count} Ebenen ausklappen"
+      }
+    }
+  ],
+  "wrapLines": "Lange Zeilen umbrechen",
+  "copied": "Kopiert",
+  "copyFailed": "Kopieren fehlgeschlagen",
+
+  "statusHint": "Zeile berühren, um zu sehen, wo sie steht · Zeile anklicken, um sie auszuwählen · Alt+Klick auf einen Pfeil faltet alles darin",
+  "pathOfEntry": [
+    {
+      "declarations": ["input kind"],
+      "selectors": ["kind"],
+      "match": {
+        "kind=element": "Pfad des Elements",
+        "kind=entry": "Pfad des Eintrags",
+        "kind=*": "Pfad des Werts"
+      }
+    }
+  ],
+  "copyText": "Text kopieren",
+  "copyTextTitle": [
+    {
+      "declarations": ["input kind"],
+      "selectors": ["kind"],
+      "match": {
+        "kind=element": "Den Wert des ausgewählten Elements als reinen Text kopieren, ohne Markup, Anführungszeichen oder Escapes",
+        "kind=entry": "Den Wert des ausgewählten Eintrags als reinen Text kopieren, ohne Markup, Anführungszeichen oder Escapes",
+        "kind=*": "Den ausgewählten Wert als reinen Text kopieren, ohne Markup, Anführungszeichen oder Escapes"
+      }
+    }
+  ],
+  "copyEntry": [
+    {
+      "declarations": ["input kind"],
+      "selectors": ["kind"],
+      "match": {
+        "kind=element": "Element kopieren",
+        "kind=entry": "Eintrag kopieren",
+        "kind=*": "Wert kopieren"
+      }
+    }
+  ],
+  "copyEntryTitle": [
+    {
+      "declarations": ["input kind"],
+      "selectors": ["kind"],
+      "match": {
+        "kind=element": "Das ausgewählte Element formatiert kopieren",
+        "kind=entry": "Den ausgewählten Eintrag formatiert kopieren",
+        "kind=*": "Den ausgewählten Wert formatiert kopieren"
+      }
+    }
+  ],
+  "copyPath": [
+    {
+      "declarations": ["input pathKind"],
+      "selectors": ["pathKind"],
+      "match": {
+        "pathKind=xpath": "XPath kopieren",
+        "pathKind=*": "Pfad kopieren"
+      }
+    }
+  ],
+  "copyPathTitle": [
+    {
+      "declarations": ["input kind", "input example"],
+      "selectors": ["kind"],
+      "match": {
+        "kind=element": "Den Pfad des ausgewählten Elements kopieren, z. B. {example}",
+        "kind=entry": "Den Pfad des ausgewählten Eintrags kopieren, z. B. {example}",
+        "kind=*": "Den Pfad des ausgewählten Werts kopieren, z. B. {example}"
+      }
+    }
+  ],
+  "copyEntryAsTitle": [
+    {
+      "declarations": ["input kind", "input language"],
+      "selectors": ["kind"],
+      "match": {
+        "kind=element": "Das ausgewählte Element als {language} kopieren",
+        "kind=entry": "Den ausgewählten Eintrag als {language} kopieren",
+        "kind=*": "Den ausgewählten Wert als {language} kopieren"
+      }
+    }
+  ],
+  "selectFirst": "{title}. Zuerst eine Zeile anklicken, um etwas auszuwählen.",
+  "noOwnText": [
+    {
+      "declarations": ["input kind"],
+      "selectors": ["kind"],
+      "match": {
+        "kind=element": "Das ausgewählte Element hat keinen eigenen Text. Element kopieren kopiert es ganz.",
+        "kind=entry": "Der ausgewählte Eintrag hat keinen eigenen Text. Eintrag kopieren kopiert ihn ganz.",
+        "kind=*": "Der ausgewählte Wert hat keinen eigenen Text. Wert kopieren kopiert ihn ganz."
+      }
+    }
+  ],
+  "selectCrumb": [
+    {
+      "declarations": ["input kind"],
+      "selectors": ["kind"],
+      "match": {
+        "kind=element": "Dieses Element auswählen",
+        "kind=entry": "Diesen Eintrag auswählen",
+        "kind=*": "Diesen Wert auswählen"
+      }
+    }
+  ],
+
+  "matchCase": "Groß-/Kleinschreibung beachten",
+  "matchWholeWord": "Nur ganze Wörter",
+  "useRegex": "Regulären Ausdruck verwenden",
+  "switchTitle": "{label} (Alt+{key})",
+  "searchPlaceholder": [
+    {
+      "declarations": ["input pathKind"],
+      "selectors": ["pathKind"],
+      "match": {
+        "pathKind=xpath": "Suchen oder /Pfad",
+        "pathKind=*": "Suchen oder $.Pfad"
+      }
+    }
+  ],
+  "searchTitle": "Text so finden, wie er angezeigt wird, auch in eingeklappten Teilen (Strg+F · Enter: suchen, dann weiter · Umschalt+Enter: zurück · Alt+C, Alt+W, Alt+R: Optionen umschalten). Einen Pfad wie {example} einfügen, um dorthin zu springen, oder eine Abfrage wie {queryExample}, um durch die Treffer zu gehen. Pfeil nach unten: frühere Suchen.",
+  "searchLabel": "Suchen oder zu einem Pfad springen",
+  "previousMatch": "Vorheriger Treffer",
+  "previousMatchTitle": "Vorheriger Treffer (Umschalt+Enter)",
+  "nextMatch": "Nächster Treffer",
+  "nextMatchTitle": "Nächster Treffer (Enter)",
+  "invalidPath": "Ungültiger Pfad",
+  "invalidPattern": "Ungültiges Muster",
+  "notFound": "Nicht gefunden",
+  "found": "Gefunden",
+  "foundCount": "{count: number} gefunden",
+  "matchPosition": "{position} von {count}",
+  "noMatches": "Keine Treffer",
+  "searchMarkTitle": "Zeile {line: number}",
+  "earlierSearches": "Frühere Suchen",
+  "recentElsewhere": "Zuletzt in anderen Dateien",
+  "clearFileHistory": "Verlauf dieser Datei löschen",
+  "removeOwnSearch": "Aus dem Verlauf dieser Datei entfernen",
+  "removeSearchEverywhere": "Aus dem Verlauf aller Dateien entfernen",
+  "wildcardTitle": "Nach {pattern} als regulärem Ausdruck suchen",
+  "wildcardNote": [
+    {
+      "declarations": ["input wasRegex"],
+      "selectors": ["wasRegex"],
+      "match": {
+        "wasRegex=true": " wiederholt das Zeichen davor. Für beliebigen Text versuche",
+        "wasRegex=*": " findet nur einen Stern. Für beliebigen Text versuche"
+      }
+    }
+  ],
+  "matchCount": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count: number} Treffer",
+        "countPlural=*": "{count: number} Treffer"
+      }
+    }
+  ],
+
+  "errorTitleXml": "Diese Datei ist kein wohlgeformtes XML",
+  "errorTitleYaml": "Diese Datei ist kein gültiges YAML",
+  "errorTitleJson": "Diese Datei ist kein gültiges JSON",
+  "errorAt": "Zeile {line}, Spalte {column}: {message}",
+  "jumpToError": "Zur Stelle springen, an der das Lesen endete",
+  "nothingRead": "Vor dem Fehler konnte nichts gelesen werden.",
+  "nothingReadSourceHasAll": "Vor dem Fehler konnte nichts gelesen werden. Die Quelltextansicht zeigt den ganzen Text der Datei.",
+  "readingStops": "Das Lesen endet beim ersten Fehler, daher ist unten nur der Teil davor zu sehen.",
+  "everythingShown": "Unten ist alles zu sehen, was gelesen werden konnte.",
+  "readingStopped": "⚠ Der letzte lesbare Inhalt steht darüber",
+  "readingStoppedAt": "⚠ Der letzte lesbare Inhalt steht darüber. Der Fehler ist in Zeile {line}, Spalte {column}.",
+  "closingMaybeMissing": "Das Lesen endete hier in der Nähe, daher fehlt diese schließende Zeile vielleicht in der Datei",
+  "sourceRebuilt": "Aus dem nachgebaut, was der Browser gelesen hat: Anführungszeichen und Entitäten können leicht von der Datei abweichen",
+
+  "foldToggle": "Ein-/ausklappen (Alt+Klick: auch alles darin)",
+  "foldedChildren": [
+    {
+      "declarations": ["input count", "input kind", "local countPlural = count: plural"],
+      "selectors": ["kind", "countPlural"],
+      "match": {
+        "kind=element, countPlural=one": "{count: number} untergeordnetes Element",
+        "kind=element, countPlural=*": "{count: number} untergeordnete Elemente",
+        "kind=entry, countPlural=one": "{count: number} untergeordneter Eintrag",
+        "kind=entry, countPlural=*": "{count: number} untergeordnete Einträge",
+        "kind=*, countPlural=one": "{count: number} untergeordneter Wert",
+        "kind=*, countPlural=*": "{count: number} untergeordnete Werte"
+      }
+    }
+  ],
+  "foldedOtherLines": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count: number} weitere Zeile",
+        "countPlural=*": "{count: number} weitere Zeilen"
+      }
+    }
+  ],
+  "foldedSummary": "{children} (zum Ausklappen klicken)",
+  "foldedSummaryWithOthers": "{children}, {others} (zum Ausklappen klicken)",
+  "moreCharacters": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count: number} weiteres Zeichen",
+        "countPlural=*": "{count: number} weitere Zeichen"
+      }
+    }
+  ],
+  "moreKilobytes": "{size: number maximumFractionDigits=0} KB mehr",
+  "moreMegabytes": "{size: number minimumFractionDigits=1 maximumFractionDigits=1} MB mehr",
+  "showRemaining": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Das restliche Zeichen anzeigen",
+        "countPlural=*": "Die restlichen {count: number} Zeichen anzeigen"
+      }
+    }
+  ],
+  "openAttachment": "Öffnen",
+  "openAttachmentTitle": "Den Anhang in einem neuen Tab öffnen",
+  "saveAttachment": "Speichern",
+  "saveAttachmentTitle": "Den Anhang als {fileName} speichern",
+  "attachmentFileName": "Anhang",
+  "attachmentInvalid": "Der Anhang ist kein gültiges Base64",
+  "prefixNotDeclared": "Das Präfix {prefix} ist nicht deklariert",
+
+  "jsonStringNotClosed": "Diese Zeichenkette ist nicht geschlossen oder enthält einen Zeilenumbruch oder ein Steuerzeichen",
+  "jsonUnexpectedCharacter": "Unerwartetes {character}",
+  "jsonUnexpectedEnd": "Unerwartetes Ende der Datei",
+  "jsonWhereValue": "an einer Stelle, an der ein Wert stehen sollte",
+  "jsonAfterValue": "nach dem Ende des Werts",
+  "jsonWhereKey": "an einer Stelle, an der ein Schlüssel in doppelten Anführungszeichen stehen sollte",
+  "jsonWhereColon": "an einer Stelle, an der \":\" auf den Schlüssel folgen sollte",
+  "jsonWhereSeparator": "an einer Stelle, an der \",\" oder \"{close}\" stehen sollte",
+  "jsonUnexpected": "{found} {where}",
+
+  "settingsPageTitle": "Einstellungen von Code Language Beautifier",
+  "settingsTitle": "Einstellungen",
+  "resetDefaults": "Auf Standard zurücksetzen",
+  "defaultsRestored": "Standard wiederhergestellt",
+  "saved": "Gespeichert",
+  "privacyNote": "Einstellungen und Suchen bleiben in diesem Browser auf diesem Gerät. Der Inhalt der Dateien, die du öffnest, wird nie gespeichert oder irgendwohin gesendet. Änderungen gelten für Dateien, die du danach öffnest oder neu lädst.",
+  "groupAppearance": "Darstellung",
+  "groupOpening": "Dateien öffnen",
+  "groupCopy": "Kopieren",
+  "groupSearch": "Suche",
+  "language": "Sprache",
+  "languageDescription": "Browser verwendet die Sprache des Browsers, oder Englisch, wenn sie nicht verfügbar ist.",
+  "languageBrowser": "Browser",
+  "theme": "Design",
+  "themeDescription": "System folgt der hellen oder dunklen Einstellung von Browser und System.",
+  "themeSystem": "System",
+  "themeLight": "Hell",
+  "themeDark": "Dunkel",
+  "wrapDescription": "Ob lange Zeilen beim Öffnen einer Datei umbrechen. Die Umbrechen-Schaltfläche schaltet es für die offene Datei um.",
+  "on": "An",
+  "off": "Aus",
+  "pinnedTags": "Angeheftete Tags",
+  "pinnedTagsDescription": "Wie viele öffnende Tags der Elemente um den oberen Fensterrand unter der Werkzeugleiste angeheftet bleiben.",
+  "unfoldOnOpen": "Beim Öffnen ausklappen",
+  "unfoldOnOpenDescription": "Auto klappt so viele Ebenen aus, wie in etwa 3.000 Zeilen passen. Alle klappt alles aus und zeichnet entfernte Teile im Hintergrund.",
+  "depthAuto": "Auto",
+  "depthAll": "Alle",
+  "shortenValues": "Werte kürzen, die länger sind als",
+  "shortenValuesDescription": "Längere Werte zeigen ihren Anfang und ein Abzeichen, das den Rest zeigt. Kopieren kopiert immer den ganzen Wert.",
+  "shortenValuesLabel": "Werte kürzen, die länger als so viele Zeichen sind",
+  "unitCharacters": "Zeichen",
+  "copyIndentation": "Einrückung beim Kopieren",
+  "copyIndentationDescription": "Wie Kopieren jede Ebene des formatierten Texts einrückt.",
+  "indentTwoSpaces": "2 Leerzeichen",
+  "indentFourSpaces": "4 Leerzeichen",
+  "indentTab": "Tab",
+  "rememberSearches": "Suchen merken",
+  "rememberSearchesDescription": "Mit Enter ausgeführte Suchen werden unter dem Suchfeld wieder angeboten: zuerst die der Datei, dann neue aus anderen Dateien. Nie in privaten Fenstern.",
+  "rememberSearchesOff": "Suchen merken einschalten, um Suchen zu behalten",
+  "searchesPerFile": "Gemerkte Suchen je Datei",
+  "searchesPerFileDescription": "Jede Datei behält ihre neuesten Suchen. Ältere fallen weg.",
+  "unitSearches": "Suchen",
+  "searchHistory": "Suchverlauf",
+  "clearHistory": "Verlauf löschen",
+  "historyCleared": "Suchverlauf gelöscht",
+  "noSearchesStored": "Es sind keine Suchen gespeichert.",
+  "searchesStored": [
+    {
+      "declarations": [
+        "input searches",
+        "input files",
+        "local searchesPlural = searches: plural",
+        "local filesPlural = files: plural"
+      ],
+      "selectors": ["searchesPlural", "filesPlural"],
+      "match": {
+        "searchesPlural=one, filesPlural=one": "{searches: number} Suche in {files: number} Datei ist gespeichert.",
+        "searchesPlural=*, filesPlural=one": "{searches: number} Suchen in {files: number} Datei sind gespeichert.",
+        "searchesPlural=*, filesPlural=*": "{searches: number} Suchen in {files: number} Dateien sind gespeichert."
+      }
+    }
+  ]
+}

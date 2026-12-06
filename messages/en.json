@@ -1,0 +1,356 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+
+  "fileStats": [
+    {
+      "declarations": ["input count", "input depth", "input kind", "local countPlural = count: plural"],
+      "selectors": ["kind", "countPlural"],
+      "match": {
+        "kind=element, countPlural=one": "{count: number} element · depth {depth}",
+        "kind=element, countPlural=*": "{count: number} elements · depth {depth}",
+        "kind=entry, countPlural=one": "{count: number} entry · depth {depth}",
+        "kind=entry, countPlural=*": "{count: number} entries · depth {depth}",
+        "kind=*, countPlural=one": "{count: number} value · depth {depth}",
+        "kind=*, countPlural=*": "{count: number} values · depth {depth}"
+      }
+    }
+  ],
+  "fileStatsTitle": [
+    {
+      "declarations": ["input kind"],
+      "selectors": ["kind"],
+      "match": {
+        "kind=element": "Depth: how many levels of elements are nested, the top level counted as level 1",
+        "kind=entry": "Depth: how many levels of entries are nested, the top level counted as level 1",
+        "kind=*": "Depth: how many levels of values are nested, the top level counted as level 1"
+      }
+    }
+  ],
+  "copy": "Copy",
+  "copyTitle": "Copy the whole file (formatted, or as-is in Source view)",
+  "copyAs": "Copy as {language}",
+  "copyFileAs": "Copy the whole file as {language}",
+  "conversionOff": "The file has an error, so it can't be copied as {language}",
+  "viewSwitch": "View",
+  "viewFormatted": "Formatted",
+  "viewFormattedTitle": "Highlighted, indented and foldable",
+  "viewSource": "Source",
+  "viewSourceTitle": "The file as the browser read it, unformatted",
+  "foldToDepth": "Fold to depth",
+  "collapseAll": "Collapse all",
+  "expandAll": "Expand all",
+  "unfoldLevels": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Unfold the top level only",
+        "countPlural=*": "Unfold the top {count} levels"
+      }
+    }
+  ],
+  "wrapLines": "Wrap long lines",
+  "copied": "Copied",
+  "copyFailed": "Copy failed",
+
+  "statusHint": "Hover a line to see where it sits · click a line to select it · Alt+click an arrow to fold everything inside",
+  "pathOfEntry": [
+    {
+      "declarations": ["input kind"],
+      "selectors": ["kind"],
+      "match": {
+        "kind=element": "Path of the element",
+        "kind=entry": "Path of the entry",
+        "kind=*": "Path of the value"
+      }
+    }
+  ],
+  "copyText": "Copy text",
+  "copyTextTitle": [
+    {
+      "declarations": ["input kind"],
+      "selectors": ["kind"],
+      "match": {
+        "kind=element": "Copy the value of the selected element as plain text, without markup, quotes or escapes",
+        "kind=entry": "Copy the value of the selected entry as plain text, without markup, quotes or escapes",
+        "kind=*": "Copy the selected value as plain text, without markup, quotes or escapes"
+      }
+    }
+  ],
+  "copyEntry": [
+    {
+      "declarations": ["input kind"],
+      "selectors": ["kind"],
+      "match": {
+        "kind=element": "Copy element",
+        "kind=entry": "Copy entry",
+        "kind=*": "Copy value"
+      }
+    }
+  ],
+  "copyEntryTitle": [
+    {
+      "declarations": ["input kind"],
+      "selectors": ["kind"],
+      "match": {
+        "kind=element": "Copy the selected element, formatted",
+        "kind=entry": "Copy the selected entry, formatted",
+        "kind=*": "Copy the selected value, formatted"
+      }
+    }
+  ],
+  "copyPath": [
+    {
+      "declarations": ["input pathKind"],
+      "selectors": ["pathKind"],
+      "match": {
+        "pathKind=xpath": "Copy XPath",
+        "pathKind=*": "Copy path"
+      }
+    }
+  ],
+  "copyPathTitle": [
+    {
+      "declarations": ["input kind", "input example"],
+      "selectors": ["kind"],
+      "match": {
+        "kind=element": "Copy the selected element's path, e.g. {example}",
+        "kind=entry": "Copy the selected entry's path, e.g. {example}",
+        "kind=*": "Copy the selected value's path, e.g. {example}"
+      }
+    }
+  ],
+  "copyEntryAsTitle": [
+    {
+      "declarations": ["input kind", "input language"],
+      "selectors": ["kind"],
+      "match": {
+        "kind=element": "Copy the selected element as {language}",
+        "kind=entry": "Copy the selected entry as {language}",
+        "kind=*": "Copy the selected value as {language}"
+      }
+    }
+  ],
+  "selectFirst": "{title}. Click a line to select one first.",
+  "noOwnText": [
+    {
+      "declarations": ["input kind"],
+      "selectors": ["kind"],
+      "match": {
+        "kind=element": "The selected element has no text of its own. Copy element copies it whole.",
+        "kind=entry": "The selected entry has no text of its own. Copy entry copies it whole.",
+        "kind=*": "The selected value has no text of its own. Copy value copies it whole."
+      }
+    }
+  ],
+  "selectCrumb": [
+    {
+      "declarations": ["input kind"],
+      "selectors": ["kind"],
+      "match": {
+        "kind=element": "Select this element",
+        "kind=entry": "Select this entry",
+        "kind=*": "Select this value"
+      }
+    }
+  ],
+
+  "matchCase": "Match case",
+  "matchWholeWord": "Match whole word",
+  "useRegex": "Use regular expression",
+  "switchTitle": "{label} (Alt+{key})",
+  "searchPlaceholder": [
+    {
+      "declarations": ["input pathKind"],
+      "selectors": ["pathKind"],
+      "match": {
+        "pathKind=xpath": "Search or /path",
+        "pathKind=*": "Search or $.path"
+      }
+    }
+  ],
+  "searchTitle": "Find text as it is shown, also in folded parts (Ctrl+F · Enter: search, then next · Shift+Enter: previous · Alt+C, Alt+W, Alt+R: switch the options). Paste a path such as {example} to go there, or a query such as {queryExample} to step through what it finds. Down arrow: earlier searches.",
+  "searchLabel": "Search, or go to a path",
+  "previousMatch": "Previous match",
+  "previousMatchTitle": "Previous match (Shift+Enter)",
+  "nextMatch": "Next match",
+  "nextMatchTitle": "Next match (Enter)",
+  "invalidPath": "Invalid path",
+  "invalidPattern": "Invalid pattern",
+  "notFound": "Not found",
+  "found": "Found",
+  "foundCount": "{count: number} found",
+  "matchPosition": "{position} of {count}",
+  "noMatches": "No matches",
+  "searchMarkTitle": "Line {line: number}",
+  "earlierSearches": "Earlier searches",
+  "recentElsewhere": "Recent in other files",
+  "clearFileHistory": "Clear history of this file",
+  "removeOwnSearch": "Remove from this file's history",
+  "removeSearchEverywhere": "Remove from the history of every file",
+  "wildcardTitle": "Search for {pattern} as a regular expression",
+  "wildcardNote": [
+    {
+      "declarations": ["input wasRegex"],
+      "selectors": ["wasRegex"],
+      "match": {
+        "wasRegex=true": " repeats the character before it. For any text, try",
+        "wasRegex=*": " only finds a star. For any text, try"
+      }
+    }
+  ],
+  "matchCount": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count: number} match",
+        "countPlural=*": "{count: number} matches"
+      }
+    }
+  ],
+
+  "errorTitleXml": "This file is not well-formed XML",
+  "errorTitleYaml": "This file is not valid YAML",
+  "errorTitleJson": "This file is not valid JSON",
+  "errorAt": "Line {line}, column {column}: {message}",
+  "jumpToError": "Jump to where reading stopped",
+  "nothingRead": "Nothing before the error could be read.",
+  "nothingReadSourceHasAll": "Nothing before the error could be read. Source view shows the whole text of the file.",
+  "readingStops": "Reading stops at the first error, so only the part before it is shown below.",
+  "everythingShown": "Everything that could be read is shown below.",
+  "readingStopped": "⚠ Last content that could be read is above",
+  "readingStoppedAt": "⚠ Last content that could be read is above. The error is at line {line}, column {column}.",
+  "closingMaybeMissing": "Reading stopped near here, so this closing line may be missing from the file",
+  "sourceRebuilt": "Rebuilt from what the browser parsed: quoting and entities may differ slightly from the file",
+
+  "foldToggle": "Fold / unfold (Alt+click: everything inside too)",
+  "foldedChildren": [
+    {
+      "declarations": ["input count", "input kind", "local countPlural = count: plural"],
+      "selectors": ["kind", "countPlural"],
+      "match": {
+        "kind=element, countPlural=one": "{count: number} child element",
+        "kind=element, countPlural=*": "{count: number} child elements",
+        "kind=entry, countPlural=one": "{count: number} child entry",
+        "kind=entry, countPlural=*": "{count: number} child entries",
+        "kind=*, countPlural=one": "{count: number} child value",
+        "kind=*, countPlural=*": "{count: number} child values"
+      }
+    }
+  ],
+  "foldedOtherLines": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count: number} other line",
+        "countPlural=*": "{count: number} other lines"
+      }
+    }
+  ],
+  "foldedSummary": "{children} (click to unfold)",
+  "foldedSummaryWithOthers": "{children}, {others} (click to unfold)",
+  "moreCharacters": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count: number} more character",
+        "countPlural=*": "{count: number} more characters"
+      }
+    }
+  ],
+  "moreKilobytes": "{size: number maximumFractionDigits=0} KB more",
+  "moreMegabytes": "{size: number minimumFractionDigits=1 maximumFractionDigits=1} MB more",
+  "showRemaining": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Show the remaining character",
+        "countPlural=*": "Show the remaining {count: number} characters"
+      }
+    }
+  ],
+  "openAttachment": "Open",
+  "openAttachmentTitle": "Open the attachment in a new tab",
+  "saveAttachment": "Save",
+  "saveAttachmentTitle": "Save the attachment as {fileName}",
+  "attachmentFileName": "attachment",
+  "attachmentInvalid": "The attachment is not valid base64",
+  "prefixNotDeclared": "The prefix {prefix} is not declared",
+
+  "jsonStringNotClosed": "This string is not closed, or holds a line break or control character",
+  "jsonUnexpectedCharacter": "Unexpected {character}",
+  "jsonUnexpectedEnd": "Unexpected end of the file",
+  "jsonWhereValue": "where a value should be",
+  "jsonAfterValue": "after the end of the value",
+  "jsonWhereKey": "where a key in double quotes should be",
+  "jsonWhereColon": "where \":\" should follow the key",
+  "jsonWhereSeparator": "where \",\" or \"{close}\" should be",
+  "jsonUnexpected": "{found} {where}",
+
+  "settingsPageTitle": "Code Language Beautifier settings",
+  "settingsTitle": "Settings",
+  "resetDefaults": "Reset to defaults",
+  "defaultsRestored": "Defaults restored",
+  "saved": "Saved",
+  "privacyNote": "Settings and searches stay in this browser, on this device. The contents of files you open are never stored or sent anywhere. Changes apply to files you open or reload afterwards.",
+  "groupAppearance": "Appearance",
+  "groupOpening": "Opening files",
+  "groupCopy": "Copy",
+  "groupSearch": "Search",
+  "language": "Language",
+  "languageDescription": "Browser uses the language of the browser, or English if it is not available.",
+  "languageBrowser": "Browser",
+  "theme": "Theme",
+  "themeDescription": "System follows the light or dark setting of the browser and the system.",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "wrapDescription": "Whether long lines wrap when a file opens. The Wrap button switches it for the open file.",
+  "on": "On",
+  "off": "Off",
+  "pinnedTags": "Pinned tags",
+  "pinnedTagsDescription": "How many opening tags of the elements around the top of the window stay pinned under the toolbar.",
+  "unfoldOnOpen": "Unfold when a file opens",
+  "unfoldOnOpenDescription": "Auto unfolds as many levels as fit in about 3,000 lines. All unfolds everything and draws far parts in the background.",
+  "depthAuto": "Auto",
+  "depthAll": "All",
+  "shortenValues": "Shorten values longer than",
+  "shortenValuesDescription": "Longer values show their start and a badge that shows the rest. Copy always copies the whole value.",
+  "shortenValuesLabel": "Shorten values longer than this many characters",
+  "unitCharacters": "characters",
+  "copyIndentation": "Copy indentation",
+  "copyIndentationDescription": "How Copy indents each level of the formatted text.",
+  "indentTwoSpaces": "2 spaces",
+  "indentFourSpaces": "4 spaces",
+  "indentTab": "Tab",
+  "rememberSearches": "Remember searches",
+  "rememberSearchesDescription": "Searches run with Enter are offered again under the search box: the file's own first, then recent ones from other files. Never in private windows.",
+  "rememberSearchesOff": "Turn Remember searches on to keep searches",
+  "searchesPerFile": "Searches kept per file",
+  "searchesPerFileDescription": "Each file keeps its newest searches. Older ones are dropped.",
+  "unitSearches": "searches",
+  "searchHistory": "Search history",
+  "clearHistory": "Clear history",
+  "historyCleared": "Search history cleared",
+  "noSearchesStored": "No searches are stored.",
+  "searchesStored": [
+    {
+      "declarations": [
+        "input searches",
+        "input files",
+        "local searchesPlural = searches: plural",
+        "local filesPlural = files: plural"
+      ],
+      "selectors": ["searchesPlural", "filesPlural"],
+      "match": {
+        "searchesPlural=one, filesPlural=one": "{searches: number} search in {files: number} file is stored.",
+        "searchesPlural=*, filesPlural=one": "{searches: number} searches in {files: number} file are stored.",
+        "searchesPlural=*, filesPlural=*": "{searches: number} searches in {files: number} files are stored."
+      }
+    }
+  ]
+}

@@ -1,0 +1,766 @@
+/* eslint-disable */
+/** @typedef {import('../runtime.js').LocalizedString} LocalizedString */
+/** @typedef {{}} Attachmentfilename2Inputs */
+/** @typedef {{}} Attachmentinvalid1Inputs */
+/** @typedef {{}} Clearfilehistory2Inputs */
+/** @typedef {{}} Clearhistory1Inputs */
+/** @typedef {{}} Closingmaybemissing2Inputs */
+/** @typedef {{}} Collapseall1Inputs */
+/** @typedef {{ language: NonNullable<unknown> }} Conversionoff1Inputs */
+/** @typedef {{}} CopiedInputs */
+/** @typedef {{}} CopyInputs */
+/** @typedef {{ language: NonNullable<unknown> }} Copyas1Inputs */
+/** @typedef {{ kind: NonNullable<unknown> }} Copyentry1Inputs */
+/** @typedef {{ kind: NonNullable<unknown>, language: NonNullable<unknown> }} Copyentryastitle3Inputs */
+/** @typedef {{ kind: NonNullable<unknown> }} Copyentrytitle2Inputs */
+/** @typedef {{}} Copyfailed1Inputs */
+/** @typedef {{ language: NonNullable<unknown> }} Copyfileas2Inputs */
+/** @typedef {{}} Copyindentation1Inputs */
+/** @typedef {{}} Copyindentationdescription2Inputs */
+/** @typedef {{ pathKind: NonNullable<unknown> }} Copypath1Inputs */
+/** @typedef {{ kind: NonNullable<unknown>, example: NonNullable<unknown> }} Copypathtitle2Inputs */
+/** @typedef {{}} Copytext1Inputs */
+/** @typedef {{ kind: NonNullable<unknown> }} Copytexttitle2Inputs */
+/** @typedef {{}} Copytitle1Inputs */
+/** @typedef {{}} Defaultsrestored1Inputs */
+/** @typedef {{}} Depthall1Inputs */
+/** @typedef {{}} Depthauto1Inputs */
+/** @typedef {{}} Earliersearches1Inputs */
+/** @typedef {{ line: NonNullable<unknown>, column: NonNullable<unknown>, message: NonNullable<unknown> }} Errorat1Inputs */
+/** @typedef {{}} Errortitlejson2Inputs */
+/** @typedef {{}} Errortitlexml2Inputs */
+/** @typedef {{}} Errortitleyaml2Inputs */
+/** @typedef {{}} Everythingshown1Inputs */
+/** @typedef {{}} Expandall1Inputs */
+/** @typedef {{ count: NonNullable<unknown>, depth: NonNullable<unknown>, kind: NonNullable<unknown> }} Filestats1Inputs */
+/** @typedef {{ kind: NonNullable<unknown> }} Filestatstitle2Inputs */
+/** @typedef {{}} Foldtodepth2Inputs */
+/** @typedef {{}} Foldtoggle1Inputs */
+/** @typedef {{ count: NonNullable<unknown>, kind: NonNullable<unknown> }} Foldedchildren1Inputs */
+/** @typedef {{ count: NonNullable<unknown> }} Foldedotherlines2Inputs */
+/** @typedef {{ children: NonNullable<unknown> }} Foldedsummary1Inputs */
+/** @typedef {{ children: NonNullable<unknown>, others: NonNullable<unknown> }} Foldedsummarywithothers3Inputs */
+/** @typedef {{}} FoundInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Foundcount1Inputs */
+/** @typedef {{}} Groupappearance1Inputs */
+/** @typedef {{}} Groupcopy1Inputs */
+/** @typedef {{}} Groupopening1Inputs */
+/** @typedef {{}} Groupsearch1Inputs */
+/** @typedef {{}} Historycleared1Inputs */
+/** @typedef {{}} Indentfourspaces2Inputs */
+/** @typedef {{}} Indenttab1Inputs */
+/** @typedef {{}} Indenttwospaces2Inputs */
+/** @typedef {{}} Invalidpath1Inputs */
+/** @typedef {{}} Invalidpattern1Inputs */
+/** @typedef {{}} Jsonaftervalue2Inputs */
+/** @typedef {{}} Jsonstringnotclosed3Inputs */
+/** @typedef {{ found: NonNullable<unknown>, where: NonNullable<unknown> }} Jsonunexpected1Inputs */
+/** @typedef {{ character: NonNullable<unknown> }} Jsonunexpectedcharacter2Inputs */
+/** @typedef {{}} Jsonunexpectedend2Inputs */
+/** @typedef {{}} Jsonwherecolon2Inputs */
+/** @typedef {{}} Jsonwherekey2Inputs */
+/** @typedef {{ close: NonNullable<unknown> }} Jsonwhereseparator2Inputs */
+/** @typedef {{}} Jsonwherevalue2Inputs */
+/** @typedef {{}} Jumptoerror2Inputs */
+/** @typedef {{}} LanguageInputs */
+/** @typedef {{}} Languagebrowser1Inputs */
+/** @typedef {{}} Languagedescription1Inputs */
+/** @typedef {{}} Matchcase1Inputs */
+/** @typedef {{ count: NonNullable<unknown> }} Matchcount1Inputs */
+/** @typedef {{ position: NonNullable<unknown>, count: NonNullable<unknown> }} Matchposition1Inputs */
+/** @typedef {{}} Matchwholeword2Inputs */
+/** @typedef {{ count: NonNullable<unknown> }} Morecharacters1Inputs */
+/** @typedef {{ size: NonNullable<unknown> }} Morekilobytes1Inputs */
+/** @typedef {{ size: NonNullable<unknown> }} Moremegabytes1Inputs */
+/** @typedef {{}} Nextmatch1Inputs */
+/** @typedef {{}} Nextmatchtitle2Inputs */
+/** @typedef {{}} Nomatches1Inputs */
+/** @typedef {{ kind: NonNullable<unknown> }} Noowntext2Inputs */
+/** @typedef {{}} Nosearchesstored2Inputs */
+/** @typedef {{}} Notfound1Inputs */
+/** @typedef {{}} Nothingread1Inputs */
+/** @typedef {{}} Nothingreadsourcehasall4Inputs */
+/** @typedef {{}} OffInputs */
+/** @typedef {{}} OnInputs */
+/** @typedef {{}} Openattachment1Inputs */
+/** @typedef {{}} Openattachmenttitle2Inputs */
+/** @typedef {{ kind: NonNullable<unknown> }} Pathofentry2Inputs */
+/** @typedef {{}} Pinnedtags1Inputs */
+/** @typedef {{}} Pinnedtagsdescription2Inputs */
+/** @typedef {{ prefix: NonNullable<unknown> }} Prefixnotdeclared2Inputs */
+/** @typedef {{}} Previousmatch1Inputs */
+/** @typedef {{}} Previousmatchtitle2Inputs */
+/** @typedef {{}} Privacynote1Inputs */
+/** @typedef {{}} Readingstopped1Inputs */
+/** @typedef {{ line: NonNullable<unknown>, column: NonNullable<unknown> }} Readingstoppedat2Inputs */
+/** @typedef {{}} Readingstops1Inputs */
+/** @typedef {{}} Recentelsewhere1Inputs */
+/** @typedef {{}} Remembersearches1Inputs */
+/** @typedef {{}} Remembersearchesdescription2Inputs */
+/** @typedef {{}} Remembersearchesoff2Inputs */
+/** @typedef {{}} Removeownsearch2Inputs */
+/** @typedef {{}} Removesearcheverywhere2Inputs */
+/** @typedef {{}} Resetdefaults1Inputs */
+/** @typedef {{}} Saveattachment1Inputs */
+/** @typedef {{ fileName: NonNullable<unknown> }} Saveattachmenttitle2Inputs */
+/** @typedef {{}} SavedInputs */
+/** @typedef {{}} Searchhistory1Inputs */
+/** @typedef {{}} Searchlabel1Inputs */
+/** @typedef {{ line: NonNullable<unknown> }} Searchmarktitle2Inputs */
+/** @typedef {{ pathKind: NonNullable<unknown> }} Searchplaceholder1Inputs */
+/** @typedef {{ example: NonNullable<unknown>, queryExample: NonNullable<unknown> }} Searchtitle1Inputs */
+/** @typedef {{}} Searchesperfile2Inputs */
+/** @typedef {{}} Searchesperfiledescription3Inputs */
+/** @typedef {{ searches: NonNullable<unknown>, files: NonNullable<unknown> }} Searchesstored1Inputs */
+/** @typedef {{ kind: NonNullable<unknown> }} Selectcrumb1Inputs */
+/** @typedef {{ title: NonNullable<unknown> }} Selectfirst1Inputs */
+/** @typedef {{}} Settingspagetitle2Inputs */
+/** @typedef {{}} Settingstitle1Inputs */
+/** @typedef {{}} Shortenvalues1Inputs */
+/** @typedef {{}} Shortenvaluesdescription2Inputs */
+/** @typedef {{}} Shortenvalueslabel2Inputs */
+/** @typedef {{ count: NonNullable<unknown> }} Showremaining1Inputs */
+/** @typedef {{}} Sourcerebuilt1Inputs */
+/** @typedef {{}} Statushint1Inputs */
+/** @typedef {{ label: NonNullable<unknown>, key: NonNullable<unknown> }} Switchtitle1Inputs */
+/** @typedef {{}} ThemeInputs */
+/** @typedef {{}} Themedark1Inputs */
+/** @typedef {{}} Themedescription1Inputs */
+/** @typedef {{}} Themelight1Inputs */
+/** @typedef {{}} Themesystem1Inputs */
+/** @typedef {{ count: NonNullable<unknown> }} Unfoldlevels1Inputs */
+/** @typedef {{}} Unfoldonopen2Inputs */
+/** @typedef {{}} Unfoldonopendescription3Inputs */
+/** @typedef {{}} Unitcharacters1Inputs */
+/** @typedef {{}} Unitsearches1Inputs */
+/** @typedef {{}} Useregex1Inputs */
+/** @typedef {{}} Viewformatted1Inputs */
+/** @typedef {{}} Viewformattedtitle2Inputs */
+/** @typedef {{}} Viewsource1Inputs */
+/** @typedef {{}} Viewsourcetitle2Inputs */
+/** @typedef {{}} Viewswitch1Inputs */
+/** @typedef {{ wasRegex: NonNullable<unknown> }} Wildcardnote1Inputs */
+/** @typedef {{ pattern: NonNullable<unknown> }} Wildcardtitle1Inputs */
+/** @typedef {{}} Wrapdescription1Inputs */
+/** @typedef {{}} Wraplines1Inputs */
+import * as __paraglideRegistry from "../registry.js"
+
+
+export const attachmentfilename2 = /** @type {(inputs: Attachmentfilename2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`attachment`)
+};
+
+export const attachmentinvalid1 = /** @type {(inputs: Attachmentinvalid1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`The attachment is not valid base64`)
+};
+
+export const clearfilehistory2 = /** @type {(inputs: Clearfilehistory2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Clear history of this file`)
+};
+
+export const clearhistory1 = /** @type {(inputs: Clearhistory1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Clear history`)
+};
+
+export const closingmaybemissing2 = /** @type {(inputs: Closingmaybemissing2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Reading stopped near here, so this closing line may be missing from the file`)
+};
+
+export const collapseall1 = /** @type {(inputs: Collapseall1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Collapse all`)
+};
+
+export const conversionoff1 = /** @type {(inputs: Conversionoff1Inputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`The file has an error, so it can't be copied as ${i?.language}`)
+};
+
+export const copied = /** @type {(inputs: CopiedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Copied`)
+};
+
+export const copy = /** @type {(inputs: CopyInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Copy`)
+};
+
+export const copyas1 = /** @type {(inputs: Copyas1Inputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Copy as ${i?.language}`)
+};
+
+export const copyentry1 = /** @type {(inputs: Copyentry1Inputs) => LocalizedString} */ (i) => {
+	if (i?.kind === "element") return /** @type {LocalizedString} */ (`Copy element`);
+	if (i?.kind === "entry") return /** @type {LocalizedString} */ (`Copy entry`);
+	return /** @type {LocalizedString} */ (`Copy value`)
+};
+
+export const copyentryastitle3 = /** @type {(inputs: Copyentryastitle3Inputs) => LocalizedString} */ (i) => {
+	if (i?.kind === "element") return /** @type {LocalizedString} */ (`Copy the selected element as ${i?.language}`);
+	if (i?.kind === "entry") return /** @type {LocalizedString} */ (`Copy the selected entry as ${i?.language}`);
+	return /** @type {LocalizedString} */ (`Copy the selected value as ${i?.language}`)
+};
+
+export const copyentrytitle2 = /** @type {(inputs: Copyentrytitle2Inputs) => LocalizedString} */ (i) => {
+	if (i?.kind === "element") return /** @type {LocalizedString} */ (`Copy the selected element, formatted`);
+	if (i?.kind === "entry") return /** @type {LocalizedString} */ (`Copy the selected entry, formatted`);
+	return /** @type {LocalizedString} */ (`Copy the selected value, formatted`)
+};
+
+export const copyfailed1 = /** @type {(inputs: Copyfailed1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Copy failed`)
+};
+
+export const copyfileas2 = /** @type {(inputs: Copyfileas2Inputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Copy the whole file as ${i?.language}`)
+};
+
+export const copyindentation1 = /** @type {(inputs: Copyindentation1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Copy indentation`)
+};
+
+export const copyindentationdescription2 = /** @type {(inputs: Copyindentationdescription2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`How Copy indents each level of the formatted text.`)
+};
+
+export const copypath1 = /** @type {(inputs: Copypath1Inputs) => LocalizedString} */ (i) => {
+	if (i?.pathKind === "xpath") return /** @type {LocalizedString} */ (`Copy XPath`);
+	return /** @type {LocalizedString} */ (`Copy path`)
+};
+
+export const copypathtitle2 = /** @type {(inputs: Copypathtitle2Inputs) => LocalizedString} */ (i) => {
+	if (i?.kind === "element") return /** @type {LocalizedString} */ (`Copy the selected element's path, e.g. ${i?.example}`);
+	if (i?.kind === "entry") return /** @type {LocalizedString} */ (`Copy the selected entry's path, e.g. ${i?.example}`);
+	return /** @type {LocalizedString} */ (`Copy the selected value's path, e.g. ${i?.example}`)
+};
+
+export const copytext1 = /** @type {(inputs: Copytext1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Copy text`)
+};
+
+export const copytexttitle2 = /** @type {(inputs: Copytexttitle2Inputs) => LocalizedString} */ (i) => {
+	if (i?.kind === "element") return /** @type {LocalizedString} */ (`Copy the value of the selected element as plain text, without markup, quotes or escapes`);
+	if (i?.kind === "entry") return /** @type {LocalizedString} */ (`Copy the value of the selected entry as plain text, without markup, quotes or escapes`);
+	return /** @type {LocalizedString} */ (`Copy the selected value as plain text, without markup, quotes or escapes`)
+};
+
+export const copytitle1 = /** @type {(inputs: Copytitle1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Copy the whole file (formatted, or as-is in Source view)`)
+};
+
+export const defaultsrestored1 = /** @type {(inputs: Defaultsrestored1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Defaults restored`)
+};
+
+export const depthall1 = /** @type {(inputs: Depthall1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`All`)
+};
+
+export const depthauto1 = /** @type {(inputs: Depthauto1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Auto`)
+};
+
+export const earliersearches1 = /** @type {(inputs: Earliersearches1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Earlier searches`)
+};
+
+export const errorat1 = /** @type {(inputs: Errorat1Inputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Line ${i?.line}, column ${i?.column}: ${i?.message}`)
+};
+
+export const errortitlejson2 = /** @type {(inputs: Errortitlejson2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`This file is not valid JSON`)
+};
+
+export const errortitlexml2 = /** @type {(inputs: Errortitlexml2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`This file is not well-formed XML`)
+};
+
+export const errortitleyaml2 = /** @type {(inputs: Errortitleyaml2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`This file is not valid YAML`)
+};
+
+export const everythingshown1 = /** @type {(inputs: Everythingshown1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Everything that could be read is shown below.`)
+};
+
+export const expandall1 = /** @type {(inputs: Expandall1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Expand all`)
+};
+
+export const filestats1 = /** @type {(inputs: Filestats1Inputs) => LocalizedString} */ (i) => {
+	const countPlural = __paraglideRegistry.plural("en", i?.count, {}, true);
+	if (i?.kind === "element" && countPlural === "one") return /** @type {LocalizedString} */ (`${__paraglideRegistry.number("en", i?.count, {}, true)} element · depth ${i?.depth}`);
+	if (i?.kind === "entry" && countPlural === "one") return /** @type {LocalizedString} */ (`${__paraglideRegistry.number("en", i?.count, {}, true)} entry · depth ${i?.depth}`);
+	if (i?.kind === "element") return /** @type {LocalizedString} */ (`${__paraglideRegistry.number("en", i?.count, {}, true)} elements · depth ${i?.depth}`);
+	if (i?.kind === "entry") return /** @type {LocalizedString} */ (`${__paraglideRegistry.number("en", i?.count, {}, true)} entries · depth ${i?.depth}`);
+	if (countPlural === "one") return /** @type {LocalizedString} */ (`${__paraglideRegistry.number("en", i?.count, {}, true)} value · depth ${i?.depth}`);
+	return /** @type {LocalizedString} */ (`${__paraglideRegistry.number("en", i?.count, {}, true)} values · depth ${i?.depth}`)
+};
+
+export const filestatstitle2 = /** @type {(inputs: Filestatstitle2Inputs) => LocalizedString} */ (i) => {
+	if (i?.kind === "element") return /** @type {LocalizedString} */ (`Depth: how many levels of elements are nested, the top level counted as level 1`);
+	if (i?.kind === "entry") return /** @type {LocalizedString} */ (`Depth: how many levels of entries are nested, the top level counted as level 1`);
+	return /** @type {LocalizedString} */ (`Depth: how many levels of values are nested, the top level counted as level 1`)
+};
+
+export const foldtodepth2 = /** @type {(inputs: Foldtodepth2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Fold to depth`)
+};
+
+export const foldtoggle1 = /** @type {(inputs: Foldtoggle1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Fold / unfold (Alt+click: everything inside too)`)
+};
+
+export const foldedchildren1 = /** @type {(inputs: Foldedchildren1Inputs) => LocalizedString} */ (i) => {
+	const countPlural = __paraglideRegistry.plural("en", i?.count, {}, true);
+	if (i?.kind === "element" && countPlural === "one") return /** @type {LocalizedString} */ (`${__paraglideRegistry.number("en", i?.count, {}, true)} child element`);
+	if (i?.kind === "entry" && countPlural === "one") return /** @type {LocalizedString} */ (`${__paraglideRegistry.number("en", i?.count, {}, true)} child entry`);
+	if (i?.kind === "element") return /** @type {LocalizedString} */ (`${__paraglideRegistry.number("en", i?.count, {}, true)} child elements`);
+	if (i?.kind === "entry") return /** @type {LocalizedString} */ (`${__paraglideRegistry.number("en", i?.count, {}, true)} child entries`);
+	if (countPlural === "one") return /** @type {LocalizedString} */ (`${__paraglideRegistry.number("en", i?.count, {}, true)} child value`);
+	return /** @type {LocalizedString} */ (`${__paraglideRegistry.number("en", i?.count, {}, true)} child values`)
+};
+
+export const foldedotherlines2 = /** @type {(inputs: Foldedotherlines2Inputs) => LocalizedString} */ (i) => {
+	const countPlural = __paraglideRegistry.plural("en", i?.count, {}, true);
+	if (countPlural === "one") return /** @type {LocalizedString} */ (`${__paraglideRegistry.number("en", i?.count, {}, true)} other line`);
+	return /** @type {LocalizedString} */ (`${__paraglideRegistry.number("en", i?.count, {}, true)} other lines`)
+};
+
+export const foldedsummary1 = /** @type {(inputs: Foldedsummary1Inputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.children} (click to unfold)`)
+};
+
+export const foldedsummarywithothers3 = /** @type {(inputs: Foldedsummarywithothers3Inputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.children}, ${i?.others} (click to unfold)`)
+};
+
+export const found = /** @type {(inputs: FoundInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Found`)
+};
+
+export const foundcount1 = /** @type {(inputs: Foundcount1Inputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${__paraglideRegistry.number("en", i?.count, {}, true)} found`)
+};
+
+export const groupappearance1 = /** @type {(inputs: Groupappearance1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Appearance`)
+};
+
+export const groupcopy1 = /** @type {(inputs: Groupcopy1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Copy`)
+};
+
+export const groupopening1 = /** @type {(inputs: Groupopening1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Opening files`)
+};
+
+export const groupsearch1 = /** @type {(inputs: Groupsearch1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Search`)
+};
+
+export const historycleared1 = /** @type {(inputs: Historycleared1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Search history cleared`)
+};
+
+export const indentfourspaces2 = /** @type {(inputs: Indentfourspaces2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`4 spaces`)
+};
+
+export const indenttab1 = /** @type {(inputs: Indenttab1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Tab`)
+};
+
+export const indenttwospaces2 = /** @type {(inputs: Indenttwospaces2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`2 spaces`)
+};
+
+export const invalidpath1 = /** @type {(inputs: Invalidpath1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Invalid path`)
+};
+
+export const invalidpattern1 = /** @type {(inputs: Invalidpattern1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Invalid pattern`)
+};
+
+export const jsonaftervalue2 = /** @type {(inputs: Jsonaftervalue2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`after the end of the value`)
+};
+
+export const jsonstringnotclosed3 = /** @type {(inputs: Jsonstringnotclosed3Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`This string is not closed, or holds a line break or control character`)
+};
+
+export const jsonunexpected1 = /** @type {(inputs: Jsonunexpected1Inputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.found} ${i?.where}`)
+};
+
+export const jsonunexpectedcharacter2 = /** @type {(inputs: Jsonunexpectedcharacter2Inputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Unexpected ${i?.character}`)
+};
+
+export const jsonunexpectedend2 = /** @type {(inputs: Jsonunexpectedend2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Unexpected end of the file`)
+};
+
+export const jsonwherecolon2 = /** @type {(inputs: Jsonwherecolon2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`where ":" should follow the key`)
+};
+
+export const jsonwherekey2 = /** @type {(inputs: Jsonwherekey2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`where a key in double quotes should be`)
+};
+
+export const jsonwhereseparator2 = /** @type {(inputs: Jsonwhereseparator2Inputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`where "," or "${i?.close}" should be`)
+};
+
+export const jsonwherevalue2 = /** @type {(inputs: Jsonwherevalue2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`where a value should be`)
+};
+
+export const jumptoerror2 = /** @type {(inputs: Jumptoerror2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Jump to where reading stopped`)
+};
+
+export const language = /** @type {(inputs: LanguageInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Language`)
+};
+
+export const languagebrowser1 = /** @type {(inputs: Languagebrowser1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Browser`)
+};
+
+export const languagedescription1 = /** @type {(inputs: Languagedescription1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Browser uses the language of the browser, or English if it is not available.`)
+};
+
+export const matchcase1 = /** @type {(inputs: Matchcase1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Match case`)
+};
+
+export const matchcount1 = /** @type {(inputs: Matchcount1Inputs) => LocalizedString} */ (i) => {
+	const countPlural = __paraglideRegistry.plural("en", i?.count, {}, true);
+	if (countPlural === "one") return /** @type {LocalizedString} */ (`${__paraglideRegistry.number("en", i?.count, {}, true)} match`);
+	return /** @type {LocalizedString} */ (`${__paraglideRegistry.number("en", i?.count, {}, true)} matches`)
+};
+
+export const matchposition1 = /** @type {(inputs: Matchposition1Inputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.position} of ${i?.count}`)
+};
+
+export const matchwholeword2 = /** @type {(inputs: Matchwholeword2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Match whole word`)
+};
+
+export const morecharacters1 = /** @type {(inputs: Morecharacters1Inputs) => LocalizedString} */ (i) => {
+	const countPlural = __paraglideRegistry.plural("en", i?.count, {}, true);
+	if (countPlural === "one") return /** @type {LocalizedString} */ (`${__paraglideRegistry.number("en", i?.count, {}, true)} more character`);
+	return /** @type {LocalizedString} */ (`${__paraglideRegistry.number("en", i?.count, {}, true)} more characters`)
+};
+
+export const morekilobytes1 = /** @type {(inputs: Morekilobytes1Inputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${__paraglideRegistry.number("en", i?.size, { maximumFractionDigits: 0 }, true)} KB more`)
+};
+
+export const moremegabytes1 = /** @type {(inputs: Moremegabytes1Inputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${__paraglideRegistry.number("en", i?.size, { minimumFractionDigits: 1, maximumFractionDigits: 1 }, true)} MB more`)
+};
+
+export const nextmatch1 = /** @type {(inputs: Nextmatch1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Next match`)
+};
+
+export const nextmatchtitle2 = /** @type {(inputs: Nextmatchtitle2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Next match (Enter)`)
+};
+
+export const nomatches1 = /** @type {(inputs: Nomatches1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`No matches`)
+};
+
+export const noowntext2 = /** @type {(inputs: Noowntext2Inputs) => LocalizedString} */ (i) => {
+	if (i?.kind === "element") return /** @type {LocalizedString} */ (`The selected element has no text of its own. Copy element copies it whole.`);
+	if (i?.kind === "entry") return /** @type {LocalizedString} */ (`The selected entry has no text of its own. Copy entry copies it whole.`);
+	return /** @type {LocalizedString} */ (`The selected value has no text of its own. Copy value copies it whole.`)
+};
+
+export const nosearchesstored2 = /** @type {(inputs: Nosearchesstored2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`No searches are stored.`)
+};
+
+export const notfound1 = /** @type {(inputs: Notfound1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Not found`)
+};
+
+export const nothingread1 = /** @type {(inputs: Nothingread1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Nothing before the error could be read.`)
+};
+
+export const nothingreadsourcehasall4 = /** @type {(inputs: Nothingreadsourcehasall4Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Nothing before the error could be read. Source view shows the whole text of the file.`)
+};
+
+export const off = /** @type {(inputs: OffInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Off`)
+};
+
+export const on = /** @type {(inputs: OnInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`On`)
+};
+
+export const openattachment1 = /** @type {(inputs: Openattachment1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Open`)
+};
+
+export const openattachmenttitle2 = /** @type {(inputs: Openattachmenttitle2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Open the attachment in a new tab`)
+};
+
+export const pathofentry2 = /** @type {(inputs: Pathofentry2Inputs) => LocalizedString} */ (i) => {
+	if (i?.kind === "element") return /** @type {LocalizedString} */ (`Path of the element`);
+	if (i?.kind === "entry") return /** @type {LocalizedString} */ (`Path of the entry`);
+	return /** @type {LocalizedString} */ (`Path of the value`)
+};
+
+export const pinnedtags1 = /** @type {(inputs: Pinnedtags1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Pinned tags`)
+};
+
+export const pinnedtagsdescription2 = /** @type {(inputs: Pinnedtagsdescription2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`How many opening tags of the elements around the top of the window stay pinned under the toolbar.`)
+};
+
+export const prefixnotdeclared2 = /** @type {(inputs: Prefixnotdeclared2Inputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`The prefix ${i?.prefix} is not declared`)
+};
+
+export const previousmatch1 = /** @type {(inputs: Previousmatch1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Previous match`)
+};
+
+export const previousmatchtitle2 = /** @type {(inputs: Previousmatchtitle2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Previous match (Shift+Enter)`)
+};
+
+export const privacynote1 = /** @type {(inputs: Privacynote1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Settings and searches stay in this browser, on this device. The contents of files you open are never stored or sent anywhere. Changes apply to files you open or reload afterwards.`)
+};
+
+export const readingstopped1 = /** @type {(inputs: Readingstopped1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`⚠ Last content that could be read is above`)
+};
+
+export const readingstoppedat2 = /** @type {(inputs: Readingstoppedat2Inputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`⚠ Last content that could be read is above. The error is at line ${i?.line}, column ${i?.column}.`)
+};
+
+export const readingstops1 = /** @type {(inputs: Readingstops1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Reading stops at the first error, so only the part before it is shown below.`)
+};
+
+export const recentelsewhere1 = /** @type {(inputs: Recentelsewhere1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Recent in other files`)
+};
+
+export const remembersearches1 = /** @type {(inputs: Remembersearches1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Remember searches`)
+};
+
+export const remembersearchesdescription2 = /** @type {(inputs: Remembersearchesdescription2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Searches run with Enter are offered again under the search box: the file's own first, then recent ones from other files. Never in private windows.`)
+};
+
+export const remembersearchesoff2 = /** @type {(inputs: Remembersearchesoff2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Turn Remember searches on to keep searches`)
+};
+
+export const removeownsearch2 = /** @type {(inputs: Removeownsearch2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Remove from this file's history`)
+};
+
+export const removesearcheverywhere2 = /** @type {(inputs: Removesearcheverywhere2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Remove from the history of every file`)
+};
+
+export const resetdefaults1 = /** @type {(inputs: Resetdefaults1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Reset to defaults`)
+};
+
+export const saveattachment1 = /** @type {(inputs: Saveattachment1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Save`)
+};
+
+export const saveattachmenttitle2 = /** @type {(inputs: Saveattachmenttitle2Inputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Save the attachment as ${i?.fileName}`)
+};
+
+export const saved = /** @type {(inputs: SavedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Saved`)
+};
+
+export const searchhistory1 = /** @type {(inputs: Searchhistory1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Search history`)
+};
+
+export const searchlabel1 = /** @type {(inputs: Searchlabel1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Search, or go to a path`)
+};
+
+export const searchmarktitle2 = /** @type {(inputs: Searchmarktitle2Inputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Line ${__paraglideRegistry.number("en", i?.line, {}, true)}`)
+};
+
+export const searchplaceholder1 = /** @type {(inputs: Searchplaceholder1Inputs) => LocalizedString} */ (i) => {
+	if (i?.pathKind === "xpath") return /** @type {LocalizedString} */ (`Search or /path`);
+	return /** @type {LocalizedString} */ (`Search or $.path`)
+};
+
+export const searchtitle1 = /** @type {(inputs: Searchtitle1Inputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Find text as it is shown, also in folded parts (Ctrl+F · Enter: search, then next · Shift+Enter: previous · Alt+C, Alt+W, Alt+R: switch the options). Paste a path such as ${i?.example} to go there, or a query such as ${i?.queryExample} to step through what it finds. Down arrow: earlier searches.`)
+};
+
+export const searchesperfile2 = /** @type {(inputs: Searchesperfile2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Searches kept per file`)
+};
+
+export const searchesperfiledescription3 = /** @type {(inputs: Searchesperfiledescription3Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Each file keeps its newest searches. Older ones are dropped.`)
+};
+
+export const searchesstored1 = /** @type {(inputs: Searchesstored1Inputs) => LocalizedString} */ (i) => {
+	const searchesPlural = __paraglideRegistry.plural("en", i?.searches, {}, true);
+	const filesPlural = __paraglideRegistry.plural("en", i?.files, {}, true);
+	if (searchesPlural === "one" && filesPlural === "one") return /** @type {LocalizedString} */ (`${__paraglideRegistry.number("en", i?.searches, {}, true)} search in ${__paraglideRegistry.number("en", i?.files, {}, true)} file is stored.`);
+	if (filesPlural === "one") return /** @type {LocalizedString} */ (`${__paraglideRegistry.number("en", i?.searches, {}, true)} searches in ${__paraglideRegistry.number("en", i?.files, {}, true)} file are stored.`);
+	return /** @type {LocalizedString} */ (`${__paraglideRegistry.number("en", i?.searches, {}, true)} searches in ${__paraglideRegistry.number("en", i?.files, {}, true)} files are stored.`)
+};
+
+export const selectcrumb1 = /** @type {(inputs: Selectcrumb1Inputs) => LocalizedString} */ (i) => {
+	if (i?.kind === "element") return /** @type {LocalizedString} */ (`Select this element`);
+	if (i?.kind === "entry") return /** @type {LocalizedString} */ (`Select this entry`);
+	return /** @type {LocalizedString} */ (`Select this value`)
+};
+
+export const selectfirst1 = /** @type {(inputs: Selectfirst1Inputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.title}. Click a line to select one first.`)
+};
+
+export const settingspagetitle2 = /** @type {(inputs: Settingspagetitle2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Code Language Beautifier settings`)
+};
+
+export const settingstitle1 = /** @type {(inputs: Settingstitle1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Settings`)
+};
+
+export const shortenvalues1 = /** @type {(inputs: Shortenvalues1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Shorten values longer than`)
+};
+
+export const shortenvaluesdescription2 = /** @type {(inputs: Shortenvaluesdescription2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Longer values show their start and a badge that shows the rest. Copy always copies the whole value.`)
+};
+
+export const shortenvalueslabel2 = /** @type {(inputs: Shortenvalueslabel2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Shorten values longer than this many characters`)
+};
+
+export const showremaining1 = /** @type {(inputs: Showremaining1Inputs) => LocalizedString} */ (i) => {
+	const countPlural = __paraglideRegistry.plural("en", i?.count, {}, true);
+	if (countPlural === "one") return /** @type {LocalizedString} */ (`Show the remaining character`);
+	return /** @type {LocalizedString} */ (`Show the remaining ${__paraglideRegistry.number("en", i?.count, {}, true)} characters`)
+};
+
+export const sourcerebuilt1 = /** @type {(inputs: Sourcerebuilt1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Rebuilt from what the browser parsed: quoting and entities may differ slightly from the file`)
+};
+
+export const statushint1 = /** @type {(inputs: Statushint1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Hover a line to see where it sits · click a line to select it · Alt+click an arrow to fold everything inside`)
+};
+
+export const switchtitle1 = /** @type {(inputs: Switchtitle1Inputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.label} (Alt+${i?.key})`)
+};
+
+export const theme = /** @type {(inputs: ThemeInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Theme`)
+};
+
+export const themedark1 = /** @type {(inputs: Themedark1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Dark`)
+};
+
+export const themedescription1 = /** @type {(inputs: Themedescription1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`System follows the light or dark setting of the browser and the system.`)
+};
+
+export const themelight1 = /** @type {(inputs: Themelight1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Light`)
+};
+
+export const themesystem1 = /** @type {(inputs: Themesystem1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`System`)
+};
+
+export const unfoldlevels1 = /** @type {(inputs: Unfoldlevels1Inputs) => LocalizedString} */ (i) => {
+	const countPlural = __paraglideRegistry.plural("en", i?.count, {}, true);
+	if (countPlural === "one") return /** @type {LocalizedString} */ (`Unfold the top level only`);
+	return /** @type {LocalizedString} */ (`Unfold the top ${i?.count} levels`)
+};
+
+export const unfoldonopen2 = /** @type {(inputs: Unfoldonopen2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Unfold when a file opens`)
+};
+
+export const unfoldonopendescription3 = /** @type {(inputs: Unfoldonopendescription3Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Auto unfolds as many levels as fit in about 3,000 lines. All unfolds everything and draws far parts in the background.`)
+};
+
+export const unitcharacters1 = /** @type {(inputs: Unitcharacters1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`characters`)
+};
+
+export const unitsearches1 = /** @type {(inputs: Unitsearches1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`searches`)
+};
+
+export const useregex1 = /** @type {(inputs: Useregex1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Use regular expression`)
+};
+
+export const viewformatted1 = /** @type {(inputs: Viewformatted1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Formatted`)
+};
+
+export const viewformattedtitle2 = /** @type {(inputs: Viewformattedtitle2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Highlighted, indented and foldable`)
+};
+
+export const viewsource1 = /** @type {(inputs: Viewsource1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Source`)
+};
+
+export const viewsourcetitle2 = /** @type {(inputs: Viewsourcetitle2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`The file as the browser read it, unformatted`)
+};
+
+export const viewswitch1 = /** @type {(inputs: Viewswitch1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`View`)
+};
+
+export const wildcardnote1 = /** @type {(inputs: Wildcardnote1Inputs) => LocalizedString} */ (i) => {
+	if (i?.wasRegex === "true") return /** @type {LocalizedString} */ (` repeats the character before it. For any text, try`);
+	return /** @type {LocalizedString} */ (` only finds a star. For any text, try`)
+};
+
+export const wildcardtitle1 = /** @type {(inputs: Wildcardtitle1Inputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Search for ${i?.pattern} as a regular expression`)
+};
+
+export const wrapdescription1 = /** @type {(inputs: Wrapdescription1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Whether long lines wrap when a file opens. The Wrap button switches it for the open file.`)
+};
+
+export const wraplines1 = /** @type {(inputs: Wraplines1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Wrap long lines`)
+};

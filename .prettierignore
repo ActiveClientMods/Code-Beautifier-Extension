@@ -1,6 +1,7 @@
 dist/
 release/
 tests/out/
+src/paraglide/
 samples/
 bun.lock
 *.md

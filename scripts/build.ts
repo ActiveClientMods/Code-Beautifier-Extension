@@ -6,7 +6,7 @@
  * settings page, and `manifest.json` is written with the version from `package.json`. The stylesheets are joined in order but otherwise left as
  * written: Bun's CSS bundler would rewrite modern CSS such as `light-dark()` for old
  * browsers, which the extension does not support anyway. Run with `--watch` to rebuild
- * on every change in `src/`.
+ * on every change in `src/` and `messages/`.
  *
  * @packageDocumentation
  */
@@ -57,14 +57,20 @@ async function build(): Promise<boolean> {
   return true
 }
 
-/** Rebuilds shortly after the last change in `src/`, so a burst of saves causes one build. */
+/**
+ * Rebuilds shortly after the last change in `src/`, so a burst of saves causes one build. A
+ * change in `messages/` compiles the messages into `src/`, which then rebuilds.
+ */
 function watchSources(): void {
   let timer: Timer | undefined
   watch("src", { recursive: true }, () => {
     clearTimeout(timer)
     timer = setTimeout(() => void build(), REBUILD_DELAY_MS)
   })
-  console.log("Watching src/ for changes")
+  watch("messages", () => {
+    Bun.spawnSync([process.execPath, "scripts/i18n.ts"], { stdout: "inherit", stderr: "inherit" })
+  })
+  console.log("Watching src/ and messages/ for changes")
 }
 
 const succeeded = await build()

@@ -1,0 +1,1320 @@
+type __ParaglideMessageMetadata<Inputs, Options, Markup extends import("../runtime.js").MessageMarkupSchema> = import("../runtime.js").MessageMetadata<Inputs, Options, Markup>;
+/**
+* | output |
+* | --- |
+* | "attachment" |
+*
+*/
+declare const attachmentfilename2: ((inputs?: Attachmentfilename2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Attachmentfilename2Inputs, { locale?: "en" | "de" }, {}>;
+export { attachmentfilename2 as "attachmentFileName" };
+/**
+* | output |
+* | --- |
+* | "The attachment is not valid base64" |
+*
+*/
+declare const attachmentinvalid1: ((inputs?: Attachmentinvalid1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Attachmentinvalid1Inputs, { locale?: "en" | "de" }, {}>;
+export { attachmentinvalid1 as "attachmentInvalid" };
+/**
+* | output |
+* | --- |
+* | "Clear history of this file" |
+*
+*/
+declare const clearfilehistory2: ((inputs?: Clearfilehistory2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Clearfilehistory2Inputs, { locale?: "en" | "de" }, {}>;
+export { clearfilehistory2 as "clearFileHistory" };
+/**
+* | output |
+* | --- |
+* | "Clear history" |
+*
+*/
+declare const clearhistory1: ((inputs?: Clearhistory1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Clearhistory1Inputs, { locale?: "en" | "de" }, {}>;
+export { clearhistory1 as "clearHistory" };
+/**
+* | output |
+* | --- |
+* | "Reading stopped near here, so this closing line may be missing from the file" |
+*
+*/
+declare const closingmaybemissing2: ((inputs?: Closingmaybemissing2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Closingmaybemissing2Inputs, { locale?: "en" | "de" }, {}>;
+export { closingmaybemissing2 as "closingMaybeMissing" };
+/**
+* | output |
+* | --- |
+* | "Collapse all" |
+*
+*/
+declare const collapseall1: ((inputs?: Collapseall1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Collapseall1Inputs, { locale?: "en" | "de" }, {}>;
+export { collapseall1 as "collapseAll" };
+/**
+* | output |
+* | --- |
+* | "The file has an error, so it can't be copied as {language}" |
+*
+*/
+declare const conversionoff1: ((inputs: Conversionoff1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Conversionoff1Inputs, { locale?: "en" | "de" }, {}>;
+export { conversionoff1 as "conversionOff" };
+/**
+* | output |
+* | --- |
+* | "Copied" |
+*
+*/
+export const copied: ((inputs?: CopiedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<CopiedInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Copy" |
+*
+*/
+export const copy: ((inputs?: CopyInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<CopyInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Copy as {language}" |
+*
+*/
+declare const copyas1: ((inputs: Copyas1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Copyas1Inputs, { locale?: "en" | "de" }, {}>;
+export { copyas1 as "copyAs" };
+/**
+* | kind | output |
+* | --- | --- |
+* | "element" | "Copy element" |
+* | "entry" | "Copy entry" |
+* | * | "Copy value" |
+*
+*/
+declare const copyentry1: ((inputs: Copyentry1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Copyentry1Inputs, { locale?: "en" | "de" }, {}>;
+export { copyentry1 as "copyEntry" };
+/**
+* | kind | output |
+* | --- | --- |
+* | "element" | "Copy the selected element as {language}" |
+* | "entry" | "Copy the selected entry as {language}" |
+* | * | "Copy the selected value as {language}" |
+*
+*/
+declare const copyentryastitle3: ((inputs: Copyentryastitle3Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Copyentryastitle3Inputs, { locale?: "en" | "de" }, {}>;
+export { copyentryastitle3 as "copyEntryAsTitle" };
+/**
+* | kind | output |
+* | --- | --- |
+* | "element" | "Copy the selected element, formatted" |
+* | "entry" | "Copy the selected entry, formatted" |
+* | * | "Copy the selected value, formatted" |
+*
+*/
+declare const copyentrytitle2: ((inputs: Copyentrytitle2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Copyentrytitle2Inputs, { locale?: "en" | "de" }, {}>;
+export { copyentrytitle2 as "copyEntryTitle" };
+/**
+* | output |
+* | --- |
+* | "Copy failed" |
+*
+*/
+declare const copyfailed1: ((inputs?: Copyfailed1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Copyfailed1Inputs, { locale?: "en" | "de" }, {}>;
+export { copyfailed1 as "copyFailed" };
+/**
+* | output |
+* | --- |
+* | "Copy the whole file as {language}" |
+*
+*/
+declare const copyfileas2: ((inputs: Copyfileas2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Copyfileas2Inputs, { locale?: "en" | "de" }, {}>;
+export { copyfileas2 as "copyFileAs" };
+/**
+* | output |
+* | --- |
+* | "Copy indentation" |
+*
+*/
+declare const copyindentation1: ((inputs?: Copyindentation1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Copyindentation1Inputs, { locale?: "en" | "de" }, {}>;
+export { copyindentation1 as "copyIndentation" };
+/**
+* | output |
+* | --- |
+* | "How Copy indents each level of the formatted text." |
+*
+*/
+declare const copyindentationdescription2: ((inputs?: Copyindentationdescription2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Copyindentationdescription2Inputs, { locale?: "en" | "de" }, {}>;
+export { copyindentationdescription2 as "copyIndentationDescription" };
+/**
+* | pathKind | output |
+* | --- | --- |
+* | "xpath" | "Copy XPath" |
+* | * | "Copy path" |
+*
+*/
+declare const copypath1: ((inputs: Copypath1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Copypath1Inputs, { locale?: "en" | "de" }, {}>;
+export { copypath1 as "copyPath" };
+/**
+* | kind | output |
+* | --- | --- |
+* | "element" | "Copy the selected element's path, e.g. {example}" |
+* | "entry" | "Copy the selected entry's path, e.g. {example}" |
+* | * | "Copy the selected value's path, e.g. {example}" |
+*
+*/
+declare const copypathtitle2: ((inputs: Copypathtitle2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Copypathtitle2Inputs, { locale?: "en" | "de" }, {}>;
+export { copypathtitle2 as "copyPathTitle" };
+/**
+* | output |
+* | --- |
+* | "Copy text" |
+*
+*/
+declare const copytext1: ((inputs?: Copytext1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Copytext1Inputs, { locale?: "en" | "de" }, {}>;
+export { copytext1 as "copyText" };
+/**
+* | kind | output |
+* | --- | --- |
+* | "element" | "Copy the value of the selected element as plain text, without markup, quotes or escapes" |
+* | "entry" | "Copy the value of the selected entry as plain text, without markup, quotes or escapes" |
+* | * | "Copy the selected value as plain text, without markup, quotes or escapes" |
+*
+*/
+declare const copytexttitle2: ((inputs: Copytexttitle2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Copytexttitle2Inputs, { locale?: "en" | "de" }, {}>;
+export { copytexttitle2 as "copyTextTitle" };
+/**
+* | output |
+* | --- |
+* | "Copy the whole file (formatted, or as-is in Source view)" |
+*
+*/
+declare const copytitle1: ((inputs?: Copytitle1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Copytitle1Inputs, { locale?: "en" | "de" }, {}>;
+export { copytitle1 as "copyTitle" };
+/**
+* | output |
+* | --- |
+* | "Defaults restored" |
+*
+*/
+declare const defaultsrestored1: ((inputs?: Defaultsrestored1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Defaultsrestored1Inputs, { locale?: "en" | "de" }, {}>;
+export { defaultsrestored1 as "defaultsRestored" };
+/**
+* | output |
+* | --- |
+* | "All" |
+*
+*/
+declare const depthall1: ((inputs?: Depthall1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Depthall1Inputs, { locale?: "en" | "de" }, {}>;
+export { depthall1 as "depthAll" };
+/**
+* | output |
+* | --- |
+* | "Auto" |
+*
+*/
+declare const depthauto1: ((inputs?: Depthauto1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Depthauto1Inputs, { locale?: "en" | "de" }, {}>;
+export { depthauto1 as "depthAuto" };
+/**
+* | output |
+* | --- |
+* | "Earlier searches" |
+*
+*/
+declare const earliersearches1: ((inputs?: Earliersearches1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Earliersearches1Inputs, { locale?: "en" | "de" }, {}>;
+export { earliersearches1 as "earlierSearches" };
+/**
+* | output |
+* | --- |
+* | "Line {line}, column {column}: {message}" |
+*
+*/
+declare const errorat1: ((inputs: Errorat1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Errorat1Inputs, { locale?: "en" | "de" }, {}>;
+export { errorat1 as "errorAt" };
+/**
+* | output |
+* | --- |
+* | "This file is not valid JSON" |
+*
+*/
+declare const errortitlejson2: ((inputs?: Errortitlejson2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Errortitlejson2Inputs, { locale?: "en" | "de" }, {}>;
+export { errortitlejson2 as "errorTitleJson" };
+/**
+* | output |
+* | --- |
+* | "This file is not well-formed XML" |
+*
+*/
+declare const errortitlexml2: ((inputs?: Errortitlexml2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Errortitlexml2Inputs, { locale?: "en" | "de" }, {}>;
+export { errortitlexml2 as "errorTitleXml" };
+/**
+* | output |
+* | --- |
+* | "This file is not valid YAML" |
+*
+*/
+declare const errortitleyaml2: ((inputs?: Errortitleyaml2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Errortitleyaml2Inputs, { locale?: "en" | "de" }, {}>;
+export { errortitleyaml2 as "errorTitleYaml" };
+/**
+* | output |
+* | --- |
+* | "Everything that could be read is shown below." |
+*
+*/
+declare const everythingshown1: ((inputs?: Everythingshown1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Everythingshown1Inputs, { locale?: "en" | "de" }, {}>;
+export { everythingshown1 as "everythingShown" };
+/**
+* | output |
+* | --- |
+* | "Expand all" |
+*
+*/
+declare const expandall1: ((inputs?: Expandall1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Expandall1Inputs, { locale?: "en" | "de" }, {}>;
+export { expandall1 as "expandAll" };
+/**
+* | kind | countPlural | output |
+* | --- | --- | --- |
+* | "element" | "one" | "{count} element · depth {depth}" |
+* | "element" | * | "{count} elements · depth {depth}" |
+* | "entry" | "one" | "{count} entry · depth {depth}" |
+* | "entry" | * | "{count} entries · depth {depth}" |
+* | * | "one" | "{count} value · depth {depth}" |
+* | * | * | "{count} values · depth {depth}" |
+*
+*/
+declare const filestats1: ((inputs: Filestats1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Filestats1Inputs, { locale?: "en" | "de" }, {}>;
+export { filestats1 as "fileStats" };
+/**
+* | kind | output |
+* | --- | --- |
+* | "element" | "Depth: how many levels of elements are nested, the top level counted as level 1" |
+* | "entry" | "Depth: how many levels of entries are nested, the top level counted as level 1" |
+* | * | "Depth: how many levels of values are nested, the top level counted as level 1" |
+*
+*/
+declare const filestatstitle2: ((inputs: Filestatstitle2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Filestatstitle2Inputs, { locale?: "en" | "de" }, {}>;
+export { filestatstitle2 as "fileStatsTitle" };
+/**
+* | output |
+* | --- |
+* | "Fold to depth" |
+*
+*/
+declare const foldtodepth2: ((inputs?: Foldtodepth2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Foldtodepth2Inputs, { locale?: "en" | "de" }, {}>;
+export { foldtodepth2 as "foldToDepth" };
+/**
+* | output |
+* | --- |
+* | "Fold / unfold (Alt+click: everything inside too)" |
+*
+*/
+declare const foldtoggle1: ((inputs?: Foldtoggle1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Foldtoggle1Inputs, { locale?: "en" | "de" }, {}>;
+export { foldtoggle1 as "foldToggle" };
+/**
+* | kind | countPlural | output |
+* | --- | --- | --- |
+* | "element" | "one" | "{count} child element" |
+* | "element" | * | "{count} child elements" |
+* | "entry" | "one" | "{count} child entry" |
+* | "entry" | * | "{count} child entries" |
+* | * | "one" | "{count} child value" |
+* | * | * | "{count} child values" |
+*
+*/
+declare const foldedchildren1: ((inputs: Foldedchildren1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Foldedchildren1Inputs, { locale?: "en" | "de" }, {}>;
+export { foldedchildren1 as "foldedChildren" };
+/**
+* | countPlural | output |
+* | --- | --- |
+* | "one" | "{count} other line" |
+* | * | "{count} other lines" |
+*
+*/
+declare const foldedotherlines2: ((inputs: Foldedotherlines2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Foldedotherlines2Inputs, { locale?: "en" | "de" }, {}>;
+export { foldedotherlines2 as "foldedOtherLines" };
+/**
+* | output |
+* | --- |
+* | "{children} (click to unfold)" |
+*
+*/
+declare const foldedsummary1: ((inputs: Foldedsummary1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Foldedsummary1Inputs, { locale?: "en" | "de" }, {}>;
+export { foldedsummary1 as "foldedSummary" };
+/**
+* | output |
+* | --- |
+* | "{children}, {others} (click to unfold)" |
+*
+*/
+declare const foldedsummarywithothers3: ((inputs: Foldedsummarywithothers3Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Foldedsummarywithothers3Inputs, { locale?: "en" | "de" }, {}>;
+export { foldedsummarywithothers3 as "foldedSummaryWithOthers" };
+/**
+* | output |
+* | --- |
+* | "Found" |
+*
+*/
+export const found: ((inputs?: FoundInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<FoundInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "{count} found" |
+*
+*/
+declare const foundcount1: ((inputs: Foundcount1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Foundcount1Inputs, { locale?: "en" | "de" }, {}>;
+export { foundcount1 as "foundCount" };
+/**
+* | output |
+* | --- |
+* | "Appearance" |
+*
+*/
+declare const groupappearance1: ((inputs?: Groupappearance1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Groupappearance1Inputs, { locale?: "en" | "de" }, {}>;
+export { groupappearance1 as "groupAppearance" };
+/**
+* | output |
+* | --- |
+* | "Copy" |
+*
+*/
+declare const groupcopy1: ((inputs?: Groupcopy1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Groupcopy1Inputs, { locale?: "en" | "de" }, {}>;
+export { groupcopy1 as "groupCopy" };
+/**
+* | output |
+* | --- |
+* | "Opening files" |
+*
+*/
+declare const groupopening1: ((inputs?: Groupopening1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Groupopening1Inputs, { locale?: "en" | "de" }, {}>;
+export { groupopening1 as "groupOpening" };
+/**
+* | output |
+* | --- |
+* | "Search" |
+*
+*/
+declare const groupsearch1: ((inputs?: Groupsearch1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Groupsearch1Inputs, { locale?: "en" | "de" }, {}>;
+export { groupsearch1 as "groupSearch" };
+/**
+* | output |
+* | --- |
+* | "Search history cleared" |
+*
+*/
+declare const historycleared1: ((inputs?: Historycleared1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Historycleared1Inputs, { locale?: "en" | "de" }, {}>;
+export { historycleared1 as "historyCleared" };
+/**
+* | output |
+* | --- |
+* | "4 spaces" |
+*
+*/
+declare const indentfourspaces2: ((inputs?: Indentfourspaces2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Indentfourspaces2Inputs, { locale?: "en" | "de" }, {}>;
+export { indentfourspaces2 as "indentFourSpaces" };
+/**
+* | output |
+* | --- |
+* | "Tab" |
+*
+*/
+declare const indenttab1: ((inputs?: Indenttab1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Indenttab1Inputs, { locale?: "en" | "de" }, {}>;
+export { indenttab1 as "indentTab" };
+/**
+* | output |
+* | --- |
+* | "2 spaces" |
+*
+*/
+declare const indenttwospaces2: ((inputs?: Indenttwospaces2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Indenttwospaces2Inputs, { locale?: "en" | "de" }, {}>;
+export { indenttwospaces2 as "indentTwoSpaces" };
+/**
+* | output |
+* | --- |
+* | "Invalid path" |
+*
+*/
+declare const invalidpath1: ((inputs?: Invalidpath1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Invalidpath1Inputs, { locale?: "en" | "de" }, {}>;
+export { invalidpath1 as "invalidPath" };
+/**
+* | output |
+* | --- |
+* | "Invalid pattern" |
+*
+*/
+declare const invalidpattern1: ((inputs?: Invalidpattern1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Invalidpattern1Inputs, { locale?: "en" | "de" }, {}>;
+export { invalidpattern1 as "invalidPattern" };
+/**
+* | output |
+* | --- |
+* | "after the end of the value" |
+*
+*/
+declare const jsonaftervalue2: ((inputs?: Jsonaftervalue2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Jsonaftervalue2Inputs, { locale?: "en" | "de" }, {}>;
+export { jsonaftervalue2 as "jsonAfterValue" };
+/**
+* | output |
+* | --- |
+* | "This string is not closed, or holds a line break or control character" |
+*
+*/
+declare const jsonstringnotclosed3: ((inputs?: Jsonstringnotclosed3Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Jsonstringnotclosed3Inputs, { locale?: "en" | "de" }, {}>;
+export { jsonstringnotclosed3 as "jsonStringNotClosed" };
+/**
+* | output |
+* | --- |
+* | "{found} {where}" |
+*
+*/
+declare const jsonunexpected1: ((inputs: Jsonunexpected1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Jsonunexpected1Inputs, { locale?: "en" | "de" }, {}>;
+export { jsonunexpected1 as "jsonUnexpected" };
+/**
+* | output |
+* | --- |
+* | "Unexpected {character}" |
+*
+*/
+declare const jsonunexpectedcharacter2: ((inputs: Jsonunexpectedcharacter2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Jsonunexpectedcharacter2Inputs, { locale?: "en" | "de" }, {}>;
+export { jsonunexpectedcharacter2 as "jsonUnexpectedCharacter" };
+/**
+* | output |
+* | --- |
+* | "Unexpected end of the file" |
+*
+*/
+declare const jsonunexpectedend2: ((inputs?: Jsonunexpectedend2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Jsonunexpectedend2Inputs, { locale?: "en" | "de" }, {}>;
+export { jsonunexpectedend2 as "jsonUnexpectedEnd" };
+/**
+* | output |
+* | --- |
+* | "where \":\" should follow the key" |
+*
+*/
+declare const jsonwherecolon2: ((inputs?: Jsonwherecolon2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Jsonwherecolon2Inputs, { locale?: "en" | "de" }, {}>;
+export { jsonwherecolon2 as "jsonWhereColon" };
+/**
+* | output |
+* | --- |
+* | "where a key in double quotes should be" |
+*
+*/
+declare const jsonwherekey2: ((inputs?: Jsonwherekey2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Jsonwherekey2Inputs, { locale?: "en" | "de" }, {}>;
+export { jsonwherekey2 as "jsonWhereKey" };
+/**
+* | output |
+* | --- |
+* | "where \",\" or \"{close}\" should be" |
+*
+*/
+declare const jsonwhereseparator2: ((inputs: Jsonwhereseparator2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Jsonwhereseparator2Inputs, { locale?: "en" | "de" }, {}>;
+export { jsonwhereseparator2 as "jsonWhereSeparator" };
+/**
+* | output |
+* | --- |
+* | "where a value should be" |
+*
+*/
+declare const jsonwherevalue2: ((inputs?: Jsonwherevalue2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Jsonwherevalue2Inputs, { locale?: "en" | "de" }, {}>;
+export { jsonwherevalue2 as "jsonWhereValue" };
+/**
+* | output |
+* | --- |
+* | "Jump to where reading stopped" |
+*
+*/
+declare const jumptoerror2: ((inputs?: Jumptoerror2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Jumptoerror2Inputs, { locale?: "en" | "de" }, {}>;
+export { jumptoerror2 as "jumpToError" };
+/**
+* | output |
+* | --- |
+* | "Language" |
+*
+*/
+export const language: ((inputs?: LanguageInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<LanguageInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Browser" |
+*
+*/
+declare const languagebrowser1: ((inputs?: Languagebrowser1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Languagebrowser1Inputs, { locale?: "en" | "de" }, {}>;
+export { languagebrowser1 as "languageBrowser" };
+/**
+* | output |
+* | --- |
+* | "Browser uses the language of the browser, or English if it is not available." |
+*
+*/
+declare const languagedescription1: ((inputs?: Languagedescription1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Languagedescription1Inputs, { locale?: "en" | "de" }, {}>;
+export { languagedescription1 as "languageDescription" };
+/**
+* | output |
+* | --- |
+* | "Match case" |
+*
+*/
+declare const matchcase1: ((inputs?: Matchcase1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Matchcase1Inputs, { locale?: "en" | "de" }, {}>;
+export { matchcase1 as "matchCase" };
+/**
+* | countPlural | output |
+* | --- | --- |
+* | "one" | "{count} match" |
+* | * | "{count} matches" |
+*
+*/
+declare const matchcount1: ((inputs: Matchcount1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Matchcount1Inputs, { locale?: "en" | "de" }, {}>;
+export { matchcount1 as "matchCount" };
+/**
+* | output |
+* | --- |
+* | "{position} of {count}" |
+*
+*/
+declare const matchposition1: ((inputs: Matchposition1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Matchposition1Inputs, { locale?: "en" | "de" }, {}>;
+export { matchposition1 as "matchPosition" };
+/**
+* | output |
+* | --- |
+* | "Match whole word" |
+*
+*/
+declare const matchwholeword2: ((inputs?: Matchwholeword2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Matchwholeword2Inputs, { locale?: "en" | "de" }, {}>;
+export { matchwholeword2 as "matchWholeWord" };
+/**
+* | countPlural | output |
+* | --- | --- |
+* | "one" | "{count} more character" |
+* | * | "{count} more characters" |
+*
+*/
+declare const morecharacters1: ((inputs: Morecharacters1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Morecharacters1Inputs, { locale?: "en" | "de" }, {}>;
+export { morecharacters1 as "moreCharacters" };
+/**
+* | output |
+* | --- |
+* | "{size} KB more" |
+*
+*/
+declare const morekilobytes1: ((inputs: Morekilobytes1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Morekilobytes1Inputs, { locale?: "en" | "de" }, {}>;
+export { morekilobytes1 as "moreKilobytes" };
+/**
+* | output |
+* | --- |
+* | "{size} MB more" |
+*
+*/
+declare const moremegabytes1: ((inputs: Moremegabytes1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Moremegabytes1Inputs, { locale?: "en" | "de" }, {}>;
+export { moremegabytes1 as "moreMegabytes" };
+/**
+* | output |
+* | --- |
+* | "Next match" |
+*
+*/
+declare const nextmatch1: ((inputs?: Nextmatch1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Nextmatch1Inputs, { locale?: "en" | "de" }, {}>;
+export { nextmatch1 as "nextMatch" };
+/**
+* | output |
+* | --- |
+* | "Next match (Enter)" |
+*
+*/
+declare const nextmatchtitle2: ((inputs?: Nextmatchtitle2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Nextmatchtitle2Inputs, { locale?: "en" | "de" }, {}>;
+export { nextmatchtitle2 as "nextMatchTitle" };
+/**
+* | output |
+* | --- |
+* | "No matches" |
+*
+*/
+declare const nomatches1: ((inputs?: Nomatches1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Nomatches1Inputs, { locale?: "en" | "de" }, {}>;
+export { nomatches1 as "noMatches" };
+/**
+* | kind | output |
+* | --- | --- |
+* | "element" | "The selected element has no text of its own. Copy element copies it whole." |
+* | "entry" | "The selected entry has no text of its own. Copy entry copies it whole." |
+* | * | "The selected value has no text of its own. Copy value copies it whole." |
+*
+*/
+declare const noowntext2: ((inputs: Noowntext2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Noowntext2Inputs, { locale?: "en" | "de" }, {}>;
+export { noowntext2 as "noOwnText" };
+/**
+* | output |
+* | --- |
+* | "No searches are stored." |
+*
+*/
+declare const nosearchesstored2: ((inputs?: Nosearchesstored2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Nosearchesstored2Inputs, { locale?: "en" | "de" }, {}>;
+export { nosearchesstored2 as "noSearchesStored" };
+/**
+* | output |
+* | --- |
+* | "Not found" |
+*
+*/
+declare const notfound1: ((inputs?: Notfound1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Notfound1Inputs, { locale?: "en" | "de" }, {}>;
+export { notfound1 as "notFound" };
+/**
+* | output |
+* | --- |
+* | "Nothing before the error could be read." |
+*
+*/
+declare const nothingread1: ((inputs?: Nothingread1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Nothingread1Inputs, { locale?: "en" | "de" }, {}>;
+export { nothingread1 as "nothingRead" };
+/**
+* | output |
+* | --- |
+* | "Nothing before the error could be read. Source view shows the whole text of the file." |
+*
+*/
+declare const nothingreadsourcehasall4: ((inputs?: Nothingreadsourcehasall4Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Nothingreadsourcehasall4Inputs, { locale?: "en" | "de" }, {}>;
+export { nothingreadsourcehasall4 as "nothingReadSourceHasAll" };
+/**
+* | output |
+* | --- |
+* | "Off" |
+*
+*/
+export const off: ((inputs?: OffInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<OffInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "On" |
+*
+*/
+export const on: ((inputs?: OnInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<OnInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Open" |
+*
+*/
+declare const openattachment1: ((inputs?: Openattachment1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Openattachment1Inputs, { locale?: "en" | "de" }, {}>;
+export { openattachment1 as "openAttachment" };
+/**
+* | output |
+* | --- |
+* | "Open the attachment in a new tab" |
+*
+*/
+declare const openattachmenttitle2: ((inputs?: Openattachmenttitle2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Openattachmenttitle2Inputs, { locale?: "en" | "de" }, {}>;
+export { openattachmenttitle2 as "openAttachmentTitle" };
+/**
+* | kind | output |
+* | --- | --- |
+* | "element" | "Path of the element" |
+* | "entry" | "Path of the entry" |
+* | * | "Path of the value" |
+*
+*/
+declare const pathofentry2: ((inputs: Pathofentry2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Pathofentry2Inputs, { locale?: "en" | "de" }, {}>;
+export { pathofentry2 as "pathOfEntry" };
+/**
+* | output |
+* | --- |
+* | "Pinned tags" |
+*
+*/
+declare const pinnedtags1: ((inputs?: Pinnedtags1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Pinnedtags1Inputs, { locale?: "en" | "de" }, {}>;
+export { pinnedtags1 as "pinnedTags" };
+/**
+* | output |
+* | --- |
+* | "How many opening tags of the elements around the top of the window stay pinned under the toolbar." |
+*
+*/
+declare const pinnedtagsdescription2: ((inputs?: Pinnedtagsdescription2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Pinnedtagsdescription2Inputs, { locale?: "en" | "de" }, {}>;
+export { pinnedtagsdescription2 as "pinnedTagsDescription" };
+/**
+* | output |
+* | --- |
+* | "The prefix {prefix} is not declared" |
+*
+*/
+declare const prefixnotdeclared2: ((inputs: Prefixnotdeclared2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Prefixnotdeclared2Inputs, { locale?: "en" | "de" }, {}>;
+export { prefixnotdeclared2 as "prefixNotDeclared" };
+/**
+* | output |
+* | --- |
+* | "Previous match" |
+*
+*/
+declare const previousmatch1: ((inputs?: Previousmatch1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Previousmatch1Inputs, { locale?: "en" | "de" }, {}>;
+export { previousmatch1 as "previousMatch" };
+/**
+* | output |
+* | --- |
+* | "Previous match (Shift+Enter)" |
+*
+*/
+declare const previousmatchtitle2: ((inputs?: Previousmatchtitle2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Previousmatchtitle2Inputs, { locale?: "en" | "de" }, {}>;
+export { previousmatchtitle2 as "previousMatchTitle" };
+/**
+* | output |
+* | --- |
+* | "Settings and searches stay in this browser, on this device. The contents of files you open are never stored or sent anywhere. Changes apply to files you open..." |
+*
+*/
+declare const privacynote1: ((inputs?: Privacynote1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Privacynote1Inputs, { locale?: "en" | "de" }, {}>;
+export { privacynote1 as "privacyNote" };
+/**
+* | output |
+* | --- |
+* | "⚠ Last content that could be read is above" |
+*
+*/
+declare const readingstopped1: ((inputs?: Readingstopped1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Readingstopped1Inputs, { locale?: "en" | "de" }, {}>;
+export { readingstopped1 as "readingStopped" };
+/**
+* | output |
+* | --- |
+* | "⚠ Last content that could be read is above. The error is at line {line}, column {column}." |
+*
+*/
+declare const readingstoppedat2: ((inputs: Readingstoppedat2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Readingstoppedat2Inputs, { locale?: "en" | "de" }, {}>;
+export { readingstoppedat2 as "readingStoppedAt" };
+/**
+* | output |
+* | --- |
+* | "Reading stops at the first error, so only the part before it is shown below." |
+*
+*/
+declare const readingstops1: ((inputs?: Readingstops1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Readingstops1Inputs, { locale?: "en" | "de" }, {}>;
+export { readingstops1 as "readingStops" };
+/**
+* | output |
+* | --- |
+* | "Recent in other files" |
+*
+*/
+declare const recentelsewhere1: ((inputs?: Recentelsewhere1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Recentelsewhere1Inputs, { locale?: "en" | "de" }, {}>;
+export { recentelsewhere1 as "recentElsewhere" };
+/**
+* | output |
+* | --- |
+* | "Remember searches" |
+*
+*/
+declare const remembersearches1: ((inputs?: Remembersearches1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Remembersearches1Inputs, { locale?: "en" | "de" }, {}>;
+export { remembersearches1 as "rememberSearches" };
+/**
+* | output |
+* | --- |
+* | "Searches run with Enter are offered again under the search box: the file's own first, then recent ones from other files. Never in private windows." |
+*
+*/
+declare const remembersearchesdescription2: ((inputs?: Remembersearchesdescription2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Remembersearchesdescription2Inputs, { locale?: "en" | "de" }, {}>;
+export { remembersearchesdescription2 as "rememberSearchesDescription" };
+/**
+* | output |
+* | --- |
+* | "Turn Remember searches on to keep searches" |
+*
+*/
+declare const remembersearchesoff2: ((inputs?: Remembersearchesoff2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Remembersearchesoff2Inputs, { locale?: "en" | "de" }, {}>;
+export { remembersearchesoff2 as "rememberSearchesOff" };
+/**
+* | output |
+* | --- |
+* | "Remove from this file's history" |
+*
+*/
+declare const removeownsearch2: ((inputs?: Removeownsearch2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Removeownsearch2Inputs, { locale?: "en" | "de" }, {}>;
+export { removeownsearch2 as "removeOwnSearch" };
+/**
+* | output |
+* | --- |
+* | "Remove from the history of every file" |
+*
+*/
+declare const removesearcheverywhere2: ((inputs?: Removesearcheverywhere2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Removesearcheverywhere2Inputs, { locale?: "en" | "de" }, {}>;
+export { removesearcheverywhere2 as "removeSearchEverywhere" };
+/**
+* | output |
+* | --- |
+* | "Reset to defaults" |
+*
+*/
+declare const resetdefaults1: ((inputs?: Resetdefaults1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Resetdefaults1Inputs, { locale?: "en" | "de" }, {}>;
+export { resetdefaults1 as "resetDefaults" };
+/**
+* | output |
+* | --- |
+* | "Save" |
+*
+*/
+declare const saveattachment1: ((inputs?: Saveattachment1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Saveattachment1Inputs, { locale?: "en" | "de" }, {}>;
+export { saveattachment1 as "saveAttachment" };
+/**
+* | output |
+* | --- |
+* | "Save the attachment as {fileName}" |
+*
+*/
+declare const saveattachmenttitle2: ((inputs: Saveattachmenttitle2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Saveattachmenttitle2Inputs, { locale?: "en" | "de" }, {}>;
+export { saveattachmenttitle2 as "saveAttachmentTitle" };
+/**
+* | output |
+* | --- |
+* | "Saved" |
+*
+*/
+export const saved: ((inputs?: SavedInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<SavedInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Search history" |
+*
+*/
+declare const searchhistory1: ((inputs?: Searchhistory1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Searchhistory1Inputs, { locale?: "en" | "de" }, {}>;
+export { searchhistory1 as "searchHistory" };
+/**
+* | output |
+* | --- |
+* | "Search, or go to a path" |
+*
+*/
+declare const searchlabel1: ((inputs?: Searchlabel1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Searchlabel1Inputs, { locale?: "en" | "de" }, {}>;
+export { searchlabel1 as "searchLabel" };
+/**
+* | output |
+* | --- |
+* | "Line {line}" |
+*
+*/
+declare const searchmarktitle2: ((inputs: Searchmarktitle2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Searchmarktitle2Inputs, { locale?: "en" | "de" }, {}>;
+export { searchmarktitle2 as "searchMarkTitle" };
+/**
+* | pathKind | output |
+* | --- | --- |
+* | "xpath" | "Search or /path" |
+* | * | "Search or $.path" |
+*
+*/
+declare const searchplaceholder1: ((inputs: Searchplaceholder1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Searchplaceholder1Inputs, { locale?: "en" | "de" }, {}>;
+export { searchplaceholder1 as "searchPlaceholder" };
+/**
+* | output |
+* | --- |
+* | "Find text as it is shown, also in folded parts (Ctrl+F · Enter: search, then next · Shift+Enter: previous · Alt+C, Alt+W, Alt+R: switch the options). Paste a..." |
+*
+*/
+declare const searchtitle1: ((inputs: Searchtitle1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Searchtitle1Inputs, { locale?: "en" | "de" }, {}>;
+export { searchtitle1 as "searchTitle" };
+/**
+* | output |
+* | --- |
+* | "Searches kept per file" |
+*
+*/
+declare const searchesperfile2: ((inputs?: Searchesperfile2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Searchesperfile2Inputs, { locale?: "en" | "de" }, {}>;
+export { searchesperfile2 as "searchesPerFile" };
+/**
+* | output |
+* | --- |
+* | "Each file keeps its newest searches. Older ones are dropped." |
+*
+*/
+declare const searchesperfiledescription3: ((inputs?: Searchesperfiledescription3Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Searchesperfiledescription3Inputs, { locale?: "en" | "de" }, {}>;
+export { searchesperfiledescription3 as "searchesPerFileDescription" };
+/**
+* | searchesPlural | filesPlural | output |
+* | --- | --- | --- |
+* | "one" | "one" | "{searches} search in {files} file is stored." |
+* | * | "one" | "{searches} searches in {files} file are stored." |
+* | * | * | "{searches} searches in {files} files are stored." |
+*
+*/
+declare const searchesstored1: ((inputs: Searchesstored1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Searchesstored1Inputs, { locale?: "en" | "de" }, {}>;
+export { searchesstored1 as "searchesStored" };
+/**
+* | kind | output |
+* | --- | --- |
+* | "element" | "Select this element" |
+* | "entry" | "Select this entry" |
+* | * | "Select this value" |
+*
+*/
+declare const selectcrumb1: ((inputs: Selectcrumb1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Selectcrumb1Inputs, { locale?: "en" | "de" }, {}>;
+export { selectcrumb1 as "selectCrumb" };
+/**
+* | output |
+* | --- |
+* | "{title}. Click a line to select one first." |
+*
+*/
+declare const selectfirst1: ((inputs: Selectfirst1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Selectfirst1Inputs, { locale?: "en" | "de" }, {}>;
+export { selectfirst1 as "selectFirst" };
+/**
+* | output |
+* | --- |
+* | "Code Language Beautifier settings" |
+*
+*/
+declare const settingspagetitle2: ((inputs?: Settingspagetitle2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settingspagetitle2Inputs, { locale?: "en" | "de" }, {}>;
+export { settingspagetitle2 as "settingsPageTitle" };
+/**
+* | output |
+* | --- |
+* | "Settings" |
+*
+*/
+declare const settingstitle1: ((inputs?: Settingstitle1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Settingstitle1Inputs, { locale?: "en" | "de" }, {}>;
+export { settingstitle1 as "settingsTitle" };
+/**
+* | output |
+* | --- |
+* | "Shorten values longer than" |
+*
+*/
+declare const shortenvalues1: ((inputs?: Shortenvalues1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Shortenvalues1Inputs, { locale?: "en" | "de" }, {}>;
+export { shortenvalues1 as "shortenValues" };
+/**
+* | output |
+* | --- |
+* | "Longer values show their start and a badge that shows the rest. Copy always copies the whole value." |
+*
+*/
+declare const shortenvaluesdescription2: ((inputs?: Shortenvaluesdescription2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Shortenvaluesdescription2Inputs, { locale?: "en" | "de" }, {}>;
+export { shortenvaluesdescription2 as "shortenValuesDescription" };
+/**
+* | output |
+* | --- |
+* | "Shorten values longer than this many characters" |
+*
+*/
+declare const shortenvalueslabel2: ((inputs?: Shortenvalueslabel2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Shortenvalueslabel2Inputs, { locale?: "en" | "de" }, {}>;
+export { shortenvalueslabel2 as "shortenValuesLabel" };
+/**
+* | countPlural | output |
+* | --- | --- |
+* | "one" | "Show the remaining character" |
+* | * | "Show the remaining {count} characters" |
+*
+*/
+declare const showremaining1: ((inputs: Showremaining1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Showremaining1Inputs, { locale?: "en" | "de" }, {}>;
+export { showremaining1 as "showRemaining" };
+/**
+* | output |
+* | --- |
+* | "Rebuilt from what the browser parsed: quoting and entities may differ slightly from the file" |
+*
+*/
+declare const sourcerebuilt1: ((inputs?: Sourcerebuilt1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Sourcerebuilt1Inputs, { locale?: "en" | "de" }, {}>;
+export { sourcerebuilt1 as "sourceRebuilt" };
+/**
+* | output |
+* | --- |
+* | "Hover a line to see where it sits · click a line to select it · Alt+click an arrow to fold everything inside" |
+*
+*/
+declare const statushint1: ((inputs?: Statushint1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Statushint1Inputs, { locale?: "en" | "de" }, {}>;
+export { statushint1 as "statusHint" };
+/**
+* | output |
+* | --- |
+* | "{label} (Alt+{key})" |
+*
+*/
+declare const switchtitle1: ((inputs: Switchtitle1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Switchtitle1Inputs, { locale?: "en" | "de" }, {}>;
+export { switchtitle1 as "switchTitle" };
+/**
+* | output |
+* | --- |
+* | "Theme" |
+*
+*/
+export const theme: ((inputs?: ThemeInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<ThemeInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Dark" |
+*
+*/
+declare const themedark1: ((inputs?: Themedark1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Themedark1Inputs, { locale?: "en" | "de" }, {}>;
+export { themedark1 as "themeDark" };
+/**
+* | output |
+* | --- |
+* | "System follows the light or dark setting of the browser and the system." |
+*
+*/
+declare const themedescription1: ((inputs?: Themedescription1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Themedescription1Inputs, { locale?: "en" | "de" }, {}>;
+export { themedescription1 as "themeDescription" };
+/**
+* | output |
+* | --- |
+* | "Light" |
+*
+*/
+declare const themelight1: ((inputs?: Themelight1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Themelight1Inputs, { locale?: "en" | "de" }, {}>;
+export { themelight1 as "themeLight" };
+/**
+* | output |
+* | --- |
+* | "System" |
+*
+*/
+declare const themesystem1: ((inputs?: Themesystem1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Themesystem1Inputs, { locale?: "en" | "de" }, {}>;
+export { themesystem1 as "themeSystem" };
+/**
+* | countPlural | output |
+* | --- | --- |
+* | "one" | "Unfold the top level only" |
+* | * | "Unfold the top {count} levels" |
+*
+*/
+declare const unfoldlevels1: ((inputs: Unfoldlevels1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Unfoldlevels1Inputs, { locale?: "en" | "de" }, {}>;
+export { unfoldlevels1 as "unfoldLevels" };
+/**
+* | output |
+* | --- |
+* | "Unfold when a file opens" |
+*
+*/
+declare const unfoldonopen2: ((inputs?: Unfoldonopen2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Unfoldonopen2Inputs, { locale?: "en" | "de" }, {}>;
+export { unfoldonopen2 as "unfoldOnOpen" };
+/**
+* | output |
+* | --- |
+* | "Auto unfolds as many levels as fit in about 3,000 lines. All unfolds everything and draws far parts in the background." |
+*
+*/
+declare const unfoldonopendescription3: ((inputs?: Unfoldonopendescription3Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Unfoldonopendescription3Inputs, { locale?: "en" | "de" }, {}>;
+export { unfoldonopendescription3 as "unfoldOnOpenDescription" };
+/**
+* | output |
+* | --- |
+* | "characters" |
+*
+*/
+declare const unitcharacters1: ((inputs?: Unitcharacters1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Unitcharacters1Inputs, { locale?: "en" | "de" }, {}>;
+export { unitcharacters1 as "unitCharacters" };
+/**
+* | output |
+* | --- |
+* | "searches" |
+*
+*/
+declare const unitsearches1: ((inputs?: Unitsearches1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Unitsearches1Inputs, { locale?: "en" | "de" }, {}>;
+export { unitsearches1 as "unitSearches" };
+/**
+* | output |
+* | --- |
+* | "Use regular expression" |
+*
+*/
+declare const useregex1: ((inputs?: Useregex1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Useregex1Inputs, { locale?: "en" | "de" }, {}>;
+export { useregex1 as "useRegex" };
+/**
+* | output |
+* | --- |
+* | "Formatted" |
+*
+*/
+declare const viewformatted1: ((inputs?: Viewformatted1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Viewformatted1Inputs, { locale?: "en" | "de" }, {}>;
+export { viewformatted1 as "viewFormatted" };
+/**
+* | output |
+* | --- |
+* | "Highlighted, indented and foldable" |
+*
+*/
+declare const viewformattedtitle2: ((inputs?: Viewformattedtitle2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Viewformattedtitle2Inputs, { locale?: "en" | "de" }, {}>;
+export { viewformattedtitle2 as "viewFormattedTitle" };
+/**
+* | output |
+* | --- |
+* | "Source" |
+*
+*/
+declare const viewsource1: ((inputs?: Viewsource1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Viewsource1Inputs, { locale?: "en" | "de" }, {}>;
+export { viewsource1 as "viewSource" };
+/**
+* | output |
+* | --- |
+* | "The file as the browser read it, unformatted" |
+*
+*/
+declare const viewsourcetitle2: ((inputs?: Viewsourcetitle2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Viewsourcetitle2Inputs, { locale?: "en" | "de" }, {}>;
+export { viewsourcetitle2 as "viewSourceTitle" };
+/**
+* | output |
+* | --- |
+* | "View" |
+*
+*/
+declare const viewswitch1: ((inputs?: Viewswitch1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Viewswitch1Inputs, { locale?: "en" | "de" }, {}>;
+export { viewswitch1 as "viewSwitch" };
+/**
+* | wasRegex | output |
+* | --- | --- |
+* | "true" | "repeats the character before it. For any text, try" |
+* | * | "only finds a star. For any text, try" |
+*
+*/
+declare const wildcardnote1: ((inputs: Wildcardnote1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Wildcardnote1Inputs, { locale?: "en" | "de" }, {}>;
+export { wildcardnote1 as "wildcardNote" };
+/**
+* | output |
+* | --- |
+* | "Search for {pattern} as a regular expression" |
+*
+*/
+declare const wildcardtitle1: ((inputs: Wildcardtitle1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Wildcardtitle1Inputs, { locale?: "en" | "de" }, {}>;
+export { wildcardtitle1 as "wildcardTitle" };
+/**
+* | output |
+* | --- |
+* | "Whether long lines wrap when a file opens. The Wrap button switches it for the open file." |
+*
+*/
+declare const wrapdescription1: ((inputs?: Wrapdescription1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Wrapdescription1Inputs, { locale?: "en" | "de" }, {}>;
+export { wrapdescription1 as "wrapDescription" };
+/**
+* | output |
+* | --- |
+* | "Wrap long lines" |
+*
+*/
+declare const wraplines1: ((inputs?: Wraplines1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Wraplines1Inputs, { locale?: "en" | "de" }, {}>;
+export { wraplines1 as "wrapLines" };
+export type LocalizedString = import("../runtime.js").LocalizedString;
+export type Attachmentfilename2Inputs = {};
+export type Attachmentinvalid1Inputs = {};
+export type Clearfilehistory2Inputs = {};
+export type Clearhistory1Inputs = {};
+export type Closingmaybemissing2Inputs = {};
+export type Collapseall1Inputs = {};
+export type Conversionoff1Inputs = { language: NonNullable<unknown> };
+export type CopiedInputs = {};
+export type CopyInputs = {};
+export type Copyas1Inputs = { language: NonNullable<unknown> };
+export type Copyentry1Inputs = { kind: NonNullable<unknown> };
+export type Copyentryastitle3Inputs = { kind: NonNullable<unknown>, language: NonNullable<unknown> };
+export type Copyentrytitle2Inputs = { kind: NonNullable<unknown> };
+export type Copyfailed1Inputs = {};
+export type Copyfileas2Inputs = { language: NonNullable<unknown> };
+export type Copyindentation1Inputs = {};
+export type Copyindentationdescription2Inputs = {};
+export type Copypath1Inputs = { pathKind: NonNullable<unknown> };
+export type Copypathtitle2Inputs = { kind: NonNullable<unknown>, example: NonNullable<unknown> };
+export type Copytext1Inputs = {};
+export type Copytexttitle2Inputs = { kind: NonNullable<unknown> };
+export type Copytitle1Inputs = {};
+export type Defaultsrestored1Inputs = {};
+export type Depthall1Inputs = {};
+export type Depthauto1Inputs = {};
+export type Earliersearches1Inputs = {};
+export type Errorat1Inputs = { line: NonNullable<unknown>, column: NonNullable<unknown>, message: NonNullable<unknown> };
+export type Errortitlejson2Inputs = {};
+export type Errortitlexml2Inputs = {};
+export type Errortitleyaml2Inputs = {};
+export type Everythingshown1Inputs = {};
+export type Expandall1Inputs = {};
+export type Filestats1Inputs = { count: NonNullable<unknown>, depth: NonNullable<unknown>, kind: NonNullable<unknown> };
+export type Filestatstitle2Inputs = { kind: NonNullable<unknown> };
+export type Foldtodepth2Inputs = {};
+export type Foldtoggle1Inputs = {};
+export type Foldedchildren1Inputs = { count: NonNullable<unknown>, kind: NonNullable<unknown> };
+export type Foldedotherlines2Inputs = { count: NonNullable<unknown> };
+export type Foldedsummary1Inputs = { children: NonNullable<unknown> };
+export type Foldedsummarywithothers3Inputs = { children: NonNullable<unknown>, others: NonNullable<unknown> };
+export type FoundInputs = {};
+export type Foundcount1Inputs = { count: NonNullable<unknown> };
+export type Groupappearance1Inputs = {};
+export type Groupcopy1Inputs = {};
+export type Groupopening1Inputs = {};
+export type Groupsearch1Inputs = {};
+export type Historycleared1Inputs = {};
+export type Indentfourspaces2Inputs = {};
+export type Indenttab1Inputs = {};
+export type Indenttwospaces2Inputs = {};
+export type Invalidpath1Inputs = {};
+export type Invalidpattern1Inputs = {};
+export type Jsonaftervalue2Inputs = {};
+export type Jsonstringnotclosed3Inputs = {};
+export type Jsonunexpected1Inputs = { found: NonNullable<unknown>, where: NonNullable<unknown> };
+export type Jsonunexpectedcharacter2Inputs = { character: NonNullable<unknown> };
+export type Jsonunexpectedend2Inputs = {};
+export type Jsonwherecolon2Inputs = {};
+export type Jsonwherekey2Inputs = {};
+export type Jsonwhereseparator2Inputs = { close: NonNullable<unknown> };
+export type Jsonwherevalue2Inputs = {};
+export type Jumptoerror2Inputs = {};
+export type LanguageInputs = {};
+export type Languagebrowser1Inputs = {};
+export type Languagedescription1Inputs = {};
+export type Matchcase1Inputs = {};
+export type Matchcount1Inputs = { count: NonNullable<unknown> };
+export type Matchposition1Inputs = { position: NonNullable<unknown>, count: NonNullable<unknown> };
+export type Matchwholeword2Inputs = {};
+export type Morecharacters1Inputs = { count: NonNullable<unknown> };
+export type Morekilobytes1Inputs = { size: NonNullable<unknown> };
+export type Moremegabytes1Inputs = { size: NonNullable<unknown> };
+export type Nextmatch1Inputs = {};
+export type Nextmatchtitle2Inputs = {};
+export type Nomatches1Inputs = {};
+export type Noowntext2Inputs = { kind: NonNullable<unknown> };
+export type Nosearchesstored2Inputs = {};
+export type Notfound1Inputs = {};
+export type Nothingread1Inputs = {};
+export type Nothingreadsourcehasall4Inputs = {};
+export type OffInputs = {};
+export type OnInputs = {};
+export type Openattachment1Inputs = {};
+export type Openattachmenttitle2Inputs = {};
+export type Pathofentry2Inputs = { kind: NonNullable<unknown> };
+export type Pinnedtags1Inputs = {};
+export type Pinnedtagsdescription2Inputs = {};
+export type Prefixnotdeclared2Inputs = { prefix: NonNullable<unknown> };
+export type Previousmatch1Inputs = {};
+export type Previousmatchtitle2Inputs = {};
+export type Privacynote1Inputs = {};
+export type Readingstopped1Inputs = {};
+export type Readingstoppedat2Inputs = { line: NonNullable<unknown>, column: NonNullable<unknown> };
+export type Readingstops1Inputs = {};
+export type Recentelsewhere1Inputs = {};
+export type Remembersearches1Inputs = {};
+export type Remembersearchesdescription2Inputs = {};
+export type Remembersearchesoff2Inputs = {};
+export type Removeownsearch2Inputs = {};
+export type Removesearcheverywhere2Inputs = {};
+export type Resetdefaults1Inputs = {};
+export type Saveattachment1Inputs = {};
+export type Saveattachmenttitle2Inputs = { fileName: NonNullable<unknown> };
+export type SavedInputs = {};
+export type Searchhistory1Inputs = {};
+export type Searchlabel1Inputs = {};
+export type Searchmarktitle2Inputs = { line: NonNullable<unknown> };
+export type Searchplaceholder1Inputs = { pathKind: NonNullable<unknown> };
+export type Searchtitle1Inputs = { example: NonNullable<unknown>, queryExample: NonNullable<unknown> };
+export type Searchesperfile2Inputs = {};
+export type Searchesperfiledescription3Inputs = {};
+export type Searchesstored1Inputs = { searches: NonNullable<unknown>, files: NonNullable<unknown> };
+export type Selectcrumb1Inputs = { kind: NonNullable<unknown> };
+export type Selectfirst1Inputs = { title: NonNullable<unknown> };
+export type Settingspagetitle2Inputs = {};
+export type Settingstitle1Inputs = {};
+export type Shortenvalues1Inputs = {};
+export type Shortenvaluesdescription2Inputs = {};
+export type Shortenvalueslabel2Inputs = {};
+export type Showremaining1Inputs = { count: NonNullable<unknown> };
+export type Sourcerebuilt1Inputs = {};
+export type Statushint1Inputs = {};
+export type Switchtitle1Inputs = { label: NonNullable<unknown>, key: NonNullable<unknown> };
+export type ThemeInputs = {};
+export type Themedark1Inputs = {};
+export type Themedescription1Inputs = {};
+export type Themelight1Inputs = {};
+export type Themesystem1Inputs = {};
+export type Unfoldlevels1Inputs = { count: NonNullable<unknown> };
+export type Unfoldonopen2Inputs = {};
+export type Unfoldonopendescription3Inputs = {};
+export type Unitcharacters1Inputs = {};
+export type Unitsearches1Inputs = {};
+export type Useregex1Inputs = {};
+export type Viewformatted1Inputs = {};
+export type Viewformattedtitle2Inputs = {};
+export type Viewsource1Inputs = {};
+export type Viewsourcetitle2Inputs = {};
+export type Viewswitch1Inputs = {};
+export type Wildcardnote1Inputs = { wasRegex: NonNullable<unknown> };
+export type Wildcardtitle1Inputs = { pattern: NonNullable<unknown> };
+export type Wrapdescription1Inputs = {};
+export type Wraplines1Inputs = {};
+export {};
