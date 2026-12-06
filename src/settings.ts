@@ -15,8 +15,6 @@ export interface Settings {
   readonly initialLineBudget: number
   /** At most this many search hits are highlighted at the same time. */
   readonly maxSearchHighlights: number
-  /** How long search waits after the last key press before it runs, in milliseconds. */
-  readonly searchDelayMs: number
   /** How long a Copy button shows that it copied, in milliseconds. */
   readonly copyFeedbackMs: number
   /** Values and texts longer than this many characters are shortened until they are clicked. */
@@ -38,7 +36,6 @@ export const DEFAULT_SETTINGS = {
   openDepth: "auto",
   initialLineBudget: 3000,
   maxSearchHighlights: 5000,
-  searchDelayMs: 150,
   copyFeedbackMs: 1200,
   longValueLength: 2000,
   longValuePreview: 300,
