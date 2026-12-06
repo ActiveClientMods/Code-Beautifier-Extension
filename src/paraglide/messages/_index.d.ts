@@ -1160,7 +1160,7 @@ export { wildcardtitle1 as "wildcardTitle" };
 /**
 * | output |
 * | --- |
-* | "Whether long lines wrap when a file opens. The Wrap button switches it for the open file." |
+* | "Whether long lines wrap when a file opens. The Wrap button in a file switches it for that file only, until it is reloaded." |
 *
 */
 declare const wrapdescription1: ((inputs?: Wrapdescription1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Wrapdescription1Inputs, { locale?: "en" | "de" }, {}>;
@@ -1173,6 +1173,14 @@ export { wrapdescription1 as "wrapDescription" };
 */
 declare const wraplines1: ((inputs?: Wraplines1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Wraplines1Inputs, { locale?: "en" | "de" }, {}>;
 export { wraplines1 as "wrapLines" };
+/**
+* | output |
+* | --- |
+* | "Wrap long lines in this file. Whether files open wrapped is set on the settings page." |
+*
+*/
+declare const wraplinestitle2: ((inputs?: Wraplinestitle2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Wraplinestitle2Inputs, { locale?: "en" | "de" }, {}>;
+export { wraplinestitle2 as "wrapLinesTitle" };
 export type LocalizedString = import("../runtime.js").LocalizedString;
 export type Attachmentfilename2Inputs = {};
 export type Attachmentinvalid1Inputs = {};
@@ -1317,4 +1325,5 @@ export type Wildcardnote1Inputs = { wasRegex: NonNullable<unknown> };
 export type Wildcardtitle1Inputs = { pattern: NonNullable<unknown> };
 export type Wrapdescription1Inputs = {};
 export type Wraplines1Inputs = {};
+export type Wraplinestitle2Inputs = {};
 export {};

@@ -145,6 +145,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{ pattern: NonNullable<unknown> }} Wildcardtitle1Inputs */
 /** @typedef {{}} Wrapdescription1Inputs */
 /** @typedef {{}} Wraplines1Inputs */
+/** @typedef {{}} Wraplinestitle2Inputs */
 import * as __en from "./en.js"
 import * as __de from "./de.js"
 /**
@@ -2295,7 +2296,7 @@ export { wildcardtitle1 as "wildcardTitle" }
 /**
 * | output |
 * | --- |
-* | "Whether long lines wrap when a file opens. The Wrap button switches it for the open file." |
+* | "Whether long lines wrap when a file opens. The Wrap button in a file switches it for that file only, until it is reloaded." |
 *
 * @param {Wrapdescription1Inputs} inputs
 * @param {{ locale?: "en" | "de" }} options
@@ -2322,3 +2323,18 @@ const wraplines1 = /** @type {((inputs?: Wraplines1Inputs, options?: { locale?: 
 	return __en.wraplines1(inputs)
 });
 export { wraplines1 as "wrapLines" }
+/**
+* | output |
+* | --- |
+* | "Wrap long lines in this file. Whether files open wrapped is set on the settings page." |
+*
+* @param {Wraplinestitle2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const wraplinestitle2 = /** @type {((inputs?: Wraplinestitle2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Wraplinestitle2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.wraplinestitle2(inputs)
+	return __en.wraplinestitle2(inputs)
+});
+export { wraplinestitle2 as "wrapLinesTitle" }

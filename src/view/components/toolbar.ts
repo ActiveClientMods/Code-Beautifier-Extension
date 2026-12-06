@@ -245,6 +245,7 @@ function createWrapButton(wrap: Observable<boolean>): HTMLButtonElement {
   const button = createButton({
     label: m.wrapLines(),
     action: "wrap",
+    title: m.wrapLinesTitle(),
     icon: "wrap",
     iconOnly: true,
     onClick: () => {

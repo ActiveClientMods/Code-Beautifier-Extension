@@ -50,6 +50,7 @@
     }
   ],
   "wrapLines": "Lange Zeilen umbrechen",
+  "wrapLinesTitle": "Lange Zeilen in dieser Datei umbrechen. Ob Dateien umgebrochen öffnen, legt die Einstellungsseite fest.",
   "copied": "Kopiert",
   "copyFailed": "Kopieren fehlgeschlagen",
 
@@ -309,7 +310,7 @@
   "themeSystem": "System",
   "themeLight": "Hell",
   "themeDark": "Dunkel",
-  "wrapDescription": "Ob lange Zeilen beim Öffnen einer Datei umbrechen. Die Umbrechen-Schaltfläche schaltet es für die offene Datei um.",
+  "wrapDescription": "Ob lange Zeilen beim Öffnen einer Datei umbrechen. Die Umbrechen-Schaltfläche in einer Datei schaltet es nur für diese Datei um, bis sie neu geladen wird.",
   "on": "An",
   "off": "Aus",
   "pinnedTags": "Angeheftete Tags",
