@@ -38,6 +38,9 @@ export const CLASS = {
   historyText: "xb-history-text",
   historySwitches: "xb-history-switches",
   historyFooter: "xb-history-footer",
+  searchMarks: "xb-search-marks",
+  searchMark: "xb-search-mark",
+  searchMarkCurrent: "xb-search-mark-current",
 
   errorBanner: "xb-error-banner",
   errorTitle: "xb-error-title",

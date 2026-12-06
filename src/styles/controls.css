@@ -363,4 +363,39 @@
       color: var(--danger-text);
     }
   }
+
+  /* A strip next to the scrollbar with the search matches. It hangs under the toolbar, and
+     its height is set from script to reach down to the status bar */
+  .xb-search-marks {
+    position: absolute;
+    top: calc(100% + 1px);
+    right: 0;
+    width: 10px;
+    pointer-events: none;
+  }
+
+  .xb-search-mark {
+    position: absolute;
+    right: 2px;
+    left: 2px;
+    height: 3px;
+    margin-top: -1px;
+    border-radius: 1px;
+    background: var(--search-mark);
+    pointer-events: auto;
+    cursor: pointer;
+
+    &:hover {
+      right: 0;
+      left: 0;
+    }
+  }
+
+  .xb-search-mark-current {
+    right: 0;
+    left: 0;
+    height: 4px;
+    margin-top: -2px;
+    background: var(--search-mark-current);
+  }
 }
