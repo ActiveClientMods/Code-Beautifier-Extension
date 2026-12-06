@@ -42,6 +42,19 @@ describe("language setting", () => {
     expect<string>(m.copy()).toBe("Copy")
   })
 
+  test("Browser follows the language the browser is shown in", () => {
+    const global = globalThis as { chrome?: unknown }
+    global.chrome = { i18n: { getUILanguage: () => "de-AT" } }
+    try {
+      useLanguage("auto")
+      expect<string>(m.copy()).toBe("Kopieren")
+      global.chrome = { i18n: { getUILanguage: () => "fr-FR" } }
+      expect<string>(m.copy()).toBe("Copy")
+    } finally {
+      delete global.chrome
+    }
+  })
+
   test("only known languages are read from storage", () => {
     expect(LANGUAGE_CHOICES).toEqual(["auto", "en", "de"])
     expect(readUserSettings({ language: "de" })).toEqual({ language: "de" })
