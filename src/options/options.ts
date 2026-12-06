@@ -113,6 +113,24 @@ class OptionsPage {
    */
   show(settings: Settings): void {
     applyTheme(document.documentElement, settings.theme)
+    const perFile = this.#createNumberInput({
+      value: settings.searchesPerFile,
+      range: SEARCHES_PER_FILE_RANGE,
+      step: 5,
+      action: "searches-per-file",
+      label: "Searches kept per file",
+      unit: "searches",
+      onChange: (searchesPerFile) => {
+        this.#save({ searchesPerFile })
+      },
+    })
+    const showRemembering = (remember: boolean): void => {
+      const input = perFile.querySelector("input")
+      if (!input) return
+      input.disabled = !remember
+      input.title = remember ? "" : "Turn Remember searches on to keep searches"
+    }
+    showRemembering(settings.rememberSearches)
     this.#list.replaceChildren(
       createGroup("Appearance", [
         createRow(
@@ -217,25 +235,12 @@ class OptionsPage {
             (remember) => (remember ? "On" : "Off"),
             settings.rememberSearches,
             (rememberSearches) => {
+              showRemembering(rememberSearches)
               this.#save({ rememberSearches })
             },
           ),
         ),
-        createRow(
-          "Searches kept per file",
-          "Each file keeps its newest searches. Older ones are dropped.",
-          this.#createNumberInput({
-            value: settings.searchesPerFile,
-            range: SEARCHES_PER_FILE_RANGE,
-            step: 5,
-            action: "searches-per-file",
-            label: "Searches kept per file",
-            unit: "searches",
-            onChange: (searchesPerFile) => {
-              this.#save({ searchesPerFile })
-            },
-          }),
-        ),
+        createRow("Searches kept per file", "Each file keeps its newest searches. Older ones are dropped.", perFile),
         this.#createHistoryRow(),
       ]),
     )
