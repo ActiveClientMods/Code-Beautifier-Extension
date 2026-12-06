@@ -1,4 +1,4 @@
-import type { BreakIndent, TokenKind } from "./token-sink"
+import type { BreakIndent, TokenKind, TokenSink } from "./token-sink"
 
 /** A piece of a line: a token, or a break that starts a new line inside it. */
 export type LinePiece =
@@ -39,6 +39,8 @@ export class OutlineNode {
   mergedKey: string | null = null
   /** The value written on its line, as in the file, when it is a scalar. */
   value: string | null = null
+  /** What the last line of a block consists of, such as `},` in JSON, or null without one. */
+  closingPieces: LinePiece[] | null = null
 
   /**
    * Creates an empty node.
@@ -49,5 +51,18 @@ export class OutlineNode {
   constructor(kind: OutlineNodeKind, parent: OutlineNode | null) {
     this.kind = kind
     this.parent = parent
+  }
+}
+
+/**
+ * Writes the pieces of a line into a sink.
+ *
+ * @param pieces - The pieces, such as {@link OutlineNode.pieces}.
+ * @param sink - Where the tokens go.
+ */
+export function writePieces(pieces: readonly LinePiece[], sink: TokenSink): void {
+  for (const piece of pieces) {
+    if ("lineBreak" in piece) sink.lineBreak(piece.lineBreak)
+    else sink.token(piece.kind, piece.text, piece.breaks)
   }
 }

@@ -1,5 +1,5 @@
 import { Composer, Parser } from "yaml"
-import type { FileStats, Language, OpenedFile, ParseError, TextPosition } from "../language/language"
+import { type FileStats, type Language, type OpenedFile, type ParseError, positionAt } from "../language/language"
 import type { Settings } from "../settings"
 import type { OutlineNode } from "../language/outline-node"
 import { buildOutline } from "./yaml-outline"
@@ -68,17 +68,4 @@ export class YamlFile implements OpenedFile<OutlineNode> {
     const fileName = decodeURIComponent(page.location.pathname.split("/").pop() ?? "")
     return new YamlFile(text, fileName, settings)
   }
-}
-
-/**
- * Returns the line and column of a place in a text.
- *
- * @param text - The text.
- * @param offset - The place, counted in characters from 0.
- * @returns The line and column, counted from 1.
- */
-function positionAt(text: string, offset: number): TextPosition {
-  const before = text.slice(0, offset)
-  const lineStart = before.lastIndexOf("\n") + 1
-  return { line: before.split("\n").length, column: offset - lineStart + 1 }
 }

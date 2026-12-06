@@ -72,3 +72,16 @@ export interface Language {
    */
   open(page: Document, settings: Settings): OpenedFile<object>
 }
+
+/**
+ * Returns the line and column of a place in a text.
+ *
+ * @param text - The text.
+ * @param offset - The place, counted in characters from 0.
+ * @returns The line and column, counted from 1.
+ */
+export function positionAt(text: string, offset: number): TextPosition {
+  const before = text.slice(0, offset)
+  const lineStart = before.lastIndexOf("\n") + 1
+  return { line: before.split("\n").length, column: offset - lineStart + 1 }
+}

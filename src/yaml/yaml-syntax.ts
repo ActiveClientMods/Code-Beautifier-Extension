@@ -1,6 +1,6 @@
 import type { PathSyntax, Shape, Syntax } from "../language/syntax"
 import type { TokenSink } from "../language/token-sink"
-import type { OutlineNode } from "../language/outline-node"
+import { type OutlineNode, writePieces } from "../language/outline-node"
 import { JsonPaths } from "../language/json-path"
 
 const LINE: Shape<OutlineNode> = { kind: "line" }
@@ -53,9 +53,6 @@ export class YamlSyntax implements Syntax<OutlineNode> {
    * @param sink - Where the tokens go.
    */
   writeLine(node: OutlineNode, sink: TokenSink): void {
-    for (const piece of node.pieces) {
-      if ("lineBreak" in piece) sink.lineBreak(piece.lineBreak)
-      else sink.token(piece.kind, piece.text, piece.breaks)
-    }
+    writePieces(node.pieces, sink)
   }
 }

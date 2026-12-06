@@ -44,6 +44,8 @@ interface Literal {
  * filters that test the entries under each entry. A filter compares a scalar with a quoted
  * string, a number, `true`, `false` or `null`, or only asks that a key is there:
  * `[?(@.ports)]`. In a file with several documents, a path is looked up in each document.
+ * A top-level entry without a key, such as the object that holds a whole JSON file, is the
+ * value `$` stands for, so paths start inside it.
  */
 export class JsonPaths implements PathSyntax<OutlineNode> {
   readonly name = "path"
@@ -113,11 +115,12 @@ export class JsonPaths implements PathSyntax<OutlineNode> {
     const steps = parsePath(path.trim())
     if (!steps) return null
     const documents = this.#nodes.filter((node) => node.kind === "document")
+    const rootValue = this.#nodes.find((node) => node.kind === "entry" && node.key === null)
     if (steps.length === 0) {
-      const first = this.#nodes.find((node) => node.kind === "entry")
+      const first = rootValue ?? this.#nodes.find((node) => node.kind === "entry")
       return documents.length > 0 ? documents : first ? [first] : []
     }
-    let contexts: readonly OutlineNode[] = documents.length > 0 ? documents : [rootOf(this.#nodes)]
+    let contexts: readonly OutlineNode[] = documents.length > 0 ? documents : [rootValue ?? rootOf(this.#nodes)]
     for (const step of steps) {
       const from = step.deep ? contexts.flatMap(selfAndBelow) : contexts
       contexts = from.flatMap((context) => select(step.selector, context))
