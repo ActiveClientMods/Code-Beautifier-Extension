@@ -1,4 +1,4 @@
-import { defineCustomClientStrategy, getLocale, locales, type Locale } from "./paraglide/runtime"
+import { defineCustomClientStrategy, getLocale, locales, type Locale, toLocale } from "./paraglide/runtime"
 
 /** The language the page is shown in: one of the translations, or `auto` for the browser's. */
 export type Language = "auto" | Locale
@@ -9,9 +9,25 @@ export const LANGUAGE_CHOICES: readonly Language[] = ["auto", ...locales]
 /** The language the settings chose. */
 let chosen: Language = "auto"
 
-// Paraglide asks this first. Without a choice it falls back to the browser's language, then English
+/**
+ * Returns the translation for the language the browser itself is shown in.
+ *
+ * @remarks
+ * That is the language the browser picks the extension's description in, too. It can differ
+ * from the first of the browser's preferred languages, which websites are asked for.
+ *
+ * @returns The translation, such as `de` for a browser shown in `de-AT`, or undefined if there is
+ *   none for that language or the browser doesn't say.
+ */
+function browserLocale(): Locale | undefined {
+  if (typeof chrome === "undefined" || !chrome.i18n) return undefined
+  const language = chrome.i18n.getUILanguage()
+  return toLocale(language) ?? toLocale(new Intl.Locale(language).language)
+}
+
+// Paraglide asks this first. Without a translation for it, the browser's preferred languages decide, then English
 defineCustomClientStrategy("custom-extension", {
-  getLocale: () => (chosen === "auto" ? undefined : chosen),
+  getLocale: () => (chosen === "auto" ? browserLocale() : chosen),
   setLocale: () => undefined,
 })
 

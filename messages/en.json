@@ -302,7 +302,7 @@
   "groupCopy": "Copy",
   "groupSearch": "Search",
   "language": "Language",
-  "languageDescription": "Browser uses the language of the browser, or English if it is not available.",
+  "languageDescription": "Browser uses the language the browser is shown in. Without a translation for it, the browser's preferred languages decide, then English.",
   "languageBrowser": "Browser",
   "theme": "Theme",
   "themeDescription": "System follows the light or dark setting of the browser and the system.",

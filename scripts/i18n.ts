@@ -8,8 +8,9 @@
  * comes from npm instead of a download, so compiling needs no network. The output is committed,
  * and CI checks that it matches the messages.
  *
- * A language is picked in this order: the one chosen on the settings page, which the extension
- * passes in through the `custom-extension` strategy, then the browser's language, then English.
+ * A language is picked in this order: the one chosen on the settings page, or else the language
+ * the browser is shown in, which the extension passes in through the `custom-extension`
+ * strategy, then the browser's preferred languages, then English.
  *
  * @packageDocumentation
  */
