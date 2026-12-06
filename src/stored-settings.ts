@@ -1,0 +1,67 @@
+import { DEFAULT_SETTINGS, type OpenDepth, type Settings } from "./settings"
+
+/** The settings the settings page changes. */
+export type UserSettings = Pick<Settings, "copyIndent" | "longValueLength" | "openDepth">
+
+/** The indentations Copy can use. */
+export const INDENT_CHOICES: readonly string[] = ["  ", "    ", "\t"]
+/** How far files can be unfolded when they open. */
+export const OPEN_DEPTH_CHOICES: readonly OpenDepth[] = ["auto", 1, 2, 3, "all"]
+/** The lengths a value can have before it is shortened. */
+export const LONG_VALUE_RANGE = { min: 200, max: 1_000_000 } as const
+
+/** The key the settings are stored under. */
+const STORAGE_KEY = "settings"
+
+/**
+ * Reads the settings the settings page stored, keeping only valid values.
+ *
+ * @param stored - What was stored, which may be missing or come from an older version.
+ * @returns The valid settings. The others are left out, so their defaults apply.
+ */
+export function readUserSettings(stored: unknown): Partial<UserSettings> {
+  if (stored === null || typeof stored !== "object") return {}
+  const { copyIndent, longValueLength, openDepth } = stored as Record<string, unknown>
+  const settings: { -readonly [K in keyof UserSettings]?: UserSettings[K] } = {}
+  if (typeof copyIndent === "string" && INDENT_CHOICES.includes(copyIndent)) settings.copyIndent = copyIndent
+  if (
+    typeof longValueLength === "number" &&
+    Number.isInteger(longValueLength) &&
+    longValueLength >= LONG_VALUE_RANGE.min &&
+    longValueLength <= LONG_VALUE_RANGE.max
+  ) {
+    settings.longValueLength = longValueLength
+  }
+  const depth = OPEN_DEPTH_CHOICES.find((choice) => choice === openDepth)
+  if (depth !== undefined) settings.openDepth = depth
+  return settings
+}
+
+/**
+ * Returns the settings to run with: the defaults, with what the settings page stored.
+ *
+ * @returns The settings. The defaults if storage cannot be read.
+ */
+export async function loadSettings(): Promise<Settings> {
+  try {
+    const items = await chrome.storage.local.get(STORAGE_KEY)
+    return { ...DEFAULT_SETTINGS, ...readUserSettings(items[STORAGE_KEY]) }
+  } catch {
+    return DEFAULT_SETTINGS
+  }
+}
+
+/**
+ * Stores settings, keeping the stored ones that are not given.
+ *
+ * @param changes - The settings to change.
+ */
+export async function saveUserSettings(changes: Partial<UserSettings>): Promise<void> {
+  const items = await chrome.storage.local.get(STORAGE_KEY)
+  await chrome.storage.local.set({ [STORAGE_KEY]: { ...readUserSettings(items[STORAGE_KEY]), ...changes } })
+}
+
+/** Removes the stored settings, so the defaults apply again. */
+export async function clearUserSettings(): Promise<void> {
+  await chrome.storage.local.remove(STORAGE_KEY)
+}
