@@ -2,6 +2,7 @@ import type { Settings } from "../../settings"
 import { findMatches, type SearchMatch } from "../../language/find"
 import { DEFAULT_SEARCH_OPTIONS, type SearchOptions, TextQuery } from "../../language/query"
 import type { PathSyntax } from "../../language/syntax"
+import type { SavedSearch, SearchHistory } from "../../search-history"
 import { CLASS, HIGHLIGHT } from "../classes"
 import type { Component } from "../component"
 import { createButton, createElement, setPressed } from "../dom"
@@ -10,6 +11,7 @@ import { arriveAt } from "../motion"
 import { expandLongValue, hiddenTextOf } from "../tree/long-values"
 import { findTextRanges, nameRangeOf } from "../tree/text-ranges"
 import type { TreeView } from "../tree/tree-view"
+import { SearchHistoryList } from "./search-history-list"
 
 /** The rest of a shortened value is shown for a match in it up to this many characters. */
 const EXPAND_FOR_SEARCH_LIMIT = 50_000
@@ -46,6 +48,8 @@ export interface SearchBoxOptions<N extends object> {
   /** The top-level nodes of the file. */
   readonly nodes: readonly N[]
   readonly settings: Pick<Settings, "maxSearchHighlights">
+  /** Where searches run with Enter are kept, or null to keep none. */
+  readonly history?: SearchHistory | null
 }
 
 /**
@@ -61,6 +65,7 @@ export interface SearchBoxOptions<N extends object> {
  * Nothing is looked up while typing or pasting. Enter runs the search, so the page never jumps
  * around and large files are not searched for every key press. Changing the text clears the
  * results of the last search, so the counter never describes text that is no longer there.
+ * Searches run with Enter are kept in the history, which the empty box offers again in a list.
  *
  * The browser's own Ctrl+F cannot find text in folded parts, because their children are
  * not drawn yet. So matches are looked up in the nodes themselves, and each one is unfolded
@@ -89,6 +94,8 @@ export class SearchBox<N extends object> implements Component {
   #matches: SearchMatch<N>[] = []
   #index = -1
   #currentLine: HTMLElement | null = null
+  readonly #history: SearchHistory | null
+  readonly #historyList: SearchHistoryList | null
 
   /**
    * Creates the search box.
@@ -97,6 +104,13 @@ export class SearchBox<N extends object> implements Component {
    */
   constructor(options: SearchBoxOptions<N>) {
     this.#options = options
+    this.#history = options.history ?? null
+    this.#historyList = this.#history
+      ? new SearchHistoryList(this.#history, this.#input, (search) => {
+          this.#runSaved(search)
+        })
+      : null
+    void this.#history?.load()
     const paths = options.tree.syntax.paths
     this.#paths = paths
     this.#input.type = "search"
@@ -105,7 +119,8 @@ export class SearchBox<N extends object> implements Component {
     this.#input.title =
       "Find text as it is shown, also in folded parts (Ctrl+F · Enter: search, then next · Shift+Enter: previous · " +
       `Alt+C, Alt+W, Alt+R: switch the options). Paste a path such as ${paths.example} to go there, ` +
-      `or a query such as ${paths.queryExample} to step through what it finds.`
+      `or a query such as ${paths.queryExample} to step through what it finds. ` +
+      "Down arrow: earlier searches."
     this.#input.setAttribute("aria-label", "Search, or go to a path")
     this.#counter.setAttribute("aria-live", "polite")
     const switches = OPTION_SWITCHES.map(({ option, text, label, key }) => {
@@ -149,8 +164,17 @@ export class SearchBox<N extends object> implements Component {
         },
       }),
     )
+    if (this.#historyList) this.element.appendChild(this.#historyList.element)
     this.#input.addEventListener("input", () => {
       if (this.#hasSearched() && !this.#isSearched(this.#input.value)) this.#run("")
+      if (this.#input.value === "") this.#historyList?.open("")
+      else this.#historyList?.close()
+    })
+    this.#input.addEventListener("focus", () => {
+      if (this.#input.value === "") this.#historyList?.open("")
+    })
+    this.#input.addEventListener("blur", () => {
+      this.#historyList?.close()
     })
     this.#input.addEventListener("keydown", (event) => {
       this.#onKeyDown(event)
@@ -217,12 +241,25 @@ export class SearchBox<N extends object> implements Component {
    * @param event - The key press.
    */
   #onKeyDown(event: KeyboardEvent): void {
-    if (event.key === "Enter") {
+    const list = this.#historyList
+    if (list?.onKey(event)) {
       event.preventDefault()
+    } else if (event.key === "ArrowDown" && list && !list.isOpen) {
+      event.preventDefault()
+      list.open(this.#input.value)
+    } else if (event.key === "Escape" && list?.isOpen) {
+      list.close()
+    } else if (event.key === "Enter") {
+      event.preventDefault()
+      list?.close()
       const { value } = this.#input
       const isSame = this.#hasSearched() && this.#isSearched(value)
-      if (isSame && (this.#index >= 0 || !this.#path)) this.step(event.shiftKey ? -1 : 1)
-      else this.#run(value, true)
+      if (isSame && (this.#index >= 0 || !this.#path)) {
+        this.step(event.shiftKey ? -1 : 1)
+      } else {
+        this.#run(value, true)
+        this.#remember()
+      }
     } else if (event.altKey && OPTION_SWITCHES.some(({ key }) => key === event.key.toLowerCase())) {
       event.preventDefault()
       const found = OPTION_SWITCHES.find(({ key }) => key === event.key.toLowerCase())
@@ -232,6 +269,25 @@ export class SearchBox<N extends object> implements Component {
       this.#run("")
       this.#input.blur()
     }
+  }
+
+  /**
+   * Runs an earlier search again, with the switches it was run with.
+   *
+   * @param search - The search.
+   */
+  #runSaved(search: SavedSearch): void {
+    this.#input.value = search.text
+    this.#searchOptions = search.options
+    for (const [option, button] of this.#switches) setPressed(button, search.options[option])
+    this.#run(search.text, true)
+    this.#remember()
+  }
+
+  /** Adds the search that just ran to the history, unless it is empty or not valid. */
+  #remember(): void {
+    const text = this.#path || this.#text
+    if (text && !this.#isInvalid) void this.#history?.add({ text, options: this.#searchOptions })
   }
 
   /**
