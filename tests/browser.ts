@@ -4,7 +4,7 @@
  * @packageDocumentation
  */
 import path from "node:path"
-import puppeteer, { type Browser } from "puppeteer-core"
+import puppeteer, { type Browser, type Page } from "puppeteer-core"
 import { BROWSERS, type BrowserName, findBrowser } from "../scripts/browsers.ts"
 import manifest from "../src/manifest.json" with { type: "json" }
 
@@ -34,6 +34,26 @@ export function extensionPage(browser: Browser, page: string): string {
   const origin = EXTENSION_ORIGINS.get(browser)
   if (!origin) throw new Error("The browser was not started with the extension")
   return `${origin}/${page}`
+}
+
+/**
+ * Opens a page of the extension in a tab.
+ *
+ * @remarks
+ * Firefox loads extension pages in a process of their own, and puppeteer does not see such a
+ * navigation end. So it waits for the page itself instead.
+ *
+ * @param tab - The tab, in a browser that {@link launch} started.
+ * @param file - The page's file, such as `options.html`.
+ */
+export async function openExtensionPage(tab: Page, file: string): Promise<void> {
+  const url = extensionPage(tab.browser(), file)
+  if (!url.startsWith("moz-extension:")) {
+    await tab.goto(url)
+    return
+  }
+  await tab.goto(url, { timeout: 1000 }).catch(() => undefined)
+  await tab.waitForFunction((address) => location.href === address && document.readyState === "complete", {}, url)
 }
 
 /**

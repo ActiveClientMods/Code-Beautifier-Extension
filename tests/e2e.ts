@@ -29,7 +29,7 @@ import { pathToFileURL } from "node:url"
 import type { Browser, Page } from "puppeteer-core"
 import { isMap, isScalar, isSeq, parseAllDocuments } from "yaml"
 import { BROWSERS, type BrowserName } from "../scripts/browsers.ts"
-import { extensionPage, launch } from "./browser.ts"
+import { launch, openExtensionPage } from "./browser.ts"
 import { CLASS, HIGHLIGHT } from "../src/view/classes.ts"
 
 const ROOT = path.resolve(import.meta.dirname, "..")
@@ -430,11 +430,22 @@ function countVisible(page: Page, selector: string): Promise<number> {
 /**
  * Reads the clipboard of the page.
  *
+ * @remarks
+ * Firefox refuses to read while a copy is still writing, so a refused read is tried again for
+ * up to three seconds.
+ *
  * @param page - The page.
  * @returns The text on the clipboard.
  */
-function readClipboard(page: Page): Promise<string> {
-  return page.evaluate(() => navigator.clipboard.readText())
+async function readClipboard(page: Page): Promise<string> {
+  for (let waited = 0; ; waited += 50) {
+    try {
+      return await page.evaluate(() => navigator.clipboard.readText())
+    } catch (error) {
+      if (waited >= 3000) throw error
+      await sleep(50)
+    }
+  }
 }
 
 /**
@@ -450,8 +461,7 @@ async function copyToClipboard(page: Page, action = "copy"): Promise<string> {
   await page.evaluate(() => navigator.clipboard.writeText(""))
   await clickAction(page, action)
   for (let waited = 0; waited < 3000; waited += 50) {
-    // Firefox refuses to read while the copy is still writing
-    const text = await readClipboard(page).catch(() => "")
+    const text = await readClipboard(page)
     if (text) return text
     await sleep(50)
   }
@@ -476,9 +486,10 @@ interface TestContext {
  * Returns whether the browser runs content scripts on a sample.
  *
  * @remarks
- * Files named `limitation-*.xml` are ones the browser never runs content scripts on: empty
- * files and an error before the root element. A file starting with an XSLT
- * `<?xml-stylesheet?>` belongs there too, but only in browsers that still support XSLT.
+ * Files named `limitation-*.xml` are ones Chromium never runs content scripts on: empty
+ * files and an error before the root element. Firefox gives both to the extension as an
+ * error report. A file starting with an XSLT `<?xml-stylesheet?>` belongs there too, but only
+ * in browsers that still support XSLT, which apply the stylesheet themselves.
  *
  * @param file - The file name of the sample.
  * @param hasXslt - Whether the browser supports XSLT.
@@ -486,7 +497,7 @@ interface TestContext {
  */
 function isShownByExtension(file: string, hasXslt: boolean): boolean {
   if (/^limitation-xslt/i.test(file)) return !hasXslt
-  return !/^limitation-/i.test(file)
+  return browserName === "firefox" || !/^limitation-/i.test(file)
 }
 
 /**
@@ -526,7 +537,15 @@ async function testSample({ browser, formats, report, hasXslt }: TestContext, fi
   })
 
   const started = Date.now()
-  await page.goto(pathToFileURL(path.join(SAMPLES_DIR, file)).href, { waitUntil: "load", timeout: 60_000 })
+  // Firefox replaces the page of a file with a stylesheet, which ends the navigation without a load
+  await page
+    .goto(pathToFileURL(path.join(SAMPLES_DIR, file)).href, {
+      waitUntil: "load",
+      timeout: isLimitation ? 5000 : 60_000,
+    })
+    .catch((error: unknown) => {
+      if (!isLimitation) throw error
+    })
   const isOurs = await page
     .waitForSelector(`html${SELECTOR.root} ${SELECTOR.tree}`, { timeout: isLimitation ? 1500 : 15_000 })
     .then(() => true)
@@ -1217,7 +1236,7 @@ async function testSample({ browser, formats, report, hasXslt }: TestContext, fi
       treeHidden: document.querySelector<HTMLElement>(s.tree)?.offsetParent === null,
     }
   }, SELECTOR)
-  check("Source view shows the file", source.shown && source.treeHidden && source.text.length > 0)
+  check("Source view shows the file", source.shown && source.treeHidden && source.text.length > 0 === raw.length > 0)
   if (expected.ok) {
     const sourceBack = await describe(source.text)
     check("Source view text is well-formed", sourceBack.ok, sourceBack.ok ? "" : sourceBack.error)
@@ -1248,7 +1267,7 @@ async function testSettings(browser: Browser, report: Report): Promise<void> {
   const errors: string[] = []
   const options = await browser.newPage()
   options.on("pageerror", (error) => errors.push(String(error)))
-  await options.goto(extensionPage(browser, "options.html"))
+  await openExtensionPage(options, "options.html")
   await options.waitForSelector(SELECTOR.option)
   await clickAction(options, "indent-4-spaces")
   await clickAction(options, "open-depth-1")
@@ -1346,7 +1365,7 @@ async function testSearchHistory(browser: Browser, report: Report): Promise<void
   const errors: string[] = []
   const options = await browser.newPage()
   options.on("pageerror", (error) => errors.push(String(error)))
-  await options.goto(extensionPage(browser, "options.html"))
+  await openExtensionPage(options, "options.html")
   await options.waitForSelector(SELECTOR.option)
   await clickAction(options, "clear-search-history")
 
@@ -1422,7 +1441,7 @@ async function testSearchHistory(browser: Browser, report: Report): Promise<void
   check("a search can be removed from the list", removed === "Seller", removed)
   await second.close()
 
-  await options.reload()
+  await openExtensionPage(options, "options.html")
   await options.waitForSelector(SELECTOR.option)
   await sleep(200)
   const stored = await options.$eval(
@@ -1447,7 +1466,7 @@ async function testSearchHistory(browser: Browser, report: Report): Promise<void
   const off = await open("einvoice-ubl-simple.xml")
   await search(off, "Seller")
   await off.close()
-  await options.reload()
+  await openExtensionPage(options, "options.html")
   await options.waitForSelector(SELECTOR.option)
   await sleep(200)
   const notStored = await options.$eval(
