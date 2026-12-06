@@ -578,6 +578,53 @@ async function testSample({ browser, formats, report, hasXslt }: TestContext, fi
       return document.querySelector(s.selected) === document.querySelector(`${s.tree} > [data-test-top]`)
     }, SELECTOR)
     check("breadcrumb click selects that entry", jumped)
+
+    // The keys move the selection in the focused tree, and right and left unfold and fold
+    await clickAction(page, "level-1")
+    await page.focus(SELECTOR.tree)
+    const keyState = (): Promise<{
+      line: string
+      folded: boolean
+      foldable: boolean
+      top: boolean
+      first: string
+      last: string
+    }> =>
+      page.evaluate((s) => {
+        const view = document.querySelector(s.selected)
+        const shown = Array.from(document.querySelectorAll<HTMLElement>(`${s.tree} ${s.element} > ${s.openingLine}`))
+        return {
+          line: view?.querySelector(`:scope > ${s.openingLine}`)?.getAttribute("data-line") ?? "",
+          folded: view?.classList.contains(s.folded.slice(1)) ?? false,
+          foldable: view !== null && !view.classList.contains(s.leaf.slice(1)),
+          top: view?.hasAttribute("data-test-top") ?? false,
+          first: shown[0]?.getAttribute("data-line") ?? "",
+          last:
+            shown
+              .filter((line) => line.offsetParent !== null)
+              .at(-1)
+              ?.getAttribute("data-line") ?? "",
+        }
+      }, SELECTOR)
+    const start = await keyState()
+    await page.keyboard.press("ArrowDown")
+    const down = await keyState()
+    check("arrow down selects the next entry", Number(down.line) > Number(start.line), `${start.line} to ${down.line}`)
+    if (down.foldable) {
+      await page.keyboard.press("ArrowRight")
+      const right = await keyState()
+      await page.keyboard.press("ArrowLeft")
+      const left = await keyState()
+      check("arrow right unfolds and left folds again", !right.folded && left.folded, JSON.stringify([right, left]))
+    }
+    await page.keyboard.press("ArrowLeft")
+    check("arrow left goes to the parent", (await keyState()).top)
+    await page.keyboard.press("End")
+    const end = await keyState()
+    check("End selects the last entry shown", end.line === end.last, `${end.line} of ${end.last}`)
+    await page.keyboard.press("Home")
+    const home = await keyState()
+    check("Home selects the first entry", home.line === home.first, `${home.line} of ${home.first}`)
   }
 
   // Search for the last element's name and wrap back to the last match, which is often folded away

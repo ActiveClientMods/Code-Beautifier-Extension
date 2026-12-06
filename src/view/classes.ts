@@ -61,6 +61,7 @@ export const CLASS = {
   hovered: "xb-hovered",
   hoverScope: "xb-hover-scope",
   selected: "xb-selected",
+  keyboard: "xb-keyboard",
   arriving: "xb-arriving",
 
   punctuation: "xb-punctuation",

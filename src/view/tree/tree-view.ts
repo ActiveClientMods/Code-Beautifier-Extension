@@ -5,8 +5,10 @@ import type { Component } from "../component"
 import { createElement } from "../dom"
 import { arriveAt, revealIn } from "../motion"
 import { Observable } from "../observable"
-import { type Block, FoldableBlock } from "./block"
+import { type Block, FoldableBlock, isFoldable } from "./block"
+import { lineAt } from "./line-at"
 import { expandLongValue } from "./long-values"
+import { firstShownChild, lastShownIn, nextBlock, previousBlock, shownBlockOf } from "./navigation"
 import { type RenderOptions, TreeRenderer } from "./tree-renderer"
 
 const UNSURE_TITLE = "The browser stopped reading near here, so this closing tag may be missing from the file"
@@ -19,6 +21,11 @@ const UNSURE_TITLE = "The browser stopped reading near here, so this closing tag
  * values show the rest, and a click on the first or last line of an entry selects it. The
  * hovered and the selected block are {@link Observable} values, so other parts of the page,
  * like the status bar, can follow them.
+ *
+ * It can be focused, and then the keys move the selection: the arrow keys up and down go from
+ * entry to entry, right unfolds or goes into an entry, left folds or goes out to the parent,
+ * Home and End go to the first and last entry, and Enter folds or unfolds (with Alt, everything
+ * inside too).
  *
  * @typeParam N - The type of the nodes.
  */
@@ -45,9 +52,22 @@ export class TreeView<N extends object = object> implements Component {
     this.#renderer = new TreeRenderer(options, this.element)
     this.element.style.setProperty("--line-number-width", `${String(options.lineNumbers.count).length.toString()}ch`)
     this.#topBlocks = this.#renderer.drawNodes(nodes, this.element, null)
+    this.element.tabIndex = 0
 
     this.element.addEventListener("click", (event) => {
       this.#onClick(event)
+    })
+    this.element.addEventListener("keydown", (event) => {
+      this.#onKeyDown(event)
+    })
+    this.element.addEventListener("pointerdown", () => {
+      this.element.classList.remove(CLASS.keyboard)
+    })
+    // Tabbing into the tree selects an entry in view, so the keys have a place to start from
+    this.element.addEventListener("focus", () => {
+      if (this.selected.value || !this.element.matches(":focus-visible")) return
+      this.element.classList.add(CLASS.keyboard)
+      this.selected.set(this.#blockInView())
     })
     this.element.addEventListener("mouseover", (event) => {
       this.hovered.set(this.blockAt(event.target))
@@ -256,17 +276,99 @@ export class TreeView<N extends object = object> implements Component {
     }
     const block = this.blockAt(target)
     if (!block || !(target instanceof Element)) return
-    if (block instanceof FoldableBlock && target.closest(`.${CLASS.foldToggle}, .${CLASS.foldedMore}`)) {
-      const unfolding = block.isFolded
-      if (unfolding && event.altKey) block.unfoldLevels(Infinity)
-      else block.setFolded(!unfolding, event.altKey)
-      if (event.altKey) this.#renderer.renewChunks(block.view)
-      if (unfolding) revealIn(...(block.closingLine ? [block.childBox, block.closingLine] : [block.childBox]))
+    if (isFoldable(block) && target.closest(`.${CLASS.foldToggle}, .${CLASS.foldedMore}`)) {
+      this.#toggle(block, event.altKey)
     } else if (target.closest(`.${CLASS.openingLine}, .${CLASS.closingLine}`)) {
       // A click that ends a text selection should not change the selected element.
       if (window.getSelection()?.isCollapsed !== true) return
       this.selected.set(this.selected.value === block ? null : block)
     }
+  }
+
+  /**
+   * Folds or unfolds a block, and lets what it shows fade in.
+   *
+   * @param block - The block.
+   * @param deep - Whether everything inside it is folded or unfolded too.
+   */
+  #toggle(block: FoldableBlock<N>, deep: boolean): void {
+    const unfolding = block.isFolded
+    if (unfolding && deep) block.unfoldLevels(Infinity)
+    else block.setFolded(!unfolding, deep)
+    if (deep) this.#renderer.renewChunks(block.view)
+    if (unfolding) revealIn(...(block.closingLine ? [block.childBox, block.closingLine] : [block.childBox]))
+  }
+
+  /**
+   * Moves the selection with the arrow keys, Home and End, and folds with Enter.
+   *
+   * @remarks
+   * Without a selection, the keys start from the entry at the top of the window. Alt with an
+   * arrow key is left to the browser, which goes back or forward with it.
+   *
+   * @param event - The key press.
+   */
+  #onKeyDown(event: KeyboardEvent): void {
+    if (event.ctrlKey || event.metaKey || (event.altKey && event.key !== "Enter")) return
+    const selected = this.selected.value
+    const current = selected ? shownBlockOf(selected) : null
+    const top = this.#topBlocks
+    let target: Block<N> | null
+    switch (event.key) {
+      case "ArrowDown":
+        target = current ? nextBlock(current, top) : this.#blockInView()
+        break
+      case "ArrowUp":
+        target = current ? previousBlock(current, top) : this.#blockInView()
+        break
+      case "ArrowRight":
+        if (isFoldable(current) && current.isFolded) {
+          this.#toggle(current, false)
+          target = current
+        } else {
+          target = (current && firstShownChild(current)) ?? current ?? this.#blockInView()
+        }
+        break
+      case "ArrowLeft":
+        if (isFoldable(current) && !current.isFolded) {
+          this.#toggle(current, false)
+          target = current
+        } else {
+          target = current?.parent ?? current ?? this.#blockInView()
+        }
+        break
+      case "Home":
+        target = top[0] ?? null
+        break
+      case "End": {
+        const last = top.at(-1)
+        target = last ? lastShownIn(last) : null
+        break
+      }
+      case "Enter":
+        if (isFoldable(current)) this.#toggle(current, event.altKey)
+        target = current
+        break
+      default:
+        return
+    }
+    event.preventDefault()
+    this.element.classList.add(CLASS.keyboard)
+    // The status bar shows the hovered entry first, so the pointer would hide where the keys went
+    this.hovered.set(null)
+    if (!target) return
+    this.selected.set(target)
+    target.openingLine.scrollIntoView({ block: "nearest", behavior: "instant" })
+  }
+
+  /**
+   * Returns the entry at the top of the window, just below the toolbar and the pinned lines.
+   *
+   * @returns The entry, or the first one if none is found there.
+   */
+  #blockInView(): Block<N> | null {
+    const covered = parseFloat(this.element.style.getPropertyValue("--covered-top")) || 0
+    return this.blockAt(lineAt(this.element, covered + 1)) ?? this.#topBlocks[0] ?? null
   }
 }
 
@@ -282,5 +384,5 @@ export class TreeView<N extends object = object> implements Component {
  */
 function hoverScopeOf<N extends object>(block: Block<N> | null): FoldableBlock<N> | null {
   if (!block) return null
-  return block instanceof FoldableBlock ? block : block.parent
+  return isFoldable(block) ? block : block.parent
 }

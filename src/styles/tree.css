@@ -55,10 +55,11 @@
     transition: background-color var(--duration) var(--ease-out);
   }
 
-  /* Jumps and keyboard focus never leave a line or a button under the toolbar */
+  /* Jumps and keyboard focus never leave a line or a button under the toolbar and the pinned
+     lines. The pinned lines set --covered-top to where they end */
   .xb-line,
   .xb-tree button {
-    scroll-margin-top: calc(var(--toolbar-height) + var(--space-4));
+    scroll-margin-top: calc(var(--covered-top, var(--toolbar-height)) + var(--space-4));
   }
 
   .xb-no-wrap :is(.xb-line, .xb-source) {
@@ -227,6 +228,17 @@
 
   .xb-element.xb-selected > .xb-children {
     background: var(--accent-faint);
+  }
+
+  /* The tree takes the keyboard focus as a whole. While the keys move the selection, the
+     selected line carries the focus ring instead of the tree */
+  .xb-tree:focus-visible {
+    outline: none;
+  }
+
+  .xb-tree.xb-keyboard:focus .xb-element.xb-selected > .xb-opening-line {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
   }
 
   .xb-element:is(.xb-hover-scope, .xb-selected) > .xb-children {

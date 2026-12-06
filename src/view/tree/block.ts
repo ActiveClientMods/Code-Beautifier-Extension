@@ -160,6 +160,15 @@ export class FoldableBlock<N extends object = object> extends Block<N> {
   }
 
   /**
+   * The blocks of the child entries, in order. Empty while the children are not drawn.
+   *
+   * @returns The child blocks.
+   */
+  get children(): readonly Block<N>[] {
+    return this.#children ?? []
+  }
+
+  /**
    * The foldable blocks among the children. Empty while the children are not drawn.
    *
    * @returns The foldable child blocks.
@@ -220,4 +229,14 @@ export class FoldableBlock<N extends object = object> extends Block<N> {
     this.#pendingLevels = null
     if (levels !== null) for (const child of this.foldableChildren) child.unfoldLevels(levels - 1)
   }
+}
+
+/**
+ * Tells whether a block can fold, keeping the type of its nodes.
+ *
+ * @param block - The block, or null.
+ * @returns Whether it is a {@link FoldableBlock}.
+ */
+export function isFoldable<N extends object>(block: Block<N> | null): block is FoldableBlock<N> {
+  return block instanceof FoldableBlock
 }

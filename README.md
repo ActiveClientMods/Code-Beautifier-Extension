@@ -23,7 +23,7 @@ It runs only on local XML and YAML files, needs no permissions, makes no network
 - **Broken files:** a banner shows the browser's error with line and column, and the view marks where the browser stopped reading.
 - **Faithful formatting:** content inside `xml:space="preserve"` (for example `<w:t>` in Word files) is kept exactly as it is. Copy output parses back to the same XML.
 - **Smooth:** the Formatted / Source switch slides and the page cross-fades, unfolded parts fade in, search and every other jump scroll smoothly and light up the line once they arrive, and the toolbar casts a soft shadow once the page scrolls under it. Hover tints appear at once and fade out, so nothing lags behind the pointer.
-- **Accessible:** the toolbar, the search box and the bottom bar work with the keyboard and have a visible focus ring (folding and selecting in the tree need the mouse), text meets WCAG AA contrast in both modes, and Windows high contrast is respected. With reduced motion turned on in the system, every change happens at once.
+- **Accessible:** everything works with the keyboard and has a visible focus ring, including moving through the tree, folding and selecting, text meets WCAG AA contrast in both modes, and Windows high contrast is respected. With reduced motion turned on in the system, every change happens at once.
 
 ## Install
 
@@ -61,6 +61,7 @@ After changing the code, run `bun run build` again and click **Reload** on the e
 | Hover a line | Highlights the element it belongs to and shows its path in the bottom bar |
 | Click an opening or closing tag | Selects the element. Click again or press Esc to deselect. |
 | Arrow before a tag, or the `…` badge | Folds or unfolds. **Alt+click** does the same for everything inside. |
+| **Tab** into the tree, then the arrow keys | **Up** and **Down** select the entry above or below. **Right** unfolds, or goes to the first child. **Left** folds, or goes to the parent. **Home** and **End** go to the first and last entry. **Enter** folds or unfolds, **Alt+Enter** everything inside too. A click in the tree lets the keys start from there. |
 | A pinned opening tag under the toolbar | Goes to that element and selects it |
 | A badge like `… 3,980 more characters` | Shows the rest of a long value |
 | Open, Save next to an embedded file | Opens it in a new tab (PDFs, images and text) or saves it under its `filename` |
