@@ -52,7 +52,7 @@ After changing the code, run `bun run build` again and click **Reload** on the e
 
 ### Firefox
 
-Firefox runs extensions on local files without a switch, but it only keeps extensions that Mozilla has signed.
+Firefox only keeps extensions that Mozilla has signed. Newer versions also ask before an extension may read local files, as Chromium does: allow **Access local files on your computer** when Firefox asks, or turn it on later on the extension's **Permissions** tab in `about:addons`. Without it, Firefox shows the files as before.
 
 - **To try it:** open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on…** and choose `dist/manifest.json`. Firefox removes it again when it closes.
 - **To keep it:** sign `release/code-language-beautifier-<version>-firefox.zip` (from `bun run package`) as an unlisted add-on on [addons.mozilla.org](https://addons.mozilla.org/developers/). Signing is free, the add-on is not listed publicly, and you get an `.xpi` file that installs for good. Firefox Developer Edition and Nightly can also install the zip unsigned once `xpinstall.signatures.required` is `false` in `about:config`.
