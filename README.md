@@ -216,7 +216,7 @@ Classes are used where something holds state or configuration together with beha
 | `bun run test` | Both |
 | `bun run profile` | Builds, then measures how long `large-catalog.xml` (or the sample or file named after `--`) takes to open, and how long a scroll step and a mouse move take, as it opens and after Expand all |
 | `bun run package` | Builds and packs `dist/` into `release/code-language-beautifier-<version>.zip`, one file for the Chrome Web Store, Edge Add-ons and addons.mozilla.org |
-| `bun run icons` | Renders the extension icons from `assets/icon.svg` |
+| `bun run icons` | Renders the extension icons from `assets/icon.svg`, and the 16 pixel one from `assets/icon-small.svg` |
 | `bun run samples` | Re-creates the generated samples |
 
 ### Commits and CI
