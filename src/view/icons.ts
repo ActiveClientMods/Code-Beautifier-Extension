@@ -62,6 +62,10 @@ const ICONS = {
     ["path", { d: "M12 9v4" }],
     ["path", { d: "M12 17h.01" }],
   ],
+  reset: [
+    ["path", { d: "M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" }],
+    ["path", { d: "M3 3v5h5" }],
+  ],
 } as const satisfies Record<string, readonly Shape[]>
 
 /** The name of an icon. */

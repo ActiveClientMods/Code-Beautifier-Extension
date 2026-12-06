@@ -93,6 +93,18 @@ export const CLASS = {
   hint: "xb-hint",
   tokenHint: "xb-token-hint",
 
+  options: "xb-options",
+  optionsHeader: "xb-options-header",
+  optionsList: "xb-options-list",
+  option: "xb-option",
+  optionText: "xb-option-text",
+  optionTitle: "xb-option-title",
+  optionDescription: "xb-option-description",
+  optionControl: "xb-option-control",
+  input: "xb-input",
+  optionsFooter: "xb-options-footer",
+  savedNote: "xb-saved-note",
+
   stickyHeaders: "xb-sticky-headers",
   stickyLine: "xb-sticky-line",
   stickyTag: "xb-sticky-tag",

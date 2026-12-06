@@ -2,8 +2,8 @@
  * Builds the loadable extension into `dist/`.
  *
  * @remarks
- * `src/main.ts` is bundled into one content script and `manifest.json` is written with the
- * version from `package.json`. The stylesheets are joined in order but otherwise left as
+ * `src/main.ts` is bundled into the content script and `src/options/options.ts` into the
+ * settings page, and `manifest.json` is written with the version from `package.json`. The stylesheets are joined in order but otherwise left as
  * written: Bun's CSS bundler would rewrite modern CSS such as `light-dark()` for old
  * browsers, which the extension does not support anyway. Run with `--watch` to rebuild
  * on every change in `src/`.
@@ -15,11 +15,17 @@ import packageJson from "../package.json"
 import manifest from "../src/manifest.json"
 
 const OUT_DIR = "dist"
-const SCRIPT_ENTRY = "src/main.ts"
-/** Joined in this order into `viewer.css`. */
-const STYLE_FILES = ["tokens", "base", "controls", "toolbar", "banner", "tree", "status-bar"].map(
-  (name) => `src/styles/${name}.css`,
-)
+/** The scripts, each bundled into one file. */
+const SCRIPTS = [
+  { entry: "src/main.ts", name: "content.js" },
+  { entry: "src/options/options.ts", name: "options.js" },
+]
+/** The stylesheets of each page, joined in this order. The settings page shares the tokens and controls. */
+const STYLES = {
+  "viewer.css": ["tokens", "base", "controls", "toolbar", "banner", "tree", "status-bar"],
+  "options.css": ["tokens", "base", "controls", "options"],
+}
+const OPTIONS_PAGE = "src/options/options.html"
 const ICON_DIR = "src/icons"
 const REBUILD_DELAY_MS = 50
 
@@ -33,19 +39,18 @@ async function build(): Promise<boolean> {
   rmSync(OUT_DIR, { recursive: true, force: true })
   mkdirSync(OUT_DIR)
   try {
-    await Bun.build({
-      entrypoints: [SCRIPT_ENTRY],
-      outdir: OUT_DIR,
-      naming: "content.js",
-      format: "iife",
-      target: "browser",
-    })
+    for (const { entry, name } of SCRIPTS) {
+      await Bun.build({ entrypoints: [entry], outdir: OUT_DIR, naming: name, format: "iife", target: "browser" })
+    }
   } catch (error) {
     console.error(error)
     return false
   }
-  const styles = await Promise.all(STYLE_FILES.map((file) => Bun.file(file).text()))
-  await Bun.write(`${OUT_DIR}/viewer.css`, styles.join("\n"))
+  for (const [name, files] of Object.entries(STYLES)) {
+    const styles = await Promise.all(files.map((file) => Bun.file(`src/styles/${file}.css`).text()))
+    await Bun.write(`${OUT_DIR}/${name}`, styles.join("\n"))
+  }
+  cpSync(OPTIONS_PAGE, `${OUT_DIR}/options.html`)
   await Bun.write(`${OUT_DIR}/manifest.json`, JSON.stringify({ ...manifest, version: packageJson.version }, null, 2))
   if (existsSync(ICON_DIR)) cpSync(ICON_DIR, `${OUT_DIR}/icons`, { recursive: true })
   console.log(`Built ${OUT_DIR}/ in ${Math.round(performance.now() - started)} ms`)

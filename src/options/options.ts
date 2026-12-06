@@ -1,0 +1,248 @@
+/**
+ * Code Language Beautifier settings page.
+ *
+ * @remarks
+ * Opened from the extension's Details page or its menu. It changes a few settings, stored with
+ * `chrome.storage.local` so they stay on this device. Files that open or reload afterwards use
+ * them. It is built from the same tokens, buttons and switches as the viewer.
+ *
+ * @packageDocumentation
+ */
+import { DEFAULT_SETTINGS, type OpenDepth, type Settings } from "../settings"
+import {
+  clearUserSettings,
+  INDENT_CHOICES,
+  LONG_VALUE_RANGE,
+  loadSettings,
+  OPEN_DEPTH_CHOICES,
+  saveUserSettings,
+  type UserSettings,
+} from "../stored-settings"
+import { CLASS } from "../view/classes"
+import { createButton, createElement, setPressed } from "../view/dom"
+
+/** What each indentation is called. */
+const INDENT_LABELS: Readonly<Record<string, string>> = { "  ": "2 spaces", "    ": "4 spaces", "\t": "Tab" }
+
+/**
+ * Returns what a choice of how far files unfold is called.
+ *
+ * @param depth - The choice.
+ * @returns Its label, such as `Auto` or `2`.
+ */
+function openDepthLabel(depth: OpenDepth): string {
+  if (depth === "auto") return "Auto"
+  return depth === "all" ? "All" : String(depth)
+}
+
+/** The settings page: one row per setting, and a footer with a note and the reset button. */
+class OptionsPage {
+  readonly element = createElement("main", CLASS.options)
+  readonly #list = createElement("div", CLASS.optionsList)
+  readonly #saved = createElement("span", CLASS.savedNote)
+  #timer: ReturnType<typeof setTimeout> | undefined
+
+  /** Builds the parts of the page that do not depend on the settings. */
+  constructor() {
+    const header = createElement("header", CLASS.optionsHeader)
+    const icon = createElement("img")
+    icon.src = "icons/48.png"
+    icon.alt = ""
+    const title = createElement("div")
+    title.append(createElement("h1", undefined, "Settings"), createElement("p", undefined, "Code Language Beautifier"))
+    header.append(icon, title)
+
+    this.#saved.setAttribute("role", "status")
+    const reset = createButton({
+      label: "Reset to defaults",
+      action: "reset-settings",
+      icon: "reset",
+      variant: "outline",
+      onClick: () => {
+        void clearUserSettings().then(() => {
+          this.show(DEFAULT_SETTINGS)
+          this.#confirm("Defaults restored")
+        })
+      },
+    })
+    const footer = createElement("footer", CLASS.optionsFooter)
+    footer.append(
+      createElement(
+        "p",
+        undefined,
+        "Settings stay in this browser, on this device. Files you open are never stored or sent anywhere. " +
+          "Changes apply to files you open or reload afterwards.",
+      ),
+      createElement("div", undefined),
+    )
+    footer.lastElementChild?.append(reset, this.#saved)
+    this.element.append(header, this.#list, footer)
+  }
+
+  /**
+   * Shows the controls for the settings.
+   *
+   * @param settings - The settings in use.
+   */
+  show(settings: Settings): void {
+    this.#list.replaceChildren(
+      createRow(
+        "Copy indentation",
+        "How Copy indents each level of the formatted text.",
+        createChoices(
+          "Copy indentation",
+          "indent",
+          INDENT_CHOICES,
+          (indent) => INDENT_LABELS[indent] ?? indent,
+          settings.copyIndent,
+          (copyIndent) => {
+            this.#save({ copyIndent })
+          },
+        ),
+      ),
+      createRow(
+        "Unfold when a file opens",
+        "Auto unfolds as many levels as fit in about 3,000 lines. All unfolds everything and draws far parts in the background.",
+        createChoices(
+          "Unfold when a file opens",
+          "open-depth",
+          OPEN_DEPTH_CHOICES,
+          openDepthLabel,
+          settings.openDepth,
+          (openDepth) => {
+            this.#save({ openDepth })
+          },
+        ),
+      ),
+      createRow(
+        "Shorten values longer than",
+        "Longer values show their start and a badge that shows the rest. Copy always copies the whole value.",
+        this.#createLengthInput(settings.longValueLength),
+      ),
+    )
+  }
+
+  /**
+   * Creates the field for the length at which values are shortened.
+   *
+   * @param length - The length in use.
+   * @returns The field with its unit.
+   */
+  #createLengthInput(length: number): HTMLElement {
+    const input = createElement("input", CLASS.input)
+    input.type = "number"
+    input.min = String(LONG_VALUE_RANGE.min)
+    input.max = String(LONG_VALUE_RANGE.max)
+    input.step = "100"
+    input.value = String(length)
+    input.dataset["action"] = "long-value-length"
+    input.setAttribute("aria-label", "Shorten values longer than this many characters")
+    input.addEventListener("change", () => {
+      const typed = Math.round(Number(input.value))
+      const value = Number.isFinite(typed)
+        ? Math.min(LONG_VALUE_RANGE.max, Math.max(LONG_VALUE_RANGE.min, typed))
+        : DEFAULT_SETTINGS.longValueLength
+      input.value = String(value)
+      this.#save({ longValueLength: value })
+    })
+    const field = createElement("label")
+    field.append(input, createElement("span", undefined, "characters"))
+    return field
+  }
+
+  /**
+   * Stores a change and says so.
+   *
+   * @param changes - The settings that changed.
+   */
+  #save(changes: Partial<UserSettings>): void {
+    void saveUserSettings(changes).then(() => {
+      this.#confirm("Saved")
+    })
+  }
+
+  /**
+   * Shows a short note next to the reset button, which goes away by itself.
+   *
+   * @param text - The note.
+   */
+  #confirm(text: string): void {
+    clearTimeout(this.#timer)
+    this.#saved.textContent = ""
+    requestAnimationFrame(() => {
+      this.#saved.textContent = text
+    })
+    this.#timer = setTimeout(() => {
+      this.#saved.textContent = ""
+    }, DEFAULT_SETTINGS.copyFeedbackMs * 2)
+  }
+}
+
+/**
+ * Creates a row with a setting's name, what it does and its control.
+ *
+ * @param title - The name.
+ * @param description - What it does.
+ * @param control - The switch or field.
+ * @returns The row.
+ */
+function createRow(title: string, description: string, control: HTMLElement): HTMLElement {
+  const row = createElement("section", CLASS.option)
+  const text = createElement("div", CLASS.optionText)
+  text.append(createElement("h2", CLASS.optionTitle, title), createElement("p", CLASS.optionDescription, description))
+  const holder = createElement("div", CLASS.optionControl)
+  holder.append(control)
+  row.append(text, holder)
+  return row
+}
+
+/**
+ * Creates a segmented switch with one button per choice, like the Formatted / Source switch.
+ *
+ * @typeParam T - The type of the choices.
+ * @param label - The name of the switch, for screen readers.
+ * @param action - The start of each button's action name, followed by its label.
+ * @param choices - The choices, in the order they are shown.
+ * @param labelOf - Returns what a choice is called.
+ * @param current - The choice in use.
+ * @param onChoose - Called with the choice that was clicked.
+ * @returns The switch.
+ */
+function createChoices<T>(
+  label: string,
+  action: string,
+  choices: readonly T[],
+  labelOf: (choice: T) => string,
+  current: T,
+  onChoose: (choice: T) => void,
+): HTMLElement {
+  const group = createElement("span", CLASS.segmented)
+  group.setAttribute("role", "group")
+  group.setAttribute("aria-label", label)
+  group.style.setProperty("--segment-count", String(choices.length))
+  const select = (index: number): void => {
+    buttons.forEach((button, i) => {
+      setPressed(button, i === index)
+    })
+    group.style.setProperty("--segment-index", String(index))
+  }
+  const buttons = choices.map((choice, index) =>
+    createButton({
+      label: labelOf(choice),
+      action: `${action}-${labelOf(choice).toLowerCase().replace(/\s+/g, "-")}`,
+      onClick: () => {
+        select(index)
+        onChoose(choice)
+      },
+    }),
+  )
+  select(Math.max(0, choices.indexOf(current)))
+  group.append(...buttons)
+  return group
+}
+
+const page = new OptionsPage()
+document.body.append(page.element)
+void loadSettings().then((settings) => {
+  page.show(settings)
+})
