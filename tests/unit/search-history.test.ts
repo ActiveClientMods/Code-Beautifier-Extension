@@ -9,6 +9,7 @@ import {
   readHistories,
   removeSearch,
   type SavedSearch,
+  SearchHistory,
   searchesElsewhere,
 } from "../../src/search-history.ts"
 
@@ -84,5 +85,30 @@ describe("search history", () => {
       readHistories({ f: { used: 1, searches: [{ text: "a" }, { text: 3 }, null] }, g: { used: "1", searches: [] } }),
     ).toEqual({ f: { used: 1, searches: [search("a")] } })
     expect(readHistories("history")).toEqual({})
+  })
+
+  test("keeps every search of quick searches in a row", async () => {
+    let stored: Record<string, unknown> = {}
+    const later = <T>(value: () => T): Promise<T> =>
+      new Promise((resolve) =>
+        setTimeout(() => {
+          resolve(value())
+        }, 5),
+      )
+    const local = {
+      get: () => later(() => ({ ...stored })),
+      set: (items: Record<string, unknown>) =>
+        later(() => {
+          stored = { ...stored, ...items }
+        }),
+    }
+    Object.assign(globalThis, { chrome: { storage: { local } } })
+    try {
+      const history = new SearchHistory("f", 20)
+      await Promise.all([history.add(search("a")), history.add(search("b"))])
+      expect(textsOf(readHistories(stored["searchHistory"]), "f")).toEqual(["b", "a"])
+    } finally {
+      Reflect.deleteProperty(globalThis, "chrome")
+    }
   })
 })
