@@ -101,6 +101,8 @@ export const CLASS = {
 
   options: "xb-options",
   optionsHeader: "xb-options-header",
+  optionsGroup: "xb-options-group",
+  optionsGroupTitle: "xb-options-group-title",
   optionsList: "xb-options-list",
   option: "xb-option",
   optionText: "xb-option-text",

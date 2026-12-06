@@ -38,7 +38,19 @@
     }
   }
 
-  /* The settings, as one raised card with a line between the rows */
+  /* A heading over each group of settings */
+  .xb-options-group + .xb-options-group {
+    margin-top: var(--space-6);
+  }
+
+  .xb-options-group-title {
+    margin: 0 0 var(--space-2) var(--space-1);
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+
+  /* The settings of a group, as one raised card with a line between the rows */
   .xb-options-list {
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius);
