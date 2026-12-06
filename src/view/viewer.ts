@@ -56,6 +56,7 @@ export class Viewer {
       tree: this.#tree,
       formatter,
       copyFeedbackMs: settings.copyFeedbackMs,
+      copyIndent: settings.copyIndent,
     })
     const toolbar = new Toolbar({
       fileName: file.fileName,
