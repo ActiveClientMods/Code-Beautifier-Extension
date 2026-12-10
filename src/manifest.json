@@ -13,6 +13,13 @@
     }
   },
   "permissions": ["storage"],
+  "background": {
+    "service_worker": "background.js",
+    "scripts": ["background.js"]
+  },
+  "action": {
+    "default_title": "__MSG_actionTitle__"
+  },
   "options_ui": {
     "page": "options.html",
     "open_in_tab": true
