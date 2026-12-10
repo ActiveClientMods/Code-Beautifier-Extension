@@ -2,6 +2,22 @@ type __ParaglideMessageMetadata<Inputs, Options, Markup extends import("../runti
 /**
 * | output |
 * | --- |
+* | "Add to {group}" |
+*
+*/
+declare const addtogroup2: ((inputs: Addtogroup2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Addtogroup2Inputs, { locale?: "en" | "de" }, {}>;
+export { addtogroup2 as "addToGroup" };
+/**
+* | output |
+* | --- |
+* | "Add to new group" |
+*
+*/
+declare const addtonewgroup3: ((inputs?: Addtonewgroup3Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Addtonewgroup3Inputs, { locale?: "en" | "de" }, {}>;
+export { addtonewgroup3 as "addToNewGroup" };
+/**
+* | output |
+* | --- |
 * | "Allow" |
 *
 */
@@ -50,6 +66,14 @@ export { clearhistory1 as "clearHistory" };
 /**
 * | output |
 * | --- |
+* | "Close group" |
+*
+*/
+declare const closegroup1: ((inputs?: Closegroup1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Closegroup1Inputs, { locale?: "en" | "de" }, {}>;
+export { closegroup1 as "closeGroup" };
+/**
+* | output |
+* | --- |
 * | "Close other tabs" |
 *
 */
@@ -95,6 +119,87 @@ export { closingmaybemissing2 as "closingMaybeMissing" };
 */
 declare const collapseall1: ((inputs?: Collapseall1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Collapseall1Inputs, { locale?: "en" | "de" }, {}>;
 export { collapseall1 as "collapseAll" };
+/**
+* | output |
+* | --- |
+* | "Collapse group" |
+*
+*/
+declare const collapsegroup1: ((inputs?: Collapsegroup1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Collapsegroup1Inputs, { locale?: "en" | "de" }, {}>;
+export { collapsegroup1 as "collapseGroup" };
+/**
+* | countPlural | output |
+* | --- | --- |
+* | "one" | "{group}, collapsed, {count} tab" |
+* | * | "{group}, collapsed, {count} tabs" |
+*
+*/
+declare const collapsedgroup1: ((inputs: Collapsedgroup1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Collapsedgroup1Inputs, { locale?: "en" | "de" }, {}>;
+export { collapsedgroup1 as "collapsedGroup" };
+/**
+* | output |
+* | --- |
+* | "Blue" |
+*
+*/
+declare const colorblue1: ((inputs?: Colorblue1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Colorblue1Inputs, { locale?: "en" | "de" }, {}>;
+export { colorblue1 as "colorBlue" };
+/**
+* | output |
+* | --- |
+* | "Cyan" |
+*
+*/
+declare const colorcyan1: ((inputs?: Colorcyan1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Colorcyan1Inputs, { locale?: "en" | "de" }, {}>;
+export { colorcyan1 as "colorCyan" };
+/**
+* | output |
+* | --- |
+* | "Green" |
+*
+*/
+declare const colorgreen1: ((inputs?: Colorgreen1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Colorgreen1Inputs, { locale?: "en" | "de" }, {}>;
+export { colorgreen1 as "colorGreen" };
+/**
+* | output |
+* | --- |
+* | "Grey" |
+*
+*/
+declare const colorgrey1: ((inputs?: Colorgrey1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Colorgrey1Inputs, { locale?: "en" | "de" }, {}>;
+export { colorgrey1 as "colorGrey" };
+/**
+* | output |
+* | --- |
+* | "Pink" |
+*
+*/
+declare const colorpink1: ((inputs?: Colorpink1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Colorpink1Inputs, { locale?: "en" | "de" }, {}>;
+export { colorpink1 as "colorPink" };
+/**
+* | output |
+* | --- |
+* | "Purple" |
+*
+*/
+declare const colorpurple1: ((inputs?: Colorpurple1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Colorpurple1Inputs, { locale?: "en" | "de" }, {}>;
+export { colorpurple1 as "colorPurple" };
+/**
+* | output |
+* | --- |
+* | "Red" |
+*
+*/
+declare const colorred1: ((inputs?: Colorred1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Colorred1Inputs, { locale?: "en" | "de" }, {}>;
+export { colorred1 as "colorRed" };
+/**
+* | output |
+* | --- |
+* | "Yellow" |
+*
+*/
+declare const coloryellow1: ((inputs?: Coloryellow1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Coloryellow1Inputs, { locale?: "en" | "de" }, {}>;
+export { coloryellow1 as "colorYellow" };
 /**
 * | output |
 * | --- |
@@ -323,6 +428,14 @@ export { expandall1 as "expandAll" };
 /**
 * | output |
 * | --- |
+* | "Expand group" |
+*
+*/
+declare const expandgroup1: ((inputs?: Expandgroup1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Expandgroup1Inputs, { locale?: "en" | "de" }, {}>;
+export { expandgroup1 as "expandGroup" };
+/**
+* | output |
+* | --- |
 * | "Opened from your computer" |
 *
 */
@@ -471,11 +584,27 @@ export { groupappearance1 as "groupAppearance" };
 /**
 * | output |
 * | --- |
+* | "{group}: click to collapse or expand, right-click for more, drag to move the group. Drop a tab here to add it." |
+*
+*/
+declare const groupchiptitle2: ((inputs: Groupchiptitle2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Groupchiptitle2Inputs, { locale?: "en" | "de" }, {}>;
+export { groupchiptitle2 as "groupChipTitle" };
+/**
+* | output |
+* | --- |
 * | "Copy" |
 *
 */
 declare const groupcopy1: ((inputs?: Groupcopy1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Groupcopy1Inputs, { locale?: "en" | "de" }, {}>;
 export { groupcopy1 as "groupCopy" };
+/**
+* | output |
+* | --- |
+* | "More for this group (Shift+F10)" |
+*
+*/
+declare const groupmenu1: ((inputs?: Groupmenu1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Groupmenu1Inputs, { locale?: "en" | "de" }, {}>;
+export { groupmenu1 as "groupMenu" };
 /**
 * | output |
 * | --- |
@@ -492,6 +621,14 @@ export { groupopening1 as "groupOpening" };
 */
 declare const groupsearch1: ((inputs?: Groupsearch1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Groupsearch1Inputs, { locale?: "en" | "de" }, {}>;
 export { groupsearch1 as "groupSearch" };
+/**
+* | output |
+* | --- |
+* | "Group: {group}…" |
+*
+*/
+declare const groupsettings1: ((inputs: Groupsettings1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Groupsettings1Inputs, { locale?: "en" | "de" }, {}>;
+export { groupsettings1 as "groupSettings" };
 /**
 * | countPlural | output |
 * | --- | --- |
@@ -549,6 +686,14 @@ export { hidelongvaluestitle3 as "hideLongValuesTitle" };
 */
 declare const historycleared1: ((inputs?: Historycleared1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Historycleared1Inputs, { locale?: "en" | "de" }, {}>;
 export { historycleared1 as "historyCleared" };
+/**
+* | output |
+* | --- |
+* | "In the group {group}" |
+*
+*/
+declare const ingroup1: ((inputs: Ingroup1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Ingroup1Inputs, { locale?: "en" | "de" }, {}>;
+export { ingroup1 as "inGroup" };
 /**
 * | output |
 * | --- |
@@ -769,6 +914,14 @@ export { moremegabytes1 as "moreMegabytes" };
 /**
 * | output |
 * | --- |
+* | "Group {number}" |
+*
+*/
+declare const newgroupname2: ((inputs: Newgroupname2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Newgroupname2Inputs, { locale?: "en" | "de" }, {}>;
+export { newgroupname2 as "newGroupName" };
+/**
+* | output |
+* | --- |
 * | "Next match" |
 *
 */
@@ -955,6 +1108,14 @@ export { pathofentry2 as "pathOfEntry" };
 /**
 * | output |
 * | --- |
+* | "Pin group" |
+*
+*/
+declare const pingroup1: ((inputs?: Pingroup1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Pingroup1Inputs, { locale?: "en" | "de" }, {}>;
+export { pingroup1 as "pinGroup" };
+/**
+* | output |
+* | --- |
 * | "Pin" |
 *
 */
@@ -1083,6 +1244,14 @@ export { remembersearchesoff2 as "rememberSearchesOff" };
 /**
 * | output |
 * | --- |
+* | "Remove from group" |
+*
+*/
+declare const removefromgroup2: ((inputs?: Removefromgroup2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Removefromgroup2Inputs, { locale?: "en" | "de" }, {}>;
+export { removefromgroup2 as "removeFromGroup" };
+/**
+* | output |
+* | --- |
 * | "Remove from this file's history" |
 *
 */
@@ -1096,6 +1265,14 @@ export { removeownsearch2 as "removeOwnSearch" };
 */
 declare const removesearcheverywhere2: ((inputs?: Removesearcheverywhere2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Removesearcheverywhere2Inputs, { locale?: "en" | "de" }, {}>;
 export { removesearcheverywhere2 as "removeSearchEverywhere" };
+/**
+* | output |
+* | --- |
+* | "Rename group" |
+*
+*/
+declare const renamegroup1: ((inputs?: Renamegroup1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Renamegroup1Inputs, { locale?: "en" | "de" }, {}>;
+export { renamegroup1 as "renameGroup" };
 /**
 * | output |
 * | --- |
@@ -1393,6 +1570,13 @@ export { unfoldonopendescription3 as "unfoldOnOpenDescription" };
 /**
 * | output |
 * | --- |
+* | "Ungroup" |
+*
+*/
+export const ungroup: ((inputs?: UngroupInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<UngroupInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
 * | "characters" |
 *
 */
@@ -1406,6 +1590,14 @@ export { unitcharacters1 as "unitCharacters" };
 */
 declare const unitsearches1: ((inputs?: Unitsearches1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Unitsearches1Inputs, { locale?: "en" | "de" }, {}>;
 export { unitsearches1 as "unitSearches" };
+/**
+* | output |
+* | --- |
+* | "Unpin group" |
+*
+*/
+declare const unpingroup1: ((inputs?: Unpingroup1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Unpingroup1Inputs, { locale?: "en" | "de" }, {}>;
+export { unpingroup1 as "unpinGroup" };
 /**
 * | output |
 * | --- |
@@ -1544,18 +1736,31 @@ export { wraplines1 as "wrapLines" };
 declare const wraplinestitle2: ((inputs?: Wraplinestitle2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Wraplinestitle2Inputs, { locale?: "en" | "de" }, {}>;
 export { wraplinestitle2 as "wrapLinesTitle" };
 export type LocalizedString = import("../runtime.js").LocalizedString;
+export type Addtogroup2Inputs = { group: NonNullable<unknown> };
+export type Addtonewgroup3Inputs = {};
 export type Allowreading1Inputs = {};
 export type Attachmentfilename2Inputs = {};
 export type Attachmentinvalid1Inputs = {};
 export type Choosefile1Inputs = {};
 export type Clearfilehistory2Inputs = {};
 export type Clearhistory1Inputs = {};
+export type Closegroup1Inputs = {};
 export type Closeothertabs2Inputs = {};
 export type Closetab1Inputs = {};
 export type Closetabtitle2Inputs = {};
 export type Closetabstotheright4Inputs = {};
 export type Closingmaybemissing2Inputs = {};
 export type Collapseall1Inputs = {};
+export type Collapsegroup1Inputs = {};
+export type Collapsedgroup1Inputs = { group: NonNullable<unknown>, count: NonNullable<unknown> };
+export type Colorblue1Inputs = {};
+export type Colorcyan1Inputs = {};
+export type Colorgreen1Inputs = {};
+export type Colorgrey1Inputs = {};
+export type Colorpink1Inputs = {};
+export type Colorpurple1Inputs = {};
+export type Colorred1Inputs = {};
+export type Coloryellow1Inputs = {};
 export type Conversionoff1Inputs = { language: NonNullable<unknown> };
 export type CopiedInputs = {};
 export type CopyInputs = {};
@@ -1583,6 +1788,7 @@ export type Errortitlexml2Inputs = {};
 export type Errortitleyaml2Inputs = {};
 export type Everythingshown1Inputs = {};
 export type Expandall1Inputs = {};
+export type Expandgroup1Inputs = {};
 export type Filefromcomputer2Inputs = {};
 export type Fileneedspermissionhint3Inputs = {};
 export type Fileneedspermissiontitle3Inputs = { name: NonNullable<unknown> };
@@ -1600,9 +1806,12 @@ export type FoundInputs = {};
 export type Foundcount1Inputs = { count: NonNullable<unknown> };
 export type Gotoworkspace2Inputs = {};
 export type Groupappearance1Inputs = {};
+export type Groupchiptitle2Inputs = { group: NonNullable<unknown> };
 export type Groupcopy1Inputs = {};
+export type Groupmenu1Inputs = {};
 export type Groupopening1Inputs = {};
 export type Groupsearch1Inputs = {};
+export type Groupsettings1Inputs = { group: NonNullable<unknown> };
 export type Hiddencharacters1Inputs = { count: NonNullable<unknown> };
 export type Hiddenkilobytes1Inputs = { size: NonNullable<unknown> };
 export type Hiddenmegabytes1Inputs = { size: NonNullable<unknown> };
@@ -1610,6 +1819,7 @@ export type Hidelongvalues2Inputs = {};
 export type Hidelongvaluesdescription3Inputs = {};
 export type Hidelongvaluestitle3Inputs = {};
 export type Historycleared1Inputs = {};
+export type Ingroup1Inputs = { group: NonNullable<unknown> };
 export type Indentfourspaces2Inputs = {};
 export type Indenttab1Inputs = {};
 export type Indenttwospaces2Inputs = {};
@@ -1637,6 +1847,7 @@ export type Matchwholeword2Inputs = {};
 export type Morecharacters1Inputs = { count: NonNullable<unknown> };
 export type Morekilobytes1Inputs = { size: NonNullable<unknown> };
 export type Moremegabytes1Inputs = { size: NonNullable<unknown> };
+export type Newgroupname2Inputs = { number: NonNullable<unknown> };
 export type Nextmatch1Inputs = {};
 export type Nextmatchtitle2Inputs = {};
 export type Nomatches1Inputs = {};
@@ -1660,6 +1871,7 @@ export type Openinowntab3Inputs = {};
 export type Openintabs2Inputs = {};
 export type Openintabstitle3Inputs = {};
 export type Pathofentry2Inputs = { kind: NonNullable<unknown> };
+export type Pingroup1Inputs = {};
 export type Pintab1Inputs = {};
 export type Pinnedtab1Inputs = {};
 export type Pinnedtags1Inputs = {};
@@ -1676,8 +1888,10 @@ export type Reloadtab1Inputs = {};
 export type Remembersearches1Inputs = {};
 export type Remembersearchesdescription2Inputs = {};
 export type Remembersearchesoff2Inputs = {};
+export type Removefromgroup2Inputs = {};
 export type Removeownsearch2Inputs = {};
 export type Removesearcheverywhere2Inputs = {};
+export type Renamegroup1Inputs = {};
 export type Renametab1Inputs = {};
 export type Resetdefaults1Inputs = {};
 export type Saveattachment1Inputs = {};
@@ -1714,8 +1928,10 @@ export type Tryagain1Inputs = {};
 export type Unfoldlevels1Inputs = { count: NonNullable<unknown> };
 export type Unfoldonopen2Inputs = {};
 export type Unfoldonopendescription3Inputs = {};
+export type UngroupInputs = {};
 export type Unitcharacters1Inputs = {};
 export type Unitsearches1Inputs = {};
+export type Unpingroup1Inputs = {};
 export type Unpintab1Inputs = {};
 export type Useregex1Inputs = {};
 export type Viewformatted1Inputs = {};

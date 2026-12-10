@@ -416,5 +416,38 @@
   "openFilesIn": "Lokale Dateien öffnen",
   "openFilesInDescription": "Wo eine Datei erscheint, wenn du sie von der Festplatte öffnest. In Tabs kommt sie auf die Seite mit den Tabs, und ihr eigener Browser-Tab schließt sich. Dateien in privaten Fenstern öffnen immer im eigenen Tab.",
   "openFilesInOwnTab": "Im eigenen Tab",
-  "openFilesInWorkspace": "In Tabs"
+  "openFilesInWorkspace": "In Tabs",
+  "newGroupName": "Gruppe {number}",
+  "addToNewGroup": "Zu neuer Gruppe hinzufügen",
+  "addToGroup": "Zu {group} hinzufügen",
+  "removeFromGroup": "Aus der Gruppe nehmen",
+  "groupSettings": "Gruppe: {group}…",
+  "groupMenu": "Mehr zu dieser Gruppe (Umschalt+F10)",
+  "renameGroup": "Gruppe umbenennen",
+  "collapseGroup": "Gruppe zuklappen",
+  "expandGroup": "Gruppe aufklappen",
+  "pinGroup": "Gruppe anheften",
+  "unpinGroup": "Gruppe nicht mehr anheften",
+  "ungroup": "Gruppe auflösen",
+  "closeGroup": "Gruppe schließen",
+  "inGroup": "In der Gruppe {group}",
+  "groupChipTitle": "{group}: Klicken zum Zu- oder Aufklappen, Rechtsklick für mehr, Ziehen verschiebt die Gruppe. Lass einen Tab hier los, um ihn hinzuzufügen.",
+  "collapsedGroup": [
+    {
+      "declarations": ["input group", "input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{group}, zugeklappt, {count} Tab",
+        "countPlural=*": "{group}, zugeklappt, {count} Tabs"
+      }
+    }
+  ],
+  "colorBlue": "Blau",
+  "colorRed": "Rot",
+  "colorYellow": "Gelb",
+  "colorGreen": "Grün",
+  "colorPink": "Rosa",
+  "colorPurple": "Lila",
+  "colorCyan": "Türkis",
+  "colorGrey": "Grau"
 }
