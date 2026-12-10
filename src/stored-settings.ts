@@ -1,5 +1,5 @@
 import { LANGUAGE_CHOICES } from "./i18n"
-import { DEFAULT_SETTINGS, OPEN_DEPTH_CHOICES, type Settings, THEME_CHOICES } from "./settings"
+import { DEFAULT_SETTINGS, OPEN_DEPTH_CHOICES, OPEN_FILES_IN_CHOICES, type Settings, THEME_CHOICES } from "./settings"
 
 /** The settings the settings page changes. */
 export type UserSettings = Pick<
@@ -11,6 +11,7 @@ export type UserSettings = Pick<
   | "copyIndent"
   | "longValueLength"
   | "hideLongValues"
+  | "openFilesIn"
   | "openDepth"
   | "rememberSearches"
   | "searchesPerFile"
@@ -55,6 +56,7 @@ export function readUserSettings(stored: unknown): Partial<UserSettings> {
     copyIndent,
     longValueLength,
     hideLongValues,
+    openFilesIn,
     openDepth,
     rememberSearches,
     searchesPerFile,
@@ -71,6 +73,8 @@ export function readUserSettings(stored: unknown): Partial<UserSettings> {
   if (typeof copyIndent === "string" && INDENT_CHOICES.includes(copyIndent)) settings.copyIndent = copyIndent
   if (isWholeNumberIn(longValueLength, LONG_VALUE_RANGE)) settings.longValueLength = longValueLength
   if (typeof hideLongValues === "boolean") settings.hideLongValues = hideLongValues
+  const openIn = OPEN_FILES_IN_CHOICES.find((choice) => choice === openFilesIn)
+  if (openIn !== undefined) settings.openFilesIn = openIn
   const depth = OPEN_DEPTH_CHOICES.find((choice) => choice === openDepth)
   if (depth !== undefined) settings.openDepth = depth
   if (typeof rememberSearches === "boolean") settings.rememberSearches = rememberSearches
