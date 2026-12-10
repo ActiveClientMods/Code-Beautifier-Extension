@@ -35,6 +35,8 @@ export interface ToolbarOptions {
   readonly copyFeedbackMs: number
   /** Copies the whole file in another language, or null in languages that have none. */
   readonly copyConverted: ConvertedCopy | null
+  /** Moves the file to the workspace, or null where the toolbar has no button for it. */
+  readonly openInTabs: (() => void) | null
 }
 
 /** Copies the whole file in another language. */
@@ -52,8 +54,8 @@ export interface ConvertedCopy {
  *
  * @remarks
  * The file name and its counts on the left. On the right: search, then the switch between
- * the formatted view and the source, folding to a depth, line wrapping, hiding long values and
- * Copy, in YAML and JSON also Copy as JSON or YAML. Controls
+ * the formatted view and the source, folding to a depth, line wrapping, hiding long values,
+ * Open in tabs where the file's page has it, and Copy, in YAML and JSON also Copy as JSON or YAML. Controls
  * that only apply to the formatted view are hidden in Source view. In a narrow window the
  * buttons move to a second row together, below the title and search.
  */
@@ -77,6 +79,7 @@ export class Toolbar implements Component {
     copyText,
     copyFeedbackMs,
     copyConverted,
+    openInTabs,
   }: ToolbarOptions) {
     const title = createElement("div", CLASS.toolbarTitle)
     const statsText = m.fileStats({ count: stats.entries, depth: stats.depth, kind: entryKind })
@@ -94,6 +97,7 @@ export class Toolbar implements Component {
       createDivider(),
       createWrapButton(wrap),
       createHideLongButton(hideLong),
+      ...(openInTabs ? [createOpenInTabsButton(openInTabs)] : []),
       createCopyButtons(copyText, copyConverted, copyFeedbackMs),
     )
     this.element.append(title, search.element, controls)
@@ -283,4 +287,21 @@ function createHideLongButton(hideLong: Observable<boolean>): HTMLButtonElement 
     setPressed(button, hiding)
   })
   return button
+}
+
+/**
+ * Creates the button that moves the file to the workspace.
+ *
+ * @param openInTabs - Moves the file.
+ * @returns The button.
+ */
+function createOpenInTabsButton(openInTabs: () => void): HTMLButtonElement {
+  return createButton({
+    label: m.openInTabs(),
+    action: "open-in-tabs",
+    icon: "appWindow",
+    title: m.openInTabsTitle(),
+    iconOnly: true,
+    onClick: openInTabs,
+  })
 }
