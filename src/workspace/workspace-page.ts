@@ -23,20 +23,34 @@ import { forgetHandles, loadHandle, saveHandle } from "./handle-store"
 import { type OpenRequest, STANDALONE_HASH } from "./messages"
 import {
   activateTab,
+  addToGroup,
+  closeGroup,
   closeOtherTabs,
   closeTab,
   closeTabsToTheRight,
+  createGroup,
   EMPTY_WORKSPACE,
+  GROUP_COLORS,
+  type GroupColor,
+  groupById,
+  moveGroup,
   moveTab,
+  nextGroupNumber,
   openTab,
+  removeFromGroup,
+  renameGroup,
   renameTab,
   replaceFile,
+  setGroupCollapsed,
+  setGroupColor,
+  setGroupPinned,
   setPinned,
   type Tab,
   tabById,
   type TabLocation,
   tabLabels,
   tabsAt,
+  ungroup,
   type Workspace,
 } from "./state"
 import { type TabMark, tabElementId, tabPanelId, TabStrip } from "./tab-strip"
@@ -49,6 +63,18 @@ type TabContent =
 
 /** How long a notice stays, in milliseconds. */
 const NOTICE_MS = 6000
+
+/** Returns what each colour of a group is called. */
+const COLOR_LABELS: Readonly<Record<GroupColor, () => string>> = {
+  blue: m.colorBlue,
+  red: m.colorRed,
+  yellow: m.colorYellow,
+  green: m.colorGreen,
+  pink: m.colorPink,
+  purple: m.colorPurple,
+  cyan: m.colorCyan,
+  grey: m.colorGrey,
+}
 
 /**
  * The workspace: local files in tabs on one page.
@@ -68,6 +94,7 @@ export class WorkspacePage implements Component {
   readonly #save: (workspace: Workspace) => void
   readonly #strip: TabStrip
   readonly #menu = new Menu(m.tabMenu())
+  readonly #groupMenu = new Menu(m.groupMenu())
   readonly #panels = createElement("div", CLASS.tabPanels)
   readonly #empty = createEmptyState()
   readonly #notice = createElement("div", CLASS.workspaceNotice)
@@ -110,13 +137,36 @@ export class WorkspacePage implements Component {
       add: () => {
         void pickFiles(m.openFilesTitle()).then((files) => this.addFiles(files))
       },
+      toggleGroup: (groupId) => {
+        const group = groupById(this.#workspace, groupId)
+        if (group) this.#update(setGroupCollapsed(this.#workspace, groupId, !group.collapsed))
+      },
+      renameGroup: (groupId, name) => {
+        this.#update(renameGroup(this.#workspace, groupId, name))
+      },
+      openGroupMenu: (groupId, place) => {
+        this.#openGroupMenu(groupId, place)
+      },
+      addToGroup: (tabId, groupId) => {
+        this.#update(addToGroup(this.#workspace, tabId, groupId))
+      },
+      moveGroup: (groupId, index) => {
+        this.#update(moveGroup(this.#workspace, groupId, index))
+      },
     })
     this.#notice.setAttribute("role", "status")
     this.#notice.hidden = true
     this.#dropOverlay.append(createIcon("plus"), createElement("span", undefined, m.dropFilesHere()))
     this.#dropOverlay.hidden = true
     this.#panels.appendChild(this.#empty)
-    this.element.append(this.#strip.element, this.#panels, this.#notice, this.#dropOverlay, this.#menu.element)
+    this.element.append(
+      this.#strip.element,
+      this.#panels,
+      this.#notice,
+      this.#dropOverlay,
+      this.#menu.element,
+      this.#groupMenu.element,
+    )
     this.#listenToDrops()
     new ResizeObserver(() => {
       document.documentElement.style.setProperty("--tab-strip-height", `${String(this.#strip.element.offsetHeight)}px`)
@@ -497,6 +547,8 @@ export class WorkspacePage implements Component {
         },
         ...(tab.location.kind === "url" ? [this.#ownTabEntry(tab.location.url)] : []),
         "separator",
+        ...this.#groupEntries(tab, place),
+        "separator",
         {
           label: m.closeTab(),
           action: "close-tab",
@@ -520,6 +572,117 @@ export class WorkspacePage implements Component {
           onSelect: () => {
             this.#update(closeTabsToTheRight(this.#workspace, id))
           },
+        },
+      ],
+      place,
+    )
+  }
+
+  /**
+   * Returns the entries of a tab's menu that put it in a group, take it out, or open its group's menu.
+   *
+   * @param tab - The tab.
+   * @param place - Where the tab's menu opened, where the group's menu opens too.
+   * @returns The entries.
+   */
+  #groupEntries(tab: Tab, place: MenuPlace): MenuEntry[] {
+    const group = tab.groupId === undefined ? undefined : groupById(this.#workspace, tab.groupId)
+    const entries: MenuEntry[] = [
+      {
+        label: m.addToNewGroup(),
+        action: "add-to-new-group",
+        onSelect: () => {
+          const groupId = crypto.randomUUID()
+          const name = m.newGroupName({ number: nextGroupNumber(this.#workspace) })
+          this.#update(createGroup(this.#workspace, tab.id, groupId, name))
+          this.#strip.startGroupRename(groupId)
+        },
+      },
+      ...this.#workspace.groups
+        .filter((other) => other !== group)
+        .map((other): MenuEntry => ({
+          label: m.addToGroup({ group: other.name }),
+          action: "add-to-group",
+          swatch: other.color,
+          onSelect: () => {
+            this.#update(addToGroup(this.#workspace, tab.id, other.id))
+          },
+        })),
+    ]
+    if (!group) return entries
+    return [
+      ...entries,
+      {
+        label: m.removeFromGroup(),
+        action: "remove-from-group",
+        onSelect: () => {
+          this.#update(removeFromGroup(this.#workspace, tab.id))
+        },
+      },
+      {
+        label: m.groupSettings({ group: group.name }),
+        action: "group-menu",
+        swatch: group.color,
+        onSelect: () => {
+          this.#openGroupMenu(group.id, place)
+        },
+      },
+    ]
+  }
+
+  /**
+   * Opens the menu of a group.
+   *
+   * @param groupId - The group's id.
+   * @param place - Where the menu opens.
+   */
+  #openGroupMenu(groupId: string, place: MenuPlace): void {
+    const group = groupById(this.#workspace, groupId)
+    if (!group) return
+    const change = (next: (workspace: Workspace) => Workspace) => (): void => {
+      this.#update(next(this.#workspace))
+    }
+    const cantCollapse = !group.collapsed && setGroupCollapsed(this.#workspace, groupId, true) === this.#workspace
+    this.#groupMenu.open(
+      [
+        {
+          label: m.renameGroup(),
+          action: "rename-group",
+          onSelect: () => {
+            this.#strip.startGroupRename(groupId)
+          },
+        },
+        {
+          label: group.collapsed ? m.expandGroup() : m.collapseGroup(),
+          action: group.collapsed ? "expand-group" : "collapse-group",
+          disabled: cantCollapse,
+          onSelect: change((workspace) => setGroupCollapsed(workspace, groupId, !group.collapsed)),
+        },
+        {
+          label: group.pinned ? m.unpinGroup() : m.pinGroup(),
+          action: group.pinned ? "unpin-group" : "pin-group",
+          icon: "pin",
+          onSelect: change((workspace) => setGroupPinned(workspace, groupId, !group.pinned)),
+        },
+        "separator",
+        ...GROUP_COLORS.map((color): MenuEntry => ({
+          label: COLOR_LABELS[color](),
+          action: `group-color-${color}`,
+          swatch: color,
+          checked: group.color === color,
+          onSelect: change((workspace) => setGroupColor(workspace, groupId, color)),
+        })),
+        "separator",
+        {
+          label: m.ungroup(),
+          action: "ungroup",
+          onSelect: change((workspace) => ungroup(workspace, groupId)),
+        },
+        {
+          label: m.closeGroup(),
+          action: "close-group",
+          icon: "close",
+          onSelect: change((workspace) => closeGroup(workspace, groupId)),
         },
       ],
       place,
