@@ -74,7 +74,7 @@ function press(target: Element, key: string, modifiers: KeyboardEventInit = {}):
   return event.defaultPrevented
 }
 
-const THREE: Workspace = { tabs: [tab("p", { pinned: true }), tab("a"), tab("b")], activeId: "a" }
+const THREE: Workspace = { tabs: [tab("p", { pinned: true }), tab("a"), tab("b")], groups: [], activeId: "a" }
 
 beforeAll(() => {
   useLanguage("en")
@@ -131,6 +131,7 @@ describe("drawing the tabs", () => {
           tab("h", { location: { kind: "handle", key: "h" } }),
           tab("s", { location: { kind: "session" } }),
         ],
+        groups: [],
         activeId: "p",
       },
       new Map<string, TabMark>([["p", "unreadable"]]),
@@ -146,6 +147,7 @@ describe("drawing the tabs", () => {
         tab("1", { name: "invoice.xml", location: { kind: "url", url: "file:///C:/Temp/A/invoice.xml" } }),
         tab("2", { name: "invoice.xml", location: { kind: "url", url: "file:///C:/Temp/B/invoice.xml" } }),
       ],
+      groups: [],
       activeId: "1",
     })
     expect(tabElement("1").textContent).toBe("invoice.xml · A")
@@ -155,7 +157,7 @@ describe("drawing the tabs", () => {
   test("keeps the element of a tab when it is drawn again, and drops those of closed tabs", () => {
     const strip = stripOf(THREE)
     const element = tabElement("a")
-    strip.render({ tabs: [tab("a"), tab("p", { pinned: true })], activeId: "p" })
+    strip.render({ tabs: [tab("a"), tab("p", { pinned: true })], groups: [], activeId: "p" })
     expect(tabElement("a")).toBe(element)
     expect(document.getElementById("xb-tab-b")).toBeNull()
     expect(Array.from(document.querySelectorAll(`.${CLASS.tab}`), (each) => each.id)).toEqual(["xb-tab-a", "xb-tab-p"])
@@ -164,7 +166,7 @@ describe("drawing the tabs", () => {
   test("keeps the keyboard in the strip when the focused tab closes", () => {
     const strip = stripOf(THREE)
     tabElement("b").focus()
-    strip.render({ tabs: [tab("p", { pinned: true }), tab("a")], activeId: "a" })
+    strip.render({ tabs: [tab("p", { pinned: true }), tab("a")], groups: [], activeId: "a" })
     expect(document.activeElement).toBe(tabElement("a"))
   })
 })
@@ -280,7 +282,7 @@ describe("renaming", () => {
   })
 
   test("starts from the name the tab was given", () => {
-    stripOf({ tabs: [tab("a", { label: "Order" })], activeId: "a" })
+    stripOf({ tabs: [tab("a", { label: "Order" })], groups: [], activeId: "a" })
     tabElement("a").dispatchEvent(new MouseEvent("dblclick", { bubbles: true }))
     expect(renameInput().value).toBe("Order")
   })

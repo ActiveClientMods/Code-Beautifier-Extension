@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { EMPTY_WORKSPACE, type Tab, type Workspace } from "../../src/workspace/state.ts"
+import { EMPTY_WORKSPACE, type Tab, type TabGroup, type Workspace } from "../../src/workspace/state.ts"
 import {
   loadWorkspace,
   MAX_STORED_TABS,
@@ -20,6 +20,22 @@ const tab = (id: string, changes: Partial<Tab> = {}): Tab => ({
   name: `${id}.xml`,
   location: { kind: "url", url: `file:///C:/data/${id}.xml` },
   pinned: false,
+  ...changes,
+})
+
+/**
+ * Makes a group named after its id, blue, neither pinned nor collapsed.
+ *
+ * @param id - The group's id.
+ * @param changes - What differs from that.
+ * @returns The group.
+ */
+const group = (id: string, changes: Partial<TabGroup> = {}): TabGroup => ({
+  id,
+  name: id,
+  color: "blue",
+  pinned: false,
+  collapsed: false,
   ...changes,
 })
 
@@ -64,6 +80,7 @@ describe("readWorkspace", () => {
         tab("a"),
         tab("b", { location: { kind: "handle", key: "handle-1" } }),
       ],
+      groups: [],
       activeId: "a",
     }
     expect(readWorkspace(JSON.parse(JSON.stringify(workspace)))).toEqual(workspace)
@@ -135,16 +152,109 @@ describe("readWorkspace", () => {
   })
 })
 
+describe("reading groups", () => {
+  test("reads back stored groups", () => {
+    const workspace: Workspace = {
+      tabs: [tab("a", { pinned: true, groupId: "g" }), tab("b", { groupId: "h" }), tab("c")],
+      groups: [group("g", { name: "Main", color: "green", pinned: true }), group("h", { collapsed: true })],
+      activeId: "c",
+    }
+    expect(readWorkspace(JSON.parse(JSON.stringify(workspace)))).toEqual(workspace)
+  })
+
+  test("leaves out groups that are not valid, and the second of groups with the same id", () => {
+    const stored = {
+      tabs: [tab("a", { groupId: "g" }), tab("b", { groupId: "x" }), tab("c", { groupId: "" })],
+      groups: [null, "g", { ...group("x"), id: 3 }, { ...group("x"), name: 5 }, group("g"), group("g", { name: "G2" })],
+      activeId: "a",
+    }
+    const workspace = readWorkspace(stored)
+    expect(workspace.groups).toEqual([group("g")])
+    expect(workspace.tabs.map(({ groupId }) => groupId)).toEqual(["g", undefined, undefined])
+  })
+
+  test("trims a group's name, gives an unknown colour the first one, and reads flags that are not true as false", () => {
+    const stored = {
+      tabs: [tab("a", { groupId: "g" })],
+      groups: [{ ...group("g"), name: "  Orders ", color: "orange", pinned: "yes", collapsed: 1 }],
+    }
+    expect(readWorkspace(stored).groups).toEqual([group("g", { name: "Orders" })])
+  })
+
+  test("drops groups without tabs, and has none when groups are missing or no list", () => {
+    expect(readWorkspace({ tabs: [tab("a")], groups: [group("g")] }).groups).toEqual([])
+    expect(readWorkspace({ tabs: [tab("a", { groupId: "g" })] })).toEqual({
+      tabs: [tab("a")],
+      groups: [],
+      activeId: "a",
+    })
+    expect(readWorkspace({ tabs: [tab("a")], groups: "g" }).groups).toEqual([])
+  })
+
+  test("puts a group's tabs next to each other, pinned as their group is", () => {
+    const stored = {
+      tabs: [tab("a", { groupId: "g" }), tab("b"), tab("c", { groupId: "g", pinned: true })],
+      groups: [group("g", { pinned: true })],
+    }
+    const tabs = readWorkspace(stored).tabs
+    expect(tabs.map(({ id, pinned }) => `${id}${pinned ? "*" : ""}`)).toEqual(["a*", "c*", "b"])
+  })
+
+  test("brings the first tab that is not hidden to the front when the stored one is gone", () => {
+    const stored = {
+      tabs: [tab("a", { groupId: "g" }), tab("b")],
+      groups: [group("g", { collapsed: true })],
+      activeId: "x",
+    }
+    const workspace = readWorkspace(stored)
+    expect(workspace.activeId).toBe("b")
+    expect(workspace.groups[0]?.collapsed).toBe(true)
+  })
+
+  test("opens a collapsed group that holds the tab in front", () => {
+    const stored = { tabs: [tab("a", { groupId: "g" })], groups: [group("g", { collapsed: true })], activeId: "a" }
+    expect(readWorkspace(stored).groups).toEqual([group("g")])
+  })
+})
+
 describe("storedWorkspace", () => {
   test("leaves out tabs that last only while the page is open", () => {
-    const workspace: Workspace = { tabs: [tab("a"), tab("s", { location: { kind: "session" } })], activeId: "a" }
-    expect(storedWorkspace(workspace)).toEqual({ tabs: [tab("a")], activeId: "a" })
+    const workspace: Workspace = {
+      tabs: [tab("a"), tab("s", { location: { kind: "session" } })],
+      groups: [],
+      activeId: "a",
+    }
+    expect(storedWorkspace(workspace)).toEqual({ tabs: [tab("a")], groups: [], activeId: "a" })
+  })
+
+  test("drops a group whose tabs all last only while the page is open", () => {
+    const workspace: Workspace = {
+      tabs: [tab("a"), tab("s", { location: { kind: "session" }, groupId: "g" })],
+      groups: [group("g")],
+      activeId: "a",
+    }
+    expect(storedWorkspace(workspace).groups).toEqual([])
+  })
+
+  test("brings a tab that is not hidden to the front when the one in front is not stored", () => {
+    const workspace: Workspace = {
+      tabs: [tab("a", { groupId: "g" }), tab("s", { location: { kind: "session" } }), tab("b")],
+      groups: [group("g", { collapsed: true })],
+      activeId: "s",
+    }
+    const stored = storedWorkspace(workspace)
+    expect(stored.activeId).toBe("b")
+    expect(stored.groups).toEqual([group("g", { collapsed: true })])
   })
 
   test("brings the first stored tab to the front when the one in front is not stored", () => {
-    const workspace: Workspace = { tabs: [tab("a"), tab("s", { location: { kind: "session" } })], activeId: "s" }
+    const workspace: Workspace = {
+      tabs: [tab("a"), tab("s", { location: { kind: "session" } })],
+      groups: [],
+      activeId: "s",
+    }
     expect(storedWorkspace(workspace).activeId).toBe("a")
-    expect(storedWorkspace({ tabs: [tab("s", { location: { kind: "session" } })], activeId: "s" })).toEqual(
+    expect(storedWorkspace({ tabs: [tab("s", { location: { kind: "session" } })], groups: [], activeId: "s" })).toEqual(
       EMPTY_WORKSPACE,
     )
   })
@@ -153,7 +263,7 @@ describe("storedWorkspace", () => {
 describe("loading and saving", () => {
   test("loads what was saved", async () => {
     await withStorage({}, async () => {
-      const workspace: Workspace = { tabs: [tab("a"), tab("b")], activeId: "b" }
+      const workspace: Workspace = { tabs: [tab("a"), tab("b")], groups: [], activeId: "b" }
       await saveWorkspace(workspace)
       expect(await loadWorkspace()).toEqual(workspace)
     })
@@ -161,9 +271,9 @@ describe("loading and saving", () => {
 
   test("keeps the last of quick saves in a row", async () => {
     await withStorage({}, async (items) => {
-      const first: Workspace = { tabs: [tab("a")], activeId: "a" }
-      const second: Workspace = { tabs: [tab("a"), tab("b")], activeId: "b" }
-      const third: Workspace = { tabs: [tab("b")], activeId: "b" }
+      const first: Workspace = { tabs: [tab("a")], groups: [], activeId: "a" }
+      const second: Workspace = { tabs: [tab("a"), tab("b")], groups: [], activeId: "b" }
+      const third: Workspace = { tabs: [tab("b")], groups: [], activeId: "b" }
       await Promise.all([saveWorkspace(first), saveWorkspace(second), saveWorkspace(third)])
       expect(readWorkspace(items()["workspace"])).toEqual(third)
     })

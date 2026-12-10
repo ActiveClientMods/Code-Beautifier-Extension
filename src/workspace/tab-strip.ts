@@ -57,7 +57,7 @@ export class TabStrip implements Component {
   readonly #list = createElement("div", CLASS.tabList)
   readonly #actions: TabStripActions
   readonly #elements = new Map<string, HTMLElement>()
-  #workspace: Workspace = { tabs: [], activeId: null }
+  #workspace: Workspace = { tabs: [], groups: [], activeId: null }
   #marks: ReadonlyMap<string, TabMark> = new Map()
   /** The tab being renamed, whose element keeps its input while the strip is drawn again. */
   #renaming: string | null = null
