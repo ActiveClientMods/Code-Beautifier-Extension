@@ -12,6 +12,9 @@ const SWITCH_LABELS = [
   ["regex", ".*"],
 ] as const
 
+/** How many lists were made, which gives each one its own id when several files share a page. */
+let listCount = 0
+
 /** A search shown in the list, and whether it is one of the open file's own. */
 interface Entry {
   readonly search: SavedSearch
@@ -48,7 +51,7 @@ export class SearchHistoryList implements Component {
     this.#history = history
     this.#input = input
     this.#onChoose = onChoose
-    this.element.id = "xb-search-history"
+    this.element.id = `xb-search-history-${String(++listCount)}`
     this.element.setAttribute("role", "listbox")
     this.element.setAttribute("aria-label", m.earlierSearches())
     this.element.hidden = true
@@ -159,7 +162,7 @@ export class SearchHistoryList implements Component {
    */
   #addEntry(search: SavedSearch, isOwn: boolean): void {
     const row = createElement("div", CLASS.historyOption)
-    row.id = `xb-search-history-${this.#entries.length}`
+    row.id = `${this.element.id}-${String(this.#entries.length)}`
     row.setAttribute("role", "option")
     row.setAttribute("aria-selected", "false")
     row.appendChild(createIcon("history"))
