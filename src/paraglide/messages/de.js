@@ -46,6 +46,12 @@
 /** @typedef {{}} Groupcopy1Inputs */
 /** @typedef {{}} Groupopening1Inputs */
 /** @typedef {{}} Groupsearch1Inputs */
+/** @typedef {{ count: NonNullable<unknown> }} Hiddencharacters1Inputs */
+/** @typedef {{ size: NonNullable<unknown> }} Hiddenkilobytes1Inputs */
+/** @typedef {{ size: NonNullable<unknown> }} Hiddenmegabytes1Inputs */
+/** @typedef {{}} Hidelongvalues2Inputs */
+/** @typedef {{}} Hidelongvaluesdescription3Inputs */
+/** @typedef {{}} Hidelongvaluestitle3Inputs */
 /** @typedef {{}} Historycleared1Inputs */
 /** @typedef {{}} Indentfourspaces2Inputs */
 /** @typedef {{}} Indenttab1Inputs */
@@ -119,6 +125,7 @@
 /** @typedef {{}} Shortenvalues1Inputs */
 /** @typedef {{}} Shortenvaluesdescription2Inputs */
 /** @typedef {{}} Shortenvalueslabel2Inputs */
+/** @typedef {{ count: NonNullable<unknown> }} Showhidden1Inputs */
 /** @typedef {{ count: NonNullable<unknown> }} Showremaining1Inputs */
 /** @typedef {{}} Sourcerebuilt1Inputs */
 /** @typedef {{}} Statushint1Inputs */
@@ -356,6 +363,32 @@ export const groupopening1 = /** @type {(inputs: Groupopening1Inputs) => Localiz
 
 export const groupsearch1 = /** @type {(inputs: Groupsearch1Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Suche`)
+};
+
+export const hiddencharacters1 = /** @type {(inputs: Hiddencharacters1Inputs) => LocalizedString} */ (i) => {
+	const countPlural = __paraglideRegistry.plural("de", i?.count, {}, true);
+	if (countPlural === "one") return /** @type {LocalizedString} */ (`${__paraglideRegistry.number("de", i?.count, {}, true)} Zeichen ausgeblendet`);
+	return /** @type {LocalizedString} */ (`${__paraglideRegistry.number("de", i?.count, {}, true)} Zeichen ausgeblendet`)
+};
+
+export const hiddenkilobytes1 = /** @type {(inputs: Hiddenkilobytes1Inputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${__paraglideRegistry.number("de", i?.size, { maximumFractionDigits: 0 }, true)} KB ausgeblendet`)
+};
+
+export const hiddenmegabytes1 = /** @type {(inputs: Hiddenmegabytes1Inputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${__paraglideRegistry.number("de", i?.size, { minimumFractionDigits: 1, maximumFractionDigits: 1 }, true)} MB ausgeblendet`)
+};
+
+export const hidelongvalues2 = /** @type {(inputs: Hidelongvalues2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Lange Werte ausblenden`)
+};
+
+export const hidelongvaluesdescription3 = /** @type {(inputs: Hidelongvaluesdescription3Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Gekürzte Werte zeigen nur ein Abzeichen mit ihrer Größe, und die Quelltextansicht faltet ebenso lange Zeilen. Die Schaltfläche in einer Datei schaltet es nur für diese Datei um, bis sie neu geladen wird. Kopieren kopiert immer den ganzen Wert.`)
+};
+
+export const hidelongvaluestitle3 = /** @type {(inputs: Hidelongvaluestitle3Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Lange Werte in dieser Datei, etwa eingebettete Dateien, nur als Abzeichen mit ihrer Größe zeigen. Ob Dateien mit ausgeblendeten Werten öffnen, legt die Einstellungsseite fest.`)
 };
 
 export const historycleared1 = /** @type {(inputs: Historycleared1Inputs) => LocalizedString} */ () => {
@@ -663,6 +696,12 @@ export const shortenvaluesdescription2 = /** @type {(inputs: Shortenvaluesdescri
 
 export const shortenvalueslabel2 = /** @type {(inputs: Shortenvalueslabel2Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Werte kürzen, die länger als so viele Zeichen sind`)
+};
+
+export const showhidden1 = /** @type {(inputs: Showhidden1Inputs) => LocalizedString} */ (i) => {
+	const countPlural = __paraglideRegistry.plural("de", i?.count, {}, true);
+	if (countPlural === "one") return /** @type {LocalizedString} */ (`Das ausgeblendete Zeichen anzeigen`);
+	return /** @type {LocalizedString} */ (`Die ${__paraglideRegistry.number("de", i?.count, {}, true)} ausgeblendeten Zeichen anzeigen`)
 };
 
 export const showremaining1 = /** @type {(inputs: Showremaining1Inputs) => LocalizedString} */ (i) => {

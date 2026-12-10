@@ -41,6 +41,11 @@ export interface Settings {
   readonly longValueLength: number
   /** How many characters of a shortened value are shown. */
   readonly longValuePreview: number
+  /**
+   * Whether shortened values show only their badge when a file opens, and Source view folds
+   * lines just as long. The button in the toolbar switches it for the open file.
+   */
+  readonly hideLongValues: boolean
   /** At most this many opening tags of the elements around the top of the window stay pinned under the toolbar. 0 pins none. */
   readonly stickyHeaderLines: number
   /** Whether searches run with Enter are stored and offered again. */
@@ -66,6 +71,7 @@ export const DEFAULT_SETTINGS = {
   copyFeedbackMs: 1200,
   longValueLength: 2000,
   longValuePreview: 300,
+  hideLongValues: false,
   stickyHeaderLines: 5,
   rememberSearches: true,
   searchesPerFile: 20,

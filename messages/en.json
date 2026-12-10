@@ -51,6 +51,8 @@
   ],
   "wrapLines": "Wrap long lines",
   "wrapLinesTitle": "Wrap long lines in this file. Whether files open wrapped is set on the settings page.",
+  "hideLongValues": "Hide long values",
+  "hideLongValuesTitle": "Show long values in this file, such as embedded files, only as a badge with their size. Whether files open with them hidden is set on the settings page.",
   "copied": "Copied",
   "copyFailed": "Copy failed",
 
@@ -264,6 +266,18 @@
   ],
   "moreKilobytes": "{size: number maximumFractionDigits=0} KB more",
   "moreMegabytes": "{size: number minimumFractionDigits=1 maximumFractionDigits=1} MB more",
+  "hiddenCharacters": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count: number} character hidden",
+        "countPlural=*": "{count: number} characters hidden"
+      }
+    }
+  ],
+  "hiddenKilobytes": "{size: number maximumFractionDigits=0} KB hidden",
+  "hiddenMegabytes": "{size: number minimumFractionDigits=1 maximumFractionDigits=1} MB hidden",
   "showRemaining": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],
@@ -271,6 +285,16 @@
       "match": {
         "countPlural=one": "Show the remaining character",
         "countPlural=*": "Show the remaining {count: number} characters"
+      }
+    }
+  ],
+  "showHidden": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Show the hidden character",
+        "countPlural=*": "Show the {count: number} hidden characters"
       }
     }
   ],
@@ -322,6 +346,7 @@
   "shortenValues": "Shorten values longer than",
   "shortenValuesDescription": "Longer values show their start and a badge that shows the rest. Copy always copies the whole value.",
   "shortenValuesLabel": "Shorten values longer than this many characters",
+  "hideLongValuesDescription": "Shortened values show only a badge with their size, and Source view folds lines just as long. The button in a file switches it for that file only, until it is reloaded. Copy always copies the whole value.",
   "unitCharacters": "characters",
   "copyIndentation": "Copy indentation",
   "copyIndentationDescription": "How Copy indents each level of the formatted text.",
