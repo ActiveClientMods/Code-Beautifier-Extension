@@ -653,6 +653,44 @@ async function testSample({ browser, formats, report, hasXslt }: TestContext, fi
       longValues.attachments.length === 2 && longValues.attachments.every((a) => a.open && a.save),
       JSON.stringify(longValues.attachments),
     )
+
+    // Hide long values leaves only the badge, also in Source view, and search still finds what it hides
+    await clickAction(page, "hide-long-values")
+    const hiding = await page.evaluate((s) => {
+      const badge = document.querySelector(`${s.tree} ${s.more}`)
+      return {
+        label: badge?.textContent ?? "",
+        line: badge?.closest(s.line)?.textContent ?? "",
+        pressed: document.querySelector('[data-action="hide-long-values"]')?.getAttribute("aria-pressed") ?? "",
+      }
+    }, SELECTOR)
+    check(
+      "Hide long values shows only the badge",
+      hiding.pressed === "true" && hiding.label.endsWith("hidden") && hiding.line.startsWith("… "),
+      JSON.stringify(hiding),
+    )
+    await clickAction(page, "view-source")
+    await sleep(100)
+    const hiddenInSource = await page.evaluate(
+      (s) => document.querySelectorAll(`${s.source} ${s.more}`).length,
+      SELECTOR,
+    )
+    check("Source view hides the long line too", hiddenInSource === 1, String(hiddenInSource))
+    await clickAction(page, "view-formatted")
+    await sleep(100)
+    const deepInValue = "aPZoZW52ZXJzdGVsbGJhciAgOTg3"
+    await page.click(SELECTOR.searchInput)
+    await page.keyboard.type(deepInValue)
+    await page.keyboard.press("Enter")
+    const foundHidden = await page.evaluate((s) => document.querySelector(s.currentMatch)?.textContent ?? "", SELECTOR)
+    check("search shows a match inside a hidden value", foundHidden.includes(deepInValue))
+    await page.keyboard.press("Escape")
+    await clickAction(page, "hide-long-values")
+    const shownAgain = await page.evaluate(
+      (s) => document.querySelector(`${s.tree} ${s.more}`)?.textContent ?? "",
+      SELECTOR,
+    )
+    check("switching it off shows the start again", shownAgain.includes(" more"), shownAgain)
   }
 
   await clickAction(page, "collapse-all")
@@ -1333,6 +1371,7 @@ async function testSettings(browser: Browser, report: Report): Promise<void> {
   await options.screenshot({ path: path.join(OUT_DIR, "settings-page-light.png"), fullPage: true })
   await clickAction(options, "theme-dark")
   await clickAction(options, "wrap-lines-off")
+  await clickAction(options, "hide-long-values-on")
   await clickAction(options, "pinned-tags-off")
   await sleep(300)
   const pageScheme = await options.evaluate(() => getComputedStyle(document.documentElement).colorScheme)
@@ -1358,12 +1397,13 @@ async function testSettings(browser: Browser, report: Report): Promise<void> {
     await page.waitForSelector(SELECTOR.tree)
     return page
   }
-  const looks = (page: Page): Promise<{ scheme: string; wraps: boolean; pinned: boolean }> =>
+  const looks = (page: Page): Promise<{ scheme: string; wraps: boolean; pinned: boolean; hides: boolean }> =>
     page.evaluate(
       (s, noWrap) => ({
         scheme: getComputedStyle(document.documentElement).colorScheme,
         wraps: !document.body.classList.contains(noWrap),
         pinned: document.querySelector(s.stickyHeaders) !== null,
+        hides: document.querySelector('[data-action="hide-long-values"]')?.getAttribute("aria-pressed") === "true",
       }),
       SELECTOR,
       CLASS.noWrap,
@@ -1393,6 +1433,7 @@ async function testSettings(browser: Browser, report: Report): Promise<void> {
   check("a file takes the chosen theme", changedLooks.scheme === "dark", changedLooks.scheme)
   check("lines do not wrap with Wrap long lines off", !changedLooks.wraps)
   check("no tags are pinned with Pinned tags off", !changedLooks.pinned)
+  check("long values start hidden with Hide long values on", changedLooks.hides)
   const changedSource = await changed.$eval(`[data-action="view-source"]`, (button) => button.textContent)
   check("a file is shown in the chosen language", changedSource === "Quelltext", changedSource)
   await changed.close()
@@ -1409,6 +1450,7 @@ async function testSettings(browser: Browser, report: Report): Promise<void> {
   const resetLooks = await looks(reset)
   check("after a reset the theme follows the system", resetLooks.scheme === "light dark", resetLooks.scheme)
   check("after a reset lines wrap and tags are pinned", resetLooks.wraps && resetLooks.pinned)
+  check("after a reset long values show their start", !resetLooks.hides)
   const resetSource = await reset.$eval(`[data-action="view-source"]`, (button) => button.textContent)
   check("after a reset a file is shown in the browser's language", resetSource === "Source", resetSource)
   await reset.close()
