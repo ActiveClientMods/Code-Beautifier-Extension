@@ -409,5 +409,12 @@
   "notAFileType": "{name} isn't an XML, YAML or JSON file, so it wasn't opened.",
   "workspaceElsewhereTitle": "The tabs are open in another browser tab",
   "workspaceElsewhereHint": "Only one page of tabs can be open at a time, so changes in one never overwrite the other.",
-  "goToWorkspace": "Go there"
+  "goToWorkspace": "Go there",
+  "openInTabs": "Open in tabs",
+  "openInTabsTitle": "Move this file to the page of tabs, next to your other files",
+  "openInOwnTab": "Open in its own browser tab",
+  "openFilesIn": "Open local files",
+  "openFilesInDescription": "Where a file shows when you open it from your disk. In tabs, it moves to the page of tabs and its own browser tab closes. Files in private windows always open in their own tab.",
+  "openFilesInOwnTab": "In their own tab",
+  "openFilesInWorkspace": "In tabs"
 }

@@ -881,11 +881,67 @@ export { openfiles1 as "openFiles" };
 /**
 * | output |
 * | --- |
+* | "Open local files" |
+*
+*/
+declare const openfilesin2: ((inputs?: Openfilesin2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Openfilesin2Inputs, { locale?: "en" | "de" }, {}>;
+export { openfilesin2 as "openFilesIn" };
+/**
+* | output |
+* | --- |
+* | "Where a file shows when you open it from your disk. In tabs, it moves to the page of tabs and its own browser tab closes. Files in private windows always ope..." |
+*
+*/
+declare const openfilesindescription3: ((inputs?: Openfilesindescription3Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Openfilesindescription3Inputs, { locale?: "en" | "de" }, {}>;
+export { openfilesindescription3 as "openFilesInDescription" };
+/**
+* | output |
+* | --- |
+* | "In their own tab" |
+*
+*/
+declare const openfilesinowntab4: ((inputs?: Openfilesinowntab4Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Openfilesinowntab4Inputs, { locale?: "en" | "de" }, {}>;
+export { openfilesinowntab4 as "openFilesInOwnTab" };
+/**
+* | output |
+* | --- |
+* | "In tabs" |
+*
+*/
+declare const openfilesinworkspace3: ((inputs?: Openfilesinworkspace3Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Openfilesinworkspace3Inputs, { locale?: "en" | "de" }, {}>;
+export { openfilesinworkspace3 as "openFilesInWorkspace" };
+/**
+* | output |
+* | --- |
 * | "Open XML, YAML or JSON files in new tabs" |
 *
 */
 declare const openfilestitle2: ((inputs?: Openfilestitle2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Openfilestitle2Inputs, { locale?: "en" | "de" }, {}>;
 export { openfilestitle2 as "openFilesTitle" };
+/**
+* | output |
+* | --- |
+* | "Open in its own browser tab" |
+*
+*/
+declare const openinowntab3: ((inputs?: Openinowntab3Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Openinowntab3Inputs, { locale?: "en" | "de" }, {}>;
+export { openinowntab3 as "openInOwnTab" };
+/**
+* | output |
+* | --- |
+* | "Open in tabs" |
+*
+*/
+declare const openintabs2: ((inputs?: Openintabs2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Openintabs2Inputs, { locale?: "en" | "de" }, {}>;
+export { openintabs2 as "openInTabs" };
+/**
+* | output |
+* | --- |
+* | "Move this file to the page of tabs, next to your other files" |
+*
+*/
+declare const openintabstitle3: ((inputs?: Openintabstitle3Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Openintabstitle3Inputs, { locale?: "en" | "de" }, {}>;
+export { openintabstitle3 as "openInTabsTitle" };
 /**
 * | kind | output |
 * | --- | --- |
@@ -1595,7 +1651,14 @@ export type OnInputs = {};
 export type Openattachment1Inputs = {};
 export type Openattachmenttitle2Inputs = {};
 export type Openfiles1Inputs = {};
+export type Openfilesin2Inputs = {};
+export type Openfilesindescription3Inputs = {};
+export type Openfilesinowntab4Inputs = {};
+export type Openfilesinworkspace3Inputs = {};
 export type Openfilestitle2Inputs = {};
+export type Openinowntab3Inputs = {};
+export type Openintabs2Inputs = {};
+export type Openintabstitle3Inputs = {};
 export type Pathofentry2Inputs = { kind: NonNullable<unknown> };
 export type Pintab1Inputs = {};
 export type Pinnedtab1Inputs = {};
