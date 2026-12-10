@@ -10,7 +10,7 @@ import { createButton, createElement, setPressed } from "../dom"
 import { createIcon } from "../icons"
 import { arriveAt } from "../motion"
 import { WRITTEN_EVENT } from "../tree/lazy-drawing"
-import { expandLongValue, hiddenTextOf } from "../tree/long-values"
+import { expandLongValue, shortenedValueOf } from "../tree/long-values"
 import { findTextRanges, nameRangeOf } from "../tree/text-ranges"
 import type { TreeView } from "../tree/tree-view"
 import { SearchHint } from "./search-hint"
@@ -194,6 +194,15 @@ export class SearchBox<N extends object> implements Component {
     this.#input.addEventListener("keydown", (event) => {
       this.#onKeyDown(event)
     })
+  }
+
+  /**
+   * Highlights the hits again and shows the hidden ones on the current line, after lines were
+   * written anew, such as when long values were hidden or shown.
+   */
+  refresh(): void {
+    if (this.#currentLine) this.#showHiddenHits(this.#currentLine)
+    this.#highlight()
   }
 
   /** Moves the keyboard focus into the search box and selects its text. */
@@ -402,9 +411,8 @@ export class SearchBox<N extends object> implements Component {
     const query = this.#query
     if (!query) return
     for (const badge of line.querySelectorAll(`.${CLASS.more}`)) {
-      const hidden = hiddenTextOf(badge) ?? ""
+      const { shown = "", hidden = "" } = shortenedValueOf(badge) ?? {}
       // A hit may start in the shown part and end in the hidden one.
-      const shown = badge.previousElementSibling?.textContent ?? ""
       if (!query.hits(shown + hidden).some(([, end]) => end > shown.length)) continue
       if (hidden.length <= EXPAND_FOR_SEARCH_LIMIT) expandLongValue(badge)
       else badge.classList.add(CLASS.moreHasHit)
