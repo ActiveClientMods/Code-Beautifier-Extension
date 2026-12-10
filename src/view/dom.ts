@@ -26,6 +26,25 @@ export function createElement<K extends keyof HTMLElementTagNameMap>(
 }
 
 /**
+ * Calls a function whenever an element changes size.
+ *
+ * @param element - The element.
+ * @param onResize - Called when the element is first laid out and after every change of size.
+ * @param signal - Stops following the element, or undefined to follow it as long as it lives.
+ */
+export function observeResize(element: Element, onResize: () => void, signal?: AbortSignal): void {
+  const observer = new ResizeObserver(onResize)
+  observer.observe(element)
+  signal?.addEventListener(
+    "abort",
+    () => {
+      observer.disconnect()
+    },
+    { once: true },
+  )
+}
+
+/**
  * Appends a `span` with the given text.
  *
  * @param parent - The element to append to.

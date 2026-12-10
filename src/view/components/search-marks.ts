@@ -2,7 +2,7 @@ import { m } from "../../paraglide/messages"
 import type { SearchMatch } from "../../language/find"
 import { CLASS } from "../classes"
 import type { Component } from "../component"
-import { createElement } from "../dom"
+import { createElement, observeResize } from "../dom"
 import { type Fold, shownLines } from "../tree/shown-lines"
 import type { TreeView } from "../tree/tree-view"
 
@@ -57,18 +57,19 @@ export class SearchMarks<N extends object> implements Component {
    *
    * @param tree - The tree the matches are in.
    * @param onChoose - Called with the place of the match whose mark was clicked.
+   * @param signal - Stops following the window and the tree when the view is closed.
    */
-  constructor(tree: TreeView<N>, onChoose: (index: number) => void) {
+  constructor(tree: TreeView<N>, onChoose: (index: number) => void, signal?: AbortSignal) {
     this.#tree = tree
     this.element.ariaHidden = "true"
     this.element.hidden = true
     const update = (): void => {
       if (this.#matches.length > 0) this.#scheduleRender()
     }
-    new ResizeObserver(update).observe(tree.element)
+    observeResize(tree.element, update, signal)
     // A chunk laid out for the first time takes its real height
     tree.element.addEventListener("contentvisibilityautostatechange", update)
-    window.addEventListener("resize", update, { passive: true })
+    window.addEventListener("resize", update, { passive: true, signal })
     this.element.addEventListener("click", (event) => {
       const mark = event.target instanceof HTMLElement ? event.target.closest(`.${CLASS.searchMark}`) : null
       const index = mark instanceof HTMLElement ? Number(mark.dataset["index"]) : NaN

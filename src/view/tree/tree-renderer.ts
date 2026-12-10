@@ -35,6 +35,8 @@ export interface RenderOptions<N extends object> {
   readonly hideLongValues?: boolean
   /** The number each line shows, the same as in the text the Copy button gives. */
   readonly lineNumbers: LineNumbers<N>
+  /** Stops drawing what waits and listening to the window, once the view is closed. */
+  readonly signal?: AbortSignal
 }
 
 /**
@@ -65,12 +67,15 @@ export class TreeRenderer<N extends object> implements ChildRenderer<N> {
    * @param options - The syntax, which values are shortened and how, and the line numbers.
    * @param tree - The element the tree is drawn into.
    */
-  constructor({ syntax, longValues, hideLongValues = false, lineNumbers }: RenderOptions<N>, tree: HTMLElement) {
+  constructor(
+    { syntax, longValues, hideLongValues = false, lineNumbers, signal }: RenderOptions<N>,
+    tree: HTMLElement,
+  ) {
     this.#syntax = syntax
     this.#longValues = longValues
     this.#hideLongValues = hideLongValues
     this.#lineNumbers = lineNumbers
-    this.#lazy = new LazyDrawing(tree)
+    this.#lazy = new LazyDrawing(tree, signal)
   }
 
   /**

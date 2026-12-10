@@ -24,6 +24,7 @@ export const WRITTEN_EVENT = "xb-written"
  */
 export class LazyDrawing<N extends object> {
   readonly #tree: HTMLElement
+  readonly #signal: AbortSignal | undefined
   readonly #skipped = new WeakSet<Element>()
   readonly #blockOfPlaceholder = new WeakMap<Element, FoldableBlock<N>>()
   /** Writes the lines of a view not written yet, in the order they were drawn. */
@@ -40,9 +41,11 @@ export class LazyDrawing<N extends object> {
    * Starts following the chunks of a tree.
    *
    * @param tree - The element of the tree.
+   * @param signal - Stops drawing and listening to the window when the tree is closed.
    */
-  constructor(tree: HTMLElement) {
+  constructor(tree: HTMLElement, signal?: AbortSignal) {
     this.#tree = tree
+    this.#signal = signal
     tree.addEventListener("contentvisibilityautostatechange", (event) => {
       if (!(event instanceof ContentVisibilityAutoStateChangeEvent) || !(event.target instanceof Element)) return
       const chunk = event.target
@@ -67,7 +70,7 @@ export class LazyDrawing<N extends object> {
    */
   writeLater(view: Element, write: () => void): void {
     view.classList.add(CLASS.unwritten)
-    if (this.#unwritten.size === 0) addEventListener("scroll", this.#onScroll, { passive: true })
+    if (this.#unwritten.size === 0) addEventListener("scroll", this.#onScroll, { passive: true, signal: this.#signal })
     this.#unwritten.set(view, write)
     this.#schedule()
   }
@@ -132,6 +135,7 @@ export class LazyDrawing<N extends object> {
     this.#isScheduled = true
     requestIdleCallback((deadline) => {
       this.#isScheduled = false
+      if (this.#signal?.aborted) return
       const written: Element[] = []
       for (const view of this.#unwritten.keys()) {
         if (deadline.timeRemaining() <= 1) break
