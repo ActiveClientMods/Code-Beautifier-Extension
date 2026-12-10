@@ -6,11 +6,12 @@ import type { OutlineNode } from "../language/outline-node"
 import { buildOutline } from "./yaml-outline"
 import { YamlSyntax } from "./yaml-syntax"
 
-/** YAML, read from the text the browser shows. */
+/** YAML, read from the text the browser shows or from a file's text. */
 export const YAML: Language = {
   name: "YAML",
   extensions: ["yaml", "yml"],
   open: (page, settings) => YamlFile.fromPage(page, settings),
+  read: (text, fileName, settings) => new YamlFile(text, fileName, settings),
 }
 
 /**

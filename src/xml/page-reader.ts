@@ -64,10 +64,8 @@ export class PlainTextReader implements PageReader {
    */
   read(page: Document): PageContent {
     const rawText = page.body.textContent
-    const parsed = new DOMParser().parseFromString(rawText, "application/xml")
-    const declaration = DECLARATION_PATTERN.exec(rawText)?.[1] ?? ""
     page.replaceChildren()
-    return { nodes: Array.from(parsed.childNodes), rawText, declaration }
+    return parseXmlText(rawText)
   }
 }
 
@@ -106,12 +104,7 @@ export class FirefoxErrorReader implements PageReader {
       return { nodes: [report], rawText: null, declaration: "" }
     }
     page.replaceChildren()
-    const report = parseXml(rawText).documentElement
-    const { position } = parseFirefoxReport(report.firstChild?.textContent ?? "")
-    const part = position ? parseXml(readablePart(rawText, position)) : null
-    const read =
-      part && part.documentElement.namespaceURI !== FIREFOX_ERROR_NAMESPACE ? Array.from(part.childNodes) : []
-    return { nodes: [report, ...read], rawText, declaration: "" }
+    return parseXmlText(rawText)
   }
 }
 
@@ -161,6 +154,29 @@ export const PAGE_READERS: readonly PageReader[] = [
 /** The part of a Firefox content script's global object that makes requests as the page. */
 interface FirefoxContentScope {
   readonly content?: { readonly XMLHttpRequest: typeof XMLHttpRequest }
+}
+
+/**
+ * Parses the text of an XML file as the browser would show it.
+ *
+ * @remarks
+ * Chromium puts its error report into the nodes it read before the error. Firefox gives only
+ * the report, so the part before the error is parsed on its own and follows the report.
+ *
+ * @param text - The text of the file.
+ * @returns The parsed nodes with the browser's error report, the text and its declaration.
+ */
+export function parseXmlText(text: string): PageContent {
+  const parsed = parseXml(text)
+  const declaration = DECLARATION_PATTERN.exec(text)?.[1] ?? ""
+  const report = parsed.documentElement
+  if (report.namespaceURI !== FIREFOX_ERROR_NAMESPACE) {
+    return { nodes: Array.from(parsed.childNodes), rawText: text, declaration }
+  }
+  const { position } = parseFirefoxReport(report.firstChild?.textContent ?? "")
+  const part = position ? parseXml(readablePart(text, position)) : null
+  const read = part && part.documentElement.namespaceURI !== FIREFOX_ERROR_NAMESPACE ? Array.from(part.childNodes) : []
+  return { nodes: [report, ...read], rawText: text, declaration }
 }
 
 /**

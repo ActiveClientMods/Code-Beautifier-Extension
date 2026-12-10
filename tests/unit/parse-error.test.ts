@@ -1,23 +1,9 @@
 import { describe, expect, test } from "bun:test"
 import { extractParseError, parseErrorMessage, parseFirefoxReport, readablePart } from "../../src/xml/parse-error.ts"
 import { FIREFOX_ERROR_NAMESPACE, XHTML_NAMESPACE } from "../../src/xml/nodes.ts"
-import { parseXml } from "./xml.ts"
+import { errorReport, parseXml } from "./xml.ts"
 
 const REPORT = "error on line 14 at column 1: Extra content at the end of the document\n"
-
-/**
- * Builds the error report Chromium puts into a document that is not well-formed.
- *
- * @param message - The text of the report.
- * @returns The `parsererror` element.
- */
-function errorReport(message: string): Element {
-  const report = document.createElementNS(XHTML_NAMESPACE, "parsererror")
-  const heading = report.appendChild(document.createElementNS(XHTML_NAMESPACE, "h3"))
-  heading.textContent = "This page contains the following errors:"
-  report.appendChild(document.createElementNS(XHTML_NAMESPACE, "div")).textContent = message
-  return report
-}
 
 const FIREFOX_REPORT =
   "XML Parsing Error: mismatched tag. Expected: </retries>.\nLocation: file:///C:/samples/broken.xml\nLine Number 5, Column 17:"
