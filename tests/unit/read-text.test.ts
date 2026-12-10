@@ -4,7 +4,7 @@ import type { Language, OpenedFile } from "../../src/language/language.ts"
 import { languageOf } from "../../src/languages.ts"
 import { DEFAULT_SETTINGS } from "../../src/settings.ts"
 import { FIREFOX_ERROR_NAMESPACE, isElement, isProcessingInstruction, XHTML_NAMESPACE } from "../../src/xml/nodes.ts"
-import { parseXmlText } from "../../src/xml/page-reader.ts"
+import { parseXmlText, readFileAsPage } from "../../src/xml/page-reader.ts"
 import { errorReport } from "./xml.ts"
 
 /**
@@ -244,5 +244,77 @@ describe("reading XML from its text", () => {
       expect(file.error).toEqual({ message: "syntax error", position: { line: 1, column: 1 } })
       expect(file.nodes).toEqual([])
     })
+  })
+})
+
+describe("reading a file again as the page", () => {
+  /**
+   * Answers every request with the given bytes, as a browser does with `x-user-defined`, which
+   * turns each byte above 127 into a character from U+F780 on.
+   *
+   * @param bytes - The bytes of the file, or null for a request that fails.
+   * @returns What the requests were for.
+   */
+  function answerWith(bytes: readonly number[] | null): string[] {
+    const asked: string[] = []
+    /** A request that answers with the bytes. */
+    class FakeRequest {
+      #url = ""
+      #mimeType = ""
+      responseText = ""
+      /**
+       * Remembers what is asked for.
+       *
+       * @param _method - The method.
+       * @param url - The address.
+       */
+      open(_method: string, url: string): void {
+        this.#url = url
+      }
+      /**
+       * Remembers how the answer is read.
+       *
+       * @param mimeType - The type.
+       */
+      overrideMimeType(mimeType: string): void {
+        this.#mimeType = mimeType
+      }
+      /**
+       * Answers.
+       *
+       * @throws When the request fails.
+       */
+      send(): void {
+        asked.push(`${this.#url} ${this.#mimeType}`)
+        if (!bytes) throw new Error("NetworkError")
+        this.responseText = String.fromCharCode(...bytes.map((byte) => (byte < 0x80 ? byte : 0xf700 + byte)))
+      }
+    }
+    Object.assign(globalThis, { content: { XMLHttpRequest: FakeRequest } })
+    return asked
+  }
+
+  afterAll(() => {
+    Reflect.deleteProperty(globalThis, "content")
+  })
+
+  test("decodes the bytes by the encoding the file declares", () => {
+    const asked = answerWith([
+      ...new TextEncoder().encode('<?xml version="1.0" encoding="ISO-8859-1"?><a>'),
+      0xe4,
+      ...new TextEncoder().encode("</a>"),
+    ])
+    expect(readFileAsPage("file:///C:/a.xml")).toBe('<?xml version="1.0" encoding="ISO-8859-1"?><a>ä</a>')
+    expect(asked).toEqual(["file:///C:/a.xml text/plain; charset=x-user-defined"])
+  })
+
+  test("decodes UTF-8 and drops its byte order mark", () => {
+    answerWith([0xef, 0xbb, 0xbf, ...new TextEncoder().encode("<a>€</a>")])
+    expect(readFileAsPage("file:///C:/a.xml")).toBe("<a>€</a>")
+  })
+
+  test("gives null when the file can't be read", () => {
+    answerWith(null)
+    expect(readFileAsPage("file:///C:/gone.xml")).toBeNull()
   })
 })
