@@ -4,6 +4,7 @@ Everything here works the same in XML, YAML and JSON files. What is special to e
 
 ## Features
 
+- **Tabs:** open several files on one page, pin and rename their tabs, and find them again after a restart, see [Tabs](#tabs).
 - **Readable at a glance:** every kind of token gets its own colour, such as tags, attributes, keys, strings, numbers, comments and namespaces. Light and dark mode follow the browser, or the theme chosen on the settings page.
 - **Line numbers:** every line is numbered like the formatted text that Copy gives, so line 120 here is line 120 in your editor after pasting. Folded parts leave a gap, as in an editor, and the numbers are never selected along with the code.
 - **Folding:** fold any entry, everything inside it (Alt+click), or the whole file to a depth (the buttons 1 to 5 unfold that many levels from the top). Large files open partly folded and draw folded parts only when you open them. In a long list of entries, such as thousands of products, the lines far down get their text as they come near the screen or while the browser is idle, so the file shows sooner. The browser only lays out and paints the lines near the screen, so scrolling and hovering stay smooth with tens of thousands of entries, and **Expand all** answers at once and draws what is far off screen in the background.
@@ -45,6 +46,29 @@ Everything here works the same in XML, YAML and JSON files. What is special to e
 | Copy XPath, Copy path | Copies the selected entry's path, for example `/Invoice/cac:InvoiceLine[3]/cbc:ID` or `$.spec.containers[0].image` |
 
 Every icon button shows its name when you hover it.
+
+## Tabs
+
+Click the extension's button in the browser's toolbar to open **Tabs**, a page that holds several files in tabs, as an editor does. Clicking it again brings that page to the front. At first the button may sit in the extensions menu behind the puzzle piece: pin it there to keep it in the toolbar.
+
+- **Opening files:** click **+** after the tabs, or drop files anywhere on the page. Only `.xml`, `.yaml`, `.yml` and `.json` files open, and a note names any other file that was left out. In Edge and Chrome a file that is already open goes to its tab instead of opening twice.
+- **The same view:** each tab shows its file as a browser tab of its own would, with its own folding, search, selection and scroll position. Ctrl+F and the other keys work in the tab in front.
+- **Pinning:** pinned tabs stay in front of the others and have no **×**, so they don't get closed by mistake. **Close other tabs** and **Close tabs to the right** leave them open too.
+- **Renaming:** give a tab a name of its own, such as `Order 4711` for `invoice.xml`. An empty name goes back to the file's name. Tabs of files with the same name show their folder, such as `invoice.xml · A`, until one of them is renamed.
+- **Remembered:** the tabs, their order, names and pins and the tab in front come back the next time the page opens, also after a restart. A tab reads its file from your disk when it is first shown, so it shows the file as it is now. **Reload from disk** in the tab's menu reads it again.
+- **After a restart:** the browser asks once more before the extension may read a file you opened. The tab is marked and shows **Allow**, and one click lets it read the file again.
+- **Files that are gone:** when a file was moved, renamed or deleted, its tab is marked and shows **Try again** and **Choose file…**. The file you choose opens in that tab, which keeps its place, name and pin. Hover a tab to see where its file is and why it is marked.
+- **One page of tabs:** only one can be open at a time, so changes in one never overwrite the other. A second one offers to go to the first.
+- **In Firefox:** Firefox doesn't let the extension open a file again later, so the files you open there last until the page closes, and their tabs aren't remembered.
+
+| Action | What it does |
+| --- | --- |
+| Click a tab, or **Left** and **Right** on the tabs | Brings that tab to the front. **Home** and **End** go to the first and the last tab. |
+| **×** on a tab, a middle click, or **Delete** | Closes the tab. The tab to its right comes to the front, or else the one to its left. |
+| **⋯** on a tab, a right click, **Shift+F10** or the menu key | Opens the tab's menu: **Pin** or **Unpin**, **Rename**, **Reload from disk**, **Close**, **Close other tabs** and **Close tabs to the right** |
+| Double-click a tab, or **F2** | Renames it. **Enter** or a click elsewhere keeps the new name, **Esc** keeps the old one. |
+| Drag a tab, or **Ctrl+Shift+Left** and **Right** | Moves it. Pinned tabs stay in front of the others. |
+| **+**, or files dropped on the page | Opens the files in new tabs |
 
 ## Settings
 
