@@ -1,9 +1,15 @@
 /* eslint-disable */
 /** @typedef {import('../runtime.js').LocalizedString} LocalizedString */
+/** @typedef {{}} Allowreading1Inputs */
 /** @typedef {{}} Attachmentfilename2Inputs */
 /** @typedef {{}} Attachmentinvalid1Inputs */
+/** @typedef {{}} Choosefile1Inputs */
 /** @typedef {{}} Clearfilehistory2Inputs */
 /** @typedef {{}} Clearhistory1Inputs */
+/** @typedef {{}} Closeothertabs2Inputs */
+/** @typedef {{}} Closetab1Inputs */
+/** @typedef {{}} Closetabtitle2Inputs */
+/** @typedef {{}} Closetabstotheright4Inputs */
 /** @typedef {{}} Closingmaybemissing2Inputs */
 /** @typedef {{}} Collapseall1Inputs */
 /** @typedef {{ language: NonNullable<unknown> }} Conversionoff1Inputs */
@@ -25,6 +31,7 @@
 /** @typedef {{}} Defaultsrestored1Inputs */
 /** @typedef {{}} Depthall1Inputs */
 /** @typedef {{}} Depthauto1Inputs */
+/** @typedef {{}} Dropfileshere2Inputs */
 /** @typedef {{}} Earliersearches1Inputs */
 /** @typedef {{ line: NonNullable<unknown>, column: NonNullable<unknown>, message: NonNullable<unknown> }} Errorat1Inputs */
 /** @typedef {{}} Errortitlejson2Inputs */
@@ -32,8 +39,13 @@
 /** @typedef {{}} Errortitleyaml2Inputs */
 /** @typedef {{}} Everythingshown1Inputs */
 /** @typedef {{}} Expandall1Inputs */
+/** @typedef {{}} Filefromcomputer2Inputs */
+/** @typedef {{}} Fileneedspermissionhint3Inputs */
+/** @typedef {{ name: NonNullable<unknown> }} Fileneedspermissiontitle3Inputs */
 /** @typedef {{ count: NonNullable<unknown>, depth: NonNullable<unknown>, kind: NonNullable<unknown> }} Filestats1Inputs */
 /** @typedef {{ kind: NonNullable<unknown> }} Filestatstitle2Inputs */
+/** @typedef {{}} Fileunreadablehint2Inputs */
+/** @typedef {{ name: NonNullable<unknown> }} Fileunreadabletitle2Inputs */
 /** @typedef {{}} Foldtodepth2Inputs */
 /** @typedef {{}} Foldtoggle1Inputs */
 /** @typedef {{ count: NonNullable<unknown>, kind: NonNullable<unknown> }} Foldedchildren1Inputs */
@@ -42,6 +54,7 @@
 /** @typedef {{ children: NonNullable<unknown>, others: NonNullable<unknown> }} Foldedsummarywithothers3Inputs */
 /** @typedef {{}} FoundInputs */
 /** @typedef {{ count: NonNullable<unknown> }} Foundcount1Inputs */
+/** @typedef {{}} Gotoworkspace2Inputs */
 /** @typedef {{}} Groupappearance1Inputs */
 /** @typedef {{}} Groupcopy1Inputs */
 /** @typedef {{}} Groupopening1Inputs */
@@ -68,9 +81,11 @@
 /** @typedef {{ close: NonNullable<unknown> }} Jsonwhereseparator2Inputs */
 /** @typedef {{}} Jsonwherevalue2Inputs */
 /** @typedef {{}} Jumptoerror2Inputs */
+/** @typedef {{}} Keptforsession2Inputs */
 /** @typedef {{}} LanguageInputs */
 /** @typedef {{}} Languagebrowser1Inputs */
 /** @typedef {{}} Languagedescription1Inputs */
+/** @typedef {{ name: NonNullable<unknown> }} Loadingfile1Inputs */
 /** @typedef {{}} Matchcase1Inputs */
 /** @typedef {{ count: NonNullable<unknown> }} Matchcount1Inputs */
 /** @typedef {{ position: NonNullable<unknown>, count: NonNullable<unknown> }} Matchposition1Inputs */
@@ -83,6 +98,7 @@
 /** @typedef {{}} Nomatches1Inputs */
 /** @typedef {{ kind: NonNullable<unknown> }} Noowntext2Inputs */
 /** @typedef {{}} Nosearchesstored2Inputs */
+/** @typedef {{ name: NonNullable<unknown> }} Notafiletype3Inputs */
 /** @typedef {{}} Notfound1Inputs */
 /** @typedef {{}} Nothingread1Inputs */
 /** @typedef {{}} Nothingreadsourcehasall4Inputs */
@@ -90,7 +106,11 @@
 /** @typedef {{}} OnInputs */
 /** @typedef {{}} Openattachment1Inputs */
 /** @typedef {{}} Openattachmenttitle2Inputs */
+/** @typedef {{}} Openfiles1Inputs */
+/** @typedef {{}} Openfilestitle2Inputs */
 /** @typedef {{ kind: NonNullable<unknown> }} Pathofentry2Inputs */
+/** @typedef {{}} Pintab1Inputs */
+/** @typedef {{}} Pinnedtab1Inputs */
 /** @typedef {{}} Pinnedtags1Inputs */
 /** @typedef {{}} Pinnedtagsdescription2Inputs */
 /** @typedef {{ prefix: NonNullable<unknown> }} Prefixnotdeclared2Inputs */
@@ -101,11 +121,13 @@
 /** @typedef {{ line: NonNullable<unknown>, column: NonNullable<unknown> }} Readingstoppedat2Inputs */
 /** @typedef {{}} Readingstops1Inputs */
 /** @typedef {{}} Recentelsewhere1Inputs */
+/** @typedef {{}} Reloadtab1Inputs */
 /** @typedef {{}} Remembersearches1Inputs */
 /** @typedef {{}} Remembersearchesdescription2Inputs */
 /** @typedef {{}} Remembersearchesoff2Inputs */
 /** @typedef {{}} Removeownsearch2Inputs */
 /** @typedef {{}} Removesearcheverywhere2Inputs */
+/** @typedef {{}} Renametab1Inputs */
 /** @typedef {{}} Resetdefaults1Inputs */
 /** @typedef {{}} Saveattachment1Inputs */
 /** @typedef {{ fileName: NonNullable<unknown> }} Saveattachmenttitle2Inputs */
@@ -130,16 +152,20 @@
 /** @typedef {{}} Sourcerebuilt1Inputs */
 /** @typedef {{}} Statushint1Inputs */
 /** @typedef {{ label: NonNullable<unknown>, key: NonNullable<unknown> }} Switchtitle1Inputs */
+/** @typedef {{}} Tabmenu1Inputs */
+/** @typedef {{}} Tabslabel1Inputs */
 /** @typedef {{}} ThemeInputs */
 /** @typedef {{}} Themedark1Inputs */
 /** @typedef {{}} Themedescription1Inputs */
 /** @typedef {{}} Themelight1Inputs */
 /** @typedef {{}} Themesystem1Inputs */
+/** @typedef {{}} Tryagain1Inputs */
 /** @typedef {{ count: NonNullable<unknown> }} Unfoldlevels1Inputs */
 /** @typedef {{}} Unfoldonopen2Inputs */
 /** @typedef {{}} Unfoldonopendescription3Inputs */
 /** @typedef {{}} Unitcharacters1Inputs */
 /** @typedef {{}} Unitsearches1Inputs */
+/** @typedef {{}} Unpintab1Inputs */
 /** @typedef {{}} Useregex1Inputs */
 /** @typedef {{}} Viewformatted1Inputs */
 /** @typedef {{}} Viewformattedtitle2Inputs */
@@ -148,11 +174,20 @@
 /** @typedef {{}} Viewswitch1Inputs */
 /** @typedef {{ wasRegex: NonNullable<unknown> }} Wildcardnote1Inputs */
 /** @typedef {{ pattern: NonNullable<unknown> }} Wildcardtitle1Inputs */
+/** @typedef {{}} Workspaceelsewherehint2Inputs */
+/** @typedef {{}} Workspaceelsewheretitle2Inputs */
+/** @typedef {{}} Workspaceemptyhint2Inputs */
+/** @typedef {{}} Workspaceemptytitle2Inputs */
+/** @typedef {{}} Workspacetitle1Inputs */
 /** @typedef {{}} Wrapdescription1Inputs */
 /** @typedef {{}} Wraplines1Inputs */
 /** @typedef {{}} Wraplinestitle2Inputs */
 import * as __paraglideRegistry from "../registry.js"
 
+
+export const allowreading1 = /** @type {(inputs: Allowreading1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Allow`)
+};
 
 export const attachmentfilename2 = /** @type {(inputs: Attachmentfilename2Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`attachment`)
@@ -162,12 +197,32 @@ export const attachmentinvalid1 = /** @type {(inputs: Attachmentinvalid1Inputs) 
 	return /** @type {LocalizedString} */ (`The attachment is not valid base64`)
 };
 
+export const choosefile1 = /** @type {(inputs: Choosefile1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Choose file…`)
+};
+
 export const clearfilehistory2 = /** @type {(inputs: Clearfilehistory2Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Clear history of this file`)
 };
 
 export const clearhistory1 = /** @type {(inputs: Clearhistory1Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Clear history`)
+};
+
+export const closeothertabs2 = /** @type {(inputs: Closeothertabs2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Close other tabs`)
+};
+
+export const closetab1 = /** @type {(inputs: Closetab1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Close`)
+};
+
+export const closetabtitle2 = /** @type {(inputs: Closetabtitle2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Close this tab (Delete)`)
+};
+
+export const closetabstotheright4 = /** @type {(inputs: Closetabstotheright4Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Close tabs to the right`)
 };
 
 export const closingmaybemissing2 = /** @type {(inputs: Closingmaybemissing2Inputs) => LocalizedString} */ () => {
@@ -265,6 +320,10 @@ export const depthauto1 = /** @type {(inputs: Depthauto1Inputs) => LocalizedStri
 	return /** @type {LocalizedString} */ (`Auto`)
 };
 
+export const dropfileshere2 = /** @type {(inputs: Dropfileshere2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Drop the files to open them in tabs`)
+};
+
 export const earliersearches1 = /** @type {(inputs: Earliersearches1Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Earlier searches`)
 };
@@ -293,6 +352,18 @@ export const expandall1 = /** @type {(inputs: Expandall1Inputs) => LocalizedStri
 	return /** @type {LocalizedString} */ (`Expand all`)
 };
 
+export const filefromcomputer2 = /** @type {(inputs: Filefromcomputer2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Opened from your computer`)
+};
+
+export const fileneedspermissionhint3 = /** @type {(inputs: Fileneedspermissionhint3Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`After a restart the browser asks once more before the extension may read a file you opened.`)
+};
+
+export const fileneedspermissiontitle3 = /** @type {(inputs: Fileneedspermissiontitle3Inputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Allow reading ${i?.name} again`)
+};
+
 export const filestats1 = /** @type {(inputs: Filestats1Inputs) => LocalizedString} */ (i) => {
 	const countPlural = __paraglideRegistry.plural("en", i?.count, {}, true);
 	if (i?.kind === "element" && countPlural === "one") return /** @type {LocalizedString} */ (`${__paraglideRegistry.number("en", i?.count, {}, true)} element · depth ${i?.depth}`);
@@ -307,6 +378,14 @@ export const filestatstitle2 = /** @type {(inputs: Filestatstitle2Inputs) => Loc
 	if (i?.kind === "element") return /** @type {LocalizedString} */ (`Depth: how many levels of elements are nested, the top level counted as level 1`);
 	if (i?.kind === "entry") return /** @type {LocalizedString} */ (`Depth: how many levels of entries are nested, the top level counted as level 1`);
 	return /** @type {LocalizedString} */ (`Depth: how many levels of values are nested, the top level counted as level 1`)
+};
+
+export const fileunreadablehint2 = /** @type {(inputs: Fileunreadablehint2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`It may have been moved, renamed or deleted. Choose the file again, or close the tab.`)
+};
+
+export const fileunreadabletitle2 = /** @type {(inputs: Fileunreadabletitle2Inputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.name} can't be read`)
 };
 
 export const foldtodepth2 = /** @type {(inputs: Foldtodepth2Inputs) => LocalizedString} */ () => {
@@ -347,6 +426,10 @@ export const found = /** @type {(inputs: FoundInputs) => LocalizedString} */ () 
 
 export const foundcount1 = /** @type {(inputs: Foundcount1Inputs) => LocalizedString} */ (i) => {
 	return /** @type {LocalizedString} */ (`${__paraglideRegistry.number("en", i?.count, {}, true)} found`)
+};
+
+export const gotoworkspace2 = /** @type {(inputs: Gotoworkspace2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Go there`)
 };
 
 export const groupappearance1 = /** @type {(inputs: Groupappearance1Inputs) => LocalizedString} */ () => {
@@ -455,6 +538,10 @@ export const jumptoerror2 = /** @type {(inputs: Jumptoerror2Inputs) => Localized
 	return /** @type {LocalizedString} */ (`Jump to where reading stopped`)
 };
 
+export const keptforsession2 = /** @type {(inputs: Keptforsession2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Kept until this page closes, because the browser doesn't let the extension open the file again`)
+};
+
 export const language = /** @type {(inputs: LanguageInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Language`)
 };
@@ -465,6 +552,10 @@ export const languagebrowser1 = /** @type {(inputs: Languagebrowser1Inputs) => L
 
 export const languagedescription1 = /** @type {(inputs: Languagedescription1Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Browser uses the language the browser is shown in. Without a translation for it, the browser's preferred languages decide, then English.`)
+};
+
+export const loadingfile1 = /** @type {(inputs: Loadingfile1Inputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Reading ${i?.name}…`)
 };
 
 export const matchcase1 = /** @type {(inputs: Matchcase1Inputs) => LocalizedString} */ () => {
@@ -521,6 +612,10 @@ export const nosearchesstored2 = /** @type {(inputs: Nosearchesstored2Inputs) =>
 	return /** @type {LocalizedString} */ (`No searches are stored.`)
 };
 
+export const notafiletype3 = /** @type {(inputs: Notafiletype3Inputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.name} isn't an XML, YAML or JSON file, so it wasn't opened.`)
+};
+
 export const notfound1 = /** @type {(inputs: Notfound1Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Not found`)
 };
@@ -549,10 +644,26 @@ export const openattachmenttitle2 = /** @type {(inputs: Openattachmenttitle2Inpu
 	return /** @type {LocalizedString} */ (`Open the attachment in a new tab`)
 };
 
+export const openfiles1 = /** @type {(inputs: Openfiles1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Open files`)
+};
+
+export const openfilestitle2 = /** @type {(inputs: Openfilestitle2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Open XML, YAML or JSON files in new tabs`)
+};
+
 export const pathofentry2 = /** @type {(inputs: Pathofentry2Inputs) => LocalizedString} */ (i) => {
 	if (i?.kind === "element") return /** @type {LocalizedString} */ (`Path of the element`);
 	if (i?.kind === "entry") return /** @type {LocalizedString} */ (`Path of the entry`);
 	return /** @type {LocalizedString} */ (`Path of the value`)
+};
+
+export const pintab1 = /** @type {(inputs: Pintab1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Pin`)
+};
+
+export const pinnedtab1 = /** @type {(inputs: Pinnedtab1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Pinned`)
 };
 
 export const pinnedtags1 = /** @type {(inputs: Pinnedtags1Inputs) => LocalizedString} */ () => {
@@ -595,6 +706,10 @@ export const recentelsewhere1 = /** @type {(inputs: Recentelsewhere1Inputs) => L
 	return /** @type {LocalizedString} */ (`Recent in other files`)
 };
 
+export const reloadtab1 = /** @type {(inputs: Reloadtab1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Reload from disk`)
+};
+
 export const remembersearches1 = /** @type {(inputs: Remembersearches1Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Remember searches`)
 };
@@ -613,6 +728,10 @@ export const removeownsearch2 = /** @type {(inputs: Removeownsearch2Inputs) => L
 
 export const removesearcheverywhere2 = /** @type {(inputs: Removesearcheverywhere2Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Remove from the history of every file`)
+};
+
+export const renametab1 = /** @type {(inputs: Renametab1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Rename`)
 };
 
 export const resetdefaults1 = /** @type {(inputs: Resetdefaults1Inputs) => LocalizedString} */ () => {
@@ -722,6 +841,14 @@ export const switchtitle1 = /** @type {(inputs: Switchtitle1Inputs) => Localized
 	return /** @type {LocalizedString} */ (`${i?.label} (Alt+${i?.key})`)
 };
 
+export const tabmenu1 = /** @type {(inputs: Tabmenu1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`More for this tab (Shift+F10)`)
+};
+
+export const tabslabel1 = /** @type {(inputs: Tabslabel1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Open files`)
+};
+
 export const theme = /** @type {(inputs: ThemeInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Theme`)
 };
@@ -740,6 +867,10 @@ export const themelight1 = /** @type {(inputs: Themelight1Inputs) => LocalizedSt
 
 export const themesystem1 = /** @type {(inputs: Themesystem1Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`System`)
+};
+
+export const tryagain1 = /** @type {(inputs: Tryagain1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Try again`)
 };
 
 export const unfoldlevels1 = /** @type {(inputs: Unfoldlevels1Inputs) => LocalizedString} */ (i) => {
@@ -762,6 +893,10 @@ export const unitcharacters1 = /** @type {(inputs: Unitcharacters1Inputs) => Loc
 
 export const unitsearches1 = /** @type {(inputs: Unitsearches1Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`searches`)
+};
+
+export const unpintab1 = /** @type {(inputs: Unpintab1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Unpin`)
 };
 
 export const useregex1 = /** @type {(inputs: Useregex1Inputs) => LocalizedString} */ () => {
@@ -795,6 +930,26 @@ export const wildcardnote1 = /** @type {(inputs: Wildcardnote1Inputs) => Localiz
 
 export const wildcardtitle1 = /** @type {(inputs: Wildcardtitle1Inputs) => LocalizedString} */ (i) => {
 	return /** @type {LocalizedString} */ (`Search for ${i?.pattern} as a regular expression`)
+};
+
+export const workspaceelsewherehint2 = /** @type {(inputs: Workspaceelsewherehint2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Only one page of tabs can be open at a time, so changes in one never overwrite the other.`)
+};
+
+export const workspaceelsewheretitle2 = /** @type {(inputs: Workspaceelsewheretitle2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`The tabs are open in another browser tab`)
+};
+
+export const workspaceemptyhint2 = /** @type {(inputs: Workspaceemptyhint2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Open XML, YAML or JSON files with the + button, or drop them here.`)
+};
+
+export const workspaceemptytitle2 = /** @type {(inputs: Workspaceemptytitle2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`No files open`)
+};
+
+export const workspacetitle1 = /** @type {(inputs: Workspacetitle1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Tabs · Code Language Beautifier`)
 };
 
 export const wrapdescription1 = /** @type {(inputs: Wrapdescription1Inputs) => LocalizedString} */ () => {

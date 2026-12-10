@@ -1,5 +1,8 @@
 {
   "extensionDescription": {
     "message": "Hebt lokale XML-, YAML- und JSON-Dateien hervor, rückt sie ein und faltet sie, mit Suche und Kopieren. Kein Netzwerkzugriff. Speichert Einstellungen und Suchen."
+  },
+  "actionTitle": {
+    "message": "Deine Dateien in Tabs öffnen"
   }
 }

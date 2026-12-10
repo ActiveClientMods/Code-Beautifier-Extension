@@ -378,5 +378,36 @@
         "searchesPlural=*, filesPlural=*": "{searches: number} Suchen in {files: number} Dateien sind gespeichert."
       }
     }
-  ]
+  ],
+  "workspaceTitle": "Tabs · Code Language Beautifier",
+  "tabsLabel": "Geöffnete Dateien",
+  "openFiles": "Dateien öffnen",
+  "openFilesTitle": "XML-, YAML- oder JSON-Dateien in neuen Tabs öffnen",
+  "workspaceEmptyTitle": "Keine Dateien geöffnet",
+  "workspaceEmptyHint": "Öffne XML-, YAML- oder JSON-Dateien mit der Schaltfläche + oder zieh sie hierher.",
+  "dropFilesHere": "Lass die Dateien los, um sie in Tabs zu öffnen",
+  "closeTab": "Schließen",
+  "closeTabTitle": "Diesen Tab schließen (Entf)",
+  "tabMenu": "Mehr zu diesem Tab (Umschalt+F10)",
+  "pinTab": "Anheften",
+  "unpinTab": "Lösen",
+  "renameTab": "Umbenennen",
+  "reloadTab": "Neu von der Festplatte laden",
+  "closeOtherTabs": "Andere Tabs schließen",
+  "closeTabsToTheRight": "Tabs rechts schließen",
+  "pinnedTab": "Angeheftet",
+  "fileFromComputer": "Von deinem Computer geöffnet",
+  "keptForSession": "Bleibt, bis diese Seite geschlossen wird, weil der Browser die Erweiterung die Datei nicht erneut öffnen lässt",
+  "loadingFile": "{name} wird gelesen …",
+  "fileUnreadableTitle": "{name} kann nicht gelesen werden",
+  "fileUnreadableHint": "Sie wurde vielleicht verschoben, umbenannt oder gelöscht. Wähle die Datei erneut aus oder schließe den Tab.",
+  "fileNeedsPermissionTitle": "{name} wieder lesen lassen",
+  "fileNeedsPermissionHint": "Nach einem Neustart fragt der Browser noch einmal, bevor die Erweiterung eine geöffnete Datei lesen darf.",
+  "allowReading": "Erlauben",
+  "tryAgain": "Erneut versuchen",
+  "chooseFile": "Datei auswählen …",
+  "notAFileType": "{name} ist keine XML-, YAML- oder JSON-Datei und wurde nicht geöffnet.",
+  "workspaceElsewhereTitle": "Die Tabs sind in einem anderen Browser-Tab geöffnet",
+  "workspaceElsewhereHint": "Es kann nur eine Seite mit Tabs offen sein, damit Änderungen in der einen nie die andere überschreiben.",
+  "goToWorkspace": "Dorthin wechseln"
 }
