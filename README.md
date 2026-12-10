@@ -28,7 +28,7 @@ Open an `.xml`, `.yaml`, `.yml` or `.json` file from your disk and the extension
 ## Highlights
 
 - 🎨 **Highlighting and indent guides** in light and dark mode, with line numbers that match the copied text
-- 📑 **Tabs:** move files onto one page as they open, pin and rename them, and find them again after a restart
+- 📑 **Tabs:** move files onto one page as they open, pin, rename and group them, and find them again after a restart
 - 🗂️ **Folding** of any entry, everything inside it, or the whole file to a depth, smooth even with tens of thousands of entries
 - 🔍 **Search** that also finds matches in folded parts, with marks next to the scrollbar and a history per file
 - 🧭 **Paths and queries:** paste an XPath or JSONPath to go there, or a query such as `//cac:InvoiceLine` to step through what it finds
