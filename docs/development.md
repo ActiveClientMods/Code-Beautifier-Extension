@@ -19,6 +19,8 @@ src/
   manifest.json           the extension manifest (the version comes from package.json)
   language/               what every language shares, no drawing
     language.ts           a language, the file it opened, parse errors and statistics
+    decode.ts             turns the bytes of a file into text, by its byte order mark or declared encoding
+    long-lines.ts         splits a text into its long lines and the runs between them
     syntax.ts             the interface that tells the view how a language's lines look
     token-sink.ts         where lines are written to, and the sink that joins them into text
     formatter.ts          formatted text for the Copy buttons, and the line numbers
@@ -27,7 +29,7 @@ src/
     json-path.ts          paths of outline entries, and JSONPath with wildcards and filters
   xml/                    XML
     xml-document.ts       the parsed file, its statistics and its source text
-    page-reader.ts        reads the XML the browser parsed (one reader per kind of page)
+    page-reader.ts        reads the XML the browser parsed (one reader per kind of page), or parses its text
     parse-error.ts        the browser's parse error, with line and column
     xml-syntax.ts         the syntax of XML, and its XPaths and queries
     xml-writer.ts         writes tags, comments, CDATA and the like as tokens
@@ -46,7 +48,8 @@ src/
     json-outline.ts       reads JSON into an outline, keeping how values are written
     json-syntax.ts        the syntax of JSON
   view/                   the page
-    viewer.ts             puts the page together and handles the keyboard
+    viewer.ts             puts the view of one file together, handles the keyboard, goes to the background and back
+    page.ts               builds the page of a local file around its view
     tree/                 the foldable tree: blocks, drawing, hover, selection, long values, attachments, pinned tags, hints
     components/           toolbar, search box with its history list and marks, Source view, status bar, error banner, copy button
     observable.ts         a value that tells listeners when it changes

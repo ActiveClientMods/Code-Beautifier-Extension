@@ -23,7 +23,7 @@ The shared parts live in `src/language/`:
 
 | File | What it is |
 | --- | --- |
-| `language.ts` | `Language` (opens a file), `OpenedFile<N>` (the opened file), `ParseError`, `FileStats` |
+| `language.ts` | `Language` (opens a file from the page or reads it from its text), `OpenedFile<N>` (the opened file), `ParseError`, `FileStats` |
 | `syntax.ts` | `Syntax<N>`: the one interface that describes a language's nodes |
 | `token-sink.ts` | `TokenKind`, `TokenSink` and `TextSink`: where lines are written to |
 | `formatter.ts` | Copy and line numbers, for any `Syntax` |
@@ -112,12 +112,14 @@ For errors:
 - `errorTitle` is the banner's title, such as "This file is not valid YAML".
 - `stopsAtError` is true when the parser stops at the first error, as browsers do with XML. The view then marks where reading stopped. YAML's parser goes on, so YAML shows everything it understood and only reports the error.
 
-`Language` has a `name`, its `extensions` (lower case, without the dot) and `open(page, settings)`, which reads the file out of the page and empties the page. For a `text/plain` page:
+`Language` has a `name`, its `extensions` (lower case, without the dot), `open(page, settings)`, which reads the file out of the page and empties the page, and `read(text, fileName, settings)`, which reads the same file from its text. For a `text/plain` page, `open` takes the text and hands it to the same constructor `read` uses:
 
 ```ts
 const text = page.body.textContent
 page.replaceChildren()
 ```
+
+`decodeFile` in `src/language/decode.ts` turns the bytes of a file into that text, by its byte order mark or the encoding its XML declaration names.
 
 Settings such as `copyIndent` are passed in when the language needs them. YAML needs the indentation to line up `- name: web` with the keys under it.
 
