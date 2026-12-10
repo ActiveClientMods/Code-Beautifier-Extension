@@ -10,6 +10,10 @@ export type MenuEntry =
       /** Names the command in its `data-action` attribute, which the tests use to find it. */
       readonly action: string
       readonly icon?: IconName
+      /** A colour shown before the label, by its name, such as `blue`. */
+      readonly swatch?: string
+      /** Whether the command is the chosen one of a set, such as the colour of a group. Leave it out for other commands. */
+      readonly checked?: boolean
       readonly disabled?: boolean
       readonly onSelect: () => void
     }
@@ -97,7 +101,13 @@ export class Menu implements Component {
       },
     })
     button.classList.add(CLASS.menuItem)
-    button.setAttribute("role", "menuitem")
+    button.setAttribute("role", entry.checked === undefined ? "menuitem" : "menuitemradio")
+    if (entry.checked !== undefined) button.setAttribute("aria-checked", String(entry.checked))
+    if (entry.swatch !== undefined) {
+      const swatch = createElement("span", CLASS.menuSwatch)
+      swatch.dataset["color"] = entry.swatch
+      button.prepend(swatch)
+    }
     button.tabIndex = -1
     button.disabled = entry.disabled === true
     return button
