@@ -125,6 +125,29 @@ export const CLASS = {
   stickyHeaders: "xb-sticky-headers",
   stickyLine: "xb-sticky-line",
   stickyTag: "xb-sticky-tag",
+
+  menu: "xb-menu",
+  menuItem: "xb-menu-item",
+  menuSeparator: "xb-menu-separator",
+
+  workspace: "xb-workspace",
+  tabStrip: "xb-tab-strip",
+  tabList: "xb-tab-list",
+  tab: "xb-tab",
+  tabLabel: "xb-tab-label",
+  tabMark: "xb-tab-mark",
+  tabClose: "xb-tab-close",
+  tabMore: "xb-tab-more",
+  tabRename: "xb-tab-rename",
+  tabDragged: "xb-tab-dragged",
+  dropBefore: "xb-drop-before",
+  dropAfter: "xb-drop-after",
+  tabPanels: "xb-tab-panels",
+  tabMessage: "xb-tab-message",
+  tabMessageActions: "xb-tab-message-actions",
+  workspaceEmpty: "xb-workspace-empty",
+  workspaceNotice: "xb-workspace-notice",
+  dropOverlay: "xb-drop-overlay",
 } as const satisfies Record<string, `xb-${string}`>
 
 /** Names of the CSS highlights that mark search hits, styled with `::highlight()` in the stylesheets. */
