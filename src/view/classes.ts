@@ -6,6 +6,7 @@
  */
 export const CLASS = {
   root: "xb-root",
+  view: "xb-view",
   hidden: "xb-hidden",
   noWrap: "xb-no-wrap",
   icon: "xb-icon",

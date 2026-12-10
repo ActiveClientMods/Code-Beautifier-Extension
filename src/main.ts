@@ -16,6 +16,7 @@ import { languageOf } from "./languages"
 import { SearchHistory } from "./search-history"
 import { loadSettings } from "./stored-settings"
 import { CLASS } from "./view/classes"
+import { showAsPage } from "./view/page"
 import { Viewer } from "./view/viewer"
 
 const isAlreadyShown = document.getElementsByClassName(CLASS.root).length > 0
@@ -29,7 +30,8 @@ if (language && !isAlreadyShown) {
         settings.rememberSearches && !isPrivate
           ? new SearchHistory(location.href.split("#")[0] ?? location.href, settings.searchesPerFile)
           : null
-      new Viewer(language.open(document, settings), settings, history).mount()
+      const file = language.open(document, settings)
+      showAsPage(new Viewer(file, settings, history).element, file.fileName, settings.theme)
     })
     .catch((error: unknown) => {
       // viewer.css hides the browser's page until the view replaces it, so it shows again
