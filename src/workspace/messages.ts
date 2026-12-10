@@ -1,8 +1,53 @@
+import type { OpenFilesIn } from "../settings"
+
 /** The page of the workspace, within the extension. */
 export const WORKSPACE_PAGE = "workspace.html"
 
 /** Asks an open workspace to come to the front. It answers true. */
 export const FOCUS_WORKSPACE = { type: "focus-workspace" } as const
+
+/** Tells the background script that a workspace has started and answers {@link FOCUS_WORKSPACE} from now on. */
+export const WORKSPACE_STARTED = { type: "workspace-started" } as const
+
+/** The type of the message that asks to open a local file in the workspace. */
+export const OPEN_IN_WORKSPACE = "open-in-workspace"
+
+/** The start of the keys that requests to open a file wait under, in session storage, until the workspace takes them. */
+export const OPEN_REQUEST_PREFIX = "open-request:"
+
+/**
+ * The background script's answer to a request without the file's text when the workspace can't
+ * read files by their address, as in Firefox. The content script then sends the text along.
+ */
+export const NEEDS_TEXT = "needs-text"
+
+/** Added to a file's address, it opens the file in its own browser tab even when files open in the workspace. */
+export const STANDALONE_HASH = "#standalone"
+
+/** Asks to open a local file in the workspace. The content script sends it, the background script keeps it. */
+export interface OpenRequest {
+  readonly type: typeof OPEN_IN_WORKSPACE
+  /** The file's address, without a hash, such as `file:///C:/data/invoice.xml`. */
+  readonly url: string
+  /** The file's name, such as `invoice.xml`. */
+  readonly name: string
+  /**
+   * The file's text, where the content script knows it exactly. The workspace uses it when it
+   * can't read the file by its address, as in Firefox.
+   */
+  readonly text?: string
+}
+
+/**
+ * Tells whether a message is of a type, such as {@link FOCUS_WORKSPACE}.
+ *
+ * @param message - The message.
+ * @param kind - A message of the type.
+ * @returns Whether it is.
+ */
+export function isMessageLike(message: unknown, kind: { readonly type: string }): boolean {
+  return typeof message === "object" && message !== null && (message as { type?: unknown }).type === kind.type
+}
 
 /**
  * Tells whether a message asks the workspace to come to the front.
@@ -11,7 +56,32 @@ export const FOCUS_WORKSPACE = { type: "focus-workspace" } as const
  * @returns Whether it does.
  */
 export function isFocusRequest(message: unknown): boolean {
-  return (
-    typeof message === "object" && message !== null && (message as { type?: unknown }).type === FOCUS_WORKSPACE.type
-  )
+  return isMessageLike(message, FOCUS_WORKSPACE)
+}
+
+/**
+ * Reads a request to open a file, as sent or as kept in storage.
+ *
+ * @param message - The message.
+ * @returns The request, or undefined if the message is not a well-formed request for a local file.
+ */
+export function readOpenRequest(message: unknown): OpenRequest | undefined {
+  if (typeof message !== "object" || message === null) return undefined
+  const { type, url, name, text } = message as Record<string, unknown>
+  if (type !== OPEN_IN_WORKSPACE || typeof url !== "string" || !url.startsWith("file:")) return undefined
+  if (url.includes("#") || typeof name !== "string" || name.trim() === "") return undefined
+  if (text !== undefined && typeof text !== "string") return undefined
+  return text === undefined ? { type, url, name } : { type, url, name, text }
+}
+
+/**
+ * Tells whether a file goes to the workspace as soon as it opens, before it is shown in its own tab.
+ *
+ * @param openFilesIn - Where the settings say local files open.
+ * @param isPrivate - Whether the file is open in a private window, whose files never leave it.
+ * @param hash - The hash of the file's address, which is {@link STANDALONE_HASH} when the workspace opened it in a tab of its own.
+ * @returns Whether it goes to the workspace.
+ */
+export function opensInWorkspace(openFilesIn: OpenFilesIn, isPrivate: boolean, hash: string): boolean {
+  return openFilesIn === "workspace" && !isPrivate && hash !== STANDALONE_HASH
 }

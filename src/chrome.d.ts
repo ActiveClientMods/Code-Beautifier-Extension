@@ -10,7 +10,13 @@
  */
 declare namespace chrome {
   /** Facts about the extension's context. Missing where the browser does not offer it to content scripts. */
-  const extension: { readonly inIncognitoContext: boolean } | undefined
+  const extension:
+    | {
+        readonly inIncognitoContext: boolean
+        /** Whether the extension may read local files by their address. Not in content scripts. Always false in Firefox. */
+        readonly isAllowedFileSchemeAccess?: () => Promise<boolean>
+      }
+    | undefined
   /** The language of the browser itself. Missing where the browser does not offer it. */
   const i18n:
     | {
@@ -60,15 +66,19 @@ declare namespace chrome.tabs {
   interface Tab {
     readonly id?: number
     readonly windowId: number
+    /** Its place in its window, from 0. */
+    readonly index: number
+    /** Whether it is in a private window. */
+    readonly incognito: boolean
   }
 
   /**
    * Opens a browser tab.
    *
-   * @param properties - The address, and whether the tab comes to the front.
+   * @param properties - The address, whether the tab comes to the front, and its window and place there.
    * @returns The tab.
    */
-  function create(properties: { url: string; active?: boolean }): Promise<Tab>
+  function create(properties: { url: string; active?: boolean; windowId?: number; index?: number }): Promise<Tab>
 
   /**
    * Returns the browser tab of the page that calls it.
@@ -114,8 +124,8 @@ declare namespace chrome.action {
 declare namespace chrome.storage {
   /** A storage area. */
   interface StorageArea {
-    /** Reads the items with the given keys. */
-    get(keys: string | readonly string[]): Promise<Record<string, unknown>>
+    /** Reads the items with the given keys, or every item for null. */
+    get(keys: string | readonly string[] | null): Promise<Record<string, unknown>>
     /** Writes items, replacing those with the same keys. */
     set(items: Record<string, unknown>): Promise<void>
     /** Removes the items with the given keys. */
@@ -124,4 +134,16 @@ declare namespace chrome.storage {
 
   /** Storage that stays on this device. */
   const local: StorageArea
+
+  /** Storage that lasts until the browser closes, which only the extension's own pages and background script can use. */
+  const session: StorageArea
+
+  /** How an item changed. */
+  interface StorageChange {
+    readonly oldValue?: unknown
+    readonly newValue?: unknown
+  }
+
+  /** Changes of stored items, with the name of the area they are in, such as `session`. */
+  const onChanged: chrome.runtime.Event<(changes: Record<string, StorageChange>, areaName: string) => void>
 }

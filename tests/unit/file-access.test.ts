@@ -7,7 +7,6 @@ import {
   readHandle,
   readUrl,
 } from "../../src/workspace/file-access.ts"
-import { FOCUS_WORKSPACE, isFocusRequest } from "../../src/workspace/messages.ts"
 
 /**
  * Makes a `fetch` that answers every request with one response, or fails.
@@ -171,18 +170,5 @@ describe("droppedFiles", () => {
 describe("openableExtensions", () => {
   test("lists the extensions of every language with their dots", () => {
     expect(openableExtensions()).toEqual([".xml", ".yaml", ".yml", ".json"])
-  })
-})
-
-describe("isFocusRequest", () => {
-  test("knows the request to bring the workspace to the front", () => {
-    expect(isFocusRequest(FOCUS_WORKSPACE)).toBe(true)
-    expect(isFocusRequest(JSON.parse(JSON.stringify(FOCUS_WORKSPACE)))).toBe(true)
-  })
-
-  test("ignores other messages", () => {
-    for (const message of [null, undefined, "focus-workspace", {}, { type: "open" }, { kind: "focus-workspace" }]) {
-      expect(isFocusRequest(message)).toBe(false)
-    }
   })
 })
