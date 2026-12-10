@@ -57,11 +57,14 @@
     transition: background-color var(--duration) var(--ease-out);
   }
 
-  /* Jumps and keyboard focus never leave a line or a button under the toolbar and the pinned
-     lines. The pinned lines set --covered-top to where they end */
+  /* Jumps and keyboard focus never leave a line or a button under the tabs, the toolbar and the
+     pinned lines. The pinned lines set --covered-top to where they end */
   .xb-line,
   .xb-tree button {
-    scroll-margin-top: calc(var(--covered-top, var(--toolbar-height)) + var(--space-4));
+    scroll-margin-top: calc(
+      var(--covered-top, calc(var(--tab-strip-height, 0px) + var(--toolbar-height))) +
+        var(--space-4)
+    );
   }
 
   .xb-no-wrap :is(.xb-line, .xb-source) {

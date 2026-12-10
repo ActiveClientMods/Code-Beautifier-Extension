@@ -1,9 +1,10 @@
 /* Code Language Beautifier: the toolbar at the top. */
 
 @layer components {
+  /* In the workspace the toolbar stays under the tabs, which set --tab-strip-height */
   .xb-toolbar {
     position: sticky;
-    top: 0;
+    top: var(--tab-strip-height, 0px);
     z-index: 2;
     display: flex;
     flex-wrap: wrap;
