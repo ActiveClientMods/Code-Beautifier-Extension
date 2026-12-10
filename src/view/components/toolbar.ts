@@ -27,6 +27,8 @@ export interface ToolbarOptions {
   readonly mode: Observable<ViewMode>
   /** Whether long lines wrap. */
   readonly wrap: Observable<boolean>
+  /** Whether long values show only their badge. */
+  readonly hideLong: Observable<boolean>
   /** Returns the text the Copy button copies. */
   readonly copyText: () => string
   /** How long the Copy button shows the outcome, in milliseconds. */
@@ -50,8 +52,8 @@ export interface ConvertedCopy {
  *
  * @remarks
  * The file name and its counts on the left. On the right: search, then the switch between
- * the formatted view and the source, folding to a depth, line wrapping and Copy, in YAML and
- * JSON also Copy as JSON or YAML. Controls
+ * the formatted view and the source, folding to a depth, line wrapping, hiding long values and
+ * Copy, in YAML and JSON also Copy as JSON or YAML. Controls
  * that only apply to the formatted view are hidden in Source view. In a narrow window the
  * buttons move to a second row together, below the title and search.
  */
@@ -71,6 +73,7 @@ export class Toolbar implements Component {
     tree,
     mode,
     wrap,
+    hideLong,
     copyText,
     copyFeedbackMs,
     copyConverted,
@@ -90,6 +93,7 @@ export class Toolbar implements Component {
       createFoldButtons(tree),
       createDivider(),
       createWrapButton(wrap),
+      createHideLongButton(hideLong),
       createCopyButtons(copyText, copyConverted, copyFeedbackMs),
     )
     this.element.append(title, search.element, controls)
@@ -254,6 +258,29 @@ function createWrapButton(wrap: Observable<boolean>): HTMLButtonElement {
   })
   wrap.subscribe((wrapping) => {
     setPressed(button, wrapping)
+  })
+  return button
+}
+
+/**
+ * Creates the button that hides long values behind their badge, or shows their start.
+ *
+ * @param hideLong - Whether long values show only their badge.
+ * @returns The button.
+ */
+function createHideLongButton(hideLong: Observable<boolean>): HTMLButtonElement {
+  const button = createButton({
+    label: m.hideLongValues(),
+    action: "hide-long-values",
+    title: m.hideLongValuesTitle(),
+    icon: "eyeOff",
+    iconOnly: true,
+    onClick: () => {
+      hideLong.set(!hideLong.value)
+    },
+  })
+  hideLong.subscribe((hiding) => {
+    setPressed(button, hiding)
   })
   return button
 }

@@ -23,14 +23,16 @@ export type ViewMode = "formatted" | "source"
  * The page that replaces the browser's own view of the file.
  *
  * @remarks
- * It creates the parts of the page, connects them through shared state (the view mode and
- * whether lines wrap) and handles the keyboard shortcuts that apply to the whole page.
+ * It creates the parts of the page, connects them through shared state (the view mode,
+ * whether lines wrap and whether long values are hidden) and handles the keyboard shortcuts
+ * that apply to the whole page.
  */
 export class Viewer {
   readonly #root = createElement("html", CLASS.root)
   readonly #body = createElement("body")
   readonly #mode = new Observable<ViewMode>("formatted")
   readonly #wrap: Observable<boolean>
+  readonly #hideLong: Observable<boolean>
   readonly #tree: TreeView
   readonly #search: SearchBox<object>
 
@@ -48,14 +50,20 @@ export class Viewer {
     const conversionOffBecause = conversion && file.error ? m.conversionOff({ language: conversion.name }) : null
     applyTheme(this.#root, settings.theme)
     this.#wrap = new Observable(settings.wrapLines)
+    this.#hideLong = new Observable(settings.hideLongValues)
     const formatter = new Formatter(syntax, settings.copyIndent)
 
-    this.#tree = new TreeView(nodes, { syntax, longValues: settings, lineNumbers: formatter.lineNumbers(nodes) })
+    this.#tree = new TreeView(nodes, {
+      syntax,
+      longValues: settings,
+      hideLongValues: settings.hideLongValues,
+      lineNumbers: formatter.lineNumbers(nodes),
+    })
     const { openDepth } = settings
     if (openDepth === "auto") this.#tree.unfoldWithinBudget(settings.initialLineBudget)
     else this.#tree.showLevels(openDepth === "all" ? Infinity : openDepth)
     this.#search = new SearchBox({ tree: this.#tree, nodes, settings, history })
-    const sourceView = new SourceView(file)
+    const sourceView = new SourceView(file, settings)
     const statusBar = new StatusBar({
       tree: this.#tree,
       formatter,
@@ -71,6 +79,7 @@ export class Viewer {
       tree: this.#tree,
       mode: this.#mode,
       wrap: this.#wrap,
+      hideLong: this.#hideLong,
       copyText: () => (this.#mode.value === "source" ? file.sourceText : formatter.formatAll(nodes)),
       copyFeedbackMs: settings.copyFeedbackMs,
       copyConverted: conversion
@@ -109,6 +118,12 @@ export class Viewer {
     })
     this.#wrap.subscribe((wrap) => {
       this.#body.classList.toggle(CLASS.noWrap, !wrap)
+    })
+    this.#hideLong.subscribe((hide, previous) => {
+      if (hide === previous) return
+      this.#tree.setHideLongValues(hide)
+      sourceView.setHideLongLines(hide)
+      this.#search.refresh()
     })
     document.addEventListener("keydown", (event) => {
       this.#onKeyDown(event)
