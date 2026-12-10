@@ -2,9 +2,11 @@
  * Code Language Beautifier workspace: local files in tabs on one page.
  *
  * @remarks
- * Opened from the extension's button in the browser's toolbar. It shows the stored tabs and
- * reads their files again. Only one workspace runs at a time, so two never overwrite each
- * other's tabs: a second one offers to go to the first.
+ * Opened from the extension's button in the browser's toolbar, or by the background script
+ * when a file moves here from its own browser tab. It shows the stored tabs and reads their
+ * files again, then opens the files that wait in session storage, and those that arrive while
+ * it is open. Only one workspace runs at a time, so two never overwrite each other's tabs: a
+ * second one offers to go to the first.
  *
  * @packageDocumentation
  */
@@ -15,7 +17,7 @@ import { CLASS } from "../view/classes"
 import { createButton, createElement } from "../view/dom"
 import { applyTheme } from "../view/theme"
 import { forgetHandles } from "./handle-store"
-import { FOCUS_WORKSPACE, isFocusRequest } from "./messages"
+import { FOCUS_WORKSPACE, isFocusRequest, OPEN_REQUEST_PREFIX, readOpenRequest, WORKSPACE_STARTED } from "./messages"
 import { WorkspacePage } from "./workspace-page"
 import { loadWorkspace, saveWorkspace } from "./workspace-storage"
 
@@ -70,6 +72,31 @@ function createElsewhereNotice(): HTMLElement {
   return element
 }
 
+/**
+ * Opens the files that wait in session storage, and those that arrive later. Each request is
+ * removed once it is taken, and taken only once.
+ *
+ * @param page - The workspace.
+ * @returns A promise that settles once the waiting files are taken.
+ */
+async function takeOpenRequests(page: WorkspacePage): Promise<void> {
+  const taken = new Set<string>()
+  const take = (items: Record<string, unknown>): void => {
+    const keys = Object.keys(items)
+      .filter((key) => key.startsWith(OPEN_REQUEST_PREFIX) && !taken.has(key) && items[key] !== undefined)
+      .sort()
+    if (keys.length === 0) return
+    for (const key of keys) taken.add(key)
+    void chrome.storage.session.remove(keys)
+    void page.openRequests(keys.flatMap((key) => readOpenRequest(items[key]) ?? []))
+  }
+  chrome.storage.onChanged.addListener((changes, areaName) => {
+    if (areaName !== "session") return
+    take(Object.fromEntries(Object.entries(changes).map(([key, change]) => [key, change.newValue])))
+  })
+  take(await chrome.storage.session.get(null))
+}
+
 /** Shows the workspace, or the note that it runs elsewhere. */
 async function start(): Promise<void> {
   const settings = await loadSettings()
@@ -92,6 +119,8 @@ async function start(): Promise<void> {
   })
   const workspace = await loadWorkspace()
   page.restore(workspace)
+  await takeOpenRequests(page)
+  void chrome.runtime.sendMessage(WORKSPACE_STARTED).catch(() => undefined)
   const kept = new Set(workspace.tabs.flatMap(({ location }) => (location.kind === "handle" ? [location.key] : [])))
   void forgetHandles((key) => kept.has(key))
 }
