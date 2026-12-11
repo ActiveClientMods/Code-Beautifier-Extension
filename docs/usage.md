@@ -53,6 +53,11 @@ Every icon button shows its name when you hover it.
 
 Click the extension's button in the browser's toolbar to open **Tabs**, a page that holds several files in tabs, as an editor does. Clicking it again brings that page to the front. At first the button may sit in the extensions menu behind the puzzle piece: pin it there to keep it in the toolbar.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/tabs-dark.png">
+  <img alt="Several files in tabs: a pinned JSON file, a group of e-invoices and two more files, with the embedded PDF of the invoice in front hidden behind its badge" src="images/tabs-light.png">
+</picture>
+
 - **Opening files:** click **+** after the tabs, or drop files anywhere on the page. Only `.xml`, `.yaml`, `.yml` and `.json` files open, and a note names any other file that was left out. In Edge and Chrome a file that is already open goes to its tab instead of opening twice.
 - **The same view:** each tab shows its file as a browser tab of its own would, with its own folding, search, selection and scroll position. Ctrl+F and the other keys work in the tab in front.
 - **Pinning:** pinned tabs stay in front of the others and have no **×**, so they don't get closed by mistake. **Close other tabs** and **Close tabs to the right** leave them open too.
@@ -84,6 +89,11 @@ Click the extension's button in the browser's toolbar to open **Tabs**, a page t
 ## Comparing files
 
 **Compare with…** in a tab's menu lists the other open files. Choose one, and a new tab shows how the two differ, the file of the first tab on the left. Changed lines are tinted, red for removed and green for added, and the words that changed within a line are marked more strongly.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/compare-dark.png">
+  <img alt="An e-invoice compared with its corrected copy side by side: the changed amounts, number and note are marked, and unchanged lines are hidden behind bars" src="images/compare-light.png">
+</picture>
 
 - **Formatted or source:** by default the formatted text is compared, with its colours and the line numbers of the formatted view, so two files that only differ in their layout count as the same, and a note says so. **Source** compares the files as they are, line by line.
 - **Side by side or inline:** **Side by side** shows both files next to each other, with an empty place where one has lines the other doesn't. **Inline** lists the removed lines of each change above the added ones, as `git diff` does.
