@@ -1,0 +1,104 @@
+import { describe, expect, test } from "bun:test"
+import {
+  FOCUS_WORKSPACE,
+  isFocusRequest,
+  isMessageLike,
+  OPEN_IN_WORKSPACE,
+  type OpenRequest,
+  opensInWorkspace,
+  readOpenRequest,
+  STANDALONE_HASH,
+  WORKSPACE_STARTED,
+} from "../../../src/shared/messages.ts"
+
+/** A well-formed request to open a file. */
+const REQUEST: OpenRequest = { type: OPEN_IN_WORKSPACE, url: "file:///C:/Temp/invoice.xml", name: "invoice.xml" }
+
+describe("isFocusRequest", () => {
+  test("knows the request to bring the workspace to the front, also after it was sent", () => {
+    expect(isFocusRequest(FOCUS_WORKSPACE)).toBe(true)
+    expect(isFocusRequest(JSON.parse(JSON.stringify(FOCUS_WORKSPACE)))).toBe(true)
+  })
+
+  test("ignores other messages", () => {
+    for (const message of [null, undefined, "focus-workspace", {}, { kind: "focus-workspace" }, WORKSPACE_STARTED]) {
+      expect(isFocusRequest(message)).toBe(false)
+    }
+    expect(isFocusRequest(REQUEST)).toBe(false)
+  })
+})
+
+describe("isMessageLike", () => {
+  test("tells messages apart by their type", () => {
+    expect(isMessageLike({ type: "workspace-started" }, WORKSPACE_STARTED)).toBe(true)
+    expect(isMessageLike(FOCUS_WORKSPACE, WORKSPACE_STARTED)).toBe(false)
+    expect(isMessageLike(42, WORKSPACE_STARTED)).toBe(false)
+  })
+})
+
+describe("readOpenRequest", () => {
+  test("reads a request for a local file, with or without its text", () => {
+    expect(readOpenRequest(REQUEST)).toEqual(REQUEST)
+    expect(readOpenRequest({ ...REQUEST, text: "<a/>" })).toEqual({ ...REQUEST, text: "<a/>" })
+    expect(readOpenRequest({ ...REQUEST, text: "" })).toEqual({ ...REQUEST, text: "" })
+  })
+
+  test("keeps only what a request has", () => {
+    expect(readOpenRequest({ ...REQUEST, extra: "x", text: undefined })).toEqual(REQUEST)
+  })
+
+  test("refuses files that are not local", () => {
+    for (const url of [
+      "http://example.com/a.xml",
+      "https://example.com/a.xml",
+      "javascript:alert(1)",
+      "FILE:/a.xml",
+      "",
+    ]) {
+      expect(readOpenRequest({ ...REQUEST, url })).toBeUndefined()
+    }
+  })
+
+  test("refuses an address with a hash, which the content script never sends", () => {
+    expect(readOpenRequest({ ...REQUEST, url: `${REQUEST.url}${STANDALONE_HASH}` })).toBeUndefined()
+  })
+
+  test("refuses missing or wrongly typed fields", () => {
+    const { url, name } = REQUEST
+    for (const message of [
+      { type: OPEN_IN_WORKSPACE, name },
+      { type: OPEN_IN_WORKSPACE, url },
+      { url, name },
+      { ...REQUEST, type: "open" },
+      { ...REQUEST, url: 42 },
+      { ...REQUEST, name: null },
+      { ...REQUEST, name: "   " },
+      { ...REQUEST, text: 42 },
+      { ...REQUEST, text: null },
+      { ...REQUEST, text: ["<a/>"] },
+    ]) {
+      expect(readOpenRequest(message)).toBeUndefined()
+    }
+  })
+
+  test("refuses what is not a message", () => {
+    for (const message of [null, undefined, "open-in-workspace", 1, [REQUEST]]) {
+      expect(readOpenRequest(message)).toBeUndefined()
+    }
+  })
+})
+
+describe("opensInWorkspace", () => {
+  test("sends files to the workspace only when the settings say so, outside private windows", () => {
+    expect(opensInWorkspace("workspace", false, "")).toBe(true)
+    expect(opensInWorkspace("workspace", false, "#top")).toBe(true)
+    expect(opensInWorkspace("own-tab", false, "")).toBe(false)
+    expect(opensInWorkspace("workspace", true, "")).toBe(false)
+    expect(opensInWorkspace("own-tab", true, "")).toBe(false)
+  })
+
+  test("leaves a file the workspace opened in a tab of its own where it is", () => {
+    expect(opensInWorkspace("workspace", false, STANDALONE_HASH)).toBe(false)
+    expect(opensInWorkspace("own-tab", false, STANDALONE_HASH)).toBe(false)
+  })
+})

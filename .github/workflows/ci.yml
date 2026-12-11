@@ -88,7 +88,7 @@ jobs:
           grep -i yaml ~/.local/share/mime/globs2
           echo "text/plain yaml yml" >> ~/.mime.types
       - run: bun run build
-      - run: node tests/e2e.ts --browser ${{ matrix.browser }}
+      - run: node tests/e2e/run.ts --browser ${{ matrix.browser }}
       - if: failure()
         uses: actions/upload-artifact@v7
         with:
