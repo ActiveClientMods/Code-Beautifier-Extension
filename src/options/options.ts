@@ -8,20 +8,14 @@
  *
  * @packageDocumentation
  */
-import { LANGUAGE_CHOICES, type Language, useLanguage } from "../shared/i18n"
 import { m } from "../paraglide/messages"
-import { clearHistories, countSearches, loadHistories } from "../view/search/search-history"
 import {
   DEFAULT_SETTINGS,
   MANY_TABS_CHOICES,
-  type ManyTabs,
   OPEN_DEPTH_CHOICES,
   OPEN_FILES_IN_CHOICES,
-  type OpenDepth,
-  type OpenFilesIn,
   type Settings,
   THEME_CHOICES,
-  type Theme,
 } from "../settings/settings"
 import {
   clearUserSettings,
@@ -33,95 +27,23 @@ import {
   STICKY_LINE_CHOICES,
   type UserSettings,
 } from "../settings/stored-settings"
+import { LANGUAGE_CHOICES, type Language, useLanguage } from "../shared/i18n"
 import { CLASS } from "../view/classes"
-import { createButton, createElement, setPressed } from "../view/dom"
+import { createButton, createElement } from "../view/dom"
+import { clearHistories, countSearches, loadHistories } from "../view/search/search-history"
 import { applyTheme } from "../view/theme"
 import { clearCopies, copyUsage } from "../workspace/storage/file-copies"
-
-/** Returns what each theme is called. */
-const THEME_LABELS: Readonly<Record<Theme, () => string>> = {
-  system: m.themeSystem,
-  light: m.themeLight,
-  dark: m.themeDark,
-}
-/** Returns what each place where files open is called. */
-const OPEN_FILES_IN_LABELS: Readonly<Record<OpenFilesIn, () => string>> = {
-  "own-tab": m.openFilesInOwnTab,
-  workspace: m.openFilesInWorkspace,
-}
-/** Returns what each way of fitting many tabs is called. */
-const MANY_TABS_LABELS: Readonly<Record<ManyTabs, () => string>> = {
-  shrink: m.manyTabsShrink,
-  scroll: m.manyTabsScroll,
-  wrap: m.manyTabsWrap,
-}
-/** The action names and labels of the indentations. */
-const INDENTS: Readonly<Record<string, { readonly key: string; readonly label: () => string }>> = {
-  "  ": { key: "2-spaces", label: m.indentTwoSpaces },
-  "    ": { key: "4-spaces", label: m.indentFourSpaces },
-  "\t": { key: "tab", label: m.indentTab },
-}
-
-/**
- * Returns what a choice of how far files unfold is called.
- *
- * @param depth - The choice.
- * @returns Its label, such as `Auto` or `2`.
- */
-function openDepthLabel(depth: OpenDepth): string {
-  if (depth === "auto") return m.depthAuto()
-  return depth === "all" ? m.depthAll() : String(depth)
-}
-
-/**
- * Returns the action name of an on or off choice.
- *
- * @param on - The choice.
- * @returns `on` or `off`.
- */
-function onOffKey(on: boolean): string {
-  return on ? "on" : "off"
-}
-
-/**
- * Returns what an on or off choice is called.
- *
- * @param on - The choice.
- * @returns `On` or `Off`, in the language of the page.
- */
-function onOffLabel(on: boolean): string {
-  return on ? m.on() : m.off()
-}
-
-/**
- * Returns what a language is called in the list of languages: its own name, or Browser.
- *
- * @param language - The language.
- * @returns For example `Deutsch`.
- */
-function languageLabel(language: Language): string {
-  if (language === "auto") return m.languageBrowser()
-  const name = new Intl.DisplayNames([language], { type: "language" }).of(language) ?? language
-  return name.charAt(0).toLocaleUpperCase(language) + name.slice(1)
-}
-
-/** A field for a whole number on the settings page. */
-interface NumberField {
-  /** The number in use. */
-  readonly value: number
-  /** The smallest and the largest number allowed. Others are moved into the range. */
-  readonly range: { readonly min: number; readonly max: number }
-  /** How far the arrows of the field change the number. */
-  readonly step: number
-  /** Names the field in its `data-action` attribute, which the tests use to find it. */
-  readonly action: string
-  /** Its name, for screen readers. */
-  readonly label: string
-  /** The unit shown after it. */
-  readonly unit: string
-  /** Called with a new number, already within the range. */
-  readonly onChange: (value: number) => void
-}
+import { createChoiceRow, createGroup, createHeader, createNumberInput, createRow, ON_OFF } from "./controls"
+import {
+  copiesText,
+  INDENTS,
+  languageLabel,
+  MANY_TABS_LABELS,
+  OPEN_FILES_IN_LABELS,
+  openDepthLabel,
+  searchHistoryText,
+  THEME_LABELS,
+} from "./labels"
 
 /** The settings page: groups of settings with one row each, and a footer with a note and the reset button. */
 class OptionsPage {
@@ -182,7 +104,170 @@ class OptionsPage {
    * @returns The groups, in one element.
    */
   #createList(settings: Settings): HTMLElement {
-    const perFile = this.#createNumberInput({
+    const list = createElement("div")
+    list.append(
+      this.#createAppearance(settings),
+      this.#createOpening(settings),
+      this.#createTabs(settings),
+      this.#createCopying(settings),
+      this.#createSearching(settings),
+    )
+    return list
+  }
+
+  /**
+   * Creates the group of settings for how the page and files look.
+   *
+   * @param settings - The settings in use.
+   * @returns The group.
+   */
+  #createAppearance(settings: Settings): HTMLElement {
+    return createGroup(m.groupAppearance(), [
+      createRow(m.language(), m.languageDescription(), this.#createLanguageList(settings.language)),
+      createChoiceRow(m.theme(), m.themeDescription(), {
+        action: "theme",
+        choices: THEME_CHOICES,
+        labelOf: (theme) => THEME_LABELS[theme](),
+        current: settings.theme,
+        onChoose: (theme) => {
+          applyTheme(document.documentElement, theme)
+          this.#save({ theme })
+        },
+      }),
+      createChoiceRow(m.wrapLines(), m.wrapDescription(), {
+        ...ON_OFF,
+        action: "wrap-lines",
+        current: settings.wrapLines,
+        onChoose: (wrapLines) => {
+          this.#save({ wrapLines })
+        },
+      }),
+      createChoiceRow(m.pinnedTags(), m.pinnedTagsDescription(), {
+        action: "pinned-tags",
+        choices: STICKY_LINE_CHOICES,
+        keyOf: (lines) => (lines === 0 ? "off" : String(lines)),
+        labelOf: (lines) => (lines === 0 ? m.off() : String(lines)),
+        current: settings.stickyHeaderLines,
+        onChoose: (stickyHeaderLines) => {
+          this.#save({ stickyHeaderLines })
+        },
+      }),
+    ])
+  }
+
+  /**
+   * Creates the group of settings for how files open.
+   *
+   * @param settings - The settings in use.
+   * @returns The group.
+   */
+  #createOpening(settings: Settings): HTMLElement {
+    return createGroup(m.groupOpening(), [
+      createChoiceRow(m.openFilesIn(), m.openFilesInDescription(), {
+        action: "open-files-in",
+        choices: OPEN_FILES_IN_CHOICES,
+        labelOf: (place) => OPEN_FILES_IN_LABELS[place](),
+        current: settings.openFilesIn,
+        onChoose: (openFilesIn) => {
+          this.#save({ openFilesIn })
+        },
+      }),
+      createChoiceRow(m.unfoldOnOpen(), m.unfoldOnOpenDescription(), {
+        action: "open-depth",
+        choices: OPEN_DEPTH_CHOICES,
+        labelOf: openDepthLabel,
+        current: settings.openDepth,
+        onChoose: (openDepth) => {
+          this.#save({ openDepth })
+        },
+      }),
+      createRow(
+        m.shortenValues(),
+        m.shortenValuesDescription(),
+        createNumberInput({
+          value: settings.longValueLength,
+          range: LONG_VALUE_RANGE,
+          step: 100,
+          action: "long-value-length",
+          label: m.shortenValuesLabel(),
+          unit: m.unitCharacters(),
+          onChange: (longValueLength) => {
+            this.#save({ longValueLength })
+          },
+        }),
+      ),
+      createChoiceRow(m.hideLongValues(), m.hideLongValuesDescription(), {
+        ...ON_OFF,
+        action: "hide-long-values",
+        current: settings.hideLongValues,
+        onChoose: (hideLongValues) => {
+          this.#save({ hideLongValues })
+        },
+      }),
+    ])
+  }
+
+  /**
+   * Creates the group of settings for the tabs of the workspace.
+   *
+   * @param settings - The settings in use.
+   * @returns The group.
+   */
+  #createTabs(settings: Settings): HTMLElement {
+    const copies = this.#createCopiesRow()
+    return createGroup(m.groupTabs(), [
+      createChoiceRow(m.manyTabs(), m.manyTabsDescription(), {
+        action: "many-tabs",
+        choices: MANY_TABS_CHOICES,
+        labelOf: (choice) => MANY_TABS_LABELS[choice](),
+        current: settings.manyTabs,
+        onChoose: (manyTabs) => {
+          this.#save({ manyTabs })
+        },
+      }),
+      createChoiceRow(m.keepFileCopies(), m.keepFileCopiesDescription(), {
+        ...ON_OFF,
+        action: "keep-file-copies",
+        current: settings.keepFileCopies,
+        onChoose: (keepFileCopies) => {
+          this.#save({ keepFileCopies })
+          if (!keepFileCopies) void clearCopies().then(copies.refresh)
+        },
+      }),
+      copies.row,
+    ])
+  }
+
+  /**
+   * Creates the group of settings for copied text.
+   *
+   * @param settings - The settings in use.
+   * @returns The group.
+   */
+  #createCopying(settings: Settings): HTMLElement {
+    return createGroup(m.groupCopy(), [
+      createChoiceRow(m.copyIndentation(), m.copyIndentationDescription(), {
+        action: "indent",
+        choices: INDENT_CHOICES,
+        keyOf: (indent) => INDENTS[indent]?.key ?? indent,
+        labelOf: (indent) => INDENTS[indent]?.label() ?? indent,
+        current: settings.copyIndent,
+        onChoose: (copyIndent) => {
+          this.#save({ copyIndent })
+        },
+      }),
+    ])
+  }
+
+  /**
+   * Creates the group of settings for searches. The number of searches per file can't be
+   * changed while searches are not remembered.
+   *
+   * @param settings - The settings in use.
+   * @returns The group.
+   */
+  #createSearching(settings: Settings): HTMLElement {
+    const perFile = createNumberInput({
       value: settings.searchesPerFile,
       range: SEARCHES_PER_FILE_RANGE,
       step: 5,
@@ -200,193 +285,19 @@ class OptionsPage {
       input.title = remember ? "" : m.rememberSearchesOff()
     }
     showRemembering(settings.rememberSearches)
-    const copies = this.#createCopiesRow()
-    const list = createElement("div")
-    list.append(
-      createGroup(m.groupAppearance(), [
-        createRow(m.language(), m.languageDescription(), this.#createLanguageList(settings.language)),
-        createRow(
-          m.theme(),
-          m.themeDescription(),
-          createChoices(
-            m.theme(),
-            "theme",
-            THEME_CHOICES,
-            String,
-            (theme) => THEME_LABELS[theme](),
-            settings.theme,
-            (theme) => {
-              applyTheme(document.documentElement, theme)
-              this.#save({ theme })
-            },
-          ),
-        ),
-        createRow(
-          m.wrapLines(),
-          m.wrapDescription(),
-          createChoices(
-            m.wrapLines(),
-            "wrap-lines",
-            [true, false],
-            onOffKey,
-            onOffLabel,
-            settings.wrapLines,
-            (wrapLines) => {
-              this.#save({ wrapLines })
-            },
-          ),
-        ),
-        createRow(
-          m.pinnedTags(),
-          m.pinnedTagsDescription(),
-          createChoices(
-            m.pinnedTags(),
-            "pinned-tags",
-            STICKY_LINE_CHOICES,
-            (lines) => (lines === 0 ? "off" : String(lines)),
-            (lines) => (lines === 0 ? m.off() : String(lines)),
-            settings.stickyHeaderLines,
-            (stickyHeaderLines) => {
-              this.#save({ stickyHeaderLines })
-            },
-          ),
-        ),
-      ]),
-      createGroup(m.groupOpening(), [
-        createRow(
-          m.openFilesIn(),
-          m.openFilesInDescription(),
-          createChoices(
-            m.openFilesIn(),
-            "open-files-in",
-            OPEN_FILES_IN_CHOICES,
-            String,
-            (place) => OPEN_FILES_IN_LABELS[place](),
-            settings.openFilesIn,
-            (openFilesIn) => {
-              this.#save({ openFilesIn })
-            },
-          ),
-        ),
-        createRow(
-          m.unfoldOnOpen(),
-          m.unfoldOnOpenDescription(),
-          createChoices(
-            m.unfoldOnOpen(),
-            "open-depth",
-            OPEN_DEPTH_CHOICES,
-            String,
-            openDepthLabel,
-            settings.openDepth,
-            (openDepth) => {
-              this.#save({ openDepth })
-            },
-          ),
-        ),
-        createRow(
-          m.shortenValues(),
-          m.shortenValuesDescription(),
-          this.#createNumberInput({
-            value: settings.longValueLength,
-            range: LONG_VALUE_RANGE,
-            step: 100,
-            action: "long-value-length",
-            label: m.shortenValuesLabel(),
-            unit: m.unitCharacters(),
-            onChange: (longValueLength) => {
-              this.#save({ longValueLength })
-            },
-          }),
-        ),
-        createRow(
-          m.hideLongValues(),
-          m.hideLongValuesDescription(),
-          createChoices(
-            m.hideLongValues(),
-            "hide-long-values",
-            [true, false],
-            onOffKey,
-            onOffLabel,
-            settings.hideLongValues,
-            (hideLongValues) => {
-              this.#save({ hideLongValues })
-            },
-          ),
-        ),
-      ]),
-      createGroup(m.groupTabs(), [
-        createRow(
-          m.manyTabs(),
-          m.manyTabsDescription(),
-          createChoices(
-            m.manyTabs(),
-            "many-tabs",
-            MANY_TABS_CHOICES,
-            String,
-            (choice) => MANY_TABS_LABELS[choice](),
-            settings.manyTabs,
-            (manyTabs) => {
-              this.#save({ manyTabs })
-            },
-          ),
-        ),
-        createRow(
-          m.keepFileCopies(),
-          m.keepFileCopiesDescription(),
-          createChoices(
-            m.keepFileCopies(),
-            "keep-file-copies",
-            [true, false],
-            onOffKey,
-            onOffLabel,
-            settings.keepFileCopies,
-            (keepFileCopies) => {
-              this.#save({ keepFileCopies })
-              if (!keepFileCopies) void clearCopies().then(copies.refresh)
-            },
-          ),
-        ),
-        copies.row,
-      ]),
-      createGroup(m.groupCopy(), [
-        createRow(
-          m.copyIndentation(),
-          m.copyIndentationDescription(),
-          createChoices(
-            m.copyIndentation(),
-            "indent",
-            INDENT_CHOICES,
-            (indent) => INDENTS[indent]?.key ?? indent,
-            (indent) => INDENTS[indent]?.label() ?? indent,
-            settings.copyIndent,
-            (copyIndent) => {
-              this.#save({ copyIndent })
-            },
-          ),
-        ),
-      ]),
-      createGroup(m.groupSearch(), [
-        createRow(
-          m.rememberSearches(),
-          m.rememberSearchesDescription(),
-          createChoices(
-            m.rememberSearches(),
-            "remember-searches",
-            [true, false],
-            onOffKey,
-            onOffLabel,
-            settings.rememberSearches,
-            (rememberSearches) => {
-              showRemembering(rememberSearches)
-              this.#save({ rememberSearches })
-            },
-          ),
-        ),
-        createRow(m.searchesPerFile(), m.searchesPerFileDescription(), perFile),
-        this.#createHistoryRow(),
-      ]),
-    )
-    return list
+    return createGroup(m.groupSearch(), [
+      createChoiceRow(m.rememberSearches(), m.rememberSearchesDescription(), {
+        ...ON_OFF,
+        action: "remember-searches",
+        current: settings.rememberSearches,
+        onChoose: (rememberSearches) => {
+          showRemembering(rememberSearches)
+          this.#save({ rememberSearches })
+        },
+      }),
+      createRow(m.searchesPerFile(), m.searchesPerFileDescription(), perFile),
+      this.#createHistoryRow(),
+    ])
   }
 
   /**
@@ -475,34 +386,6 @@ class OptionsPage {
   }
 
   /**
-   * Creates a field for a whole number, with its unit after it.
-   *
-   * @param field - The number in use, its range, its step, its action name, its name for
-   *   screen readers, its unit and what to do with a new number.
-   * @returns The field with its unit.
-   */
-  #createNumberInput(field: NumberField): HTMLElement {
-    const { value, range, step, action, label, unit, onChange } = field
-    const input = createElement("input", CLASS.input)
-    input.type = "number"
-    input.min = String(range.min)
-    input.max = String(range.max)
-    input.step = String(step)
-    input.value = String(value)
-    input.dataset["action"] = action
-    input.setAttribute("aria-label", label)
-    input.addEventListener("change", () => {
-      const typed = Math.round(Number(input.value))
-      const number = Number.isFinite(typed) ? Math.min(range.max, Math.max(range.min, typed)) : value
-      input.value = String(number)
-      onChange(number)
-    })
-    const holder = createElement("label")
-    holder.append(input, createElement("span", undefined, unit))
-    return holder
-  }
-
-  /**
    * Stores a change and says so.
    *
    * @param changes - The settings that changed.
@@ -529,133 +412,6 @@ class OptionsPage {
       this.#saved.textContent = ""
     }, DEFAULT_SETTINGS.copyFeedbackMs * 2)
   }
-}
-
-/**
- * Says how many searches are stored.
- *
- * @param searches - The number of searches.
- * @param files - The number of files they belong to.
- * @returns For example "34 searches in 6 files are stored", or that none are.
- */
-function searchHistoryText(searches: number, files: number): string {
-  if (searches === 0) return m.noSearchesStored()
-  return m.searchesStored({ searches, files })
-}
-
-/**
- * Says how many copies of files are stored, and their size.
- *
- * @param files - The number of copies.
- * @param bytes - Their size in bytes.
- * @returns For example "3 files are stored, 1.2 MB in all", or that none are.
- */
-function copiesText(files: number, bytes: number): string {
-  if (files === 0) return m.noCopiesStored()
-  const size =
-    bytes < 1_000_000
-      ? m.sizeKilobytes({ size: Math.max(1, Math.round(bytes / 1000)) })
-      : m.sizeMegabytes({ size: bytes / 1_000_000 })
-  return m.copiesStored({ count: files, size })
-}
-
-/**
- * Creates the heading of the page, with the icon and the name of the extension.
- *
- * @returns The header.
- */
-function createHeader(): HTMLElement {
-  const header = createElement("header", CLASS.optionsHeader)
-  const icon = createElement("img")
-  icon.src = "icons/48.png"
-  icon.alt = ""
-  const title = createElement("div")
-  title.append(
-    createElement("h1", undefined, m.settingsTitle()),
-    createElement("p", undefined, "Code Language Beautifier"),
-  )
-  header.append(icon, title)
-  return header
-}
-
-/**
- * Creates a group of settings: a heading over a card with one row per setting.
- *
- * @param title - The heading.
- * @param rows - The rows.
- * @returns The group.
- */
-function createGroup(title: string, rows: readonly HTMLElement[]): HTMLElement {
-  const group = createElement("section", CLASS.optionsGroup)
-  const list = createElement("div", CLASS.optionsList)
-  list.append(...rows)
-  group.append(createElement("h2", CLASS.optionsGroupTitle, title), list)
-  return group
-}
-
-/**
- * Creates a row with a setting's name, what it does and its control.
- *
- * @param title - The name.
- * @param description - What it does.
- * @param control - The switch or field.
- * @returns The row.
- */
-function createRow(title: string, description: string, control: HTMLElement): HTMLElement {
-  const row = createElement("section", CLASS.option)
-  const text = createElement("div", CLASS.optionText)
-  text.append(createElement("h2", CLASS.optionTitle, title), createElement("p", CLASS.optionDescription, description))
-  const holder = createElement("div", CLASS.optionControl)
-  holder.append(control)
-  row.append(text, holder)
-  return row
-}
-
-/**
- * Creates a segmented switch with one button per choice, like the Formatted / Source switch.
- *
- * @typeParam T - The type of the choices.
- * @param label - The name of the switch, for screen readers.
- * @param action - The start of each button's action name, followed by the choice's key.
- * @param choices - The choices, in the order they are shown.
- * @param keyOf - Returns a choice's key, the same in every language, such as `on`.
- * @param labelOf - Returns what a choice is called.
- * @param current - The choice in use.
- * @param onChoose - Called with the choice that was clicked.
- * @returns The switch.
- */
-function createChoices<T>(
-  label: string,
-  action: string,
-  choices: readonly T[],
-  keyOf: (choice: T) => string,
-  labelOf: (choice: T) => string,
-  current: T,
-  onChoose: (choice: T) => void,
-): HTMLElement {
-  const group = createElement("span", CLASS.segmented)
-  group.setAttribute("role", "group")
-  group.setAttribute("aria-label", label)
-  group.style.setProperty("--segment-count", String(choices.length))
-  const select = (index: number): void => {
-    buttons.forEach((button, i) => {
-      setPressed(button, i === index)
-    })
-    group.style.setProperty("--segment-index", String(index))
-  }
-  const buttons = choices.map((choice, index) =>
-    createButton({
-      label: labelOf(choice),
-      action: `${action}-${keyOf(choice)}`,
-      onClick: () => {
-        select(index)
-        onChoose(choice)
-      },
-    }),
-  )
-  select(Math.max(0, choices.indexOf(current)))
-  group.append(...buttons)
-  return group
 }
 
 const page = new OptionsPage()
