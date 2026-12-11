@@ -165,6 +165,7 @@ export const CLASS = {
   diffNumber: "xb-diff-number",
   diffSign: "xb-diff-sign",
   diffText: "xb-diff-text",
+  diffIndent: "xb-diff-indent",
   diffRemoved: "xb-diff-removed",
   diffAdded: "xb-diff-added",
   diffEmpty: "xb-diff-empty",

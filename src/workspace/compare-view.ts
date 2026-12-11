@@ -71,6 +71,12 @@ const EAGER_ROWS = 1000
 /** How the rows of each kind are marked. */
 const ROW_CLASSES = { removed: CLASS.diffRemoved, added: CLASS.diffAdded } as const
 
+/** How many columns a tab takes, as `tab-size` in base.css. */
+const TAB_SIZE = 4
+
+/** How far wrapped parts of a line go in at most, in columns, so a deep line keeps room for its text. */
+const MAX_HANG = 40
+
 /**
  * Shows how the files of two tabs differ, side by side or inline, like a diff in git or an editor.
  *
@@ -487,7 +493,9 @@ export class CompareView implements Component {
     }
     if (change) element.classList.add(ROW_CLASSES[change])
     const tokens = this.#comparedNow().lines[side][line] ?? []
-    writeTokens(element, tokens, marks, this.#settings, this.#settings.hideLongValues)
+    const indent = writeTokens(element, tokens, marks, this.#settings, this.#settings.hideLongValues)
+    const hang = Math.min(columnsOf(indent), MAX_HANG)
+    if (hang > 0) element.style.setProperty("--hang", `${String(hang)}ch`)
     return element
   }
 
@@ -607,14 +615,44 @@ function classList(className: string | readonly string[] | undefined): readonly 
 }
 
 /**
+ * Counts the spaces and tabs a line starts with.
+ *
+ * @param tokens - The tokens of the line.
+ * @returns How many characters its indentation has.
+ */
+function indentLength(tokens: readonly Token[]): number {
+  let length = 0
+  for (const { text } of tokens) {
+    const spaces = /^[ \t]*/.exec(text)?.[0].length ?? 0
+    length += spaces
+    if (spaces < text.length) break
+  }
+  return length
+}
+
+/**
+ * Measures indentation in columns, with tabs going on to the next tab stop.
+ *
+ * @param indent - The spaces and tabs.
+ * @returns How many columns they take.
+ */
+function columnsOf(indent: string): number {
+  let columns = 0
+  for (const character of indent) columns = character === "\t" ? columns + TAB_SIZE - (columns % TAB_SIZE) : columns + 1
+  return columns
+}
+
+/**
  * Writes the tokens of a line with their colours. Changed words get a mark, and long values a
- * badge in place of their rest.
+ * badge in place of their rest. The indentation goes into an element of its own, after which the
+ * line doesn't wrap, so a long text goes on beside it rather than on the next row.
  *
  * @param parent - Where the tokens go.
  * @param tokens - The tokens of the line.
  * @param marks - The changed words, in order, as places in the line.
  * @param longValues - Which values are shortened.
  * @param hide - Whether shortened values show none of their start.
+ * @returns The indentation that was written.
  */
 function writeTokens(
   parent: HTMLElement,
@@ -622,7 +660,9 @@ function writeTokens(
   marks: readonly Span[],
   longValues: LongValueSettings,
   hide: boolean,
-): void {
+): string {
+  const indentEnd = indentLength(tokens)
+  let indent: HTMLElement | null = null
   let offset = 0
   let next = 0
   for (const { kind, text } of tokens) {
@@ -634,15 +674,21 @@ function writeTokens(
       while ((marks[next]?.[1] ?? Infinity) <= position) next++
       const mark = marks[next]
       const isMarked = mark !== undefined && mark[0] <= position
-      const until = mark === undefined ? Infinity : isMarked ? mark[1] : mark[0]
+      const isIndent = position < indentEnd
+      const until = Math.min(
+        mark === undefined ? Infinity : isMarked ? mark[1] : mark[0],
+        isIndent ? indentEnd : Infinity,
+      )
       const end = Math.min(shown.length, until - offset)
       const part = shown.slice(at, end)
-      if (isMarked) appendSpan(parent, part, [CLASS.diffWord, ...classList(className)])
-      else if (className) appendSpan(parent, part, className)
-      else parent.append(part)
+      const target = isIndent ? (indent ??= appendSpan(parent, "", CLASS.diffIndent)) : parent
+      if (isMarked) appendSpan(target, part, [CLASS.diffWord, ...classList(className)])
+      else if (className) appendSpan(target, part, className)
+      else target.append(part)
       at = end
     }
     if (shortened) appendMoreBadge(parent, shortened, className)
     offset += text.length
   }
+  return indent?.textContent ?? ""
 }
