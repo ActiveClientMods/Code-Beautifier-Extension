@@ -1,7 +1,8 @@
 import { describe, expect, test } from "bun:test"
 import { CLASS } from "../../../../src/view/classes.ts"
 import type { TabMark } from "../../../../src/workspace/tab-strip/tab-elements.ts"
-import { stripOf, tab, tabElement, THREE, useTabStripPage } from "../../support/tab-strip.ts"
+import { stripOf, tabElement, THREE, useTabStripPage } from "../../support/tab-strip.ts"
+import { tab } from "../../support/workspace.ts"
 
 useTabStripPage()
 

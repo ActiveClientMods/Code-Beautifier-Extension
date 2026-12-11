@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { EMPTY_WORKSPACE, type Tab, type TabGroup, type Workspace } from "../../../../src/workspace/state/workspace.ts"
+import { EMPTY_WORKSPACE, type Tab, type Workspace } from "../../../../src/workspace/state/workspace.ts"
 import {
   loadWorkspace,
   MAX_STORED_TABS,
@@ -7,37 +7,7 @@ import {
   saveWorkspace,
   storedWorkspace,
 } from "../../../../src/workspace/storage/workspace-storage.ts"
-
-/**
- * Makes a tab of a file in `C:\data`.
- *
- * @param id - The tab's id.
- * @param changes - What differs from that.
- * @returns The tab.
- */
-const tab = (id: string, changes: Partial<Tab> = {}): Tab => ({
-  id,
-  name: `${id}.xml`,
-  location: { kind: "url", url: `file:///C:/data/${id}.xml` },
-  pinned: false,
-  ...changes,
-})
-
-/**
- * Makes a group named after its id, blue, neither pinned nor collapsed.
- *
- * @param id - The group's id.
- * @param changes - What differs from that.
- * @returns The group.
- */
-const group = (id: string, changes: Partial<TabGroup> = {}): TabGroup => ({
-  id,
-  name: id,
-  color: "blue",
-  pinned: false,
-  collapsed: false,
-  ...changes,
-})
+import { group, tab } from "../../support/workspace.ts"
 
 /**
  * Runs a test with a fake `chrome.storage.local` whose calls answer a little later.

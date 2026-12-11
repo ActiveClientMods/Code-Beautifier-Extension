@@ -6,9 +6,10 @@
  */
 import { afterAll, afterEach, beforeAll } from "bun:test"
 import { useLanguage } from "../../../src/shared/i18n.ts"
-import type { Tab, Workspace } from "../../../src/workspace/state/workspace.ts"
+import type { Workspace } from "../../../src/workspace/state/workspace.ts"
 import type { TabMark } from "../../../src/workspace/tab-strip/tab-elements.ts"
 import { TabStrip, type TabStripActions } from "../../../src/workspace/tab-strip/tab-strip.ts"
+import { tab } from "./workspace.ts"
 
 /** What the strip asked for, in order, such as `activate b` or `move b 0`. */
 export const asked: string[] = []
@@ -29,21 +30,6 @@ export const actions: TabStripActions = {
   addToGroup: (tabId, groupId) => asked.push(`add ${tabId} to ${groupId}`),
   moveGroup: (id, index) => asked.push(`move group ${id} ${String(index)}`),
 }
-
-/**
- * Makes a tab of a file in `C:\data`.
- *
- * @param id - The tab's id, which is also the file's name without `.xml`.
- * @param changes - What differs from that.
- * @returns The tab.
- */
-export const tab = (id: string, changes: Partial<Tab> = {}): Tab => ({
-  id,
-  name: `${id}.xml`,
-  location: { kind: "url", url: `file:///C:/data/${id}.xml` },
-  pinned: false,
-  ...changes,
-})
 
 /**
  * Draws a strip on the page.
