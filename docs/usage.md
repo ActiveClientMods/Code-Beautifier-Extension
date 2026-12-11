@@ -4,7 +4,7 @@ Everything here works the same in XML, YAML and JSON files. What is special to e
 
 ## Features
 
-- **Tabs:** open several files on one page, pin and rename their tabs, and find them again after a restart, see [Tabs](#tabs).
+- **Tabs:** open several files on one page, pin, rename and group their tabs, and find them again after a restart, see [Tabs](#tabs).
 - **Readable at a glance:** every kind of token gets its own colour, such as tags, attributes, keys, strings, numbers, comments and namespaces. Light and dark mode follow the browser, or the theme chosen on the settings page.
 - **Line numbers:** every line is numbered like the formatted text that Copy gives, so line 120 here is line 120 in your editor after pasting. Folded parts leave a gap, as in an editor, and the numbers are never selected along with the code.
 - **Folding:** fold any entry, everything inside it (Alt+click), or the whole file to a depth (the buttons 1 to 5 unfold that many levels from the top). Large files open partly folded and draw folded parts only when you open them. In a long list of entries, such as thousands of products, the lines far down get their text as they come near the screen or while the browser is idle, so the file shows sooner. The browser only lays out and paints the lines near the screen, so scrolling and hovering stay smooth with tens of thousands of entries, and **Expand all** answers at once and draws what is far off screen in the background.
@@ -56,7 +56,8 @@ Click the extension's button in the browser's toolbar to open **Tabs**, a page t
 - **The same view:** each tab shows its file as a browser tab of its own would, with its own folding, search, selection and scroll position. Ctrl+F and the other keys work in the tab in front.
 - **Pinning:** pinned tabs stay in front of the others and have no **×**, so they don't get closed by mistake. **Close other tabs** and **Close tabs to the right** leave them open too.
 - **Renaming:** give a tab a name of its own, such as `Order 4711` for `invoice.xml`. An empty name goes back to the file's name. Tabs of files with the same name show their folder, such as `invoice.xml · A`, until one of them is renamed.
-- **Remembered:** the tabs, their order, names and pins and the tab in front come back the next time the page opens, also after a restart. A tab reads its file from your disk when it is first shown, so it shows the file as it is now. **Reload from disk** in the tab's menu reads it again.
+- **Groups:** **Add to new group** in a tab's menu puts the tab in a group and lets you type the group's name. A group's tabs stay together behind a chip with its name and share a line in its colour. Click the chip to collapse the group to just the chip, with the number of its tabs, and click it again to open it. **Add to** a group, in the menu of another tab, adds that tab, and so does dropping a tab on the chip. Drag the chip to move the whole group. The group's menu, from a right click on the chip or **Group:** in a tab's menu, renames it, collapses it, pins it with all its tabs, gives it one of eight colours, ungroups its tabs or closes them all. A pinned tab that joins a group takes the group's pin.
+- **Remembered:** the tabs, their order, names and pins, their groups and the tab in front come back the next time the page opens, also after a restart. A tab reads its file from your disk when it is first shown, so it shows the file as it is now. **Reload from disk** in the tab's menu reads it again.
 - **After a restart:** the browser asks once more before the extension may read a file you opened. The tab is marked and shows **Allow**, and one click lets it read the file again.
 - **Files that are gone:** when a file was moved, renamed or deleted, its tab is marked and shows **Try again** and **Choose file…**. The file you choose opens in that tab, which keeps its place, name and pin. Hover a tab to see where its file is and why it is marked.
 - **Moving a file here:** **Open in tabs** in a file's toolbar moves it to Tabs: its own browser tab closes, and the file opens here in a tab in front. With **Open local files** set to **In tabs** on the settings page, every local file goes here as soon as it opens. Files in private windows always stay in their own tab. **Open in its own browser tab** in a tab's menu shows a file on its own again, where it stays.
@@ -68,9 +69,14 @@ Click the extension's button in the browser's toolbar to open **Tabs**, a page t
 | --- | --- |
 | Click a tab, or **Left** and **Right** on the tabs | Brings that tab to the front. **Home** and **End** go to the first and the last tab. |
 | **×** on a tab, a middle click, or **Delete** | Closes the tab. The tab to its right comes to the front, or else the one to its left. |
-| **⋯** on a tab, a right click, **Shift+F10** or the menu key | Opens the tab's menu: **Pin** or **Unpin**, **Rename**, **Reload from disk**, **Close**, **Close other tabs** and **Close tabs to the right** |
+| **⋯** on a tab, a right click, **Shift+F10** or the menu key | Opens the tab's menu: **Pin** or **Unpin**, **Rename**, **Reload from disk**, **Close**, **Close other tabs**, **Close tabs to the right**, **Open in its own browser tab**, and **Add to new group**, **Add to** a group, **Remove from group** and the menu of its group |
 | Double-click a tab, or **F2** | Renames it. **Enter** or a click elsewhere keeps the new name, **Esc** keeps the old one. |
-| Drag a tab, or **Ctrl+Shift+Left** and **Right** | Moves it. Pinned tabs stay in front of the others. |
+| Drag a tab, or **Ctrl+Shift+Left** and **Right** | Moves it. Pinned tabs stay in front of the others, a tab in a group stays in it, and other tabs go around groups. |
+| Click a group's chip, or **Enter** on a collapsed group | Collapses the group to its chip, or opens it again. When the tab in front is in the group, the nearest tab outside it comes to the front. The arrow keys pass over hidden tabs and stop on a collapsed group without opening it. |
+| Right-click a chip, or **Shift+F10** on a collapsed group | Opens the group's menu: **Rename group**, **Collapse group** or **Expand group**, **Pin group** or **Unpin group**, the eight colours, **Ungroup** and **Close group** |
+| **F2** on a collapsed group | Renames the group |
+| Drag a chip, or **Ctrl+Shift+Left** and **Right** on a collapsed group | Moves the group with its tabs |
+| Drop a tab on a chip | Adds the tab to that group |
 | **+**, or files dropped on the page | Opens the files in new tabs |
 
 ## Settings

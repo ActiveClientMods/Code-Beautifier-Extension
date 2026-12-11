@@ -416,5 +416,38 @@
   "openFilesIn": "Open local files",
   "openFilesInDescription": "Where a file shows when you open it from your disk. In tabs, it moves to the page of tabs and its own browser tab closes. Files in private windows always open in their own tab.",
   "openFilesInOwnTab": "In their own tab",
-  "openFilesInWorkspace": "In tabs"
+  "openFilesInWorkspace": "In tabs",
+  "newGroupName": "Group {number}",
+  "addToNewGroup": "Add to new group",
+  "addToGroup": "Add to {group}",
+  "removeFromGroup": "Remove from group",
+  "groupSettings": "Group: {group}…",
+  "groupMenu": "More for this group (Shift+F10)",
+  "renameGroup": "Rename group",
+  "collapseGroup": "Collapse group",
+  "expandGroup": "Expand group",
+  "pinGroup": "Pin group",
+  "unpinGroup": "Unpin group",
+  "ungroup": "Ungroup",
+  "closeGroup": "Close group",
+  "inGroup": "In the group {group}",
+  "groupChipTitle": "{group}: click to collapse or expand, right-click for more, drag to move the group. Drop a tab here to add it.",
+  "collapsedGroup": [
+    {
+      "declarations": ["input group", "input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{group}, collapsed, {count} tab",
+        "countPlural=*": "{group}, collapsed, {count} tabs"
+      }
+    }
+  ],
+  "colorBlue": "Blue",
+  "colorRed": "Red",
+  "colorYellow": "Yellow",
+  "colorGreen": "Green",
+  "colorPink": "Pink",
+  "colorPurple": "Purple",
+  "colorCyan": "Cyan",
+  "colorGrey": "Grey"
 }

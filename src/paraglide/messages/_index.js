@@ -2,18 +2,31 @@
 import { getLocale, experimentalStaticLocale } from "../runtime.js"
 
 /** @typedef {import('../runtime.js').LocalizedString} LocalizedString */
+/** @typedef {{ group: NonNullable<unknown> }} Addtogroup2Inputs */
+/** @typedef {{}} Addtonewgroup3Inputs */
 /** @typedef {{}} Allowreading1Inputs */
 /** @typedef {{}} Attachmentfilename2Inputs */
 /** @typedef {{}} Attachmentinvalid1Inputs */
 /** @typedef {{}} Choosefile1Inputs */
 /** @typedef {{}} Clearfilehistory2Inputs */
 /** @typedef {{}} Clearhistory1Inputs */
+/** @typedef {{}} Closegroup1Inputs */
 /** @typedef {{}} Closeothertabs2Inputs */
 /** @typedef {{}} Closetab1Inputs */
 /** @typedef {{}} Closetabtitle2Inputs */
 /** @typedef {{}} Closetabstotheright4Inputs */
 /** @typedef {{}} Closingmaybemissing2Inputs */
 /** @typedef {{}} Collapseall1Inputs */
+/** @typedef {{}} Collapsegroup1Inputs */
+/** @typedef {{ group: NonNullable<unknown>, count: NonNullable<unknown> }} Collapsedgroup1Inputs */
+/** @typedef {{}} Colorblue1Inputs */
+/** @typedef {{}} Colorcyan1Inputs */
+/** @typedef {{}} Colorgreen1Inputs */
+/** @typedef {{}} Colorgrey1Inputs */
+/** @typedef {{}} Colorpink1Inputs */
+/** @typedef {{}} Colorpurple1Inputs */
+/** @typedef {{}} Colorred1Inputs */
+/** @typedef {{}} Coloryellow1Inputs */
 /** @typedef {{ language: NonNullable<unknown> }} Conversionoff1Inputs */
 /** @typedef {{}} CopiedInputs */
 /** @typedef {{}} CopyInputs */
@@ -41,6 +54,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Errortitleyaml2Inputs */
 /** @typedef {{}} Everythingshown1Inputs */
 /** @typedef {{}} Expandall1Inputs */
+/** @typedef {{}} Expandgroup1Inputs */
 /** @typedef {{}} Filefromcomputer2Inputs */
 /** @typedef {{}} Fileneedspermissionhint3Inputs */
 /** @typedef {{ name: NonNullable<unknown> }} Fileneedspermissiontitle3Inputs */
@@ -58,9 +72,12 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{ count: NonNullable<unknown> }} Foundcount1Inputs */
 /** @typedef {{}} Gotoworkspace2Inputs */
 /** @typedef {{}} Groupappearance1Inputs */
+/** @typedef {{ group: NonNullable<unknown> }} Groupchiptitle2Inputs */
 /** @typedef {{}} Groupcopy1Inputs */
+/** @typedef {{}} Groupmenu1Inputs */
 /** @typedef {{}} Groupopening1Inputs */
 /** @typedef {{}} Groupsearch1Inputs */
+/** @typedef {{ group: NonNullable<unknown> }} Groupsettings1Inputs */
 /** @typedef {{ count: NonNullable<unknown> }} Hiddencharacters1Inputs */
 /** @typedef {{ size: NonNullable<unknown> }} Hiddenkilobytes1Inputs */
 /** @typedef {{ size: NonNullable<unknown> }} Hiddenmegabytes1Inputs */
@@ -68,6 +85,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Hidelongvaluesdescription3Inputs */
 /** @typedef {{}} Hidelongvaluestitle3Inputs */
 /** @typedef {{}} Historycleared1Inputs */
+/** @typedef {{ group: NonNullable<unknown> }} Ingroup1Inputs */
 /** @typedef {{}} Indentfourspaces2Inputs */
 /** @typedef {{}} Indenttab1Inputs */
 /** @typedef {{}} Indenttwospaces2Inputs */
@@ -95,6 +113,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{ count: NonNullable<unknown> }} Morecharacters1Inputs */
 /** @typedef {{ size: NonNullable<unknown> }} Morekilobytes1Inputs */
 /** @typedef {{ size: NonNullable<unknown> }} Moremegabytes1Inputs */
+/** @typedef {{ number: NonNullable<unknown> }} Newgroupname2Inputs */
 /** @typedef {{}} Nextmatch1Inputs */
 /** @typedef {{}} Nextmatchtitle2Inputs */
 /** @typedef {{}} Nomatches1Inputs */
@@ -118,6 +137,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Openintabs2Inputs */
 /** @typedef {{}} Openintabstitle3Inputs */
 /** @typedef {{ kind: NonNullable<unknown> }} Pathofentry2Inputs */
+/** @typedef {{}} Pingroup1Inputs */
 /** @typedef {{}} Pintab1Inputs */
 /** @typedef {{}} Pinnedtab1Inputs */
 /** @typedef {{}} Pinnedtags1Inputs */
@@ -134,8 +154,10 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Remembersearches1Inputs */
 /** @typedef {{}} Remembersearchesdescription2Inputs */
 /** @typedef {{}} Remembersearchesoff2Inputs */
+/** @typedef {{}} Removefromgroup2Inputs */
 /** @typedef {{}} Removeownsearch2Inputs */
 /** @typedef {{}} Removesearcheverywhere2Inputs */
+/** @typedef {{}} Renamegroup1Inputs */
 /** @typedef {{}} Renametab1Inputs */
 /** @typedef {{}} Resetdefaults1Inputs */
 /** @typedef {{}} Saveattachment1Inputs */
@@ -172,8 +194,10 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{ count: NonNullable<unknown> }} Unfoldlevels1Inputs */
 /** @typedef {{}} Unfoldonopen2Inputs */
 /** @typedef {{}} Unfoldonopendescription3Inputs */
+/** @typedef {{}} UngroupInputs */
 /** @typedef {{}} Unitcharacters1Inputs */
 /** @typedef {{}} Unitsearches1Inputs */
+/** @typedef {{}} Unpingroup1Inputs */
 /** @typedef {{}} Unpintab1Inputs */
 /** @typedef {{}} Useregex1Inputs */
 /** @typedef {{}} Viewformatted1Inputs */
@@ -193,6 +217,36 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Wraplinestitle2Inputs */
 import * as __en from "./en.js"
 import * as __de from "./de.js"
+/**
+* | output |
+* | --- |
+* | "Add to {group}" |
+*
+* @param {Addtogroup2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const addtogroup2 = /** @type {((inputs: Addtogroup2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Addtogroup2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.addtogroup2(inputs)
+	return __en.addtogroup2(inputs)
+});
+export { addtogroup2 as "addToGroup" }
+/**
+* | output |
+* | --- |
+* | "Add to new group" |
+*
+* @param {Addtonewgroup3Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const addtonewgroup3 = /** @type {((inputs?: Addtonewgroup3Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Addtonewgroup3Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.addtonewgroup3(inputs)
+	return __en.addtonewgroup3(inputs)
+});
+export { addtonewgroup3 as "addToNewGroup" }
 /**
 * | output |
 * | --- |
@@ -286,6 +340,21 @@ export { clearhistory1 as "clearHistory" }
 /**
 * | output |
 * | --- |
+* | "Close group" |
+*
+* @param {Closegroup1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const closegroup1 = /** @type {((inputs?: Closegroup1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Closegroup1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.closegroup1(inputs)
+	return __en.closegroup1(inputs)
+});
+export { closegroup1 as "closeGroup" }
+/**
+* | output |
+* | --- |
 * | "Close other tabs" |
 *
 * @param {Closeothertabs2Inputs} inputs
@@ -373,6 +442,157 @@ const collapseall1 = /** @type {((inputs?: Collapseall1Inputs, options?: { local
 	return __en.collapseall1(inputs)
 });
 export { collapseall1 as "collapseAll" }
+/**
+* | output |
+* | --- |
+* | "Collapse group" |
+*
+* @param {Collapsegroup1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const collapsegroup1 = /** @type {((inputs?: Collapsegroup1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Collapsegroup1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.collapsegroup1(inputs)
+	return __en.collapsegroup1(inputs)
+});
+export { collapsegroup1 as "collapseGroup" }
+/**
+* | countPlural | output |
+* | --- | --- |
+* | "one" | "{group}, collapsed, {count} tab" |
+* | * | "{group}, collapsed, {count} tabs" |
+*
+* @param {Collapsedgroup1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const collapsedgroup1 = /** @type {((inputs: Collapsedgroup1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Collapsedgroup1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.collapsedgroup1(inputs)
+	return __en.collapsedgroup1(inputs)
+});
+export { collapsedgroup1 as "collapsedGroup" }
+/**
+* | output |
+* | --- |
+* | "Blue" |
+*
+* @param {Colorblue1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const colorblue1 = /** @type {((inputs?: Colorblue1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Colorblue1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.colorblue1(inputs)
+	return __en.colorblue1(inputs)
+});
+export { colorblue1 as "colorBlue" }
+/**
+* | output |
+* | --- |
+* | "Cyan" |
+*
+* @param {Colorcyan1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const colorcyan1 = /** @type {((inputs?: Colorcyan1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Colorcyan1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.colorcyan1(inputs)
+	return __en.colorcyan1(inputs)
+});
+export { colorcyan1 as "colorCyan" }
+/**
+* | output |
+* | --- |
+* | "Green" |
+*
+* @param {Colorgreen1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const colorgreen1 = /** @type {((inputs?: Colorgreen1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Colorgreen1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.colorgreen1(inputs)
+	return __en.colorgreen1(inputs)
+});
+export { colorgreen1 as "colorGreen" }
+/**
+* | output |
+* | --- |
+* | "Grey" |
+*
+* @param {Colorgrey1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const colorgrey1 = /** @type {((inputs?: Colorgrey1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Colorgrey1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.colorgrey1(inputs)
+	return __en.colorgrey1(inputs)
+});
+export { colorgrey1 as "colorGrey" }
+/**
+* | output |
+* | --- |
+* | "Pink" |
+*
+* @param {Colorpink1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const colorpink1 = /** @type {((inputs?: Colorpink1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Colorpink1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.colorpink1(inputs)
+	return __en.colorpink1(inputs)
+});
+export { colorpink1 as "colorPink" }
+/**
+* | output |
+* | --- |
+* | "Purple" |
+*
+* @param {Colorpurple1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const colorpurple1 = /** @type {((inputs?: Colorpurple1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Colorpurple1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.colorpurple1(inputs)
+	return __en.colorpurple1(inputs)
+});
+export { colorpurple1 as "colorPurple" }
+/**
+* | output |
+* | --- |
+* | "Red" |
+*
+* @param {Colorred1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const colorred1 = /** @type {((inputs?: Colorred1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Colorred1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.colorred1(inputs)
+	return __en.colorred1(inputs)
+});
+export { colorred1 as "colorRed" }
+/**
+* | output |
+* | --- |
+* | "Yellow" |
+*
+* @param {Coloryellow1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const coloryellow1 = /** @type {((inputs?: Coloryellow1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Coloryellow1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.coloryellow1(inputs)
+	return __en.coloryellow1(inputs)
+});
+export { coloryellow1 as "colorYellow" }
 /**
 * | output |
 * | --- |
@@ -790,6 +1010,21 @@ export { expandall1 as "expandAll" }
 /**
 * | output |
 * | --- |
+* | "Expand group" |
+*
+* @param {Expandgroup1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const expandgroup1 = /** @type {((inputs?: Expandgroup1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Expandgroup1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.expandgroup1(inputs)
+	return __en.expandgroup1(inputs)
+});
+export { expandgroup1 as "expandGroup" }
+/**
+* | output |
+* | --- |
 * | "Opened from your computer" |
 *
 * @param {Filefromcomputer2Inputs} inputs
@@ -1057,6 +1292,21 @@ export { groupappearance1 as "groupAppearance" }
 /**
 * | output |
 * | --- |
+* | "{group}: click to collapse or expand, right-click for more, drag to move the group. Drop a tab here to add it." |
+*
+* @param {Groupchiptitle2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const groupchiptitle2 = /** @type {((inputs: Groupchiptitle2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Groupchiptitle2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.groupchiptitle2(inputs)
+	return __en.groupchiptitle2(inputs)
+});
+export { groupchiptitle2 as "groupChipTitle" }
+/**
+* | output |
+* | --- |
 * | "Copy" |
 *
 * @param {Groupcopy1Inputs} inputs
@@ -1069,6 +1319,21 @@ const groupcopy1 = /** @type {((inputs?: Groupcopy1Inputs, options?: { locale?: 
 	return __en.groupcopy1(inputs)
 });
 export { groupcopy1 as "groupCopy" }
+/**
+* | output |
+* | --- |
+* | "More for this group (Shift+F10)" |
+*
+* @param {Groupmenu1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const groupmenu1 = /** @type {((inputs?: Groupmenu1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Groupmenu1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.groupmenu1(inputs)
+	return __en.groupmenu1(inputs)
+});
+export { groupmenu1 as "groupMenu" }
 /**
 * | output |
 * | --- |
@@ -1099,6 +1364,21 @@ const groupsearch1 = /** @type {((inputs?: Groupsearch1Inputs, options?: { local
 	return __en.groupsearch1(inputs)
 });
 export { groupsearch1 as "groupSearch" }
+/**
+* | output |
+* | --- |
+* | "Group: {group}…" |
+*
+* @param {Groupsettings1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const groupsettings1 = /** @type {((inputs: Groupsettings1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Groupsettings1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.groupsettings1(inputs)
+	return __en.groupsettings1(inputs)
+});
+export { groupsettings1 as "groupSettings" }
 /**
 * | countPlural | output |
 * | --- | --- |
@@ -1205,6 +1485,21 @@ const historycleared1 = /** @type {((inputs?: Historycleared1Inputs, options?: {
 	return __en.historycleared1(inputs)
 });
 export { historycleared1 as "historyCleared" }
+/**
+* | output |
+* | --- |
+* | "In the group {group}" |
+*
+* @param {Ingroup1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const ingroup1 = /** @type {((inputs: Ingroup1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Ingroup1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.ingroup1(inputs)
+	return __en.ingroup1(inputs)
+});
+export { ingroup1 as "inGroup" }
 /**
 * | output |
 * | --- |
@@ -1614,6 +1909,21 @@ export { moremegabytes1 as "moreMegabytes" }
 /**
 * | output |
 * | --- |
+* | "Group {number}" |
+*
+* @param {Newgroupname2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const newgroupname2 = /** @type {((inputs: Newgroupname2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Newgroupname2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.newgroupname2(inputs)
+	return __en.newgroupname2(inputs)
+});
+export { newgroupname2 as "newGroupName" }
+/**
+* | output |
+* | --- |
 * | "Next match" |
 *
 * @param {Nextmatch1Inputs} inputs
@@ -1961,6 +2271,21 @@ export { pathofentry2 as "pathOfEntry" }
 /**
 * | output |
 * | --- |
+* | "Pin group" |
+*
+* @param {Pingroup1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const pingroup1 = /** @type {((inputs?: Pingroup1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Pingroup1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.pingroup1(inputs)
+	return __en.pingroup1(inputs)
+});
+export { pingroup1 as "pinGroup" }
+/**
+* | output |
+* | --- |
 * | "Pin" |
 *
 * @param {Pintab1Inputs} inputs
@@ -2201,6 +2526,21 @@ export { remembersearchesoff2 as "rememberSearchesOff" }
 /**
 * | output |
 * | --- |
+* | "Remove from group" |
+*
+* @param {Removefromgroup2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const removefromgroup2 = /** @type {((inputs?: Removefromgroup2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Removefromgroup2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.removefromgroup2(inputs)
+	return __en.removefromgroup2(inputs)
+});
+export { removefromgroup2 as "removeFromGroup" }
+/**
+* | output |
+* | --- |
 * | "Remove from this file's history" |
 *
 * @param {Removeownsearch2Inputs} inputs
@@ -2228,6 +2568,21 @@ const removesearcheverywhere2 = /** @type {((inputs?: Removesearcheverywhere2Inp
 	return __en.removesearcheverywhere2(inputs)
 });
 export { removesearcheverywhere2 as "removeSearchEverywhere" }
+/**
+* | output |
+* | --- |
+* | "Rename group" |
+*
+* @param {Renamegroup1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const renamegroup1 = /** @type {((inputs?: Renamegroup1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Renamegroup1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.renamegroup1(inputs)
+	return __en.renamegroup1(inputs)
+});
+export { renamegroup1 as "renameGroup" }
 /**
 * | output |
 * | --- |
@@ -2777,6 +3132,20 @@ export { unfoldonopendescription3 as "unfoldOnOpenDescription" }
 /**
 * | output |
 * | --- |
+* | "Ungroup" |
+*
+* @param {UngroupInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const ungroup = /** @type {((inputs?: UngroupInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<UngroupInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.ungroup(inputs)
+	return __en.ungroup(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "characters" |
 *
 * @param {Unitcharacters1Inputs} inputs
@@ -2804,6 +3173,21 @@ const unitsearches1 = /** @type {((inputs?: Unitsearches1Inputs, options?: { loc
 	return __en.unitsearches1(inputs)
 });
 export { unitsearches1 as "unitSearches" }
+/**
+* | output |
+* | --- |
+* | "Unpin group" |
+*
+* @param {Unpingroup1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const unpingroup1 = /** @type {((inputs?: Unpingroup1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Unpingroup1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.unpingroup1(inputs)
+	return __en.unpingroup1(inputs)
+});
+export { unpingroup1 as "unpinGroup" }
 /**
 * | output |
 * | --- |

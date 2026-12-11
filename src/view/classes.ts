@@ -129,6 +129,7 @@ export const CLASS = {
   menu: "xb-menu",
   menuItem: "xb-menu-item",
   menuSeparator: "xb-menu-separator",
+  menuSwatch: "xb-menu-swatch",
 
   workspace: "xb-workspace",
   tabStrip: "xb-tab-strip",
@@ -142,6 +143,8 @@ export const CLASS = {
   tabDragged: "xb-tab-dragged",
   dropBefore: "xb-drop-before",
   dropAfter: "xb-drop-after",
+  groupChip: "xb-group-chip",
+  dropInto: "xb-drop-into",
   tabPanels: "xb-tab-panels",
   tabMessage: "xb-tab-message",
   tabMessageActions: "xb-tab-message-actions",

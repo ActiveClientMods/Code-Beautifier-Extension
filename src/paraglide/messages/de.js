@@ -1,17 +1,30 @@
 /* eslint-disable */
 /** @typedef {import('../runtime.js').LocalizedString} LocalizedString */
+/** @typedef {{ group: NonNullable<unknown> }} Addtogroup2Inputs */
+/** @typedef {{}} Addtonewgroup3Inputs */
 /** @typedef {{}} Allowreading1Inputs */
 /** @typedef {{}} Attachmentfilename2Inputs */
 /** @typedef {{}} Attachmentinvalid1Inputs */
 /** @typedef {{}} Choosefile1Inputs */
 /** @typedef {{}} Clearfilehistory2Inputs */
 /** @typedef {{}} Clearhistory1Inputs */
+/** @typedef {{}} Closegroup1Inputs */
 /** @typedef {{}} Closeothertabs2Inputs */
 /** @typedef {{}} Closetab1Inputs */
 /** @typedef {{}} Closetabtitle2Inputs */
 /** @typedef {{}} Closetabstotheright4Inputs */
 /** @typedef {{}} Closingmaybemissing2Inputs */
 /** @typedef {{}} Collapseall1Inputs */
+/** @typedef {{}} Collapsegroup1Inputs */
+/** @typedef {{ group: NonNullable<unknown>, count: NonNullable<unknown> }} Collapsedgroup1Inputs */
+/** @typedef {{}} Colorblue1Inputs */
+/** @typedef {{}} Colorcyan1Inputs */
+/** @typedef {{}} Colorgreen1Inputs */
+/** @typedef {{}} Colorgrey1Inputs */
+/** @typedef {{}} Colorpink1Inputs */
+/** @typedef {{}} Colorpurple1Inputs */
+/** @typedef {{}} Colorred1Inputs */
+/** @typedef {{}} Coloryellow1Inputs */
 /** @typedef {{ language: NonNullable<unknown> }} Conversionoff1Inputs */
 /** @typedef {{}} CopiedInputs */
 /** @typedef {{}} CopyInputs */
@@ -39,6 +52,7 @@
 /** @typedef {{}} Errortitleyaml2Inputs */
 /** @typedef {{}} Everythingshown1Inputs */
 /** @typedef {{}} Expandall1Inputs */
+/** @typedef {{}} Expandgroup1Inputs */
 /** @typedef {{}} Filefromcomputer2Inputs */
 /** @typedef {{}} Fileneedspermissionhint3Inputs */
 /** @typedef {{ name: NonNullable<unknown> }} Fileneedspermissiontitle3Inputs */
@@ -56,9 +70,12 @@
 /** @typedef {{ count: NonNullable<unknown> }} Foundcount1Inputs */
 /** @typedef {{}} Gotoworkspace2Inputs */
 /** @typedef {{}} Groupappearance1Inputs */
+/** @typedef {{ group: NonNullable<unknown> }} Groupchiptitle2Inputs */
 /** @typedef {{}} Groupcopy1Inputs */
+/** @typedef {{}} Groupmenu1Inputs */
 /** @typedef {{}} Groupopening1Inputs */
 /** @typedef {{}} Groupsearch1Inputs */
+/** @typedef {{ group: NonNullable<unknown> }} Groupsettings1Inputs */
 /** @typedef {{ count: NonNullable<unknown> }} Hiddencharacters1Inputs */
 /** @typedef {{ size: NonNullable<unknown> }} Hiddenkilobytes1Inputs */
 /** @typedef {{ size: NonNullable<unknown> }} Hiddenmegabytes1Inputs */
@@ -66,6 +83,7 @@
 /** @typedef {{}} Hidelongvaluesdescription3Inputs */
 /** @typedef {{}} Hidelongvaluestitle3Inputs */
 /** @typedef {{}} Historycleared1Inputs */
+/** @typedef {{ group: NonNullable<unknown> }} Ingroup1Inputs */
 /** @typedef {{}} Indentfourspaces2Inputs */
 /** @typedef {{}} Indenttab1Inputs */
 /** @typedef {{}} Indenttwospaces2Inputs */
@@ -93,6 +111,7 @@
 /** @typedef {{ count: NonNullable<unknown> }} Morecharacters1Inputs */
 /** @typedef {{ size: NonNullable<unknown> }} Morekilobytes1Inputs */
 /** @typedef {{ size: NonNullable<unknown> }} Moremegabytes1Inputs */
+/** @typedef {{ number: NonNullable<unknown> }} Newgroupname2Inputs */
 /** @typedef {{}} Nextmatch1Inputs */
 /** @typedef {{}} Nextmatchtitle2Inputs */
 /** @typedef {{}} Nomatches1Inputs */
@@ -116,6 +135,7 @@
 /** @typedef {{}} Openintabs2Inputs */
 /** @typedef {{}} Openintabstitle3Inputs */
 /** @typedef {{ kind: NonNullable<unknown> }} Pathofentry2Inputs */
+/** @typedef {{}} Pingroup1Inputs */
 /** @typedef {{}} Pintab1Inputs */
 /** @typedef {{}} Pinnedtab1Inputs */
 /** @typedef {{}} Pinnedtags1Inputs */
@@ -132,8 +152,10 @@
 /** @typedef {{}} Remembersearches1Inputs */
 /** @typedef {{}} Remembersearchesdescription2Inputs */
 /** @typedef {{}} Remembersearchesoff2Inputs */
+/** @typedef {{}} Removefromgroup2Inputs */
 /** @typedef {{}} Removeownsearch2Inputs */
 /** @typedef {{}} Removesearcheverywhere2Inputs */
+/** @typedef {{}} Renamegroup1Inputs */
 /** @typedef {{}} Renametab1Inputs */
 /** @typedef {{}} Resetdefaults1Inputs */
 /** @typedef {{}} Saveattachment1Inputs */
@@ -170,8 +192,10 @@
 /** @typedef {{ count: NonNullable<unknown> }} Unfoldlevels1Inputs */
 /** @typedef {{}} Unfoldonopen2Inputs */
 /** @typedef {{}} Unfoldonopendescription3Inputs */
+/** @typedef {{}} UngroupInputs */
 /** @typedef {{}} Unitcharacters1Inputs */
 /** @typedef {{}} Unitsearches1Inputs */
+/** @typedef {{}} Unpingroup1Inputs */
 /** @typedef {{}} Unpintab1Inputs */
 /** @typedef {{}} Useregex1Inputs */
 /** @typedef {{}} Viewformatted1Inputs */
@@ -191,6 +215,14 @@
 /** @typedef {{}} Wraplinestitle2Inputs */
 import * as __paraglideRegistry from "../registry.js"
 
+
+export const addtogroup2 = /** @type {(inputs: Addtogroup2Inputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Zu ${i?.group} hinzufügen`)
+};
+
+export const addtonewgroup3 = /** @type {(inputs: Addtonewgroup3Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Zu neuer Gruppe hinzufügen`)
+};
 
 export const allowreading1 = /** @type {(inputs: Allowreading1Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Erlauben`)
@@ -216,6 +248,10 @@ export const clearhistory1 = /** @type {(inputs: Clearhistory1Inputs) => Localiz
 	return /** @type {LocalizedString} */ (`Verlauf löschen`)
 };
 
+export const closegroup1 = /** @type {(inputs: Closegroup1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Gruppe schließen`)
+};
+
 export const closeothertabs2 = /** @type {(inputs: Closeothertabs2Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Andere Tabs schließen`)
 };
@@ -238,6 +274,48 @@ export const closingmaybemissing2 = /** @type {(inputs: Closingmaybemissing2Inpu
 
 export const collapseall1 = /** @type {(inputs: Collapseall1Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Alles einklappen`)
+};
+
+export const collapsegroup1 = /** @type {(inputs: Collapsegroup1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Gruppe zuklappen`)
+};
+
+export const collapsedgroup1 = /** @type {(inputs: Collapsedgroup1Inputs) => LocalizedString} */ (i) => {
+	const countPlural = __paraglideRegistry.plural("de", i?.count, {}, true);
+	if (countPlural === "one") return /** @type {LocalizedString} */ (`${i?.group}, zugeklappt, ${i?.count} Tab`);
+	return /** @type {LocalizedString} */ (`${i?.group}, zugeklappt, ${i?.count} Tabs`)
+};
+
+export const colorblue1 = /** @type {(inputs: Colorblue1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Blau`)
+};
+
+export const colorcyan1 = /** @type {(inputs: Colorcyan1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Türkis`)
+};
+
+export const colorgreen1 = /** @type {(inputs: Colorgreen1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Grün`)
+};
+
+export const colorgrey1 = /** @type {(inputs: Colorgrey1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Grau`)
+};
+
+export const colorpink1 = /** @type {(inputs: Colorpink1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Rosa`)
+};
+
+export const colorpurple1 = /** @type {(inputs: Colorpurple1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Lila`)
+};
+
+export const colorred1 = /** @type {(inputs: Colorred1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Rot`)
+};
+
+export const coloryellow1 = /** @type {(inputs: Coloryellow1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Gelb`)
 };
 
 export const conversionoff1 = /** @type {(inputs: Conversionoff1Inputs) => LocalizedString} */ (i) => {
@@ -359,6 +437,10 @@ export const expandall1 = /** @type {(inputs: Expandall1Inputs) => LocalizedStri
 	return /** @type {LocalizedString} */ (`Alles ausklappen`)
 };
 
+export const expandgroup1 = /** @type {(inputs: Expandgroup1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Gruppe aufklappen`)
+};
+
 export const filefromcomputer2 = /** @type {(inputs: Filefromcomputer2Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Von deinem Computer geöffnet`)
 };
@@ -443,8 +525,16 @@ export const groupappearance1 = /** @type {(inputs: Groupappearance1Inputs) => L
 	return /** @type {LocalizedString} */ (`Darstellung`)
 };
 
+export const groupchiptitle2 = /** @type {(inputs: Groupchiptitle2Inputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.group}: Klicken zum Zu- oder Aufklappen, Rechtsklick für mehr, Ziehen verschiebt die Gruppe. Lass einen Tab hier los, um ihn hinzuzufügen.`)
+};
+
 export const groupcopy1 = /** @type {(inputs: Groupcopy1Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Kopieren`)
+};
+
+export const groupmenu1 = /** @type {(inputs: Groupmenu1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Mehr zu dieser Gruppe (Umschalt+F10)`)
 };
 
 export const groupopening1 = /** @type {(inputs: Groupopening1Inputs) => LocalizedString} */ () => {
@@ -453,6 +543,10 @@ export const groupopening1 = /** @type {(inputs: Groupopening1Inputs) => Localiz
 
 export const groupsearch1 = /** @type {(inputs: Groupsearch1Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Suche`)
+};
+
+export const groupsettings1 = /** @type {(inputs: Groupsettings1Inputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Gruppe: ${i?.group}…`)
 };
 
 export const hiddencharacters1 = /** @type {(inputs: Hiddencharacters1Inputs) => LocalizedString} */ (i) => {
@@ -483,6 +577,10 @@ export const hidelongvaluestitle3 = /** @type {(inputs: Hidelongvaluestitle3Inpu
 
 export const historycleared1 = /** @type {(inputs: Historycleared1Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Suchverlauf gelöscht`)
+};
+
+export const ingroup1 = /** @type {(inputs: Ingroup1Inputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`In der Gruppe ${i?.group}`)
 };
 
 export const indentfourspaces2 = /** @type {(inputs: Indentfourspaces2Inputs) => LocalizedString} */ () => {
@@ -597,6 +695,10 @@ export const moremegabytes1 = /** @type {(inputs: Moremegabytes1Inputs) => Local
 	return /** @type {LocalizedString} */ (`${__paraglideRegistry.number("de", i?.size, { minimumFractionDigits: 1, maximumFractionDigits: 1 }, true)} MB mehr`)
 };
 
+export const newgroupname2 = /** @type {(inputs: Newgroupname2Inputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Gruppe ${i?.number}`)
+};
+
 export const nextmatch1 = /** @type {(inputs: Nextmatch1Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Nächster Treffer`)
 };
@@ -693,6 +795,10 @@ export const pathofentry2 = /** @type {(inputs: Pathofentry2Inputs) => Localized
 	return /** @type {LocalizedString} */ (`Pfad des Werts`)
 };
 
+export const pingroup1 = /** @type {(inputs: Pingroup1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Gruppe anheften`)
+};
+
 export const pintab1 = /** @type {(inputs: Pintab1Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Anheften`)
 };
@@ -757,12 +863,20 @@ export const remembersearchesoff2 = /** @type {(inputs: Remembersearchesoff2Inpu
 	return /** @type {LocalizedString} */ (`Suchen merken einschalten, um Suchen zu behalten`)
 };
 
+export const removefromgroup2 = /** @type {(inputs: Removefromgroup2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Aus der Gruppe nehmen`)
+};
+
 export const removeownsearch2 = /** @type {(inputs: Removeownsearch2Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Aus dem Verlauf dieser Datei entfernen`)
 };
 
 export const removesearcheverywhere2 = /** @type {(inputs: Removesearcheverywhere2Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Aus dem Verlauf aller Dateien entfernen`)
+};
+
+export const renamegroup1 = /** @type {(inputs: Renamegroup1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Gruppe umbenennen`)
 };
 
 export const renametab1 = /** @type {(inputs: Renametab1Inputs) => LocalizedString} */ () => {
@@ -922,12 +1036,20 @@ export const unfoldonopendescription3 = /** @type {(inputs: Unfoldonopendescript
 	return /** @type {LocalizedString} */ (`Auto klappt so viele Ebenen aus, wie in etwa 3.000 Zeilen passen. Alle klappt alles aus und zeichnet entfernte Teile im Hintergrund.`)
 };
 
+export const ungroup = /** @type {(inputs: UngroupInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Gruppe auflösen`)
+};
+
 export const unitcharacters1 = /** @type {(inputs: Unitcharacters1Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Zeichen`)
 };
 
 export const unitsearches1 = /** @type {(inputs: Unitsearches1Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Suchen`)
+};
+
+export const unpingroup1 = /** @type {(inputs: Unpingroup1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Gruppe nicht mehr anheften`)
 };
 
 export const unpintab1 = /** @type {(inputs: Unpintab1Inputs) => LocalizedString} */ () => {

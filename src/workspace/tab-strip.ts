@@ -4,7 +4,7 @@ import type { Component } from "../view/component"
 import type { MenuPlace } from "../view/components/menu"
 import { appendSpan, createButton, createElement } from "../view/dom"
 import { createIcon } from "../view/icons"
-import { type Tab, tabLabels, type Workspace } from "./state"
+import { EMPTY_WORKSPACE, groupById, type Tab, type TabGroup, tabLabels, tabsOfGroup, type Workspace } from "./state"
 
 /** What a tab shows about its file beyond its name. */
 export type TabMark = "loading" | "unreadable" | "needs-permission"
@@ -19,10 +19,24 @@ export interface TabStripActions {
   readonly openMenu: (id: string, place: MenuPlace) => void
   /** Opens files in new tabs, after a click on +. */
   readonly add: () => void
+  /** Collapses a group to its chip, or opens it again. */
+  readonly toggleGroup: (groupId: string) => void
+  readonly renameGroup: (groupId: string, name: string) => void
+  readonly openGroupMenu: (groupId: string, place: MenuPlace) => void
+  /** Adds a tab to a group, after it was dropped on the group's chip. */
+  readonly addToGroup: (tabId: string, groupId: string) => void
+  /** Moves a group to a new place among all tabs, as `moveGroup` takes it. */
+  readonly moveGroup: (groupId: string, index: number) => void
 }
 
-/** The type of the data a dragged tab carries, so other drags are told apart. */
+/** The type of the data a dragged tab or group carries, so other drags are told apart. */
 const TAB_DRAG_TYPE = "application/x-xb-tab"
+
+/** What is being dragged: a tab, or a group with its tabs. */
+interface Dragged {
+  readonly kind: "tab" | "group"
+  readonly id: string
+}
 
 /**
  * Returns the id of the element of a tab.
@@ -50,6 +64,11 @@ export const tabPanelId = (id: string): string => `xb-panel-${id}`
  * pointer, a middle click closes a tab, a double click renames it, a right click opens its menu
  * and tabs are dragged to another place. Pinned tabs stay in front of the others.
  *
+ * The first tab of a group carries the group's chip, which the pointer clicks to collapse the
+ * group, right-clicks for its menu and drags to move it. A tab dropped on a chip joins its group. A collapsed group shows only that tab, with just the chip:
+ * the arrow keys stop there without bringing it to the front, Enter opens the group, and the
+ * other keys act on the group. Every tab of a group names it to screen readers.
+ *
  * It only shows the workspace it is given and tells its owner what the user asked for.
  */
 export class TabStrip implements Component {
@@ -57,11 +76,13 @@ export class TabStrip implements Component {
   readonly #list = createElement("div", CLASS.tabList)
   readonly #actions: TabStripActions
   readonly #elements = new Map<string, HTMLElement>()
-  #workspace: Workspace = { tabs: [], activeId: null }
+  #workspace: Workspace = EMPTY_WORKSPACE
   #marks: ReadonlyMap<string, TabMark> = new Map()
   /** The tab being renamed, whose element keeps its input while the strip is drawn again. */
   #renaming: string | null = null
-  #dragged: string | null = null
+  /** The group being renamed, whose first tab keeps its input while the strip is drawn again. */
+  #renamingGroup: string | null = null
+  #dragged: Dragged | null = null
 
   /**
    * Creates the strip, without tabs until {@link TabStrip.render} is called.
@@ -94,17 +115,21 @@ export class TabStrip implements Component {
     })
     this.#list.addEventListener("auxclick", (event) => {
       const id = this.#idAt(event.target)
-      if (id && event.button === 1) actions.close(id)
+      if (id && event.button === 1 && this.#groupAt(event.target) === undefined) actions.close(id)
     })
     this.#list.addEventListener("dblclick", (event) => {
       const id = this.#idAt(event.target)
-      if (id && !(event.target instanceof HTMLButtonElement)) this.startRename(id)
+      const isTab = this.#groupAt(event.target) === undefined && !(event.target instanceof HTMLButtonElement)
+      if (id && isTab) this.startRename(id)
     })
     this.#list.addEventListener("contextmenu", (event) => {
       const id = this.#idAt(event.target)
       if (!id || this.#renaming === id) return
       event.preventDefault()
-      actions.openMenu(id, { x: event.clientX, y: event.clientY })
+      const group = this.#groupAt(event.target)
+      const place = { x: event.clientX, y: event.clientY }
+      if (group === undefined) actions.openMenu(id, place)
+      else actions.openGroupMenu(group, place)
     })
     this.#list.addEventListener("keydown", (event) => {
       this.#onKeyDown(event)
@@ -113,7 +138,7 @@ export class TabStrip implements Component {
   }
 
   /**
-   * Shows a workspace: its tabs in order, which one is in front, and the marks of their files.
+   * Shows a workspace: its tabs in order, their groups, which one is in front, and the marks of their files.
    *
    * @param workspace - The workspace.
    * @param marks - What each tab shows about its file, by its id.
@@ -130,9 +155,14 @@ export class TabStrip implements Component {
       this.#elements.delete(id)
     }
     if (this.#renaming !== null && !ids.has(this.#renaming)) this.#renaming = null
+    if (this.#renamingGroup !== null && !groupById(workspace, this.#renamingGroup)) this.#renamingGroup = null
     workspace.tabs.forEach((tab, index) => {
       const element = this.#elements.get(tab.id) ?? this.#createTab(tab.id)
-      if (tab.id !== this.#renaming) this.#fillTab(element, tab, labels.get(tab.id) ?? tab.name)
+      const group = tab.groupId === undefined ? undefined : groupById(workspace, tab.groupId)
+      const isHeader = group !== undefined && workspace.tabs[index - 1]?.groupId !== group.id
+      const isEditing = tab.id === this.#renaming || (isHeader && group.id === this.#renamingGroup)
+      if (!isEditing) this.#fillTab(element, tab, labels.get(tab.id) ?? tab.name, isHeader ? group : undefined)
+      this.#showGroup(element, group, isHeader)
       const isActive = tab.id === workspace.activeId
       element.setAttribute("aria-selected", String(isActive))
       element.tabIndex = isActive ? 0 : -1
@@ -163,20 +193,60 @@ export class TabStrip implements Component {
     const label = element?.querySelector(`.${CLASS.tabLabel}`)
     if (!element || !tab || !label) return
     this.#renaming = id
+    this.#editInPlace(element, label, tab.label ?? tab.name, m.renameTab(), (value) => {
+      this.#renaming = null
+      if (value !== null) this.#actions.rename(id, value)
+    })
+  }
+
+  /**
+   * Lets the user type a new name for a group, in place of its chip. Enter or leaving the field
+   * keeps the name, Escape keeps the old one.
+   *
+   * @param groupId - The group's id.
+   */
+  startGroupRename(groupId: string): void {
+    const group = groupById(this.#workspace, groupId)
+    const first = tabsOfGroup(this.#workspace, groupId)[0]
+    const element = first && this.#elements.get(first.id)
+    const chip = element?.querySelector(`.${CLASS.groupChip}`)
+    if (!group || !element || !chip) return
+    this.#renamingGroup = groupId
+    this.#editInPlace(element, chip, group.name, m.renameGroup(), (value) => {
+      this.#renamingGroup = null
+      if (value !== null) this.#actions.renameGroup(groupId, value)
+    })
+  }
+
+  /**
+   * Puts a field in place of a part of a tab, for a new name.
+   *
+   * @param element - The tab's element, which gets the focus back afterwards.
+   * @param replaced - The part the field takes the place of.
+   * @param value - What the field starts with.
+   * @param label - What the field is called, for screen readers.
+   * @param onDone - Called once with the new name, or null if the old one is kept.
+   */
+  #editInPlace(
+    element: HTMLElement,
+    replaced: Element,
+    value: string,
+    label: string,
+    onDone: (value: string | null) => void,
+  ): void {
     element.draggable = false
     const input = createElement("input", CLASS.tabRename)
-    input.value = tab.label ?? tab.name
-    input.setAttribute("aria-label", m.renameTab())
+    input.value = value
+    input.setAttribute("aria-label", label)
     input.spellcheck = false
-    label.replaceWith(input)
+    replaced.replaceWith(input)
     let isDone = false
     const finish = (keep: boolean): void => {
       if (isDone) return
       isDone = true
-      this.#renaming = null
-      if (keep) this.#actions.rename(id, input.value)
+      onDone(keep ? input.value : null)
       this.render(this.#workspace, this.#marks)
-      this.focusTab(id)
+      element.focus()
     }
     input.addEventListener("keydown", (event) => {
       event.stopPropagation()
@@ -186,7 +256,7 @@ export class TabStrip implements Component {
     input.addEventListener("blur", () => {
       finish(true)
     })
-    for (const type of ["click", "dblclick", "mousedown"]) {
+    for (const type of ["click", "dblclick", "mousedown", "contextmenu"]) {
       input.addEventListener(type, (event) => {
         event.stopPropagation()
       })
@@ -212,25 +282,80 @@ export class TabStrip implements Component {
   }
 
   /**
-   * Fills the element of a tab with its name, its pin, its mark and its buttons.
+   * Fills the element of a tab with its group's chip, its name, its pin, its mark and its
+   * buttons. The first tab of a collapsed group shows only the chip.
    *
    * @param element - The element.
    * @param tab - The tab.
    * @param label - The name it shows.
+   * @param chipOf - The group whose chip the tab carries, if it is a group's first tab.
    */
-  #fillTab(element: HTMLElement, tab: Tab, label: string): void {
+  #fillTab(element: HTMLElement, tab: Tab, label: string, chipOf: TabGroup | undefined): void {
     const mark = this.#marks.get(tab.id)
     element.draggable = true
     element.dataset["pinned"] = String(tab.pinned)
     if (mark) element.dataset["mark"] = mark
     else delete element.dataset["mark"]
-    element.title = tabTitle(tab, mark)
+    const group = tab.groupId === undefined ? undefined : groupById(this.#workspace, tab.groupId)
+    element.title = chipOf?.collapsed ? m.groupChipTitle({ group: chipOf.name }) : tabTitle(tab, mark, group)
     element.replaceChildren()
+    if (chipOf) element.appendChild(this.#createChip(chipOf))
+    if (chipOf?.collapsed) return
     if (tab.pinned) element.appendChild(createIcon("pin"))
     appendSpan(element, label, CLASS.tabLabel)
     if (mark && mark !== "loading") element.appendChild(createElement("span", CLASS.tabMark)).ariaHidden = "true"
     element.appendChild(this.#createTabButton(m.tabMenu(), "tab-menu", "ellipsis", CLASS.tabMore))
     if (!tab.pinned) element.appendChild(this.#createTabButton(m.closeTabTitle(), "close-tab", "close", CLASS.tabClose))
+  }
+
+  /**
+   * Shows which group a tab is in: by its colour, by what screen readers hear, and, in a
+   * collapsed group, by hiding it unless it is the group's first tab.
+   *
+   * @param element - The tab's element.
+   * @param group - The tab's group, if any.
+   * @param isHeader - Whether the tab is its group's first tab, which carries the chip.
+   */
+  #showGroup(element: HTMLElement, group: TabGroup | undefined, isHeader: boolean): void {
+    const isCollapsedHeader = isHeader && group?.collapsed === true
+    element.hidden = group?.collapsed === true && !isHeader
+    if (group) {
+      element.dataset["groupId"] = group.id
+      element.dataset["color"] = group.color
+      element.setAttribute("aria-description", m.inGroup({ group: group.name }))
+    } else {
+      delete element.dataset["groupId"]
+      delete element.dataset["color"]
+      element.removeAttribute("aria-description")
+    }
+    if (isCollapsedHeader) {
+      const count = tabsOfGroup(this.#workspace, group.id).length
+      element.dataset["collapsed"] = "true"
+      element.setAttribute("aria-expanded", "false")
+      element.setAttribute("aria-label", m.collapsedGroup({ group: group.name, count }))
+    } else {
+      delete element.dataset["collapsed"]
+      element.removeAttribute("aria-expanded")
+      element.removeAttribute("aria-label")
+    }
+  }
+
+  /**
+   * Creates the chip of a group, which only the pointer uses. The keyboard has the keys and the menu of its tabs instead.
+   *
+   * @param group - The group.
+   * @returns The chip.
+   */
+  #createChip(group: TabGroup): HTMLElement {
+    const chip = createElement("span", CLASS.groupChip)
+    chip.dataset["groupId"] = group.id
+    chip.dataset["color"] = group.color
+    chip.draggable = true
+    chip.ariaHidden = "true"
+    chip.title = m.groupChipTitle({ group: group.name })
+    appendSpan(chip, group.name)
+    if (group.collapsed) appendSpan(chip, String(tabsOfGroup(this.#workspace, group.id).length))
+    return chip
   }
 
   /**
@@ -262,13 +387,33 @@ export class TabStrip implements Component {
   }
 
   /**
-   * Closes a tab, opens its menu or brings it to the front, by where it was clicked.
+   * Returns the group whose chip an element is, or is in: a chip, or a collapsed group's tab.
+   *
+   * @param target - The element, or something in it.
+   * @returns The group's id, or undefined elsewhere.
+   */
+  #groupAt(target: EventTarget | null): string | undefined {
+    if (!(target instanceof Element)) return undefined
+    const chip = target.closest<HTMLElement>(`.${CLASS.groupChip}`)
+    if (chip) return chip.dataset["groupId"]
+    const tab = target.closest<HTMLElement>(`.${CLASS.tab}`)
+    return tab?.dataset["collapsed"] === "true" ? tab.dataset["groupId"] : undefined
+  }
+
+  /**
+   * Collapses or opens a group, closes a tab, opens its menu or brings it to the front, by where it was clicked.
    *
    * @param event - The click.
    */
   #onClick(event: MouseEvent): void {
     const id = this.#idAt(event.target)
     if (!id || this.#renaming === id) return
+    const group = this.#groupAt(event.target)
+    if (group !== undefined) {
+      // The second click of a double click would undo the first, and the tab in front would have changed
+      if (event.detail < 2) this.#actions.toggleGroup(group)
+      return
+    }
     const button = event.target instanceof Element ? event.target.closest(`.${CLASS.button}`) : null
     if (button?.classList.contains(CLASS.tabClose)) this.#actions.close(id)
     else if (button?.classList.contains(CLASS.tabMore)) this.#actions.openMenu(id, button)
@@ -276,87 +421,158 @@ export class TabStrip implements Component {
   }
 
   /**
-   * Handles the keys of the focused tab.
+   * Handles the keys of the focused tab, or of the group whose chip it shows.
    *
    * @param event - The key press.
    */
   #onKeyDown(event: KeyboardEvent): void {
     const id = this.#idAt(event.target)
-    const tabs = this.#workspace.tabs
-    const index = tabs.findIndex((tab) => tab.id === id)
-    if (!id || index < 0) return
-    const isMove = event.ctrlKey && event.shiftKey
+    const element = id === undefined ? undefined : this.#elements.get(id)
+    const index = this.#workspace.tabs.findIndex((tab) => tab.id === id)
+    if (!id || !element || index < 0) return
+    const group = element.dataset["collapsed"] === "true" ? element.dataset["groupId"] : undefined
+    const stops = this.#workspace.tabs.filter((tab) => !this.#elements.get(tab.id)?.hidden).map((tab) => tab.id)
     const step: Partial<Record<string, number>> = { ArrowLeft: -1, ArrowRight: 1 }
     const direction = step[event.key]
     let target: string | undefined
-    if (direction !== undefined && isMove) {
+    if (direction !== undefined && event.ctrlKey && event.shiftKey) {
       event.preventDefault()
-      this.#actions.move(id, index + direction)
+      if (group === undefined) this.#actions.move(id, index + direction)
+      else this.#actions.moveGroup(group, index + direction)
       this.focusTab(id)
       return
     }
-    if (direction !== undefined) target = tabs[(index + direction + tabs.length) % tabs.length]?.id
-    else if (event.key === "Home") target = tabs[0]?.id
-    else if (event.key === "End") target = tabs.at(-1)?.id
-    else if (event.key === "Delete") this.#actions.close(id)
-    else if (event.key === "F2") this.startRename(id)
-    else if (event.key === "ContextMenu" || (event.key === "F10" && event.shiftKey)) {
-      const element = this.#elements.get(id)
-      if (element) this.#actions.openMenu(id, element)
-    } else if (event.key === "Enter" || event.key === " ") this.#actions.activate(id)
-    else return
+    const position = stops.indexOf(id)
+    if (direction !== undefined) target = stops[(position + direction + stops.length) % stops.length]
+    else if (event.key === "Home") target = stops[0]
+    else if (event.key === "End") target = stops.at(-1)
+    else if (event.key === "Delete" && group === undefined) this.#actions.close(id)
+    else if (event.key === "F2") {
+      if (group === undefined) this.startRename(id)
+      else this.startGroupRename(group)
+    } else if (event.key === "ContextMenu" || (event.key === "F10" && event.shiftKey)) {
+      if (group === undefined) this.#actions.openMenu(id, element)
+      else this.#actions.openGroupMenu(group, element)
+    } else if (event.key === "Enter" || event.key === " ") {
+      if (group === undefined) this.#actions.activate(id)
+      else this.#actions.toggleGroup(group)
+    } else return
     event.preventDefault()
     if (target === undefined) return
-    this.#actions.activate(target)
+    if (this.#elements.get(target)?.dataset["collapsed"] !== "true") this.#actions.activate(target)
     this.focusTab(target)
   }
 
-  /** Lets tabs be dragged to another place, showing where they would go. */
+  /** Lets tabs and groups be dragged to another place, and tabs onto a group's chip, showing where they would go. */
   #listenToDrags(): void {
     this.#list.addEventListener("dragstart", (event) => {
       const id = this.#idAt(event.target)
       if (!id || !event.dataTransfer) return
-      this.#dragged = id
-      event.dataTransfer.setData(TAB_DRAG_TYPE, id)
+      const group = this.#groupAt(event.target)
+      this.#dragged = group === undefined ? { kind: "tab", id } : { kind: "group", id: group }
+      event.dataTransfer.setData(TAB_DRAG_TYPE, this.#dragged.id)
       event.dataTransfer.effectAllowed = "move"
-      this.#elements.get(id)?.classList.add(CLASS.tabDragged)
+      for (const element of this.#draggedElements()) element.classList.add(CLASS.tabDragged)
     })
     this.#list.addEventListener("dragover", (event) => {
       if (!event.dataTransfer?.types.includes(TAB_DRAG_TYPE)) return
       event.preventDefault()
       event.dataTransfer.dropEffect = "move"
-      this.#showDropAt(this.#dropIndex(event.clientX))
+      const into = this.#dropGroup(event.target)
+      this.#showDropInto(into)
+      this.#showDropAt(into === undefined ? this.#dropIndex(event.clientX) : null)
     })
     this.#list.addEventListener("dragleave", (event) => {
-      if (!(event.relatedTarget instanceof Node && this.#list.contains(event.relatedTarget))) this.#showDropAt(null)
+      if (event.relatedTarget instanceof Node && this.#list.contains(event.relatedTarget)) return
+      this.#showDropAt(null)
+      this.#showDropInto(undefined)
     })
     this.#list.addEventListener("drop", (event) => {
       if (!event.dataTransfer?.types.includes(TAB_DRAG_TYPE)) return
       event.preventDefault()
       event.stopPropagation()
-      const id = this.#dragged
-      const from = this.#workspace.tabs.findIndex((tab) => tab.id === id)
+      const into = this.#dropGroup(event.target)
       const target = this.#dropIndex(event.clientX)
       this.#showDropAt(null)
-      if (id && from >= 0) this.#actions.move(id, from < target ? target - 1 : target)
+      this.#showDropInto(undefined)
+      const dragged = this.#dragged
+      if (!dragged) return
+      if (dragged.kind === "tab" && into !== undefined) this.#actions.addToGroup(dragged.id, into)
+      else if (dragged.kind === "tab") this.#moveTabTo(dragged.id, target)
+      else this.#moveGroupTo(dragged.id, target)
     })
     this.#list.addEventListener("dragend", () => {
-      if (this.#dragged) this.#elements.get(this.#dragged)?.classList.remove(CLASS.tabDragged)
+      for (const element of this.#draggedElements()) element.classList.remove(CLASS.tabDragged)
       this.#dragged = null
       this.#showDropAt(null)
+      this.#showDropInto(undefined)
     })
   }
 
   /**
-   * Returns where a dragged tab would go: before the first tab whose middle is right of the pointer.
+   * Returns the elements of what is being dragged: a tab's, or those of a group's tabs.
+   *
+   * @returns The elements.
+   */
+  #draggedElements(): HTMLElement[] {
+    const dragged = this.#dragged
+    if (!dragged) return []
+    const tabs = dragged.kind === "tab" ? [{ id: dragged.id }] : tabsOfGroup(this.#workspace, dragged.id)
+    return tabs.flatMap(({ id }) => this.#elements.get(id) ?? [])
+  }
+
+  /**
+   * Returns the group a dragged tab would join: the one whose chip is under the pointer, unless the tab is already in it.
+   *
+   * @param target - The element under the pointer.
+   * @returns The group's id, or undefined if the tab would only move.
+   */
+  #dropGroup(target: EventTarget | null): string | undefined {
+    const dragged = this.#dragged
+    if (dragged?.kind !== "tab") return undefined
+    const group = this.#groupAt(target)
+    const tab = this.#workspace.tabs.find(({ id }) => id === dragged.id)
+    return group !== undefined && tab?.groupId !== group ? group : undefined
+  }
+
+  /**
+   * Moves a dragged tab to where it was dropped.
+   *
+   * @param id - The tab's id.
+   * @param target - The place it was dropped at, before the tab at this index.
+   */
+  #moveTabTo(id: string, target: number): void {
+    const from = this.#workspace.tabs.findIndex((tab) => tab.id === id)
+    if (from >= 0) this.#actions.move(id, from < target ? target - 1 : target)
+  }
+
+  /**
+   * Moves a dragged group to where it was dropped. Dropped onto itself, it stays.
+   *
+   * @param groupId - The group's id.
+   * @param target - The place it was dropped at, before the tab at this index.
+   */
+  #moveGroupTo(groupId: string, target: number): void {
+    const members = tabsOfGroup(this.#workspace, groupId)
+    const first = members[0]
+    if (!first) return
+    const from = this.#workspace.tabs.indexOf(first)
+    if (target >= from && target <= from + members.length) return
+    this.#actions.moveGroup(groupId, target > from ? target - members.length : target)
+  }
+
+  /**
+   * Returns where a dragged tab would go: before the first shown tab whose middle is right of the pointer.
    *
    * @param x - The pointer's distance from the left of the window.
    * @returns The place among the tabs, from 0 to their number.
    */
   #dropIndex(x: number): number {
     const index = this.#workspace.tabs.findIndex(({ id }) => {
-      const box = this.#elements.get(id)?.getBoundingClientRect()
-      return box !== undefined && x < box.left + box.width / 2
+      const element = this.#elements.get(id)
+      if (!element || element.hidden) return false
+      const box = element.getBoundingClientRect()
+      return x < box.left + box.width / 2
     })
     return index < 0 ? this.#workspace.tabs.length : index
   }
@@ -368,28 +584,43 @@ export class TabStrip implements Component {
    */
   #showDropAt(index: number | null): void {
     const tabs = this.#workspace.tabs
+    const lastShown = tabs.findLastIndex(({ id }) => this.#elements.get(id)?.hidden !== true)
     tabs.forEach(({ id }, place) => {
       const element = this.#elements.get(id)
       element?.classList.toggle(CLASS.dropBefore, index === place)
-      element?.classList.toggle(CLASS.dropAfter, index === tabs.length && place === tabs.length - 1)
+      element?.classList.toggle(CLASS.dropAfter, index === tabs.length && place === lastShown)
     })
+  }
+
+  /**
+   * Shows which group a dragged tab would join, by marking the tab with its chip.
+   *
+   * @param groupId - The group's id, or undefined to mark none.
+   */
+  #showDropInto(groupId: string | undefined): void {
+    for (const element of this.#elements.values()) {
+      const isTarget = groupId !== undefined && element.querySelector(`.${CLASS.groupChip}`) !== null
+      element.classList.toggle(CLASS.dropInto, isTarget && element.dataset["groupId"] === groupId)
+    }
   }
 }
 
 /**
- * Returns the tooltip of a tab: where its file is, and why it can't be read.
+ * Returns the tooltip of a tab: where its file is, its group, and why it can't be read.
  *
  * @param tab - The tab.
  * @param mark - What it shows about its file.
+ * @param group - Its group, if any.
  * @returns The tooltip.
  */
-function tabTitle(tab: Tab, mark: TabMark | undefined): string {
+function tabTitle(tab: Tab, mark: TabMark | undefined, group: TabGroup | undefined): string {
   const lines = [tab.label ?? tab.name]
   const { location } = tab
   if (location.kind === "url") lines.push(pathOf(location.url))
   else if (location.kind === "handle") lines.push(m.fileFromComputer())
   else lines.push(m.keptForSession())
   if (tab.pinned) lines.push(m.pinnedTab())
+  if (group) lines.push(m.inGroup({ group: group.name }))
   if (mark === "unreadable") lines.push(m.fileUnreadableTitle({ name: tab.name }))
   if (mark === "needs-permission") lines.push(m.fileNeedsPermissionTitle({ name: tab.name }))
   return lines.join("\n")

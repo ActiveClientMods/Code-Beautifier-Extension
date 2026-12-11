@@ -1,6 +1,39 @@
 /* Code Language Beautifier: the workspace, with its tabs, their menu and what a tab shows in place of a file. */
 
 @layer components {
+  /* The colours of tab groups, by the name in data-color */
+  [data-color="blue"] {
+    --group-color: light-dark(oklch(55% 0.17 258), oklch(72% 0.14 255));
+  }
+
+  [data-color="red"] {
+    --group-color: light-dark(oklch(55% 0.19 27), oklch(70% 0.16 25));
+  }
+
+  [data-color="yellow"] {
+    --group-color: light-dark(oklch(70% 0.15 85), oklch(82% 0.14 90));
+  }
+
+  [data-color="green"] {
+    --group-color: light-dark(oklch(55% 0.14 150), oklch(75% 0.15 150));
+  }
+
+  [data-color="pink"] {
+    --group-color: light-dark(oklch(58% 0.2 350), oklch(75% 0.15 350));
+  }
+
+  [data-color="purple"] {
+    --group-color: light-dark(oklch(52% 0.2 300), oklch(72% 0.15 300));
+  }
+
+  [data-color="cyan"] {
+    --group-color: light-dark(oklch(58% 0.11 210), oklch(78% 0.11 210));
+  }
+
+  [data-color="grey"] {
+    --group-color: light-dark(oklch(55% 0.01 260), oklch(70% 0.01 265));
+  }
+
   /* The tabs stay at the top, above the toolbar of the file in front */
   .xb-tab-strip {
     position: sticky;
@@ -92,6 +125,63 @@
     &[aria-selected="true"] > .xb-button {
       opacity: 1;
     }
+
+    /* A tab in a collapsed group, other than the one with the chip */
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  /* The tabs of a group share a line in its colour, and the first one carries its chip */
+  .xb-tab[data-color]::after {
+    position: absolute;
+    inset: auto -1px 0;
+    height: 2px;
+    background: var(--group-color);
+    content: "";
+  }
+
+  .xb-tab:has(> .xb-group-chip) {
+    padding-left: var(--space-1);
+  }
+
+  .xb-tab[data-collapsed="true"] {
+    min-width: 0;
+    padding-right: var(--space-1);
+  }
+
+  .xb-group-chip {
+    display: flex;
+    flex: none;
+    gap: var(--space-1);
+    align-items: center;
+    max-width: 140px;
+    height: 22px;
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-sm);
+    background: color-mix(in oklab, var(--group-color) 22%, var(--surface));
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--group-color) 60%, transparent);
+    color: var(--text);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    cursor: pointer;
+
+    & > span:first-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* How many tabs a collapsed group holds */
+    & > span + span {
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  .xb-drop-into > .xb-group-chip {
+    outline: 2px solid var(--group-color);
+    outline-offset: 1px;
   }
 
   .xb-tab-label {
@@ -270,12 +360,31 @@
     font-weight: 400;
 
     /* Items without an icon line up with those that have one */
-    &:not(:has(> .xb-icon)) {
+    &:not(:has(> .xb-icon, > .xb-menu-swatch)) {
       padding-left: calc(var(--space-2) + var(--icon-size) + 6px);
     }
 
     &:focus-visible {
       outline-offset: -2px;
+    }
+  }
+
+  /* The colour of a group in its menu, with a ring around the one it has */
+  .xb-menu-swatch {
+    flex: none;
+    box-sizing: border-box;
+    width: var(--icon-size);
+    height: var(--icon-size);
+    padding: 3px;
+    border-radius: 50%;
+    background: var(--group-color) content-box;
+  }
+
+  .xb-menu-item[aria-checked="true"] {
+    font-weight: 600;
+
+    & > .xb-menu-swatch {
+      box-shadow: inset 0 0 0 1.5px var(--group-color);
     }
   }
 

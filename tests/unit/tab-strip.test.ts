@@ -1,7 +1,7 @@
 import { afterAll, afterEach, beforeAll, describe, expect, test } from "bun:test"
 import { useLanguage } from "../../src/i18n.ts"
 import { CLASS } from "../../src/view/classes.ts"
-import type { Tab, Workspace } from "../../src/workspace/state.ts"
+import type { Tab, TabGroup, Workspace } from "../../src/workspace/state.ts"
 import { type TabMark, TabStrip, type TabStripActions } from "../../src/workspace/tab-strip.ts"
 
 /** What the strip asked for, in order, such as `activate b` or `move b 0`. */
@@ -16,6 +16,12 @@ const actions: TabStripActions = {
   openMenu: (id, place) =>
     asked.push(`menu ${id} ${place instanceof Element ? "element" : `${String(place.x)},${String(place.y)}`}`),
   add: () => asked.push("add"),
+  toggleGroup: (id) => asked.push(`toggle ${id}`),
+  renameGroup: (id, name) => asked.push(`rename group ${id} ${name}`),
+  openGroupMenu: (id, place) =>
+    asked.push(`group menu ${id} ${place instanceof Element ? "element" : `${String(place.x)},${String(place.y)}`}`),
+  addToGroup: (tabId, groupId) => asked.push(`add ${tabId} to ${groupId}`),
+  moveGroup: (id, index) => asked.push(`move group ${id} ${String(index)}`),
 }
 
 /**
@@ -74,7 +80,7 @@ function press(target: Element, key: string, modifiers: KeyboardEventInit = {}):
   return event.defaultPrevented
 }
 
-const THREE: Workspace = { tabs: [tab("p", { pinned: true }), tab("a"), tab("b")], activeId: "a" }
+const THREE: Workspace = { tabs: [tab("p", { pinned: true }), tab("a"), tab("b")], groups: [], activeId: "a" }
 
 beforeAll(() => {
   useLanguage("en")
@@ -131,6 +137,7 @@ describe("drawing the tabs", () => {
           tab("h", { location: { kind: "handle", key: "h" } }),
           tab("s", { location: { kind: "session" } }),
         ],
+        groups: [],
         activeId: "p",
       },
       new Map<string, TabMark>([["p", "unreadable"]]),
@@ -146,6 +153,7 @@ describe("drawing the tabs", () => {
         tab("1", { name: "invoice.xml", location: { kind: "url", url: "file:///C:/Temp/A/invoice.xml" } }),
         tab("2", { name: "invoice.xml", location: { kind: "url", url: "file:///C:/Temp/B/invoice.xml" } }),
       ],
+      groups: [],
       activeId: "1",
     })
     expect(tabElement("1").textContent).toBe("invoice.xml · A")
@@ -155,7 +163,7 @@ describe("drawing the tabs", () => {
   test("keeps the element of a tab when it is drawn again, and drops those of closed tabs", () => {
     const strip = stripOf(THREE)
     const element = tabElement("a")
-    strip.render({ tabs: [tab("a"), tab("p", { pinned: true })], activeId: "p" })
+    strip.render({ tabs: [tab("a"), tab("p", { pinned: true })], groups: [], activeId: "p" })
     expect(tabElement("a")).toBe(element)
     expect(document.getElementById("xb-tab-b")).toBeNull()
     expect(Array.from(document.querySelectorAll(`.${CLASS.tab}`), (each) => each.id)).toEqual(["xb-tab-a", "xb-tab-p"])
@@ -164,7 +172,7 @@ describe("drawing the tabs", () => {
   test("keeps the keyboard in the strip when the focused tab closes", () => {
     const strip = stripOf(THREE)
     tabElement("b").focus()
-    strip.render({ tabs: [tab("p", { pinned: true }), tab("a")], activeId: "a" })
+    strip.render({ tabs: [tab("p", { pinned: true }), tab("a")], groups: [], activeId: "a" })
     expect(document.activeElement).toBe(tabElement("a"))
   })
 })
@@ -280,7 +288,7 @@ describe("renaming", () => {
   })
 
   test("starts from the name the tab was given", () => {
-    stripOf({ tabs: [tab("a", { label: "Order" })], activeId: "a" })
+    stripOf({ tabs: [tab("a", { label: "Order" })], groups: [], activeId: "a" })
     tabElement("a").dispatchEvent(new MouseEvent("dblclick", { bubbles: true }))
     expect(renameInput().value).toBe("Order")
   })
@@ -316,6 +324,151 @@ describe("renaming", () => {
     const input = renameInput()
     strip.render({ ...THREE, activeId: "b" })
     expect(renameInput()).toBe(input)
+  })
+})
+
+describe("groups", () => {
+  const ORDERS: TabGroup = { id: "g", name: "Orders", color: "green", pinned: false, collapsed: false }
+
+  /**
+   * Makes a workspace with a pinned tab, the group Orders of two tabs, and a tab after it.
+   *
+   * @param collapsed - Whether the group is collapsed, which brings the last tab to the front.
+   * @returns The workspace.
+   */
+  const grouped = (collapsed = false): Workspace => ({
+    tabs: [tab("p", { pinned: true }), tab("a", { groupId: "g" }), tab("b", { groupId: "g" }), tab("c")],
+    groups: [{ ...ORDERS, collapsed }],
+    activeId: collapsed ? "c" : "a",
+  })
+
+  /**
+   * Returns the chip of the group, on its first tab.
+   *
+   * @returns The chip.
+   * @throws When no tab carries a chip.
+   */
+  function chip(): HTMLElement {
+    const element = document.querySelector<HTMLElement>(`.${CLASS.groupChip}`)
+    if (!element) throw new Error("No chip")
+    return element
+  }
+
+  test("puts the chip on the group's first tab, and the group's colour and name on each of its tabs", () => {
+    stripOf(grouped())
+    expect(tabElement("a").firstElementChild).toBe(chip())
+    expect(chip().textContent).toBe("Orders")
+    expect(chip().dataset["color"]).toBe("green")
+    expect(chip().ariaHidden).toBe("true")
+    expect(tabElement("b").querySelector(`.${CLASS.groupChip}`)).toBeNull()
+    for (const id of ["a", "b"]) {
+      expect(tabElement(id).dataset["color"]).toBe("green")
+      expect(tabElement(id).getAttribute("aria-description")).toBe("In the group Orders")
+      expect(tabElement(id).title).toContain("In the group Orders")
+    }
+    expect(tabElement("c").dataset["groupId"]).toBeUndefined()
+    expect(tabElement("c").hasAttribute("aria-description")).toBe(false)
+  })
+
+  test("shows only the chip of a collapsed group, with how many tabs it holds", () => {
+    const strip = stripOf(grouped(true))
+    expect(tabElement("a").children).toHaveLength(1)
+    expect(chip().textContent).toBe("Orders2")
+    expect(tabElement("a").dataset["collapsed"]).toBe("true")
+    expect(tabElement("a").getAttribute("aria-expanded")).toBe("false")
+    expect(tabElement("a").getAttribute("aria-label")).toBe("Orders, collapsed, 2 tabs")
+    expect(tabElement("a").hidden).toBe(false)
+    expect(tabElement("b").hidden).toBe(true)
+    strip.render(grouped())
+    expect(tabElement("a").dataset["collapsed"]).toBeUndefined()
+    expect(tabElement("a").hasAttribute("aria-expanded")).toBe(false)
+    expect(tabElement("a").hasAttribute("aria-label")).toBe(false)
+    expect(tabElement("b").hidden).toBe(false)
+  })
+
+  test("drops the chip and colour of a tab that left its group", () => {
+    const strip = stripOf(grouped())
+    strip.render({ tabs: [tab("p", { pinned: true }), tab("a"), tab("b"), tab("c")], groups: [], activeId: "a" })
+    expect(document.querySelector(`.${CLASS.groupChip}`)).toBeNull()
+    expect(tabElement("a").dataset["color"]).toBeUndefined()
+  })
+
+  test("a click on the chip collapses the group, and on a collapsed group's tab opens it", () => {
+    const strip = stripOf(grouped())
+    chip().dispatchEvent(new MouseEvent("click", { bubbles: true }))
+    tabElement("b")
+      .querySelector(`.${CLASS.tabLabel}`)
+      ?.dispatchEvent(new MouseEvent("click", { bubbles: true }))
+    strip.render(grouped(true))
+    tabElement("a").dispatchEvent(new MouseEvent("click", { bubbles: true }))
+    expect(asked).toEqual(["toggle g", "activate b", "toggle g"])
+  })
+
+  test("a double click on the chip counts as one click, and renames nothing", () => {
+    stripOf(grouped())
+    chip().dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1 }))
+    chip().dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 2 }))
+    chip().dispatchEvent(new MouseEvent("dblclick", { bubbles: true, detail: 2 }))
+    expect(asked).toEqual(["toggle g"])
+    expect(document.querySelector(`.${CLASS.tabRename}`)).toBeNull()
+  })
+
+  test("a right click on the chip opens the group's menu, and a middle click closes nothing", () => {
+    stripOf(grouped())
+    chip().dispatchEvent(new MouseEvent("contextmenu", { clientX: 40, clientY: 12, bubbles: true, cancelable: true }))
+    chip().dispatchEvent(new MouseEvent("auxclick", { button: 1, bubbles: true }))
+    tabElement("b").dispatchEvent(new MouseEvent("contextmenu", { clientX: 9, clientY: 9, bubbles: true }))
+    expect(asked).toEqual(["group menu g 40,12", "menu b 9,9"])
+  })
+
+  test("the arrow keys pass over hidden tabs and stop on a collapsed group without bringing it to the front", () => {
+    stripOf(grouped(true))
+    press(tabElement("c"), "ArrowLeft")
+    expect(document.activeElement).toBe(tabElement("a"))
+    press(tabElement("a"), "ArrowRight")
+    press(tabElement("c"), "Home")
+    expect(asked).toEqual(["activate c", "activate p"])
+  })
+
+  test("the keys of a collapsed group act on the group, and Delete closes nothing", () => {
+    stripOf(grouped(true))
+    press(tabElement("a"), "Enter")
+    press(tabElement("a"), "F10", { shiftKey: true })
+    press(tabElement("a"), "Delete")
+    press(tabElement("a"), "ArrowRight", { ctrlKey: true, shiftKey: true })
+    press(tabElement("a"), "ArrowLeft", { ctrlKey: true, shiftKey: true })
+    expect(asked).toEqual(["toggle g", "group menu g element", "move group g 2", "move group g 0"])
+  })
+
+  test("F2 on a collapsed group renames the group in place of its chip", () => {
+    stripOf(grouped(true))
+    press(tabElement("a"), "F2")
+    const input = document.querySelector(`.${CLASS.tabRename}`)
+    if (!(input instanceof HTMLInputElement)) throw new Error("No field")
+    expect(input.value).toBe("Orders")
+    expect(input.getAttribute("aria-label")).toBe("Rename group")
+    input.value = "Sales"
+    press(input, "Enter")
+    expect(asked).toEqual(["rename group g Sales"])
+    expect(document.querySelector(`.${CLASS.tabRename}`)).toBeNull()
+  })
+
+  test("renaming a group keeps its field when the strip is drawn again, and Escape keeps the old name", () => {
+    const strip = stripOf(grouped())
+    strip.startGroupRename("g")
+    const input = document.querySelector(`.${CLASS.tabRename}`)
+    strip.render({ ...grouped(), activeId: "b" })
+    expect(document.querySelector(`.${CLASS.tabRename}`)).toBe(input)
+    if (!(input instanceof HTMLInputElement)) throw new Error("No field")
+    press(input, "Escape")
+    expect(asked).toEqual([])
+    expect(chip().textContent).toBe("Orders")
+  })
+
+  test("renames nothing for a group that does not exist", () => {
+    const strip = stripOf(grouped())
+    strip.startGroupRename("x")
+    expect(document.querySelector(`.${CLASS.tabRename}`)).toBeNull()
   })
 })
 
@@ -381,5 +534,97 @@ describe("dragging", () => {
     layOut(["p", "a", "b"])
     drag("b", 120)
     expect(document.querySelectorAll(`.${CLASS.dropBefore}, .${CLASS.dropAfter}, .${CLASS.tabDragged}`)).toHaveLength(0)
+  })
+
+  describe("with groups", () => {
+    const GROUPED: Workspace = {
+      tabs: [tab("a", { groupId: "g" }), tab("b", { groupId: "g" }), tab("c"), tab("d")],
+      groups: [{ id: "g", name: "Orders", color: "blue", pinned: false, collapsed: false }],
+      activeId: "c",
+    }
+
+    /**
+     * Returns the chip of the group.
+     *
+     * @returns The chip.
+     * @throws When no tab carries a chip.
+     */
+    function chip(): HTMLElement {
+      const element = document.querySelector<HTMLElement>(`.${CLASS.groupChip}`)
+      if (!element) throw new Error("No chip")
+      return element
+    }
+
+    /**
+     * Drags something and drops it onto an element, at a place.
+     *
+     * @param from - What is dragged: a tab, or a chip.
+     * @param onto - Where it is dropped.
+     * @param x - Where it is dropped, in pixels from the left.
+     */
+    function dragOnto(from: Element, onto: Element, x: number): void {
+      const data = new DataTransfer()
+      from.dispatchEvent(dragEvent("dragstart", data))
+      onto.dispatchEvent(dragEvent("dragover", data, x))
+      onto.dispatchEvent(dragEvent("drop", data, x))
+      from.dispatchEvent(dragEvent("dragend", data))
+    }
+
+    test("a tab dropped on a chip joins the group", () => {
+      stripOf(GROUPED)
+      layOut(["a", "b", "c", "d"])
+      dragOnto(tabElement("d"), chip(), 20)
+      expect(asked).toEqual(["add d to g"])
+    })
+
+    test("a tab of the group dropped on its own chip only moves", () => {
+      stripOf(GROUPED)
+      layOut(["a", "b", "c", "d"])
+      dragOnto(tabElement("b"), chip(), 20)
+      expect(asked).toEqual(["move b 0"])
+    })
+
+    test("marks the group a tab would join while it is dragged over the chip", () => {
+      stripOf(GROUPED)
+      layOut(["a", "b", "c", "d"])
+      const data = new DataTransfer()
+      tabElement("d").dispatchEvent(dragEvent("dragstart", data))
+      chip().dispatchEvent(dragEvent("dragover", data, 20))
+      expect(tabElement("a").classList.contains(CLASS.dropInto)).toBe(true)
+      expect(tabElement("b").classList.contains(CLASS.dropInto)).toBe(false)
+      expect(document.querySelectorAll(`.${CLASS.dropBefore}`)).toHaveLength(0)
+      tabElement("d").dispatchEvent(dragEvent("dragend", data))
+      expect(tabElement("a").classList.contains(CLASS.dropInto)).toBe(false)
+    })
+
+    test("the chip drags the group with its tabs", () => {
+      stripOf(GROUPED)
+      layOut(["a", "b", "c", "d"])
+      const list = document.querySelector(`.${CLASS.tabList}`) ?? document.body
+      dragOnto(chip(), list, 390)
+      expect(asked).toEqual(["move group g 2"])
+    })
+
+    test("a group dropped onto itself stays", () => {
+      stripOf(GROUPED)
+      layOut(["a", "b", "c", "d"])
+      const list = document.querySelector(`.${CLASS.tabList}`) ?? document.body
+      dragOnto(chip(), list, 160)
+      expect(asked).toEqual([])
+    })
+
+    test("shows the line after the last tab that is not hidden", () => {
+      stripOf({
+        tabs: [tab("c"), tab("a", { groupId: "g" }), tab("b", { groupId: "g" })],
+        groups: [{ id: "g", name: "Orders", color: "blue", pinned: false, collapsed: true }],
+        activeId: "c",
+      })
+      layOut(["c", "a"])
+      const data = new DataTransfer()
+      tabElement("c").dispatchEvent(dragEvent("dragstart", data))
+      document.querySelector(`.${CLASS.tabList}`)?.dispatchEvent(dragEvent("dragover", data, 290))
+      expect(tabElement("a").classList.contains(CLASS.dropAfter)).toBe(true)
+      expect(tabElement("b").classList.contains(CLASS.dropAfter)).toBe(false)
+    })
   })
 })
