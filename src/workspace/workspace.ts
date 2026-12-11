@@ -5,17 +5,18 @@
  * Opened from the extension's button in the browser's toolbar, or by the background script
  * when a file moves here from its own browser tab. It shows the stored tabs and reads their
  * files again, then opens the files that wait in session storage, and those that arrive while
- * it is open. Only one workspace runs at a time, so two never overwrite each other's tabs: a
+ * it is open. It follows the settings page in whether copies of the files are stored. Only one workspace runs at a time, so two never overwrite each other's tabs: a
  * second one offers to go to the first.
  *
  * @packageDocumentation
  */
 import { useLanguage } from "../i18n"
 import { m } from "../paraglide/messages"
-import { loadSettings } from "../stored-settings"
+import { loadSettings, watchSettings } from "../stored-settings"
 import { CLASS } from "../view/classes"
 import { createButton, createElement } from "../view/dom"
 import { applyTheme } from "../view/theme"
+import { FileCopies, indexedCopyStore } from "./file-copies"
 import { forgetHandles } from "./handle-store"
 import { FOCUS_WORKSPACE, isFocusRequest, OPEN_REQUEST_PREFIX, readOpenRequest, WORKSPACE_STARTED } from "./messages"
 import { WorkspacePage } from "./workspace-page"
@@ -107,10 +108,18 @@ async function start(): Promise<void> {
     document.body.appendChild(createElsewhereNotice())
     return
   }
-  const page = new WorkspacePage(settings, (workspace) => {
-    void saveWorkspace(workspace)
-  })
+  const copies = new FileCopies(indexedCopyStore, settings.keepFileCopies)
+  const page = new WorkspacePage(
+    settings,
+    (workspace) => {
+      void saveWorkspace(workspace)
+    },
+    copies,
+  )
   document.body.appendChild(page.element)
+  watchSettings(({ keepFileCopies }) => {
+    void page.setKeepCopies(keepFileCopies)
+  })
   chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     if (!isFocusRequest(message)) return undefined
     void focusThisTab()
@@ -118,6 +127,8 @@ async function start(): Promise<void> {
     return undefined
   })
   const workspace = await loadWorkspace()
+  // Copies of tabs closed while no workspace was open, or all of them if copies are off
+  await copies.keepOnly(new Set(workspace.tabs.map(({ id }) => id)))
   page.restore(workspace)
   await takeOpenRequests(page)
   void chrome.runtime.sendMessage(WORKSPACE_STARTED).catch(() => undefined)

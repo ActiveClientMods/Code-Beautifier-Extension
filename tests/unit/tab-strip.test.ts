@@ -129,6 +129,13 @@ describe("drawing the tabs", () => {
     expect(tabElement("p").dataset["mark"]).toBeUndefined()
   })
 
+  test("marks a tab that shows a stored copy of its file, and says so in its tooltip", () => {
+    stripOf(THREE, new Map<string, TabMark>([["a", "stored-copy"]]))
+    expect(tabElement("a").dataset["mark"]).toBe("stored-copy")
+    expect(tabElement("a").querySelector(`.${CLASS.tabMark}`)).not.toBeNull()
+    expect(tabElement("a").title).toBe("a.xml\nC:/data/a.xml\nShows a stored copy")
+  })
+
   test("tells where each file is in its tooltip, and why it can't be read", () => {
     stripOf(
       {

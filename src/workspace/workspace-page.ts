@@ -1,5 +1,6 @@
 import { languageOf } from "../languages"
 import { m } from "../paraglide/messages"
+import { getLocale } from "../paraglide/runtime"
 import { SearchHistory } from "../search-history"
 import type { Settings } from "../settings"
 import { CLASS } from "../view/classes"
@@ -19,6 +20,7 @@ import {
   type ReadResult,
   readUrl,
 } from "./file-access"
+import { compareWithCopy, type CopyStatus, type FileCopies } from "./file-copies"
 import { forgetHandles, loadHandle, saveHandle } from "./handle-store"
 import { type OpenRequest, STANDALONE_HASH } from "./messages"
 import {
@@ -55,9 +57,18 @@ import {
 } from "./state"
 import { type TabMark, tabElementId, tabPanelId, TabStrip } from "./tab-strip"
 
-/** What a tab shows: its file, a note that the file is being read, or why it can't be read. */
+/** Why a tab shows the stored copy of its file, and when the copy was stored. */
+interface ShownCopy {
+  readonly status: Extract<CopyStatus, "changed" | "gone" | "locked">
+  readonly savedAt: number
+}
+
+/**
+ * What a tab shows: its file or the file's stored copy, a note that the file is being read, or
+ * why it can't be read.
+ */
 type TabContent =
-  | { readonly kind: "view"; readonly viewer: Viewer; readonly text: string }
+  | { readonly kind: "view"; readonly viewer: Viewer; readonly text: string; readonly copy: ShownCopy | null }
   | { readonly kind: "loading"; readonly element: HTMLElement }
   | { readonly kind: "problem"; readonly element: HTMLElement; readonly reason: ReadFailure }
 
@@ -86,12 +97,17 @@ const COLOR_LABELS: Readonly<Record<GroupColor, () => string>> = {
  * the browser gave for a picked or dropped file, or, where neither works, from the file picked
  * or the text sent in this session. A tab whose file can't be read says why and offers to choose the file again.
  *
+ * With stored copies on, it keeps the text of each file it shows (see `file-copies.ts`). A tab
+ * whose file has other text than its copy, or can't be read, shows the copy and says why, so a
+ * temporary file that was used again for another file never shows in its place unnoticed.
+ *
  * Every change of the tabs is handed to `save`, which stores them.
  */
 export class WorkspacePage implements Component {
   readonly element = createElement("div", CLASS.workspace)
   readonly #settings: Settings
   readonly #save: (workspace: Workspace) => void
+  readonly #copies: FileCopies
   readonly #strip: TabStrip
   readonly #menu = new Menu(m.tabMenu())
   readonly #groupMenu = new Menu(m.groupMenu())
@@ -114,10 +130,12 @@ export class WorkspacePage implements Component {
    *
    * @param settings - The settings every view uses.
    * @param save - Stores the tabs after each change.
+   * @param copies - The stored copies of the files in tabs.
    */
-  constructor(settings: Settings, save: (workspace: Workspace) => void) {
+  constructor(settings: Settings, save: (workspace: Workspace) => void, copies: FileCopies) {
     this.#settings = settings
     this.#save = save
+    this.#copies = copies
     this.#strip = new TabStrip({
       activate: (id) => {
         this.#update(activateTab(this.#workspace, id))
@@ -278,6 +296,7 @@ export class WorkspacePage implements Component {
     const closed = this.#workspace.tabs.filter((tab) => !tabById(next, tab.id))
     this.#workspace = next
     for (const tab of closed) this.#forget(tab.id)
+    void this.#copies.forget(closed.map(({ id }) => id))
     if (closed.some((tab) => tab.location.kind === "handle")) {
       const kept = new Set(next.tabs.flatMap(({ location }) => (location.kind === "handle" ? [location.key] : [])))
       void forgetHandles((key) => kept.has(key))
@@ -293,6 +312,7 @@ export class WorkspacePage implements Component {
     for (const [id, content] of this.#contents) {
       if (content.kind === "loading") marks.set(id, "loading")
       else if (content.kind === "problem") marks.set(id, content.reason)
+      else if (content.copy) marks.set(id, "stored-copy")
     }
     this.#strip.render(this.#workspace, marks)
   }
@@ -319,23 +339,88 @@ export class WorkspacePage implements Component {
   }
 
   /**
-   * Reads a tab's file and shows it, or why it can't be read.
+   * Reads a tab's file and shows it, or its stored copy, or why it can't be read.
+   *
+   * @remarks
+   * When the file has other text than its stored copy, or can't be read, the tab shows the copy
+   * and says why, unless the file is preferred and can be read. A file shown as it is becomes
+   * the new copy.
    *
    * @param id - The tab's id.
    * @param mayAsk - Whether the browser may ask for permission, which it only does right after a click.
+   * @param preferFile - Whether the file is shown even when it differs from its copy, as after Reload from disk.
    * @returns A promise that settles once the tab shows the outcome.
    */
-  async #read(id: string, mayAsk: boolean): Promise<void> {
+  async #read(id: string, mayAsk: boolean, preferFile = false): Promise<void> {
     const tab = tabById(this.#workspace, id)
     if (!tab) return
     const count = (this.#reads.get(id) ?? 0) + 1
     this.#reads.set(id, count)
     if (!this.#contents.has(id)) this.#setContent(id, { kind: "loading", element: createLoading(tab) })
-    const result = await this.#readFile(tab, mayAsk)
+    const [result, copy] = await Promise.all([this.#readFile(tab, mayAsk), this.#copies.load(id)])
     if (this.#reads.get(id) !== count || !tabById(this.#workspace, id)) return
-    const current = this.#contents.get(id)
-    if (result.ok && current?.kind === "view" && current.text === result.text) return
-    this.#setContent(id, this.#contentOf(tab, result))
+    const status = compareWithCopy(preferFile && result.ok ? undefined : copy?.text, result)
+    if (result.ok && status === "file") {
+      if (copy?.text !== result.text) void this.#keepCopy(tab, result.text)
+      this.#showText(tab, result.text, null)
+    } else if (copy && showsCopy(status)) {
+      this.#showText(tab, copy.text, { status, savedAt: copy.savedAt })
+    } else {
+      const reason = result.ok ? "unreadable" : result.reason
+      this.#setContent(id, { kind: "problem", element: this.#createProblem(tab, reason), reason })
+    }
+  }
+
+  /**
+   * Shows a text in a tab. When the tab already shows that text, only its note changes, so its
+   * folding and scroll position stay.
+   *
+   * @param tab - The tab.
+   * @param text - The text of its file, or of the file's stored copy.
+   * @param copy - Why the text is the stored copy, or null if it is the file as it is.
+   */
+  #showText(tab: Tab, text: string, copy: ShownCopy | null): void {
+    const current = this.#contents.get(tab.id)
+    if (current?.kind !== "view" || current.text !== text) {
+      this.#setContent(tab.id, this.#viewOf(tab, text, copy))
+      return
+    }
+    if (current.copy?.status === copy?.status) return
+    current.viewer.setNotice(copy && this.#createCopyNote(tab, copy, current.viewer))
+    this.#contents.set(tab.id, { ...current, copy })
+    this.#renderStrip()
+  }
+
+  /**
+   * Keeps a copy of the text of a tab's file, while the settings keep copies. A tab that lasts
+   * only while the page is open keeps none.
+   *
+   * @param tab - The tab.
+   * @param text - The text.
+   * @returns A promise that settles once the copy is kept, or a notice says why it is not.
+   */
+  async #keepCopy(tab: Tab, text: string): Promise<void> {
+    if (tab.location.kind === "session") return
+    const result = await this.#copies.keep(tab.id, text)
+    if (result === "no-room") this.#notify(m.copyNoRoom({ name: tab.name }))
+    // The tab may have closed while its copy was written
+    if (!tabById(this.#workspace, tab.id)) void this.#copies.forget([tab.id])
+  }
+
+  /**
+   * Starts or stops keeping copies of the files in tabs. Starting keeps a copy of each file shown so far.
+   *
+   * @param on - Whether copies are kept.
+   * @returns A promise that settles once the change is done.
+   */
+  async setKeepCopies(on: boolean): Promise<void> {
+    if (on === this.#copies.enabled) return
+    await this.#copies.setEnabled(on)
+    if (!on) return
+    for (const tab of this.#workspace.tabs) {
+      const content = this.#contents.get(tab.id)
+      if (content?.kind === "view" && content.copy === null) void this.#keepCopy(tab, content.text)
+    }
   }
 
   /**
@@ -360,25 +445,24 @@ export class WorkspacePage implements Component {
   }
 
   /**
-   * Returns what a tab shows after its file was read.
+   * Returns the view of a text in a tab, with a note when it is the stored copy.
    *
    * @param tab - The tab.
-   * @param result - The text of its file, or why it could not be read.
-   * @returns The content.
+   * @param text - The text of its file, or of the file's stored copy.
+   * @param copy - Why the text is the stored copy, or null if it is the file as it is.
+   * @returns The content, or why the file can't be shown if no language reads it.
    */
-  #contentOf(tab: Tab, result: ReadResult): TabContent {
+  #viewOf(tab: Tab, text: string, copy: ShownCopy | null): TabContent {
     const language = languageOf(tab.name)
-    if (!result.ok || !language) {
-      const reason = result.ok ? "unreadable" : result.reason
-      return { kind: "problem", element: this.#createProblem(tab, reason), reason }
-    }
+    if (!language) return { kind: "problem", element: this.#createProblem(tab, "unreadable"), reason: "unreadable" }
     const settings = this.#settings
     const history =
       tab.location.kind === "url" && settings.rememberSearches
         ? new SearchHistory(tab.location.url, settings.searchesPerFile)
         : null
-    const viewer = new Viewer(language.read(result.text, tab.name, settings), settings, history)
-    return { kind: "view", viewer, text: result.text }
+    const viewer = new Viewer(language.read(text, tab.name, settings), settings, history)
+    if (copy) viewer.setNotice(this.#createCopyNote(tab, copy, viewer))
+    return { kind: "view", viewer, text, copy }
   }
 
   /**
@@ -505,7 +589,7 @@ export class WorkspacePage implements Component {
     if (!location) return
     this.#update(replaceFile(this.#workspace, id, picked.name, location))
     this.#removeContent(id)
-    await this.#read(id, false)
+    await this.#read(id, false, true)
   }
 
   /**
@@ -542,7 +626,7 @@ export class WorkspacePage implements Component {
           action: "reload-tab",
           icon: "reset",
           onSelect: () => {
-            void this.#read(id, true)
+            void this.#read(id, true, true)
           },
         },
         ...(tab.location.kind === "url" ? [this.#ownTabEntry(tab.location.url)] : []),
@@ -707,6 +791,78 @@ export class WorkspacePage implements Component {
   }
 
   /**
+   * Creates the note over a view that shows the stored copy of a file: why, when the copy was
+   * stored, and what can be done.
+   *
+   * @param tab - The tab.
+   * @param copy - Why the view shows the copy, and when it was stored.
+   * @param viewer - The view, which the note is taken out of when the copy is kept.
+   * @returns The note.
+   */
+  #createCopyNote(tab: Tab, copy: ShownCopy, viewer: Viewer): HTMLElement {
+    const date = new Intl.DateTimeFormat(getLocale(), { dateStyle: "medium", timeStyle: "short" }).format(copy.savedAt)
+    const { name } = tab
+    const texts = {
+      changed: { title: m.copyChangedTitle({ name }), hint: m.copyChangedHint({ date }) },
+      gone: { title: m.fileUnreadableTitle({ name }), hint: m.copyGoneHint({ date }) },
+      locked: { title: m.fileNeedsPermissionTitle({ name }), hint: m.copyLockedHint({ date }) },
+    }[copy.status]
+    const button = (label: string, action: string, onClick: () => void): HTMLButtonElement =>
+      createButton({ label, action, variant: "outline", onClick })
+    const readAgain = (): void => {
+      void this.#read(tab.id, true)
+    }
+    const actions = createElement("div", CLASS.tabMessageActions)
+    if (copy.status === "changed") {
+      actions.append(
+        button(m.showFileNow(), "show-file-now", () => {
+          void this.#read(tab.id, true, true)
+        }),
+        button(m.openFileNowInNewTab(), "open-file-now-in-new-tab", () => {
+          this.#openFileInNewTab(tab.id)
+        }),
+      )
+    } else if (copy.status === "gone") {
+      actions.append(
+        button(m.tryAgain(), "try-again", readAgain),
+        button(m.chooseFile(), "choose-file", () => {
+          void this.#chooseFile(tab.id)
+        }),
+      )
+    } else {
+      actions.append(button(m.allowReading(), "allow-reading", readAgain))
+    }
+    actions.append(
+      button(m.keepStoredCopy(), "keep-stored-copy", () => {
+        viewer.setNotice(null)
+      }),
+    )
+    const note = createElement("section", CLASS.copyNote)
+    note.setAttribute("role", "status")
+    const title = createElement("h2")
+    title.append(createIcon("alert"), texts.title)
+    note.append(title, createElement("p", undefined, texts.hint), actions)
+    return note
+  }
+
+  /**
+   * Opens a tab's file as it is now in a new tab, next to the tab that shows its stored copy.
+   *
+   * @param id - The tab's id.
+   */
+  #openFileInNewTab(id: string): void {
+    const tab = tabById(this.#workspace, id)
+    if (!tab || tab.location.kind === "session") return
+    const opened = openTab(this.#workspace, {
+      id: crypto.randomUUID(),
+      name: tab.name,
+      location: tab.location,
+      pinned: false,
+    })
+    this.#update(opened)
+  }
+
+  /**
    * Creates what a tab shows when its file can't be read: why, and what can be done.
    *
    * @param tab - The tab.
@@ -810,4 +966,14 @@ function createLoading(tab: Tab): HTMLElement {
   const element = createElement("section", CLASS.tabMessage)
   element.appendChild(createElement("p", undefined, m.loadingFile({ name: tab.name })))
   return element
+}
+
+/**
+ * Tells whether a tab shows the stored copy of its file.
+ *
+ * @param status - What the tab shows, compared with the copy.
+ * @returns Whether it shows the copy.
+ */
+function showsCopy(status: CopyStatus): status is ShownCopy["status"] {
+  return status === "changed" || status === "gone" || status === "locked"
 }
