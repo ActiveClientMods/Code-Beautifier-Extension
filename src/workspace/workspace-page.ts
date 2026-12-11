@@ -1,0 +1,571 @@
+import { languageOf } from "../languages"
+import { m } from "../paraglide/messages"
+import { SearchHistory } from "../search-history"
+import type { Settings } from "../settings"
+import { CLASS } from "../view/classes"
+import type { Component } from "../view/component"
+import { Menu, type MenuPlace } from "../view/components/menu"
+import { createButton, createElement } from "../view/dom"
+import { createIcon } from "../view/icons"
+import { Viewer } from "../view/viewer"
+import {
+  droppedFiles,
+  type FileHandle,
+  pickFiles,
+  type PickedFile,
+  readBlob,
+  type ReadFailure,
+  readHandle,
+  type ReadResult,
+  readUrl,
+} from "./file-access"
+import { forgetHandles, loadHandle, saveHandle } from "./handle-store"
+import {
+  activateTab,
+  closeOtherTabs,
+  closeTab,
+  closeTabsToTheRight,
+  EMPTY_WORKSPACE,
+  moveTab,
+  openTab,
+  renameTab,
+  replaceFile,
+  setPinned,
+  type Tab,
+  tabById,
+  type TabLocation,
+  tabLabels,
+  type Workspace,
+} from "./state"
+import { type TabMark, tabElementId, tabPanelId, TabStrip } from "./tab-strip"
+
+/** What a tab shows: its file, a note that the file is being read, or why it can't be read. */
+type TabContent =
+  | { readonly kind: "view"; readonly viewer: Viewer; readonly text: string }
+  | { readonly kind: "loading"; readonly element: HTMLElement }
+  | { readonly kind: "problem"; readonly element: HTMLElement; readonly reason: ReadFailure }
+
+/** How long a notice stays, in milliseconds. */
+const NOTICE_MS = 6000
+
+/**
+ * The workspace: local files in tabs on one page.
+ *
+ * @remarks
+ * It keeps the tabs (see `state.ts`), shows them in a {@link TabStrip}, and gives each tab a
+ * {@link Viewer} the first time it comes to the front. Only the tab in front is shown. Files are
+ * read again from where they are each time the workspace opens: by their address, by the handle
+ * the browser gave for a picked or dropped file, or, where neither works, from the file picked
+ * in this session. A tab whose file can't be read says why and offers to choose the file again.
+ *
+ * Every change of the tabs is handed to `save`, which stores them.
+ */
+export class WorkspacePage implements Component {
+  readonly element = createElement("div", CLASS.workspace)
+  readonly #settings: Settings
+  readonly #save: (workspace: Workspace) => void
+  readonly #strip: TabStrip
+  readonly #menu = new Menu(m.tabMenu())
+  readonly #panels = createElement("div", CLASS.tabPanels)
+  readonly #empty = createEmptyState()
+  readonly #notice = createElement("div", CLASS.workspaceNotice)
+  readonly #dropOverlay = createElement("div", CLASS.dropOverlay)
+  readonly #contents = new Map<string, TabContent>()
+  /** Counts the reads of each tab, so a read that was overtaken by a newer one is dropped. */
+  readonly #reads = new Map<string, number>()
+  readonly #handles = new Map<string, FileHandle>()
+  /** The files of tabs that last only while the page is open. */
+  readonly #sessionFiles = new Map<string, File>()
+  #workspace: Workspace = EMPTY_WORKSPACE
+  #shownId: string | null = null
+  #noticeTimer: ReturnType<typeof setTimeout> | undefined
+
+  /**
+   * Creates the workspace without tabs. Call {@link WorkspacePage.restore} to show the stored ones.
+   *
+   * @param settings - The settings every view uses.
+   * @param save - Stores the tabs after each change.
+   */
+  constructor(settings: Settings, save: (workspace: Workspace) => void) {
+    this.#settings = settings
+    this.#save = save
+    this.#strip = new TabStrip({
+      activate: (id) => {
+        this.#update(activateTab(this.#workspace, id))
+      },
+      close: (id) => {
+        this.#update(closeTab(this.#workspace, id))
+      },
+      move: (id, index) => {
+        this.#update(moveTab(this.#workspace, id, index))
+      },
+      rename: (id, label) => {
+        this.#update(renameTab(this.#workspace, id, label))
+      },
+      openMenu: (id, place) => {
+        this.#openMenu(id, place)
+      },
+      add: () => {
+        void pickFiles(m.openFilesTitle()).then((files) => this.addFiles(files))
+      },
+    })
+    this.#notice.setAttribute("role", "status")
+    this.#notice.hidden = true
+    this.#dropOverlay.append(createIcon("plus"), createElement("span", undefined, m.dropFilesHere()))
+    this.#dropOverlay.hidden = true
+    this.#panels.appendChild(this.#empty)
+    this.element.append(this.#strip.element, this.#panels, this.#notice, this.#dropOverlay, this.#menu.element)
+    this.#listenToDrops()
+    new ResizeObserver(() => {
+      document.documentElement.style.setProperty("--tab-strip-height", `${String(this.#strip.element.offsetHeight)}px`)
+    }).observe(this.#strip.element)
+  }
+
+  /**
+   * Shows the stored tabs and reads the file of the one in front.
+   *
+   * @param workspace - The stored workspace.
+   */
+  restore(workspace: Workspace): void {
+    this.#update(workspace)
+  }
+
+  /**
+   * Opens files in new tabs and brings the last one to the front. A file that is already open
+   * in a tab brings that tab to the front instead. Files of other types are left out, with a notice.
+   *
+   * @param files - The files, as picked or dropped.
+   * @returns A promise that settles once the tabs are open.
+   */
+  async addFiles(files: readonly PickedFile[]): Promise<void> {
+    const rejected: string[] = []
+    const added: Tab[] = []
+    let last: string | undefined
+    for (const picked of files) {
+      if (!languageOf(picked.name)) {
+        rejected.push(picked.name)
+        continue
+      }
+      const open = picked.handle ? await this.#tabOfHandle(picked.handle) : undefined
+      const tab = open ? undefined : await this.#tabFor(picked)
+      if (tab) added.push(tab)
+      last = open ?? tab?.id ?? last
+    }
+    let workspace = this.#workspace
+    for (const tab of added) workspace = openTab(workspace, tab, false)
+    if (last !== undefined) workspace = activateTab(workspace, last)
+    this.#update(workspace)
+    if (rejected.length > 0) this.#notify(rejected.map((name) => m.notAFileType({ name })).join(" "))
+  }
+
+  /**
+   * Shows a new state of the tabs and stores it.
+   *
+   * @param next - The new state. Nothing happens when it is the current one.
+   */
+  #update(next: Workspace): void {
+    if (next === this.#workspace) return
+    const closed = this.#workspace.tabs.filter((tab) => !tabById(next, tab.id))
+    this.#workspace = next
+    for (const tab of closed) this.#forget(tab.id)
+    if (closed.some((tab) => tab.location.kind === "handle")) {
+      const kept = new Set(next.tabs.flatMap(({ location }) => (location.kind === "handle" ? [location.key] : [])))
+      void forgetHandles((key) => kept.has(key))
+    }
+    this.#renderStrip()
+    this.#show(next.activeId)
+    this.#save(next)
+  }
+
+  /** Draws the tabs again, with the marks of their files. */
+  #renderStrip(): void {
+    const marks = new Map<string, TabMark>()
+    for (const [id, content] of this.#contents) {
+      if (content.kind === "loading") marks.set(id, "loading")
+      else if (content.kind === "problem") marks.set(id, content.reason)
+    }
+    this.#strip.render(this.#workspace, marks)
+  }
+
+  /**
+   * Brings a tab's content to the front, reading its file the first time.
+   *
+   * @param id - The tab's id, or null to show that no file is open.
+   */
+  #show(id: string | null): void {
+    if (id !== this.#shownId) {
+      const previous = this.#shownId === null ? undefined : this.#contents.get(this.#shownId)
+      if (previous?.kind === "view") previous.viewer.deactivate()
+      else if (previous) previous.element.hidden = true
+      this.#shownId = id
+      const content = id === null ? undefined : this.#contents.get(id)
+      if (content?.kind === "view") content.viewer.activate()
+      else if (content) this.#showMessage(content.element)
+      else if (id !== null) void this.#read(id, false)
+    }
+    this.#empty.hidden = id !== null
+    const tab = id === null ? undefined : tabById(this.#workspace, id)
+    document.title = tab ? (tabLabels(this.#workspace.tabs).get(tab.id) ?? tab.name) : m.workspaceTitle()
+  }
+
+  /**
+   * Reads a tab's file and shows it, or why it can't be read.
+   *
+   * @param id - The tab's id.
+   * @param mayAsk - Whether the browser may ask for permission, which it only does right after a click.
+   * @returns A promise that settles once the tab shows the outcome.
+   */
+  async #read(id: string, mayAsk: boolean): Promise<void> {
+    const tab = tabById(this.#workspace, id)
+    if (!tab) return
+    const count = (this.#reads.get(id) ?? 0) + 1
+    this.#reads.set(id, count)
+    if (!this.#contents.has(id)) this.#setContent(id, { kind: "loading", element: createLoading(tab) })
+    const result = await this.#readFile(tab, mayAsk)
+    if (this.#reads.get(id) !== count || !tabById(this.#workspace, id)) return
+    const current = this.#contents.get(id)
+    if (result.ok && current?.kind === "view" && current.text === result.text) return
+    this.#setContent(id, this.#contentOf(tab, result))
+  }
+
+  /**
+   * Reads the file of a tab from where it is.
+   *
+   * @param tab - The tab.
+   * @param mayAsk - Whether the browser may ask for permission.
+   * @returns The text of the file, or why it could not be read.
+   */
+  async #readFile(tab: Tab, mayAsk: boolean): Promise<ReadResult> {
+    const { location } = tab
+    if (location.kind === "url") return readUrl(location.url)
+    if (location.kind === "session") {
+      const file = this.#sessionFiles.get(tab.id)
+      return file ? readBlob(file) : { ok: false, reason: "unreadable" }
+    }
+    const handle = this.#handles.get(tab.id) ?? (await loadHandle(location.key))
+    if (!handle) return { ok: false, reason: "unreadable" }
+    this.#handles.set(tab.id, handle)
+    return readHandle(handle, mayAsk)
+  }
+
+  /**
+   * Returns what a tab shows after its file was read.
+   *
+   * @param tab - The tab.
+   * @param result - The text of its file, or why it could not be read.
+   * @returns The content.
+   */
+  #contentOf(tab: Tab, result: ReadResult): TabContent {
+    const language = languageOf(tab.name)
+    if (!result.ok || !language) {
+      const reason = result.ok ? "unreadable" : result.reason
+      return { kind: "problem", element: this.#createProblem(tab, reason), reason }
+    }
+    const settings = this.#settings
+    const history =
+      tab.location.kind === "url" && settings.rememberSearches
+        ? new SearchHistory(tab.location.url, settings.searchesPerFile)
+        : null
+    const viewer = new Viewer(language.read(result.text, tab.name, settings), settings, history)
+    return { kind: "view", viewer, text: result.text }
+  }
+
+  /**
+   * Puts a tab's content in place of what it showed, in front if the tab is.
+   *
+   * @param id - The tab's id.
+   * @param content - The content.
+   */
+  #setContent(id: string, content: TabContent): void {
+    this.#removeContent(id)
+    this.#contents.set(id, content)
+    const element = content.kind === "view" ? content.viewer.element : content.element
+    element.id = tabPanelId(id)
+    element.setAttribute("role", "tabpanel")
+    element.setAttribute("aria-labelledby", tabElementId(id))
+    this.#panels.appendChild(element)
+    const isShown = id === this.#shownId
+    if (content.kind === "view" && !isShown) content.viewer.deactivate()
+    else if (content.kind === "view") scrollTo({ top: 0, left: 0, behavior: "instant" })
+    else if (isShown) this.#showMessage(content.element)
+    else content.element.hidden = true
+    this.#renderStrip()
+  }
+
+  /**
+   * Shows what a tab shows in place of its file, at the top of the page.
+   *
+   * @param element - The note that the file is being read, or why it can't be.
+   */
+  #showMessage(element: HTMLElement): void {
+    element.hidden = false
+    scrollTo({ top: 0, left: 0, behavior: "instant" })
+  }
+
+  /**
+   * Takes a tab's content out of the page.
+   *
+   * @param id - The tab's id.
+   */
+  #removeContent(id: string): void {
+    const content = this.#contents.get(id)
+    if (content?.kind === "view") content.viewer.dispose()
+    else content?.element.remove()
+    this.#contents.delete(id)
+  }
+
+  /**
+   * Forgets everything about a closed tab.
+   *
+   * @param id - The tab's id.
+   */
+  #forget(id: string): void {
+    this.#removeContent(id)
+    this.#reads.delete(id)
+    this.#handles.delete(id)
+    this.#sessionFiles.delete(id)
+    if (this.#shownId === id) this.#shownId = null
+  }
+
+  /**
+   * Makes a new tab for a file, keeping its handle where the browser gives one.
+   *
+   * @param picked - The file.
+   * @returns The tab, or undefined if the file could not be kept.
+   */
+  async #tabFor(picked: PickedFile): Promise<Tab | undefined> {
+    const id = crypto.randomUUID()
+    const location = await this.#keep(id, picked)
+    return location ? { id, name: picked.name, location, pinned: false } : undefined
+  }
+
+  /**
+   * Keeps what is needed to read a file again: its handle, or else the file for this session.
+   *
+   * @param id - The tab the file is for.
+   * @param picked - The file.
+   * @returns Where the tab reads it from, or undefined if it could not be kept.
+   */
+  async #keep(id: string, picked: PickedFile): Promise<TabLocation | undefined> {
+    if (picked.handle) {
+      try {
+        await saveHandle(id, picked.handle)
+        this.#handles.set(id, picked.handle)
+        return { kind: "handle", key: id }
+      } catch {
+        // The browser can't keep the handle, so the file lasts for this session
+      }
+    }
+    const file = picked.file ?? (await picked.handle?.getFile().catch(() => undefined))
+    if (!file) return undefined
+    this.#sessionFiles.set(id, file)
+    return { kind: "session" }
+  }
+
+  /**
+   * Finds the tab that shows the file of a handle.
+   *
+   * @param handle - The handle.
+   * @returns The tab's id, or undefined if no tab shows the file.
+   */
+  async #tabOfHandle(handle: FileHandle): Promise<string | undefined> {
+    for (const tab of this.#workspace.tabs) {
+      if (tab.location.kind !== "handle") continue
+      const known = this.#handles.get(tab.id) ?? (await loadHandle(tab.location.key))
+      if (known && (await known.isSameEntry(handle).catch(() => false))) return tab.id
+    }
+    return undefined
+  }
+
+  /**
+   * Lets the user choose the file of a tab again, such as after it moved.
+   *
+   * @param id - The tab's id.
+   * @returns A promise that settles once the tab shows the chosen file.
+   */
+  async #chooseFile(id: string): Promise<void> {
+    const [picked] = await pickFiles(m.openFilesTitle())
+    if (!picked || !tabById(this.#workspace, id)) return
+    if (!languageOf(picked.name)) {
+      this.#notify(m.notAFileType({ name: picked.name }))
+      return
+    }
+    const location = await this.#keep(id, picked)
+    if (!location) return
+    this.#update(replaceFile(this.#workspace, id, picked.name, location))
+    this.#removeContent(id)
+    await this.#read(id, false)
+  }
+
+  /**
+   * Opens the menu of a tab.
+   *
+   * @param id - The tab's id.
+   * @param place - Where the menu opens.
+   */
+  #openMenu(id: string, place: MenuPlace): void {
+    const tab = tabById(this.#workspace, id)
+    if (!tab) return
+    const index = this.#workspace.tabs.indexOf(tab)
+    const hasOthers = this.#workspace.tabs.some((other) => other !== tab && !other.pinned)
+    const hasRight = this.#workspace.tabs.slice(index + 1).some((other) => !other.pinned)
+    this.#menu.open(
+      [
+        {
+          label: tab.pinned ? m.unpinTab() : m.pinTab(),
+          action: tab.pinned ? "unpin-tab" : "pin-tab",
+          icon: "pin",
+          onSelect: () => {
+            this.#update(setPinned(this.#workspace, id, !tab.pinned))
+          },
+        },
+        {
+          label: m.renameTab(),
+          action: "rename-tab",
+          onSelect: () => {
+            this.#strip.startRename(id)
+          },
+        },
+        {
+          label: m.reloadTab(),
+          action: "reload-tab",
+          icon: "reset",
+          onSelect: () => {
+            void this.#read(id, true)
+          },
+        },
+        "separator",
+        {
+          label: m.closeTab(),
+          action: "close-tab",
+          icon: "close",
+          onSelect: () => {
+            this.#update(closeTab(this.#workspace, id))
+          },
+        },
+        {
+          label: m.closeOtherTabs(),
+          action: "close-other-tabs",
+          disabled: !hasOthers,
+          onSelect: () => {
+            this.#update(closeOtherTabs(this.#workspace, id))
+          },
+        },
+        {
+          label: m.closeTabsToTheRight(),
+          action: "close-tabs-to-the-right",
+          disabled: !hasRight,
+          onSelect: () => {
+            this.#update(closeTabsToTheRight(this.#workspace, id))
+          },
+        },
+      ],
+      place,
+    )
+  }
+
+  /**
+   * Creates what a tab shows when its file can't be read: why, and what can be done.
+   *
+   * @param tab - The tab.
+   * @param reason - Why the file can't be read.
+   * @returns The element.
+   */
+  #createProblem(tab: Tab, reason: ReadFailure): HTMLElement {
+    const needsPermission = reason === "needs-permission"
+    const element = createElement("section", CLASS.tabMessage)
+    const title = createElement("h2")
+    title.append(
+      createIcon("alert"),
+      needsPermission ? m.fileNeedsPermissionTitle({ name: tab.name }) : m.fileUnreadableTitle({ name: tab.name }),
+    )
+    const actions = createElement("div", CLASS.tabMessageActions)
+    actions.append(
+      createButton({
+        label: needsPermission ? m.allowReading() : m.tryAgain(),
+        action: needsPermission ? "allow-reading" : "try-again",
+        variant: "outline",
+        onClick: () => {
+          void this.#read(tab.id, true)
+        },
+      }),
+      createButton({
+        label: m.chooseFile(),
+        action: "choose-file",
+        icon: "folderOpen",
+        onClick: () => {
+          void this.#chooseFile(tab.id)
+        },
+      }),
+      createButton({
+        label: m.closeTab(),
+        action: "close-tab",
+        onClick: () => {
+          this.#update(closeTab(this.#workspace, tab.id))
+        },
+      }),
+    )
+    const hint = needsPermission ? m.fileNeedsPermissionHint() : m.fileUnreadableHint()
+    element.append(title, createElement("p", undefined, hint), actions)
+    return element
+  }
+
+  /**
+   * Shows a short notice at the bottom of the page for a few seconds.
+   *
+   * @param text - The notice.
+   */
+  #notify(text: string): void {
+    clearTimeout(this.#noticeTimer)
+    this.#notice.textContent = text
+    this.#notice.hidden = false
+    this.#noticeTimer = setTimeout(() => {
+      this.#notice.hidden = true
+    }, NOTICE_MS)
+  }
+
+  /** Opens files dropped anywhere on the page, and shows where they can be dropped while they are dragged. */
+  #listenToDrops(): void {
+    const carriesFiles = (event: DragEvent): boolean => event.dataTransfer?.types.includes("Files") === true
+    document.addEventListener("dragover", (event) => {
+      if (!carriesFiles(event)) return
+      event.preventDefault()
+      if (event.dataTransfer) event.dataTransfer.dropEffect = "copy"
+      this.#dropOverlay.hidden = false
+    })
+    document.addEventListener("dragleave", (event) => {
+      if (event.relatedTarget === null) this.#dropOverlay.hidden = true
+    })
+    document.addEventListener("drop", (event) => {
+      this.#dropOverlay.hidden = true
+      if (!carriesFiles(event) || !event.dataTransfer) return
+      event.preventDefault()
+      void droppedFiles(event.dataTransfer).then((files) => this.addFiles(files))
+    })
+  }
+}
+
+/**
+ * Creates what the workspace shows when no file is open.
+ *
+ * @returns The element.
+ */
+function createEmptyState(): HTMLElement {
+  const element = createElement("section", CLASS.workspaceEmpty)
+  const title = createElement("h2")
+  title.append(createIcon("file"), m.workspaceEmptyTitle())
+  element.append(title, createElement("p", undefined, m.workspaceEmptyHint()))
+  return element
+}
+
+/**
+ * Creates what a tab shows while its file is read.
+ *
+ * @param tab - The tab.
+ * @returns The element.
+ */
+function createLoading(tab: Tab): HTMLElement {
+  const element = createElement("section", CLASS.tabMessage)
+  element.appendChild(createElement("p", undefined, m.loadingFile({ name: tab.name })))
+  return element
+}

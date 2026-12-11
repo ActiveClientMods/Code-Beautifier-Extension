@@ -2,10 +2,16 @@
 import { getLocale, experimentalStaticLocale } from "../runtime.js"
 
 /** @typedef {import('../runtime.js').LocalizedString} LocalizedString */
+/** @typedef {{}} Allowreading1Inputs */
 /** @typedef {{}} Attachmentfilename2Inputs */
 /** @typedef {{}} Attachmentinvalid1Inputs */
+/** @typedef {{}} Choosefile1Inputs */
 /** @typedef {{}} Clearfilehistory2Inputs */
 /** @typedef {{}} Clearhistory1Inputs */
+/** @typedef {{}} Closeothertabs2Inputs */
+/** @typedef {{}} Closetab1Inputs */
+/** @typedef {{}} Closetabtitle2Inputs */
+/** @typedef {{}} Closetabstotheright4Inputs */
 /** @typedef {{}} Closingmaybemissing2Inputs */
 /** @typedef {{}} Collapseall1Inputs */
 /** @typedef {{ language: NonNullable<unknown> }} Conversionoff1Inputs */
@@ -27,6 +33,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Defaultsrestored1Inputs */
 /** @typedef {{}} Depthall1Inputs */
 /** @typedef {{}} Depthauto1Inputs */
+/** @typedef {{}} Dropfileshere2Inputs */
 /** @typedef {{}} Earliersearches1Inputs */
 /** @typedef {{ line: NonNullable<unknown>, column: NonNullable<unknown>, message: NonNullable<unknown> }} Errorat1Inputs */
 /** @typedef {{}} Errortitlejson2Inputs */
@@ -34,8 +41,13 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Errortitleyaml2Inputs */
 /** @typedef {{}} Everythingshown1Inputs */
 /** @typedef {{}} Expandall1Inputs */
+/** @typedef {{}} Filefromcomputer2Inputs */
+/** @typedef {{}} Fileneedspermissionhint3Inputs */
+/** @typedef {{ name: NonNullable<unknown> }} Fileneedspermissiontitle3Inputs */
 /** @typedef {{ count: NonNullable<unknown>, depth: NonNullable<unknown>, kind: NonNullable<unknown> }} Filestats1Inputs */
 /** @typedef {{ kind: NonNullable<unknown> }} Filestatstitle2Inputs */
+/** @typedef {{}} Fileunreadablehint2Inputs */
+/** @typedef {{ name: NonNullable<unknown> }} Fileunreadabletitle2Inputs */
 /** @typedef {{}} Foldtodepth2Inputs */
 /** @typedef {{}} Foldtoggle1Inputs */
 /** @typedef {{ count: NonNullable<unknown>, kind: NonNullable<unknown> }} Foldedchildren1Inputs */
@@ -44,6 +56,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{ children: NonNullable<unknown>, others: NonNullable<unknown> }} Foldedsummarywithothers3Inputs */
 /** @typedef {{}} FoundInputs */
 /** @typedef {{ count: NonNullable<unknown> }} Foundcount1Inputs */
+/** @typedef {{}} Gotoworkspace2Inputs */
 /** @typedef {{}} Groupappearance1Inputs */
 /** @typedef {{}} Groupcopy1Inputs */
 /** @typedef {{}} Groupopening1Inputs */
@@ -70,9 +83,11 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{ close: NonNullable<unknown> }} Jsonwhereseparator2Inputs */
 /** @typedef {{}} Jsonwherevalue2Inputs */
 /** @typedef {{}} Jumptoerror2Inputs */
+/** @typedef {{}} Keptforsession2Inputs */
 /** @typedef {{}} LanguageInputs */
 /** @typedef {{}} Languagebrowser1Inputs */
 /** @typedef {{}} Languagedescription1Inputs */
+/** @typedef {{ name: NonNullable<unknown> }} Loadingfile1Inputs */
 /** @typedef {{}} Matchcase1Inputs */
 /** @typedef {{ count: NonNullable<unknown> }} Matchcount1Inputs */
 /** @typedef {{ position: NonNullable<unknown>, count: NonNullable<unknown> }} Matchposition1Inputs */
@@ -85,6 +100,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Nomatches1Inputs */
 /** @typedef {{ kind: NonNullable<unknown> }} Noowntext2Inputs */
 /** @typedef {{}} Nosearchesstored2Inputs */
+/** @typedef {{ name: NonNullable<unknown> }} Notafiletype3Inputs */
 /** @typedef {{}} Notfound1Inputs */
 /** @typedef {{}} Nothingread1Inputs */
 /** @typedef {{}} Nothingreadsourcehasall4Inputs */
@@ -92,7 +108,11 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} OnInputs */
 /** @typedef {{}} Openattachment1Inputs */
 /** @typedef {{}} Openattachmenttitle2Inputs */
+/** @typedef {{}} Openfiles1Inputs */
+/** @typedef {{}} Openfilestitle2Inputs */
 /** @typedef {{ kind: NonNullable<unknown> }} Pathofentry2Inputs */
+/** @typedef {{}} Pintab1Inputs */
+/** @typedef {{}} Pinnedtab1Inputs */
 /** @typedef {{}} Pinnedtags1Inputs */
 /** @typedef {{}} Pinnedtagsdescription2Inputs */
 /** @typedef {{ prefix: NonNullable<unknown> }} Prefixnotdeclared2Inputs */
@@ -103,11 +123,13 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{ line: NonNullable<unknown>, column: NonNullable<unknown> }} Readingstoppedat2Inputs */
 /** @typedef {{}} Readingstops1Inputs */
 /** @typedef {{}} Recentelsewhere1Inputs */
+/** @typedef {{}} Reloadtab1Inputs */
 /** @typedef {{}} Remembersearches1Inputs */
 /** @typedef {{}} Remembersearchesdescription2Inputs */
 /** @typedef {{}} Remembersearchesoff2Inputs */
 /** @typedef {{}} Removeownsearch2Inputs */
 /** @typedef {{}} Removesearcheverywhere2Inputs */
+/** @typedef {{}} Renametab1Inputs */
 /** @typedef {{}} Resetdefaults1Inputs */
 /** @typedef {{}} Saveattachment1Inputs */
 /** @typedef {{ fileName: NonNullable<unknown> }} Saveattachmenttitle2Inputs */
@@ -132,16 +154,20 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Sourcerebuilt1Inputs */
 /** @typedef {{}} Statushint1Inputs */
 /** @typedef {{ label: NonNullable<unknown>, key: NonNullable<unknown> }} Switchtitle1Inputs */
+/** @typedef {{}} Tabmenu1Inputs */
+/** @typedef {{}} Tabslabel1Inputs */
 /** @typedef {{}} ThemeInputs */
 /** @typedef {{}} Themedark1Inputs */
 /** @typedef {{}} Themedescription1Inputs */
 /** @typedef {{}} Themelight1Inputs */
 /** @typedef {{}} Themesystem1Inputs */
+/** @typedef {{}} Tryagain1Inputs */
 /** @typedef {{ count: NonNullable<unknown> }} Unfoldlevels1Inputs */
 /** @typedef {{}} Unfoldonopen2Inputs */
 /** @typedef {{}} Unfoldonopendescription3Inputs */
 /** @typedef {{}} Unitcharacters1Inputs */
 /** @typedef {{}} Unitsearches1Inputs */
+/** @typedef {{}} Unpintab1Inputs */
 /** @typedef {{}} Useregex1Inputs */
 /** @typedef {{}} Viewformatted1Inputs */
 /** @typedef {{}} Viewformattedtitle2Inputs */
@@ -150,11 +176,31 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Viewswitch1Inputs */
 /** @typedef {{ wasRegex: NonNullable<unknown> }} Wildcardnote1Inputs */
 /** @typedef {{ pattern: NonNullable<unknown> }} Wildcardtitle1Inputs */
+/** @typedef {{}} Workspaceelsewherehint2Inputs */
+/** @typedef {{}} Workspaceelsewheretitle2Inputs */
+/** @typedef {{}} Workspaceemptyhint2Inputs */
+/** @typedef {{}} Workspaceemptytitle2Inputs */
+/** @typedef {{}} Workspacetitle1Inputs */
 /** @typedef {{}} Wrapdescription1Inputs */
 /** @typedef {{}} Wraplines1Inputs */
 /** @typedef {{}} Wraplinestitle2Inputs */
 import * as __en from "./en.js"
 import * as __de from "./de.js"
+/**
+* | output |
+* | --- |
+* | "Allow" |
+*
+* @param {Allowreading1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const allowreading1 = /** @type {((inputs?: Allowreading1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Allowreading1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.allowreading1(inputs)
+	return __en.allowreading1(inputs)
+});
+export { allowreading1 as "allowReading" }
 /**
 * | output |
 * | --- |
@@ -188,6 +234,21 @@ export { attachmentinvalid1 as "attachmentInvalid" }
 /**
 * | output |
 * | --- |
+* | "Choose file…" |
+*
+* @param {Choosefile1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const choosefile1 = /** @type {((inputs?: Choosefile1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Choosefile1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.choosefile1(inputs)
+	return __en.choosefile1(inputs)
+});
+export { choosefile1 as "chooseFile" }
+/**
+* | output |
+* | --- |
 * | "Clear history of this file" |
 *
 * @param {Clearfilehistory2Inputs} inputs
@@ -215,6 +276,66 @@ const clearhistory1 = /** @type {((inputs?: Clearhistory1Inputs, options?: { loc
 	return __en.clearhistory1(inputs)
 });
 export { clearhistory1 as "clearHistory" }
+/**
+* | output |
+* | --- |
+* | "Close other tabs" |
+*
+* @param {Closeothertabs2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const closeothertabs2 = /** @type {((inputs?: Closeothertabs2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Closeothertabs2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.closeothertabs2(inputs)
+	return __en.closeothertabs2(inputs)
+});
+export { closeothertabs2 as "closeOtherTabs" }
+/**
+* | output |
+* | --- |
+* | "Close" |
+*
+* @param {Closetab1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const closetab1 = /** @type {((inputs?: Closetab1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Closetab1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.closetab1(inputs)
+	return __en.closetab1(inputs)
+});
+export { closetab1 as "closeTab" }
+/**
+* | output |
+* | --- |
+* | "Close this tab (Delete)" |
+*
+* @param {Closetabtitle2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const closetabtitle2 = /** @type {((inputs?: Closetabtitle2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Closetabtitle2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.closetabtitle2(inputs)
+	return __en.closetabtitle2(inputs)
+});
+export { closetabtitle2 as "closeTabTitle" }
+/**
+* | output |
+* | --- |
+* | "Close tabs to the right" |
+*
+* @param {Closetabstotheright4Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const closetabstotheright4 = /** @type {((inputs?: Closetabstotheright4Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Closetabstotheright4Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.closetabstotheright4(inputs)
+	return __en.closetabstotheright4(inputs)
+});
+export { closetabstotheright4 as "closeTabsToTheRight" }
 /**
 * | output |
 * | --- |
@@ -542,6 +663,21 @@ export { depthauto1 as "depthAuto" }
 /**
 * | output |
 * | --- |
+* | "Drop the files to open them in tabs" |
+*
+* @param {Dropfileshere2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const dropfileshere2 = /** @type {((inputs?: Dropfileshere2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Dropfileshere2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.dropfileshere2(inputs)
+	return __en.dropfileshere2(inputs)
+});
+export { dropfileshere2 as "dropFilesHere" }
+/**
+* | output |
+* | --- |
 * | "Earlier searches" |
 *
 * @param {Earliersearches1Inputs} inputs
@@ -645,6 +781,51 @@ const expandall1 = /** @type {((inputs?: Expandall1Inputs, options?: { locale?: 
 });
 export { expandall1 as "expandAll" }
 /**
+* | output |
+* | --- |
+* | "Opened from your computer" |
+*
+* @param {Filefromcomputer2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const filefromcomputer2 = /** @type {((inputs?: Filefromcomputer2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Filefromcomputer2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.filefromcomputer2(inputs)
+	return __en.filefromcomputer2(inputs)
+});
+export { filefromcomputer2 as "fileFromComputer" }
+/**
+* | output |
+* | --- |
+* | "After a restart the browser asks once more before the extension may read a file you opened." |
+*
+* @param {Fileneedspermissionhint3Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const fileneedspermissionhint3 = /** @type {((inputs?: Fileneedspermissionhint3Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Fileneedspermissionhint3Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.fileneedspermissionhint3(inputs)
+	return __en.fileneedspermissionhint3(inputs)
+});
+export { fileneedspermissionhint3 as "fileNeedsPermissionHint" }
+/**
+* | output |
+* | --- |
+* | "Allow reading {name} again" |
+*
+* @param {Fileneedspermissiontitle3Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const fileneedspermissiontitle3 = /** @type {((inputs: Fileneedspermissiontitle3Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Fileneedspermissiontitle3Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.fileneedspermissiontitle3(inputs)
+	return __en.fileneedspermissiontitle3(inputs)
+});
+export { fileneedspermissiontitle3 as "fileNeedsPermissionTitle" }
+/**
 * | kind | countPlural | output |
 * | --- | --- | --- |
 * | "element" | "one" | "{count} element · depth {depth}" |
@@ -681,6 +862,36 @@ const filestatstitle2 = /** @type {((inputs: Filestatstitle2Inputs, options?: { 
 	return __en.filestatstitle2(inputs)
 });
 export { filestatstitle2 as "fileStatsTitle" }
+/**
+* | output |
+* | --- |
+* | "It may have been moved, renamed or deleted. Choose the file again, or close the tab." |
+*
+* @param {Fileunreadablehint2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const fileunreadablehint2 = /** @type {((inputs?: Fileunreadablehint2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Fileunreadablehint2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.fileunreadablehint2(inputs)
+	return __en.fileunreadablehint2(inputs)
+});
+export { fileunreadablehint2 as "fileUnreadableHint" }
+/**
+* | output |
+* | --- |
+* | "{name} can't be read" |
+*
+* @param {Fileunreadabletitle2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const fileunreadabletitle2 = /** @type {((inputs: Fileunreadabletitle2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Fileunreadabletitle2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.fileunreadabletitle2(inputs)
+	return __en.fileunreadabletitle2(inputs)
+});
+export { fileunreadabletitle2 as "fileUnreadableTitle" }
 /**
 * | output |
 * | --- |
@@ -806,6 +1017,21 @@ const foundcount1 = /** @type {((inputs: Foundcount1Inputs, options?: { locale?:
 	return __en.foundcount1(inputs)
 });
 export { foundcount1 as "foundCount" }
+/**
+* | output |
+* | --- |
+* | "Go there" |
+*
+* @param {Gotoworkspace2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const gotoworkspace2 = /** @type {((inputs?: Gotoworkspace2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Gotoworkspace2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.gotoworkspace2(inputs)
+	return __en.gotoworkspace2(inputs)
+});
+export { gotoworkspace2 as "goToWorkspace" }
 /**
 * | output |
 * | --- |
@@ -1200,6 +1426,21 @@ export { jumptoerror2 as "jumpToError" }
 /**
 * | output |
 * | --- |
+* | "Kept until this page closes, because the browser doesn't let the extension open the file again" |
+*
+* @param {Keptforsession2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const keptforsession2 = /** @type {((inputs?: Keptforsession2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Keptforsession2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.keptforsession2(inputs)
+	return __en.keptforsession2(inputs)
+});
+export { keptforsession2 as "keptForSession" }
+/**
+* | output |
+* | --- |
 * | "Language" |
 *
 * @param {LanguageInputs} inputs
@@ -1241,6 +1482,21 @@ const languagedescription1 = /** @type {((inputs?: Languagedescription1Inputs, o
 	return __en.languagedescription1(inputs)
 });
 export { languagedescription1 as "languageDescription" }
+/**
+* | output |
+* | --- |
+* | "Reading {name}…" |
+*
+* @param {Loadingfile1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const loadingfile1 = /** @type {((inputs: Loadingfile1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Loadingfile1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.loadingfile1(inputs)
+	return __en.loadingfile1(inputs)
+});
+export { loadingfile1 as "loadingFile" }
 /**
 * | output |
 * | --- |
@@ -1428,6 +1684,21 @@ export { nosearchesstored2 as "noSearchesStored" }
 /**
 * | output |
 * | --- |
+* | "{name} isn't an XML, YAML or JSON file, so it wasn't opened." |
+*
+* @param {Notafiletype3Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const notafiletype3 = /** @type {((inputs: Notafiletype3Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Notafiletype3Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.notafiletype3(inputs)
+	return __en.notafiletype3(inputs)
+});
+export { notafiletype3 as "notAFileType" }
+/**
+* | output |
+* | --- |
 * | "Not found" |
 *
 * @param {Notfound1Inputs} inputs
@@ -1529,6 +1800,36 @@ const openattachmenttitle2 = /** @type {((inputs?: Openattachmenttitle2Inputs, o
 });
 export { openattachmenttitle2 as "openAttachmentTitle" }
 /**
+* | output |
+* | --- |
+* | "Open files" |
+*
+* @param {Openfiles1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const openfiles1 = /** @type {((inputs?: Openfiles1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Openfiles1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.openfiles1(inputs)
+	return __en.openfiles1(inputs)
+});
+export { openfiles1 as "openFiles" }
+/**
+* | output |
+* | --- |
+* | "Open XML, YAML or JSON files in new tabs" |
+*
+* @param {Openfilestitle2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const openfilestitle2 = /** @type {((inputs?: Openfilestitle2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Openfilestitle2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.openfilestitle2(inputs)
+	return __en.openfilestitle2(inputs)
+});
+export { openfilestitle2 as "openFilesTitle" }
+/**
 * | kind | output |
 * | --- | --- |
 * | "element" | "Path of the element" |
@@ -1545,6 +1846,36 @@ const pathofentry2 = /** @type {((inputs: Pathofentry2Inputs, options?: { locale
 	return __en.pathofentry2(inputs)
 });
 export { pathofentry2 as "pathOfEntry" }
+/**
+* | output |
+* | --- |
+* | "Pin" |
+*
+* @param {Pintab1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const pintab1 = /** @type {((inputs?: Pintab1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Pintab1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.pintab1(inputs)
+	return __en.pintab1(inputs)
+});
+export { pintab1 as "pinTab" }
+/**
+* | output |
+* | --- |
+* | "Pinned" |
+*
+* @param {Pinnedtab1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const pinnedtab1 = /** @type {((inputs?: Pinnedtab1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Pinnedtab1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.pinnedtab1(inputs)
+	return __en.pinnedtab1(inputs)
+});
+export { pinnedtab1 as "pinnedTab" }
 /**
 * | output |
 * | --- |
@@ -1698,6 +2029,21 @@ export { recentelsewhere1 as "recentElsewhere" }
 /**
 * | output |
 * | --- |
+* | "Reload from disk" |
+*
+* @param {Reloadtab1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const reloadtab1 = /** @type {((inputs?: Reloadtab1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Reloadtab1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.reloadtab1(inputs)
+	return __en.reloadtab1(inputs)
+});
+export { reloadtab1 as "reloadTab" }
+/**
+* | output |
+* | --- |
 * | "Remember searches" |
 *
 * @param {Remembersearches1Inputs} inputs
@@ -1770,6 +2116,21 @@ const removesearcheverywhere2 = /** @type {((inputs?: Removesearcheverywhere2Inp
 	return __en.removesearcheverywhere2(inputs)
 });
 export { removesearcheverywhere2 as "removeSearchEverywhere" }
+/**
+* | output |
+* | --- |
+* | "Rename" |
+*
+* @param {Renametab1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const renametab1 = /** @type {((inputs?: Renametab1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Renametab1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.renametab1(inputs)
+	return __en.renametab1(inputs)
+});
+export { renametab1 as "renameTab" }
 /**
 * | output |
 * | --- |
@@ -2139,6 +2500,36 @@ export { switchtitle1 as "switchTitle" }
 /**
 * | output |
 * | --- |
+* | "More for this tab (Shift+F10)" |
+*
+* @param {Tabmenu1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const tabmenu1 = /** @type {((inputs?: Tabmenu1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Tabmenu1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.tabmenu1(inputs)
+	return __en.tabmenu1(inputs)
+});
+export { tabmenu1 as "tabMenu" }
+/**
+* | output |
+* | --- |
+* | "Open files" |
+*
+* @param {Tabslabel1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const tabslabel1 = /** @type {((inputs?: Tabslabel1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Tabslabel1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.tabslabel1(inputs)
+	return __en.tabslabel1(inputs)
+});
+export { tabslabel1 as "tabsLabel" }
+/**
+* | output |
+* | --- |
 * | "Theme" |
 *
 * @param {ThemeInputs} inputs
@@ -2210,6 +2601,21 @@ const themesystem1 = /** @type {((inputs?: Themesystem1Inputs, options?: { local
 	return __en.themesystem1(inputs)
 });
 export { themesystem1 as "themeSystem" }
+/**
+* | output |
+* | --- |
+* | "Try again" |
+*
+* @param {Tryagain1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const tryagain1 = /** @type {((inputs?: Tryagain1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Tryagain1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.tryagain1(inputs)
+	return __en.tryagain1(inputs)
+});
+export { tryagain1 as "tryAgain" }
 /**
 * | countPlural | output |
 * | --- | --- |
@@ -2286,6 +2692,21 @@ const unitsearches1 = /** @type {((inputs?: Unitsearches1Inputs, options?: { loc
 	return __en.unitsearches1(inputs)
 });
 export { unitsearches1 as "unitSearches" }
+/**
+* | output |
+* | --- |
+* | "Unpin" |
+*
+* @param {Unpintab1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const unpintab1 = /** @type {((inputs?: Unpintab1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Unpintab1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.unpintab1(inputs)
+	return __en.unpintab1(inputs)
+});
+export { unpintab1 as "unpinTab" }
 /**
 * | output |
 * | --- |
@@ -2407,6 +2828,81 @@ const wildcardtitle1 = /** @type {((inputs: Wildcardtitle1Inputs, options?: { lo
 	return __en.wildcardtitle1(inputs)
 });
 export { wildcardtitle1 as "wildcardTitle" }
+/**
+* | output |
+* | --- |
+* | "Only one page of tabs can be open at a time, so changes in one never overwrite the other." |
+*
+* @param {Workspaceelsewherehint2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const workspaceelsewherehint2 = /** @type {((inputs?: Workspaceelsewherehint2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Workspaceelsewherehint2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.workspaceelsewherehint2(inputs)
+	return __en.workspaceelsewherehint2(inputs)
+});
+export { workspaceelsewherehint2 as "workspaceElsewhereHint" }
+/**
+* | output |
+* | --- |
+* | "The tabs are open in another browser tab" |
+*
+* @param {Workspaceelsewheretitle2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const workspaceelsewheretitle2 = /** @type {((inputs?: Workspaceelsewheretitle2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Workspaceelsewheretitle2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.workspaceelsewheretitle2(inputs)
+	return __en.workspaceelsewheretitle2(inputs)
+});
+export { workspaceelsewheretitle2 as "workspaceElsewhereTitle" }
+/**
+* | output |
+* | --- |
+* | "Open XML, YAML or JSON files with the + button, or drop them here." |
+*
+* @param {Workspaceemptyhint2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const workspaceemptyhint2 = /** @type {((inputs?: Workspaceemptyhint2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Workspaceemptyhint2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.workspaceemptyhint2(inputs)
+	return __en.workspaceemptyhint2(inputs)
+});
+export { workspaceemptyhint2 as "workspaceEmptyHint" }
+/**
+* | output |
+* | --- |
+* | "No files open" |
+*
+* @param {Workspaceemptytitle2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const workspaceemptytitle2 = /** @type {((inputs?: Workspaceemptytitle2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Workspaceemptytitle2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.workspaceemptytitle2(inputs)
+	return __en.workspaceemptytitle2(inputs)
+});
+export { workspaceemptytitle2 as "workspaceEmptyTitle" }
+/**
+* | output |
+* | --- |
+* | "Tabs · Code Language Beautifier" |
+*
+* @param {Workspacetitle1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const workspacetitle1 = /** @type {((inputs?: Workspacetitle1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Workspacetitle1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.workspacetitle1(inputs)
+	return __en.workspacetitle1(inputs)
+});
+export { workspacetitle1 as "workspaceTitle" }
 /**
 * | output |
 * | --- |

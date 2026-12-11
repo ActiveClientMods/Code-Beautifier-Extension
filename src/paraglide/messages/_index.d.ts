@@ -2,6 +2,14 @@ type __ParaglideMessageMetadata<Inputs, Options, Markup extends import("../runti
 /**
 * | output |
 * | --- |
+* | "Allow" |
+*
+*/
+declare const allowreading1: ((inputs?: Allowreading1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Allowreading1Inputs, { locale?: "en" | "de" }, {}>;
+export { allowreading1 as "allowReading" };
+/**
+* | output |
+* | --- |
 * | "attachment" |
 *
 */
@@ -18,6 +26,14 @@ export { attachmentinvalid1 as "attachmentInvalid" };
 /**
 * | output |
 * | --- |
+* | "Choose file…" |
+*
+*/
+declare const choosefile1: ((inputs?: Choosefile1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Choosefile1Inputs, { locale?: "en" | "de" }, {}>;
+export { choosefile1 as "chooseFile" };
+/**
+* | output |
+* | --- |
 * | "Clear history of this file" |
 *
 */
@@ -31,6 +47,38 @@ export { clearfilehistory2 as "clearFileHistory" };
 */
 declare const clearhistory1: ((inputs?: Clearhistory1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Clearhistory1Inputs, { locale?: "en" | "de" }, {}>;
 export { clearhistory1 as "clearHistory" };
+/**
+* | output |
+* | --- |
+* | "Close other tabs" |
+*
+*/
+declare const closeothertabs2: ((inputs?: Closeothertabs2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Closeothertabs2Inputs, { locale?: "en" | "de" }, {}>;
+export { closeothertabs2 as "closeOtherTabs" };
+/**
+* | output |
+* | --- |
+* | "Close" |
+*
+*/
+declare const closetab1: ((inputs?: Closetab1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Closetab1Inputs, { locale?: "en" | "de" }, {}>;
+export { closetab1 as "closeTab" };
+/**
+* | output |
+* | --- |
+* | "Close this tab (Delete)" |
+*
+*/
+declare const closetabtitle2: ((inputs?: Closetabtitle2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Closetabtitle2Inputs, { locale?: "en" | "de" }, {}>;
+export { closetabtitle2 as "closeTabTitle" };
+/**
+* | output |
+* | --- |
+* | "Close tabs to the right" |
+*
+*/
+declare const closetabstotheright4: ((inputs?: Closetabstotheright4Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Closetabstotheright4Inputs, { locale?: "en" | "de" }, {}>;
+export { closetabstotheright4 as "closeTabsToTheRight" };
 /**
 * | output |
 * | --- |
@@ -211,6 +259,14 @@ export { depthauto1 as "depthAuto" };
 /**
 * | output |
 * | --- |
+* | "Drop the files to open them in tabs" |
+*
+*/
+declare const dropfileshere2: ((inputs?: Dropfileshere2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Dropfileshere2Inputs, { locale?: "en" | "de" }, {}>;
+export { dropfileshere2 as "dropFilesHere" };
+/**
+* | output |
+* | --- |
 * | "Earlier searches" |
 *
 */
@@ -265,6 +321,30 @@ export { everythingshown1 as "everythingShown" };
 declare const expandall1: ((inputs?: Expandall1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Expandall1Inputs, { locale?: "en" | "de" }, {}>;
 export { expandall1 as "expandAll" };
 /**
+* | output |
+* | --- |
+* | "Opened from your computer" |
+*
+*/
+declare const filefromcomputer2: ((inputs?: Filefromcomputer2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Filefromcomputer2Inputs, { locale?: "en" | "de" }, {}>;
+export { filefromcomputer2 as "fileFromComputer" };
+/**
+* | output |
+* | --- |
+* | "After a restart the browser asks once more before the extension may read a file you opened." |
+*
+*/
+declare const fileneedspermissionhint3: ((inputs?: Fileneedspermissionhint3Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Fileneedspermissionhint3Inputs, { locale?: "en" | "de" }, {}>;
+export { fileneedspermissionhint3 as "fileNeedsPermissionHint" };
+/**
+* | output |
+* | --- |
+* | "Allow reading {name} again" |
+*
+*/
+declare const fileneedspermissiontitle3: ((inputs: Fileneedspermissiontitle3Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Fileneedspermissiontitle3Inputs, { locale?: "en" | "de" }, {}>;
+export { fileneedspermissiontitle3 as "fileNeedsPermissionTitle" };
+/**
 * | kind | countPlural | output |
 * | --- | --- | --- |
 * | "element" | "one" | "{count} element · depth {depth}" |
@@ -287,6 +367,22 @@ export { filestats1 as "fileStats" };
 */
 declare const filestatstitle2: ((inputs: Filestatstitle2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Filestatstitle2Inputs, { locale?: "en" | "de" }, {}>;
 export { filestatstitle2 as "fileStatsTitle" };
+/**
+* | output |
+* | --- |
+* | "It may have been moved, renamed or deleted. Choose the file again, or close the tab." |
+*
+*/
+declare const fileunreadablehint2: ((inputs?: Fileunreadablehint2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Fileunreadablehint2Inputs, { locale?: "en" | "de" }, {}>;
+export { fileunreadablehint2 as "fileUnreadableHint" };
+/**
+* | output |
+* | --- |
+* | "{name} can't be read" |
+*
+*/
+declare const fileunreadabletitle2: ((inputs: Fileunreadabletitle2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Fileunreadabletitle2Inputs, { locale?: "en" | "de" }, {}>;
+export { fileunreadabletitle2 as "fileUnreadableTitle" };
 /**
 * | output |
 * | --- |
@@ -356,6 +452,14 @@ export const found: ((inputs?: FoundInputs, options?: { locale?: "en" | "de" }) 
 */
 declare const foundcount1: ((inputs: Foundcount1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Foundcount1Inputs, { locale?: "en" | "de" }, {}>;
 export { foundcount1 as "foundCount" };
+/**
+* | output |
+* | --- |
+* | "Go there" |
+*
+*/
+declare const gotoworkspace2: ((inputs?: Gotoworkspace2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Gotoworkspace2Inputs, { locale?: "en" | "de" }, {}>;
+export { gotoworkspace2 as "goToWorkspace" };
 /**
 * | output |
 * | --- |
@@ -568,6 +672,14 @@ export { jumptoerror2 as "jumpToError" };
 /**
 * | output |
 * | --- |
+* | "Kept until this page closes, because the browser doesn't let the extension open the file again" |
+*
+*/
+declare const keptforsession2: ((inputs?: Keptforsession2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Keptforsession2Inputs, { locale?: "en" | "de" }, {}>;
+export { keptforsession2 as "keptForSession" };
+/**
+* | output |
+* | --- |
 * | "Language" |
 *
 */
@@ -588,6 +700,14 @@ export { languagebrowser1 as "languageBrowser" };
 */
 declare const languagedescription1: ((inputs?: Languagedescription1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Languagedescription1Inputs, { locale?: "en" | "de" }, {}>;
 export { languagedescription1 as "languageDescription" };
+/**
+* | output |
+* | --- |
+* | "Reading {name}…" |
+*
+*/
+declare const loadingfile1: ((inputs: Loadingfile1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Loadingfile1Inputs, { locale?: "en" | "de" }, {}>;
+export { loadingfile1 as "loadingFile" };
 /**
 * | output |
 * | --- |
@@ -691,6 +811,14 @@ export { nosearchesstored2 as "noSearchesStored" };
 /**
 * | output |
 * | --- |
+* | "{name} isn't an XML, YAML or JSON file, so it wasn't opened." |
+*
+*/
+declare const notafiletype3: ((inputs: Notafiletype3Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Notafiletype3Inputs, { locale?: "en" | "de" }, {}>;
+export { notafiletype3 as "notAFileType" };
+/**
+* | output |
+* | --- |
 * | "Not found" |
 *
 */
@@ -743,6 +871,22 @@ export { openattachment1 as "openAttachment" };
 declare const openattachmenttitle2: ((inputs?: Openattachmenttitle2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Openattachmenttitle2Inputs, { locale?: "en" | "de" }, {}>;
 export { openattachmenttitle2 as "openAttachmentTitle" };
 /**
+* | output |
+* | --- |
+* | "Open files" |
+*
+*/
+declare const openfiles1: ((inputs?: Openfiles1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Openfiles1Inputs, { locale?: "en" | "de" }, {}>;
+export { openfiles1 as "openFiles" };
+/**
+* | output |
+* | --- |
+* | "Open XML, YAML or JSON files in new tabs" |
+*
+*/
+declare const openfilestitle2: ((inputs?: Openfilestitle2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Openfilestitle2Inputs, { locale?: "en" | "de" }, {}>;
+export { openfilestitle2 as "openFilesTitle" };
+/**
 * | kind | output |
 * | --- | --- |
 * | "element" | "Path of the element" |
@@ -752,6 +896,22 @@ export { openattachmenttitle2 as "openAttachmentTitle" };
 */
 declare const pathofentry2: ((inputs: Pathofentry2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Pathofentry2Inputs, { locale?: "en" | "de" }, {}>;
 export { pathofentry2 as "pathOfEntry" };
+/**
+* | output |
+* | --- |
+* | "Pin" |
+*
+*/
+declare const pintab1: ((inputs?: Pintab1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Pintab1Inputs, { locale?: "en" | "de" }, {}>;
+export { pintab1 as "pinTab" };
+/**
+* | output |
+* | --- |
+* | "Pinned" |
+*
+*/
+declare const pinnedtab1: ((inputs?: Pinnedtab1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Pinnedtab1Inputs, { locale?: "en" | "de" }, {}>;
+export { pinnedtab1 as "pinnedTab" };
 /**
 * | output |
 * | --- |
@@ -835,6 +995,14 @@ export { recentelsewhere1 as "recentElsewhere" };
 /**
 * | output |
 * | --- |
+* | "Reload from disk" |
+*
+*/
+declare const reloadtab1: ((inputs?: Reloadtab1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Reloadtab1Inputs, { locale?: "en" | "de" }, {}>;
+export { reloadtab1 as "reloadTab" };
+/**
+* | output |
+* | --- |
 * | "Remember searches" |
 *
 */
@@ -872,6 +1040,14 @@ export { removeownsearch2 as "removeOwnSearch" };
 */
 declare const removesearcheverywhere2: ((inputs?: Removesearcheverywhere2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Removesearcheverywhere2Inputs, { locale?: "en" | "de" }, {}>;
 export { removesearcheverywhere2 as "removeSearchEverywhere" };
+/**
+* | output |
+* | --- |
+* | "Rename" |
+*
+*/
+declare const renametab1: ((inputs?: Renametab1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Renametab1Inputs, { locale?: "en" | "de" }, {}>;
+export { renametab1 as "renameTab" };
 /**
 * | output |
 * | --- |
@@ -1073,6 +1249,22 @@ export { switchtitle1 as "switchTitle" };
 /**
 * | output |
 * | --- |
+* | "More for this tab (Shift+F10)" |
+*
+*/
+declare const tabmenu1: ((inputs?: Tabmenu1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Tabmenu1Inputs, { locale?: "en" | "de" }, {}>;
+export { tabmenu1 as "tabMenu" };
+/**
+* | output |
+* | --- |
+* | "Open files" |
+*
+*/
+declare const tabslabel1: ((inputs?: Tabslabel1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Tabslabel1Inputs, { locale?: "en" | "de" }, {}>;
+export { tabslabel1 as "tabsLabel" };
+/**
+* | output |
+* | --- |
 * | "Theme" |
 *
 */
@@ -1109,6 +1301,14 @@ export { themelight1 as "themeLight" };
 */
 declare const themesystem1: ((inputs?: Themesystem1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Themesystem1Inputs, { locale?: "en" | "de" }, {}>;
 export { themesystem1 as "themeSystem" };
+/**
+* | output |
+* | --- |
+* | "Try again" |
+*
+*/
+declare const tryagain1: ((inputs?: Tryagain1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Tryagain1Inputs, { locale?: "en" | "de" }, {}>;
+export { tryagain1 as "tryAgain" };
 /**
 * | countPlural | output |
 * | --- | --- |
@@ -1150,6 +1350,14 @@ export { unitcharacters1 as "unitCharacters" };
 */
 declare const unitsearches1: ((inputs?: Unitsearches1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Unitsearches1Inputs, { locale?: "en" | "de" }, {}>;
 export { unitsearches1 as "unitSearches" };
+/**
+* | output |
+* | --- |
+* | "Unpin" |
+*
+*/
+declare const unpintab1: ((inputs?: Unpintab1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Unpintab1Inputs, { locale?: "en" | "de" }, {}>;
+export { unpintab1 as "unpinTab" };
 /**
 * | output |
 * | --- |
@@ -1218,6 +1426,46 @@ export { wildcardtitle1 as "wildcardTitle" };
 /**
 * | output |
 * | --- |
+* | "Only one page of tabs can be open at a time, so changes in one never overwrite the other." |
+*
+*/
+declare const workspaceelsewherehint2: ((inputs?: Workspaceelsewherehint2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Workspaceelsewherehint2Inputs, { locale?: "en" | "de" }, {}>;
+export { workspaceelsewherehint2 as "workspaceElsewhereHint" };
+/**
+* | output |
+* | --- |
+* | "The tabs are open in another browser tab" |
+*
+*/
+declare const workspaceelsewheretitle2: ((inputs?: Workspaceelsewheretitle2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Workspaceelsewheretitle2Inputs, { locale?: "en" | "de" }, {}>;
+export { workspaceelsewheretitle2 as "workspaceElsewhereTitle" };
+/**
+* | output |
+* | --- |
+* | "Open XML, YAML or JSON files with the + button, or drop them here." |
+*
+*/
+declare const workspaceemptyhint2: ((inputs?: Workspaceemptyhint2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Workspaceemptyhint2Inputs, { locale?: "en" | "de" }, {}>;
+export { workspaceemptyhint2 as "workspaceEmptyHint" };
+/**
+* | output |
+* | --- |
+* | "No files open" |
+*
+*/
+declare const workspaceemptytitle2: ((inputs?: Workspaceemptytitle2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Workspaceemptytitle2Inputs, { locale?: "en" | "de" }, {}>;
+export { workspaceemptytitle2 as "workspaceEmptyTitle" };
+/**
+* | output |
+* | --- |
+* | "Tabs · Code Language Beautifier" |
+*
+*/
+declare const workspacetitle1: ((inputs?: Workspacetitle1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Workspacetitle1Inputs, { locale?: "en" | "de" }, {}>;
+export { workspacetitle1 as "workspaceTitle" };
+/**
+* | output |
+* | --- |
 * | "Whether long lines wrap when a file opens. The Wrap button in a file switches it for that file only, until it is reloaded." |
 *
 */
@@ -1240,10 +1488,16 @@ export { wraplines1 as "wrapLines" };
 declare const wraplinestitle2: ((inputs?: Wraplinestitle2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Wraplinestitle2Inputs, { locale?: "en" | "de" }, {}>;
 export { wraplinestitle2 as "wrapLinesTitle" };
 export type LocalizedString = import("../runtime.js").LocalizedString;
+export type Allowreading1Inputs = {};
 export type Attachmentfilename2Inputs = {};
 export type Attachmentinvalid1Inputs = {};
+export type Choosefile1Inputs = {};
 export type Clearfilehistory2Inputs = {};
 export type Clearhistory1Inputs = {};
+export type Closeothertabs2Inputs = {};
+export type Closetab1Inputs = {};
+export type Closetabtitle2Inputs = {};
+export type Closetabstotheright4Inputs = {};
 export type Closingmaybemissing2Inputs = {};
 export type Collapseall1Inputs = {};
 export type Conversionoff1Inputs = { language: NonNullable<unknown> };
@@ -1265,6 +1519,7 @@ export type Copytitle1Inputs = {};
 export type Defaultsrestored1Inputs = {};
 export type Depthall1Inputs = {};
 export type Depthauto1Inputs = {};
+export type Dropfileshere2Inputs = {};
 export type Earliersearches1Inputs = {};
 export type Errorat1Inputs = { line: NonNullable<unknown>, column: NonNullable<unknown>, message: NonNullable<unknown> };
 export type Errortitlejson2Inputs = {};
@@ -1272,8 +1527,13 @@ export type Errortitlexml2Inputs = {};
 export type Errortitleyaml2Inputs = {};
 export type Everythingshown1Inputs = {};
 export type Expandall1Inputs = {};
+export type Filefromcomputer2Inputs = {};
+export type Fileneedspermissionhint3Inputs = {};
+export type Fileneedspermissiontitle3Inputs = { name: NonNullable<unknown> };
 export type Filestats1Inputs = { count: NonNullable<unknown>, depth: NonNullable<unknown>, kind: NonNullable<unknown> };
 export type Filestatstitle2Inputs = { kind: NonNullable<unknown> };
+export type Fileunreadablehint2Inputs = {};
+export type Fileunreadabletitle2Inputs = { name: NonNullable<unknown> };
 export type Foldtodepth2Inputs = {};
 export type Foldtoggle1Inputs = {};
 export type Foldedchildren1Inputs = { count: NonNullable<unknown>, kind: NonNullable<unknown> };
@@ -1282,6 +1542,7 @@ export type Foldedsummary1Inputs = { children: NonNullable<unknown> };
 export type Foldedsummarywithothers3Inputs = { children: NonNullable<unknown>, others: NonNullable<unknown> };
 export type FoundInputs = {};
 export type Foundcount1Inputs = { count: NonNullable<unknown> };
+export type Gotoworkspace2Inputs = {};
 export type Groupappearance1Inputs = {};
 export type Groupcopy1Inputs = {};
 export type Groupopening1Inputs = {};
@@ -1308,9 +1569,11 @@ export type Jsonwherekey2Inputs = {};
 export type Jsonwhereseparator2Inputs = { close: NonNullable<unknown> };
 export type Jsonwherevalue2Inputs = {};
 export type Jumptoerror2Inputs = {};
+export type Keptforsession2Inputs = {};
 export type LanguageInputs = {};
 export type Languagebrowser1Inputs = {};
 export type Languagedescription1Inputs = {};
+export type Loadingfile1Inputs = { name: NonNullable<unknown> };
 export type Matchcase1Inputs = {};
 export type Matchcount1Inputs = { count: NonNullable<unknown> };
 export type Matchposition1Inputs = { position: NonNullable<unknown>, count: NonNullable<unknown> };
@@ -1323,6 +1586,7 @@ export type Nextmatchtitle2Inputs = {};
 export type Nomatches1Inputs = {};
 export type Noowntext2Inputs = { kind: NonNullable<unknown> };
 export type Nosearchesstored2Inputs = {};
+export type Notafiletype3Inputs = { name: NonNullable<unknown> };
 export type Notfound1Inputs = {};
 export type Nothingread1Inputs = {};
 export type Nothingreadsourcehasall4Inputs = {};
@@ -1330,7 +1594,11 @@ export type OffInputs = {};
 export type OnInputs = {};
 export type Openattachment1Inputs = {};
 export type Openattachmenttitle2Inputs = {};
+export type Openfiles1Inputs = {};
+export type Openfilestitle2Inputs = {};
 export type Pathofentry2Inputs = { kind: NonNullable<unknown> };
+export type Pintab1Inputs = {};
+export type Pinnedtab1Inputs = {};
 export type Pinnedtags1Inputs = {};
 export type Pinnedtagsdescription2Inputs = {};
 export type Prefixnotdeclared2Inputs = { prefix: NonNullable<unknown> };
@@ -1341,11 +1609,13 @@ export type Readingstopped1Inputs = {};
 export type Readingstoppedat2Inputs = { line: NonNullable<unknown>, column: NonNullable<unknown> };
 export type Readingstops1Inputs = {};
 export type Recentelsewhere1Inputs = {};
+export type Reloadtab1Inputs = {};
 export type Remembersearches1Inputs = {};
 export type Remembersearchesdescription2Inputs = {};
 export type Remembersearchesoff2Inputs = {};
 export type Removeownsearch2Inputs = {};
 export type Removesearcheverywhere2Inputs = {};
+export type Renametab1Inputs = {};
 export type Resetdefaults1Inputs = {};
 export type Saveattachment1Inputs = {};
 export type Saveattachmenttitle2Inputs = { fileName: NonNullable<unknown> };
@@ -1370,16 +1640,20 @@ export type Showremaining1Inputs = { count: NonNullable<unknown> };
 export type Sourcerebuilt1Inputs = {};
 export type Statushint1Inputs = {};
 export type Switchtitle1Inputs = { label: NonNullable<unknown>, key: NonNullable<unknown> };
+export type Tabmenu1Inputs = {};
+export type Tabslabel1Inputs = {};
 export type ThemeInputs = {};
 export type Themedark1Inputs = {};
 export type Themedescription1Inputs = {};
 export type Themelight1Inputs = {};
 export type Themesystem1Inputs = {};
+export type Tryagain1Inputs = {};
 export type Unfoldlevels1Inputs = { count: NonNullable<unknown> };
 export type Unfoldonopen2Inputs = {};
 export type Unfoldonopendescription3Inputs = {};
 export type Unitcharacters1Inputs = {};
 export type Unitsearches1Inputs = {};
+export type Unpintab1Inputs = {};
 export type Useregex1Inputs = {};
 export type Viewformatted1Inputs = {};
 export type Viewformattedtitle2Inputs = {};
@@ -1388,6 +1662,11 @@ export type Viewsourcetitle2Inputs = {};
 export type Viewswitch1Inputs = {};
 export type Wildcardnote1Inputs = { wasRegex: NonNullable<unknown> };
 export type Wildcardtitle1Inputs = { pattern: NonNullable<unknown> };
+export type Workspaceelsewherehint2Inputs = {};
+export type Workspaceelsewheretitle2Inputs = {};
+export type Workspaceemptyhint2Inputs = {};
+export type Workspaceemptytitle2Inputs = {};
+export type Workspacetitle1Inputs = {};
 export type Wrapdescription1Inputs = {};
 export type Wraplines1Inputs = {};
 export type Wraplinestitle2Inputs = {};

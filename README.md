@@ -28,6 +28,7 @@ Open an `.xml`, `.yaml`, `.yml` or `.json` file from your disk and the extension
 ## Highlights
 
 - 🎨 **Highlighting and indent guides** in light and dark mode, with line numbers that match the copied text
+- 📑 **Tabs:** several files on one page, pinned, renamed and moved, and back after a restart
 - 🗂️ **Folding** of any entry, everything inside it, or the whole file to a depth, smooth even with tens of thousands of entries
 - 🔍 **Search** that also finds matches in folded parts, with marks next to the scrollbar and a history per file
 - 🧭 **Paths and queries:** paste an XPath or JSONPath to go there, or a query such as `//cac:InvoiceLine` to step through what it finds
@@ -94,16 +95,16 @@ Right-click the extension's icon and choose **Options** to pick the language, th
 
 ## Privacy
 
-The extension only runs on local `.xml`, `.yaml`, `.yml` and `.json` files. It makes no network requests and never stores the contents of your files. Its one permission, `storage`, keeps the settings and your searches on this device, and private windows keep no searches at all. [Privacy](docs/privacy.md) has the details.
+The extension only runs on local `.xml`, `.yaml`, `.yml` and `.json` files. It makes no network requests and never stores the contents of your files. Its one permission, `storage`, keeps the settings, your searches and your tabs on this device, and private windows keep no searches at all. [Privacy](docs/privacy.md) has the details.
 
 ## Documentation
 
 | Page | What it covers |
 | --- | --- |
 | [Install](docs/install.md) | Building, loading it in Edge, Chrome and Firefox, browser support, troubleshooting |
-| [Using it](docs/usage.md) | Every feature, mouse and keyboard, the settings page |
+| [Using it](docs/usage.md) | Every feature, mouse and keyboard, tabs, the settings page |
 | [XML](docs/xml.md), [YAML](docs/yaml.md), [JSON](docs/json.md) | What each language adds, its paths and queries, limitations and samples |
-| [Privacy](docs/privacy.md) | Permissions, the search history and what the code does |
+| [Privacy](docs/privacy.md) | Permissions, the search history, the tabs and what the code does |
 | [Development](docs/development.md) | Project layout, commands, customising and translations, CI and tests |
 | [Adding a language](docs/adding-a-language.md) | What a new file language needs, with YAML as the example |
 

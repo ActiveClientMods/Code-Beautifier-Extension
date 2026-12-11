@@ -378,5 +378,36 @@
         "searchesPlural=*, filesPlural=*": "{searches: number} searches in {files: number} files are stored."
       }
     }
-  ]
+  ],
+  "workspaceTitle": "Tabs · Code Language Beautifier",
+  "tabsLabel": "Open files",
+  "openFiles": "Open files",
+  "openFilesTitle": "Open XML, YAML or JSON files in new tabs",
+  "workspaceEmptyTitle": "No files open",
+  "workspaceEmptyHint": "Open XML, YAML or JSON files with the + button, or drop them here.",
+  "dropFilesHere": "Drop the files to open them in tabs",
+  "closeTab": "Close",
+  "closeTabTitle": "Close this tab (Delete)",
+  "tabMenu": "More for this tab (Shift+F10)",
+  "pinTab": "Pin",
+  "unpinTab": "Unpin",
+  "renameTab": "Rename",
+  "reloadTab": "Reload from disk",
+  "closeOtherTabs": "Close other tabs",
+  "closeTabsToTheRight": "Close tabs to the right",
+  "pinnedTab": "Pinned",
+  "fileFromComputer": "Opened from your computer",
+  "keptForSession": "Kept until this page closes, because the browser doesn't let the extension open the file again",
+  "loadingFile": "Reading {name}…",
+  "fileUnreadableTitle": "{name} can't be read",
+  "fileUnreadableHint": "It may have been moved, renamed or deleted. Choose the file again, or close the tab.",
+  "fileNeedsPermissionTitle": "Allow reading {name} again",
+  "fileNeedsPermissionHint": "After a restart the browser asks once more before the extension may read a file you opened.",
+  "allowReading": "Allow",
+  "tryAgain": "Try again",
+  "chooseFile": "Choose file…",
+  "notAFileType": "{name} isn't an XML, YAML or JSON file, so it wasn't opened.",
+  "workspaceElsewhereTitle": "The tabs are open in another browser tab",
+  "workspaceElsewhereHint": "Only one page of tabs can be open at a time, so changes in one never overwrite the other.",
+  "goToWorkspace": "Go there"
 }

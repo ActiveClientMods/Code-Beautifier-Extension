@@ -1,0 +1,287 @@
+/* Code Language Beautifier: the workspace, with its tabs, their menu and what a tab shows in place of a file. */
+
+@layer components {
+  /* The tabs stay at the top, above the toolbar of the file in front */
+  .xb-tab-strip {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    display: flex;
+    gap: var(--space-1);
+    align-items: end;
+    box-sizing: border-box;
+    padding: var(--space-1) var(--space-2) 0;
+    border-bottom: 1px solid var(--border-subtle);
+    background: var(--segment-track);
+    font: var(--text-md) / var(--leading) var(--font-ui);
+
+    & > .xb-button {
+      align-self: center;
+      margin-bottom: var(--space-1);
+    }
+  }
+
+  .xb-tab-list {
+    display: flex;
+    flex: 0 1 auto;
+    gap: 2px;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+
+  .xb-tab {
+    position: relative;
+    display: flex;
+    flex: 0 1 auto;
+    gap: var(--space-1);
+    align-items: center;
+    box-sizing: border-box;
+    min-width: 72px;
+    max-width: 240px;
+    height: 32px;
+    padding: 0 var(--space-1) 0 var(--space-3);
+    border: 1px solid transparent;
+    border-bottom: none;
+    border-radius: var(--radius) var(--radius) 0 0;
+    color: var(--text-muted);
+    cursor: default;
+    user-select: none;
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out);
+
+    &:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+    }
+
+    &[aria-selected="true"] {
+      border-color: var(--border-subtle);
+      background: var(--surface-chrome);
+      color: var(--text);
+      /* Covers the strip's line under the tab, so the tab runs into the toolbar */
+      margin-bottom: -1px;
+      padding-bottom: 1px;
+    }
+
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+
+    & > .xb-icon {
+      width: var(--icon-size-sm);
+      height: var(--icon-size-sm);
+      color: var(--text-faint);
+    }
+
+    /* The buttons are for the pointer, and show on the tab under it and the one in front */
+    & > .xb-button {
+      width: 22px;
+      height: 22px;
+      border-radius: var(--radius-sm);
+      opacity: 0;
+
+      & > .xb-icon {
+        width: var(--icon-size-sm);
+        height: var(--icon-size-sm);
+      }
+    }
+
+    &:hover > .xb-button,
+    &[aria-selected="true"] > .xb-button {
+      opacity: 1;
+    }
+  }
+
+  .xb-tab-label {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .xb-tab[data-pinned="true"] > .xb-tab-label {
+    font-weight: 600;
+  }
+
+  .xb-tab-rename {
+    flex: 1 1 auto;
+    width: 0;
+    min-width: 80px;
+    height: 22px;
+    padding: 0 var(--space-1);
+    border: 1px solid var(--accent);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    outline: none;
+  }
+
+  /* A file that can't be read: a dot after the name, and the name in the colour of errors */
+  .xb-tab-mark {
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--danger-text);
+  }
+
+  .xb-tab:is([data-mark="unreadable"], [data-mark="needs-permission"]) > .xb-tab-label {
+    color: var(--danger-text);
+    text-decoration: underline dotted;
+    text-underline-offset: 3px;
+  }
+
+  .xb-tab[data-mark="loading"] > .xb-tab-label {
+    opacity: 0.6;
+  }
+
+  .xb-tab-dragged {
+    opacity: 0.5;
+  }
+
+  .xb-drop-before {
+    box-shadow: inset 2px 0 0 var(--accent);
+  }
+
+  .xb-drop-after {
+    box-shadow: inset -2px 0 0 var(--accent);
+  }
+
+  /* What a tab shows when no file is open, while its file is read, or when it can't be read */
+  .xb-workspace-empty,
+  .xb-tab-message {
+    max-width: 560px;
+    margin: 12vh auto 0;
+    padding: 0 var(--space-4);
+    color: var(--text-muted);
+    font: var(--text-md) / var(--leading) var(--font-ui);
+    text-align: center;
+    animation: xb-enter var(--duration-slow) var(--ease-out) both;
+
+    & h2 {
+      display: flex;
+      gap: var(--space-2);
+      align-items: center;
+      justify-content: center;
+      margin: 0 0 var(--space-2);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    & > .xb-button {
+      margin-top: var(--space-3);
+    }
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .xb-tab-message h2 > .xb-icon {
+    color: var(--danger-text);
+  }
+
+  .xb-tab-message-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    justify-content: center;
+    margin-top: var(--space-4);
+  }
+
+  .xb-workspace-notice {
+    position: fixed;
+    bottom: calc(var(--status-height) + var(--space-4));
+    left: 50%;
+    z-index: 4;
+    max-width: min(560px, 90vw);
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface-raised);
+    box-shadow:
+      var(--shadow-raised),
+      0 4px 12px -4px var(--shadow-color);
+    font: var(--text-md) / var(--leading) var(--font-ui);
+    translate: -50% 0;
+    animation: xb-fade-in var(--duration) var(--ease-out);
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .xb-drop-overlay {
+    position: fixed;
+    inset: var(--space-2);
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    align-items: center;
+    justify-content: center;
+    border: 2px dashed var(--accent);
+    border-radius: var(--radius);
+    background: color-mix(in oklch, var(--surface) 85%, transparent);
+    color: var(--accent-text);
+    font: 600 15px / var(--leading) var(--font-ui);
+    pointer-events: none;
+
+    & > .xb-icon {
+      width: 32px;
+      height: 32px;
+    }
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  /* A menu that opens above the page, such as the menu of a tab */
+  .xb-menu {
+    inset: auto;
+    min-width: 200px;
+    margin: 0;
+    padding: var(--space-1);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface-raised);
+    box-shadow:
+      var(--shadow-raised),
+      0 6px 16px -6px var(--shadow-color);
+    color: var(--text);
+    font: var(--text-md) / var(--leading) var(--font-ui);
+
+    &:popover-open {
+      display: flex;
+      flex-direction: column;
+      animation: xb-fade-in var(--duration-fast) var(--ease-out);
+    }
+  }
+
+  .xb-menu-item {
+    justify-content: flex-start;
+    width: 100%;
+    font-weight: 400;
+
+    /* Items without an icon line up with those that have one */
+    &:not(:has(> .xb-icon)) {
+      padding-left: calc(var(--space-2) + var(--icon-size) + 6px);
+    }
+
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+  }
+
+  .xb-menu-separator {
+    height: 1px;
+    margin: var(--space-1) 0;
+    background: var(--border-subtle);
+  }
+}

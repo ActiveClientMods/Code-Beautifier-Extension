@@ -1,5 +1,8 @@
 {
   "extensionDescription": {
     "message": "Highlights, indents and folds local XML, YAML and JSON files, with search and copy. No network access. Stores settings and searches."
+  },
+  "actionTitle": {
+    "message": "Open your files in tabs"
   }
 }
