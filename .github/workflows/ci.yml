@@ -2,7 +2,9 @@
 # then the end-to-end test in the Google Chrome and the Firefox that GitHub's Ubuntu runners come with.
 # In a private repository the minutes count against the account's monthly allowance, so runs are
 # skipped when only documentation changes, tags and other branches don't run it twice, and a
-# newer push to the same branch cancels the run that is still going. It can also be started by hand.
+# newer push to a pull request cancels its run that is still going. Every push to main runs to
+# the end, so each merge is tested, also when several land one after another. It can also be
+# started by hand.
 name: CI
 
 on:
@@ -20,8 +22,9 @@ on:
 permissions:
   contents: read
 
+# Each push to main gets a group of its own, so only runs of the same pull request cancel each other
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event_name == 'push' && github.sha || github.ref }}
   cancel-in-progress: true
 
 env:
