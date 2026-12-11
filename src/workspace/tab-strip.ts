@@ -7,7 +7,7 @@ import { createIcon } from "../view/icons"
 import { EMPTY_WORKSPACE, groupById, type Tab, type TabGroup, tabLabels, tabsOfGroup, type Workspace } from "./state"
 
 /** What a tab shows about its file beyond its name. */
-export type TabMark = "loading" | "unreadable" | "needs-permission"
+export type TabMark = "loading" | "unreadable" | "needs-permission" | "stored-copy"
 
 /** What the tab strip asks its owner to do. */
 export interface TabStripActions {
@@ -623,6 +623,7 @@ function tabTitle(tab: Tab, mark: TabMark | undefined, group: TabGroup | undefin
   if (group) lines.push(m.inGroup({ group: group.name }))
   if (mark === "unreadable") lines.push(m.fileUnreadableTitle({ name: tab.name }))
   if (mark === "needs-permission") lines.push(m.fileNeedsPermissionTitle({ name: tab.name }))
+  if (mark === "stored-copy") lines.push(m.showsStoredCopy())
   return lines.join("\n")
 }
 

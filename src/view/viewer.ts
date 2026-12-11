@@ -49,6 +49,8 @@ export class Viewer implements Component {
   readonly #hideLong: Observable<boolean>
   readonly #tree: TreeView
   readonly #search: SearchBox<object>
+  readonly #toolbar: HTMLElement
+  #notice: HTMLElement | null = null
 
   /**
    * Builds the view. Its owner puts its element into the page.
@@ -119,6 +121,7 @@ export class Viewer implements Component {
     toolbar.element.appendChild(this.#search.marks.element)
 
     this.element.appendChild(toolbar.element)
+    this.#toolbar = toolbar.element
     if (file.error) {
       const marker = file.stopsAtError && file.nodes.length > 0 ? this.#tree.markWhereReadingStopped(file.error) : null
       const jump = marker
@@ -165,6 +168,18 @@ export class Viewer implements Component {
    */
   get isActive(): boolean {
     return this.#isActive
+  }
+
+  /**
+   * Shows a note under the toolbar in place of an earlier one, such as that the view shows a
+   * stored copy of the file.
+   *
+   * @param notice - The note, or null to show none.
+   */
+  setNotice(notice: HTMLElement | null): void {
+    this.#notice?.remove()
+    this.#notice = notice
+    if (notice) this.#toolbar.after(notice)
   }
 
   /** Brings the view to the front: shows it, scrolls back to where it was and highlights its hits. */

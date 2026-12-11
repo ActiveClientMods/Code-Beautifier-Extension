@@ -34,6 +34,7 @@ import {
 import { CLASS } from "../view/classes"
 import { createButton, createElement, setPressed } from "../view/dom"
 import { applyTheme } from "../view/theme"
+import { clearCopies, copyUsage } from "../workspace/file-copies"
 
 /** Returns what each theme is called. */
 const THEME_LABELS: Readonly<Record<Theme, () => string>> = {
@@ -152,7 +153,8 @@ class OptionsPage {
       icon: "reset",
       variant: "outline",
       onClick: () => {
-        void clearUserSettings().then(() => {
+        // Stored copies are off by default, so none may stay
+        void Promise.all([clearUserSettings(), clearCopies()]).then(() => {
           this.show(DEFAULT_SETTINGS)
           this.#confirm(m.defaultsRestored())
         })
@@ -190,6 +192,7 @@ class OptionsPage {
       input.title = remember ? "" : m.rememberSearchesOff()
     }
     showRemembering(settings.rememberSearches)
+    const copies = this.#createCopiesRow()
     const list = createElement("div")
     list.append(
       createGroup(m.groupAppearance(), [
@@ -303,6 +306,25 @@ class OptionsPage {
           ),
         ),
       ]),
+      createGroup(m.groupTabs(), [
+        createRow(
+          m.keepFileCopies(),
+          m.keepFileCopiesDescription(),
+          createChoices(
+            m.keepFileCopies(),
+            "keep-file-copies",
+            [true, false],
+            onOffKey,
+            onOffLabel,
+            settings.keepFileCopies,
+            (keepFileCopies) => {
+              this.#save({ keepFileCopies })
+              if (!keepFileCopies) void clearCopies().then(copies.refresh)
+            },
+          ),
+        ),
+        copies.row,
+      ]),
       createGroup(m.groupCopy(), [
         createRow(
           m.copyIndentation(),
@@ -400,6 +422,36 @@ class OptionsPage {
   }
 
   /**
+   * Creates the row that says how many copies of files are stored and clears them.
+   *
+   * @returns The row, and a function that shows the number again.
+   */
+  #createCopiesRow(): { readonly row: HTMLElement; readonly refresh: () => Promise<void> } {
+    const clear = createButton({
+      label: m.clearCopies(),
+      action: "clear-file-copies",
+      icon: "close",
+      variant: "outline",
+      onClick: () => {
+        void clearCopies()
+          .then(refresh)
+          .then(() => {
+            this.#confirm(m.copiesCleared())
+          })
+      },
+    })
+    const row = createRow(m.storedCopies(), "", clear)
+    const description = row.querySelector(`.${CLASS.optionDescription}`)
+    const refresh = async (): Promise<void> => {
+      const { files, bytes } = await copyUsage()
+      if (description) description.textContent = copiesText(files, bytes)
+      clear.disabled = files === 0
+    }
+    void refresh()
+    return { row, refresh }
+  }
+
+  /**
    * Creates a field for a whole number, with its unit after it.
    *
    * @param field - The number in use, its range, its step, its action name, its name for
@@ -466,6 +518,22 @@ class OptionsPage {
 function searchHistoryText(searches: number, files: number): string {
   if (searches === 0) return m.noSearchesStored()
   return m.searchesStored({ searches, files })
+}
+
+/**
+ * Says how many copies of files are stored, and their size.
+ *
+ * @param files - The number of copies.
+ * @param bytes - Their size in bytes.
+ * @returns For example "3 files are stored, 1.2 MB in all", or that none are.
+ */
+function copiesText(files: number, bytes: number): string {
+  if (files === 0) return m.noCopiesStored()
+  const size =
+    bytes < 1_000_000
+      ? m.sizeKilobytes({ size: Math.max(1, Math.round(bytes / 1000)) })
+      : m.sizeMegabytes({ size: bytes / 1_000_000 })
+  return m.copiesStored({ count: files, size })
 }
 
 /**

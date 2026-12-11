@@ -53,6 +53,11 @@
     --danger-subtle: light-dark(oklch(97% 0.016 27), oklch(22.5% 0.035 25));
     --danger-border: light-dark(oklch(87% 0.06 27), oklch(45% 0.1 25));
 
+    /* Warnings, such as a tab that shows a stored copy of its file */
+    --warning-text: light-dark(oklch(47% 0.11 65), oklch(84% 0.12 80));
+    --warning-subtle: light-dark(oklch(97.5% 0.03 85), oklch(23% 0.035 75));
+    --warning-border: light-dark(oklch(85% 0.09 80), oklch(46% 0.08 75));
+
     /* Search */
     --hit: light-dark(oklch(93% 0.1 95), oklch(32% 0.07 80));
     --hit-current: light-dark(oklch(83% 0.15 75), oklch(72% 0.14 70));

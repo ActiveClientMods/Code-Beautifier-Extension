@@ -225,6 +225,11 @@
     text-underline-offset: 3px;
   }
 
+  /* A tab that shows a stored copy of its file: an amber dot after the name */
+  .xb-tab[data-mark="stored-copy"] > .xb-tab-mark {
+    background: var(--warning-text);
+  }
+
   .xb-tab[data-mark="loading"] > .xb-tab-label {
     opacity: 0.6;
   }
@@ -274,6 +279,36 @@
 
   .xb-tab-message h2 > .xb-icon {
     color: var(--danger-text);
+  }
+
+  /* The note over a view that shows a stored copy: why, when it was stored, and what can be done */
+  .xb-copy-note {
+    margin: var(--space-4) var(--space-4) 0;
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--warning-border);
+    border-radius: var(--radius);
+    background: var(--warning-subtle);
+    font: var(--text-md) / var(--leading) var(--font-ui);
+    animation: xb-enter var(--duration-slow) var(--ease-out) both;
+
+    & h2 {
+      display: flex;
+      gap: var(--space-2);
+      align-items: center;
+      margin: 0;
+      color: var(--warning-text);
+      font-size: var(--text-md);
+      font-weight: 600;
+    }
+
+    & p {
+      margin: var(--space-1) 0 0;
+    }
+
+    & > .xb-tab-message-actions {
+      justify-content: flex-start;
+      margin-top: var(--space-3);
+    }
   }
 
   .xb-tab-message-actions {

@@ -12,6 +12,7 @@ export type UserSettings = Pick<
   | "longValueLength"
   | "hideLongValues"
   | "openFilesIn"
+  | "keepFileCopies"
   | "openDepth"
   | "rememberSearches"
   | "searchesPerFile"
@@ -57,6 +58,7 @@ export function readUserSettings(stored: unknown): Partial<UserSettings> {
     longValueLength,
     hideLongValues,
     openFilesIn,
+    keepFileCopies,
     openDepth,
     rememberSearches,
     searchesPerFile,
@@ -75,6 +77,7 @@ export function readUserSettings(stored: unknown): Partial<UserSettings> {
   if (typeof hideLongValues === "boolean") settings.hideLongValues = hideLongValues
   const openIn = OPEN_FILES_IN_CHOICES.find((choice) => choice === openFilesIn)
   if (openIn !== undefined) settings.openFilesIn = openIn
+  if (typeof keepFileCopies === "boolean") settings.keepFileCopies = keepFileCopies
   const depth = OPEN_DEPTH_CHOICES.find((choice) => choice === openDepth)
   if (depth !== undefined) settings.openDepth = depth
   if (typeof rememberSearches === "boolean") settings.rememberSearches = rememberSearches
@@ -94,6 +97,18 @@ export async function loadSettings(): Promise<Settings> {
   } catch {
     return DEFAULT_SETTINGS
   }
+}
+
+/**
+ * Calls a listener with the settings to run with whenever the settings page changes them.
+ *
+ * @param listener - Called with the new settings.
+ */
+export function watchSettings(listener: (settings: Settings) => void): void {
+  chrome.storage.onChanged.addListener((changes, areaName) => {
+    const change = changes[STORAGE_KEY]
+    if (areaName === "local" && change) listener({ ...DEFAULT_SETTINGS, ...readUserSettings(change.newValue) })
+  })
 }
 
 /** The last save, which the next one waits for. */

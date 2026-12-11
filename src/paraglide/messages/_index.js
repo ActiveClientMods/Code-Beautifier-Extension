@@ -8,6 +8,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Attachmentfilename2Inputs */
 /** @typedef {{}} Attachmentinvalid1Inputs */
 /** @typedef {{}} Choosefile1Inputs */
+/** @typedef {{}} Clearcopies1Inputs */
 /** @typedef {{}} Clearfilehistory2Inputs */
 /** @typedef {{}} Clearhistory1Inputs */
 /** @typedef {{}} Closegroup1Inputs */
@@ -29,15 +30,22 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Coloryellow1Inputs */
 /** @typedef {{ language: NonNullable<unknown> }} Conversionoff1Inputs */
 /** @typedef {{}} CopiedInputs */
+/** @typedef {{}} Copiescleared1Inputs */
+/** @typedef {{ count: NonNullable<unknown>, size: NonNullable<unknown> }} Copiesstored1Inputs */
 /** @typedef {{}} CopyInputs */
 /** @typedef {{ language: NonNullable<unknown> }} Copyas1Inputs */
+/** @typedef {{ date: NonNullable<unknown> }} Copychangedhint2Inputs */
+/** @typedef {{ name: NonNullable<unknown> }} Copychangedtitle2Inputs */
 /** @typedef {{ kind: NonNullable<unknown> }} Copyentry1Inputs */
 /** @typedef {{ kind: NonNullable<unknown>, language: NonNullable<unknown> }} Copyentryastitle3Inputs */
 /** @typedef {{ kind: NonNullable<unknown> }} Copyentrytitle2Inputs */
 /** @typedef {{}} Copyfailed1Inputs */
 /** @typedef {{ language: NonNullable<unknown> }} Copyfileas2Inputs */
+/** @typedef {{ date: NonNullable<unknown> }} Copygonehint2Inputs */
 /** @typedef {{}} Copyindentation1Inputs */
 /** @typedef {{}} Copyindentationdescription2Inputs */
+/** @typedef {{ date: NonNullable<unknown> }} Copylockedhint2Inputs */
+/** @typedef {{ name: NonNullable<unknown> }} Copynoroom2Inputs */
 /** @typedef {{ pathKind: NonNullable<unknown> }} Copypath1Inputs */
 /** @typedef {{ kind: NonNullable<unknown>, example: NonNullable<unknown> }} Copypathtitle2Inputs */
 /** @typedef {{}} Copytext1Inputs */
@@ -78,6 +86,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Groupopening1Inputs */
 /** @typedef {{}} Groupsearch1Inputs */
 /** @typedef {{ group: NonNullable<unknown> }} Groupsettings1Inputs */
+/** @typedef {{}} Grouptabs1Inputs */
 /** @typedef {{ count: NonNullable<unknown> }} Hiddencharacters1Inputs */
 /** @typedef {{ size: NonNullable<unknown> }} Hiddenkilobytes1Inputs */
 /** @typedef {{ size: NonNullable<unknown> }} Hiddenmegabytes1Inputs */
@@ -101,6 +110,9 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{ close: NonNullable<unknown> }} Jsonwhereseparator2Inputs */
 /** @typedef {{}} Jsonwherevalue2Inputs */
 /** @typedef {{}} Jumptoerror2Inputs */
+/** @typedef {{}} Keepfilecopies2Inputs */
+/** @typedef {{}} Keepfilecopiesdescription3Inputs */
+/** @typedef {{}} Keepstoredcopy2Inputs */
 /** @typedef {{}} Keptforsession2Inputs */
 /** @typedef {{}} LanguageInputs */
 /** @typedef {{}} Languagebrowser1Inputs */
@@ -116,6 +128,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{ number: NonNullable<unknown> }} Newgroupname2Inputs */
 /** @typedef {{}} Nextmatch1Inputs */
 /** @typedef {{}} Nextmatchtitle2Inputs */
+/** @typedef {{}} Nocopiesstored2Inputs */
 /** @typedef {{}} Nomatches1Inputs */
 /** @typedef {{ kind: NonNullable<unknown> }} Noowntext2Inputs */
 /** @typedef {{}} Nosearchesstored2Inputs */
@@ -127,6 +140,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} OnInputs */
 /** @typedef {{}} Openattachment1Inputs */
 /** @typedef {{}} Openattachmenttitle2Inputs */
+/** @typedef {{}} Openfilenowinnewtab5Inputs */
 /** @typedef {{}} Openfiles1Inputs */
 /** @typedef {{}} Openfilesin2Inputs */
 /** @typedef {{}} Openfilesindescription3Inputs */
@@ -178,10 +192,15 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Shortenvalues1Inputs */
 /** @typedef {{}} Shortenvaluesdescription2Inputs */
 /** @typedef {{}} Shortenvalueslabel2Inputs */
+/** @typedef {{}} Showfilenow2Inputs */
 /** @typedef {{ count: NonNullable<unknown> }} Showhidden1Inputs */
 /** @typedef {{ count: NonNullable<unknown> }} Showremaining1Inputs */
+/** @typedef {{}} Showsstoredcopy2Inputs */
+/** @typedef {{ size: NonNullable<unknown> }} Sizekilobytes1Inputs */
+/** @typedef {{ size: NonNullable<unknown> }} Sizemegabytes1Inputs */
 /** @typedef {{}} Sourcerebuilt1Inputs */
 /** @typedef {{}} Statushint1Inputs */
+/** @typedef {{}} Storedcopies1Inputs */
 /** @typedef {{ label: NonNullable<unknown>, key: NonNullable<unknown> }} Switchtitle1Inputs */
 /** @typedef {{}} Tabmenu1Inputs */
 /** @typedef {{}} Tabslabel1Inputs */
@@ -307,6 +326,21 @@ const choosefile1 = /** @type {((inputs?: Choosefile1Inputs, options?: { locale?
 	return __en.choosefile1(inputs)
 });
 export { choosefile1 as "chooseFile" }
+/**
+* | output |
+* | --- |
+* | "Clear copies" |
+*
+* @param {Clearcopies1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const clearcopies1 = /** @type {((inputs?: Clearcopies1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Clearcopies1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.clearcopies1(inputs)
+	return __en.clearcopies1(inputs)
+});
+export { clearcopies1 as "clearCopies" }
 /**
 * | output |
 * | --- |
@@ -625,6 +659,37 @@ export const copied = /** @type {((inputs?: CopiedInputs, options?: { locale?: "
 /**
 * | output |
 * | --- |
+* | "Copies cleared" |
+*
+* @param {Copiescleared1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const copiescleared1 = /** @type {((inputs?: Copiescleared1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Copiescleared1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.copiescleared1(inputs)
+	return __en.copiescleared1(inputs)
+});
+export { copiescleared1 as "copiesCleared" }
+/**
+* | countPlural | output |
+* | --- | --- |
+* | "one" | "{count} file is stored, {size}." |
+* | * | "{count} files are stored, {size} in all." |
+*
+* @param {Copiesstored1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const copiesstored1 = /** @type {((inputs: Copiesstored1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Copiesstored1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.copiesstored1(inputs)
+	return __en.copiesstored1(inputs)
+});
+export { copiesstored1 as "copiesStored" }
+/**
+* | output |
+* | --- |
 * | "Copy" |
 *
 * @param {CopyInputs} inputs
@@ -651,6 +716,36 @@ const copyas1 = /** @type {((inputs: Copyas1Inputs, options?: { locale?: "en" | 
 	return __en.copyas1(inputs)
 });
 export { copyas1 as "copyAs" }
+/**
+* | output |
+* | --- |
+* | "You see the copy stored on {date}. The file in its place has other content now, such as another file a program put there." |
+*
+* @param {Copychangedhint2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const copychangedhint2 = /** @type {((inputs: Copychangedhint2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Copychangedhint2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.copychangedhint2(inputs)
+	return __en.copychangedhint2(inputs)
+});
+export { copychangedhint2 as "copyChangedHint" }
+/**
+* | output |
+* | --- |
+* | "{name} changed since it was stored" |
+*
+* @param {Copychangedtitle2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const copychangedtitle2 = /** @type {((inputs: Copychangedtitle2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Copychangedtitle2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.copychangedtitle2(inputs)
+	return __en.copychangedtitle2(inputs)
+});
+export { copychangedtitle2 as "copyChangedTitle" }
 /**
 * | kind | output |
 * | --- | --- |
@@ -735,6 +830,21 @@ export { copyfileas2 as "copyFileAs" }
 /**
 * | output |
 * | --- |
+* | "You see the copy stored on {date}. The file may have been moved, renamed or deleted." |
+*
+* @param {Copygonehint2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const copygonehint2 = /** @type {((inputs: Copygonehint2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Copygonehint2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.copygonehint2(inputs)
+	return __en.copygonehint2(inputs)
+});
+export { copygonehint2 as "copyGoneHint" }
+/**
+* | output |
+* | --- |
 * | "Copy indentation" |
 *
 * @param {Copyindentation1Inputs} inputs
@@ -762,6 +872,36 @@ const copyindentationdescription2 = /** @type {((inputs?: Copyindentationdescrip
 	return __en.copyindentationdescription2(inputs)
 });
 export { copyindentationdescription2 as "copyIndentationDescription" }
+/**
+* | output |
+* | --- |
+* | "You see the copy stored on {date}. Allow reading the file to check whether it changed." |
+*
+* @param {Copylockedhint2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const copylockedhint2 = /** @type {((inputs: Copylockedhint2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Copylockedhint2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.copylockedhint2(inputs)
+	return __en.copylockedhint2(inputs)
+});
+export { copylockedhint2 as "copyLockedHint" }
+/**
+* | output |
+* | --- |
+* | "{name} could not be stored, because the browser has no room left." |
+*
+* @param {Copynoroom2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const copynoroom2 = /** @type {((inputs: Copynoroom2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Copynoroom2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.copynoroom2(inputs)
+	return __en.copynoroom2(inputs)
+});
+export { copynoroom2 as "copyNoRoom" }
 /**
 * | pathKind | output |
 * | --- | --- |
@@ -1380,6 +1520,21 @@ const groupsettings1 = /** @type {((inputs: Groupsettings1Inputs, options?: { lo
 });
 export { groupsettings1 as "groupSettings" }
 /**
+* | output |
+* | --- |
+* | "Tabs" |
+*
+* @param {Grouptabs1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const grouptabs1 = /** @type {((inputs?: Grouptabs1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Grouptabs1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.grouptabs1(inputs)
+	return __en.grouptabs1(inputs)
+});
+export { grouptabs1 as "groupTabs" }
+/**
 * | countPlural | output |
 * | --- | --- |
 * | "one" | "{count} character hidden" |
@@ -1728,6 +1883,51 @@ export { jumptoerror2 as "jumpToError" }
 /**
 * | output |
 * | --- |
+* | "Keep copies of files" |
+*
+* @param {Keepfilecopies2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const keepfilecopies2 = /** @type {((inputs?: Keepfilecopies2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Keepfilecopies2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.keepfilecopies2(inputs)
+	return __en.keepfilecopies2(inputs)
+});
+export { keepfilecopies2 as "keepFileCopies" }
+/**
+* | output |
+* | --- |
+* | "Stores the text of each file open in tabs in the browser, on this device only. When a file was moved, changed or deleted, its tab still shows it and tells yo..." |
+*
+* @param {Keepfilecopiesdescription3Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const keepfilecopiesdescription3 = /** @type {((inputs?: Keepfilecopiesdescription3Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Keepfilecopiesdescription3Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.keepfilecopiesdescription3(inputs)
+	return __en.keepfilecopiesdescription3(inputs)
+});
+export { keepfilecopiesdescription3 as "keepFileCopiesDescription" }
+/**
+* | output |
+* | --- |
+* | "Keep the copy" |
+*
+* @param {Keepstoredcopy2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const keepstoredcopy2 = /** @type {((inputs?: Keepstoredcopy2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Keepstoredcopy2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.keepstoredcopy2(inputs)
+	return __en.keepstoredcopy2(inputs)
+});
+export { keepstoredcopy2 as "keepStoredCopy" }
+/**
+* | output |
+* | --- |
 * | "Kept until this page closes, because the browser doesn't let the extension open the file again" |
 *
 * @param {Keptforsession2Inputs} inputs
@@ -1954,6 +2154,21 @@ export { nextmatchtitle2 as "nextMatchTitle" }
 /**
 * | output |
 * | --- |
+* | "No copies are stored." |
+*
+* @param {Nocopiesstored2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const nocopiesstored2 = /** @type {((inputs?: Nocopiesstored2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Nocopiesstored2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.nocopiesstored2(inputs)
+	return __en.nocopiesstored2(inputs)
+});
+export { nocopiesstored2 as "noCopiesStored" }
+/**
+* | output |
+* | --- |
 * | "No matches" |
 *
 * @param {Nomatches1Inputs} inputs
@@ -2116,6 +2331,21 @@ const openattachmenttitle2 = /** @type {((inputs?: Openattachmenttitle2Inputs, o
 	return __en.openattachmenttitle2(inputs)
 });
 export { openattachmenttitle2 as "openAttachmentTitle" }
+/**
+* | output |
+* | --- |
+* | "Open it in a new tab" |
+*
+* @param {Openfilenowinnewtab5Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const openfilenowinnewtab5 = /** @type {((inputs?: Openfilenowinnewtab5Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Openfilenowinnewtab5Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.openfilenowinnewtab5(inputs)
+	return __en.openfilenowinnewtab5(inputs)
+});
+export { openfilenowinnewtab5 as "openFileNowInNewTab" }
 /**
 * | output |
 * | --- |
@@ -2391,7 +2621,7 @@ export { previousmatchtitle2 as "previousMatchTitle" }
 /**
 * | output |
 * | --- |
-* | "Settings and searches stay in this browser, on this device. The contents of files you open are never stored or sent anywhere. Changes apply to files you open..." |
+* | "Settings and searches stay in this browser, on this device. The contents of files you open are never sent anywhere, and only stored with Keep copies of files..." |
 *
 * @param {Privacynote1Inputs} inputs
 * @param {{ locale?: "en" | "de" }} options
@@ -2888,6 +3118,21 @@ const shortenvalueslabel2 = /** @type {((inputs?: Shortenvalueslabel2Inputs, opt
 });
 export { shortenvalueslabel2 as "shortenValuesLabel" }
 /**
+* | output |
+* | --- |
+* | "Show the file as it is now" |
+*
+* @param {Showfilenow2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const showfilenow2 = /** @type {((inputs?: Showfilenow2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Showfilenow2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.showfilenow2(inputs)
+	return __en.showfilenow2(inputs)
+});
+export { showfilenow2 as "showFileNow" }
+/**
 * | countPlural | output |
 * | --- | --- |
 * | "one" | "Show the hidden character" |
@@ -2922,6 +3167,51 @@ export { showremaining1 as "showRemaining" }
 /**
 * | output |
 * | --- |
+* | "Shows a stored copy" |
+*
+* @param {Showsstoredcopy2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const showsstoredcopy2 = /** @type {((inputs?: Showsstoredcopy2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Showsstoredcopy2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.showsstoredcopy2(inputs)
+	return __en.showsstoredcopy2(inputs)
+});
+export { showsstoredcopy2 as "showsStoredCopy" }
+/**
+* | output |
+* | --- |
+* | "{size} KB" |
+*
+* @param {Sizekilobytes1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const sizekilobytes1 = /** @type {((inputs: Sizekilobytes1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Sizekilobytes1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.sizekilobytes1(inputs)
+	return __en.sizekilobytes1(inputs)
+});
+export { sizekilobytes1 as "sizeKilobytes" }
+/**
+* | output |
+* | --- |
+* | "{size} MB" |
+*
+* @param {Sizemegabytes1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const sizemegabytes1 = /** @type {((inputs: Sizemegabytes1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Sizemegabytes1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.sizemegabytes1(inputs)
+	return __en.sizemegabytes1(inputs)
+});
+export { sizemegabytes1 as "sizeMegabytes" }
+/**
+* | output |
+* | --- |
 * | "Rebuilt from what the browser parsed: quoting and entities may differ slightly from the file" |
 *
 * @param {Sourcerebuilt1Inputs} inputs
@@ -2949,6 +3239,21 @@ const statushint1 = /** @type {((inputs?: Statushint1Inputs, options?: { locale?
 	return __en.statushint1(inputs)
 });
 export { statushint1 as "statusHint" }
+/**
+* | output |
+* | --- |
+* | "Stored copies" |
+*
+* @param {Storedcopies1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const storedcopies1 = /** @type {((inputs?: Storedcopies1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Storedcopies1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.storedcopies1(inputs)
+	return __en.storedcopies1(inputs)
+});
+export { storedcopies1 as "storedCopies" }
 /**
 * | output |
 * | --- |
