@@ -34,6 +34,12 @@
     --group-color: light-dark(oklch(55% 0.01 260), oklch(70% 0.01 265));
   }
 
+  /* Chromium gives the body of extension pages a font of its own, which wins over the rule for
+     body in base.css because that one is in a layer. So the page sets the font of the files here. */
+  .xb-workspace {
+    font: var(--text-md) / var(--leading) var(--font-code);
+  }
+
   /* The tabs stay at the top, above the toolbar of the file in front */
   .xb-tab-strip {
     position: sticky;
