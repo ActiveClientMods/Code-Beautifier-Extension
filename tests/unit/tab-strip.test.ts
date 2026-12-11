@@ -579,6 +579,40 @@ describe("many tabs", () => {
     expect(wheel({ deltaY: 0 })).toBe(false)
     expect(list().scrollLeft).toBe(0)
   })
+
+  test("brings a tab that comes to the front into view", () => {
+    const strip = stripOf(SIX)
+    layOut(250, 6)
+    strip.render({ ...SIX, activeId: "e" })
+    expect(list().scrollLeft).toBe(250)
+    strip.render({ ...SIX, activeId: "b" })
+    expect(list().scrollLeft).toBe(100)
+  })
+
+  test("a tab wider than the row is brought into view from its start", () => {
+    const strip = stripOf(SIX)
+    layOut(60, 6)
+    strip.render({ ...SIX, activeId: "c" })
+    expect(list().scrollLeft).toBe(200)
+  })
+
+  test("leaves the row where the user scrolled it while the same tab stays in front", () => {
+    const strip = stripOf(SIX)
+    layOut(250, 6)
+    strip.render({ ...SIX, activeId: "e" })
+    list().scrollLeft = 0
+    strip.render({ ...SIX, activeId: "e" })
+    expect(list().scrollLeft).toBe(0)
+  })
+
+  test("brings the tab in front into view once the strip is on the page", () => {
+    const strip = new TabStrip(actions)
+    strip.render({ ...SIX, activeId: "f" })
+    document.body.appendChild(strip.element)
+    layOut(250, 6)
+    strip.render({ ...SIX, activeId: "f" })
+    expect(list().scrollLeft).toBe(350)
+  })
 })
 
 describe("dragging", () => {

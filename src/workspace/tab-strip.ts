@@ -95,6 +95,8 @@ export class TabStrip implements Component {
   /** The group being renamed, whose first tab keeps its input while the strip is drawn again. */
   #renamingGroup: string | null = null
   #dragged: Dragged | null = null
+  /** The tab last brought into view, so the row only moves when another one comes to the front. */
+  #revealedId: string | null = null
 
   /**
    * Creates the strip, without tabs until {@link TabStrip.render} is called.
@@ -189,6 +191,22 @@ export class TabStrip implements Component {
     })
     const active = workspace.activeId === null ? undefined : this.#elements.get(workspace.activeId)
     if (hadFocus && !this.#list.contains(document.activeElement)) active?.focus()
+    if (workspace.activeId !== this.#revealedId) this.#reveal()
+  }
+
+  /**
+   * Scrolls the row of tabs so the tab in front is in view. A strip that isn't on the page yet tries again at the next drawing.
+   */
+  #reveal(): void {
+    const id = this.#workspace.activeId
+    const element = id === null ? undefined : this.#elements.get(id)
+    if (!this.#list.isConnected) return
+    this.#revealedId = id
+    if (!element || element.hidden) return
+    const box = element.getBoundingClientRect()
+    const view = this.#list.getBoundingClientRect()
+    if (box.left < view.left) this.#list.scrollLeft -= view.left - box.left
+    else if (box.right > view.right) this.#list.scrollLeft += Math.min(box.right - view.right, box.left - view.left)
   }
 
   /**
