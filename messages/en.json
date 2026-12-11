@@ -477,5 +477,42 @@
   "openFileNowInNewTab": "Open it in a new tab",
   "keepStoredCopy": "Keep the copy",
   "showsStoredCopy": "Shows a stored copy",
-  "copyNoRoom": "{name} could not be stored, because the browser has no room left."
+  "copyNoRoom": "{name} could not be stored, because the browser has no room left.",
+  "comparesTwoFiles": "Compares the files of two tabs",
+  "compareWith": "Compare with…",
+  "compareMenu": "Compare with",
+  "compareLayoutSwitch": "Layout of the comparison",
+  "compareSideBySide": "Side by side",
+  "compareSideBySideTitle": "Show both files side by side",
+  "compareInline": "Inline",
+  "compareInlineTitle": "Show the changes of both files in one column",
+  "compareTextSwitch": "What is compared",
+  "compareFormattedTitle": "Compare the formatted text, as the files are shown",
+  "compareSourceTitle": "Compare the source text, as it is in the files",
+  "swapSides": "Swap sides",
+  "previousChange": "Previous change (Shift+F7)",
+  "nextChange": "Next change (F7)",
+  "changePosition": "Change {current: number} of {count: number}",
+  "changeCount": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": { "countPlural=one": "1 change", "countPlural=*": "{count: number} changes" }
+    }
+  ],
+  "noChanges": "No changes",
+  "linesChangedTitle": "Lines added: {added: number}, lines removed: {removed: number}",
+  "showUnchangedLines": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": { "countPlural=one": "Show 1 unchanged line", "countPlural=*": "Show {count: number} unchanged lines" }
+    }
+  ],
+  "filesIdentical": "The files are identical.",
+  "filesSameContent": "The files have the same content. Only their layout differs. Switch to Source to see it.",
+  "diffTruncated": "The files differ too much to compare line by line. Everything between their first and last difference is shown as removed and added.",
+  "compareSideProblem": "{name} can't be read, so the files can't be compared.",
+  "showTab": "Show its tab",
+  "filesDifferInLineEndings": "The files differ only in their line endings."
 }

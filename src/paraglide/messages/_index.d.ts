@@ -40,6 +40,23 @@ export { attachmentfilename2 as "attachmentFileName" };
 declare const attachmentinvalid1: ((inputs?: Attachmentinvalid1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Attachmentinvalid1Inputs, { locale?: "en" | "de" }, {}>;
 export { attachmentinvalid1 as "attachmentInvalid" };
 /**
+* | countPlural | output |
+* | --- | --- |
+* | "one" | "1 change" |
+* | * | "{count} changes" |
+*
+*/
+declare const changecount1: ((inputs: Changecount1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Changecount1Inputs, { locale?: "en" | "de" }, {}>;
+export { changecount1 as "changeCount" };
+/**
+* | output |
+* | --- |
+* | "Change {current} of {count}" |
+*
+*/
+declare const changeposition1: ((inputs: Changeposition1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Changeposition1Inputs, { locale?: "en" | "de" }, {}>;
+export { changeposition1 as "changePosition" };
+/**
 * | output |
 * | --- |
 * | "Choose file…" |
@@ -208,6 +225,102 @@ export { colorred1 as "colorRed" };
 */
 declare const coloryellow1: ((inputs?: Coloryellow1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Coloryellow1Inputs, { locale?: "en" | "de" }, {}>;
 export { coloryellow1 as "colorYellow" };
+/**
+* | output |
+* | --- |
+* | "Compare the formatted text, as the files are shown" |
+*
+*/
+declare const compareformattedtitle2: ((inputs?: Compareformattedtitle2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Compareformattedtitle2Inputs, { locale?: "en" | "de" }, {}>;
+export { compareformattedtitle2 as "compareFormattedTitle" };
+/**
+* | output |
+* | --- |
+* | "Inline" |
+*
+*/
+declare const compareinline1: ((inputs?: Compareinline1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Compareinline1Inputs, { locale?: "en" | "de" }, {}>;
+export { compareinline1 as "compareInline" };
+/**
+* | output |
+* | --- |
+* | "Show the changes of both files in one column" |
+*
+*/
+declare const compareinlinetitle2: ((inputs?: Compareinlinetitle2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Compareinlinetitle2Inputs, { locale?: "en" | "de" }, {}>;
+export { compareinlinetitle2 as "compareInlineTitle" };
+/**
+* | output |
+* | --- |
+* | "Layout of the comparison" |
+*
+*/
+declare const comparelayoutswitch2: ((inputs?: Comparelayoutswitch2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Comparelayoutswitch2Inputs, { locale?: "en" | "de" }, {}>;
+export { comparelayoutswitch2 as "compareLayoutSwitch" };
+/**
+* | output |
+* | --- |
+* | "Compare with" |
+*
+*/
+declare const comparemenu1: ((inputs?: Comparemenu1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Comparemenu1Inputs, { locale?: "en" | "de" }, {}>;
+export { comparemenu1 as "compareMenu" };
+/**
+* | output |
+* | --- |
+* | "Side by side" |
+*
+*/
+declare const comparesidebyside3: ((inputs?: Comparesidebyside3Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Comparesidebyside3Inputs, { locale?: "en" | "de" }, {}>;
+export { comparesidebyside3 as "compareSideBySide" };
+/**
+* | output |
+* | --- |
+* | "Show both files side by side" |
+*
+*/
+declare const comparesidebysidetitle4: ((inputs?: Comparesidebysidetitle4Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Comparesidebysidetitle4Inputs, { locale?: "en" | "de" }, {}>;
+export { comparesidebysidetitle4 as "compareSideBySideTitle" };
+/**
+* | output |
+* | --- |
+* | "{name} can't be read, so the files can't be compared." |
+*
+*/
+declare const comparesideproblem2: ((inputs: Comparesideproblem2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Comparesideproblem2Inputs, { locale?: "en" | "de" }, {}>;
+export { comparesideproblem2 as "compareSideProblem" };
+/**
+* | output |
+* | --- |
+* | "Compare the source text, as it is in the files" |
+*
+*/
+declare const comparesourcetitle2: ((inputs?: Comparesourcetitle2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Comparesourcetitle2Inputs, { locale?: "en" | "de" }, {}>;
+export { comparesourcetitle2 as "compareSourceTitle" };
+/**
+* | output |
+* | --- |
+* | "What is compared" |
+*
+*/
+declare const comparetextswitch2: ((inputs?: Comparetextswitch2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Comparetextswitch2Inputs, { locale?: "en" | "de" }, {}>;
+export { comparetextswitch2 as "compareTextSwitch" };
+/**
+* | output |
+* | --- |
+* | "Compare with…" |
+*
+*/
+declare const comparewith1: ((inputs?: Comparewith1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Comparewith1Inputs, { locale?: "en" | "de" }, {}>;
+export { comparewith1 as "compareWith" };
+/**
+* | output |
+* | --- |
+* | "Compares the files of two tabs" |
+*
+*/
+declare const comparestwofiles2: ((inputs?: Comparestwofiles2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Comparestwofiles2Inputs, { locale?: "en" | "de" }, {}>;
+export { comparestwofiles2 as "comparesTwoFiles" };
 /**
 * | output |
 * | --- |
@@ -429,6 +542,14 @@ export { depthauto1 as "depthAuto" };
 /**
 * | output |
 * | --- |
+* | "The files differ too much to compare line by line. Everything between their first and last difference is shown as removed and added." |
+*
+*/
+declare const difftruncated1: ((inputs?: Difftruncated1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Difftruncated1Inputs, { locale?: "en" | "de" }, {}>;
+export { difftruncated1 as "diffTruncated" };
+/**
+* | output |
+* | --- |
 * | "Drop the files to open them in tabs" |
 *
 */
@@ -561,6 +682,30 @@ export { fileunreadablehint2 as "fileUnreadableHint" };
 */
 declare const fileunreadabletitle2: ((inputs: Fileunreadabletitle2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Fileunreadabletitle2Inputs, { locale?: "en" | "de" }, {}>;
 export { fileunreadabletitle2 as "fileUnreadableTitle" };
+/**
+* | output |
+* | --- |
+* | "The files differ only in their line endings." |
+*
+*/
+declare const filesdifferinlineendings4: ((inputs?: Filesdifferinlineendings4Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Filesdifferinlineendings4Inputs, { locale?: "en" | "de" }, {}>;
+export { filesdifferinlineendings4 as "filesDifferInLineEndings" };
+/**
+* | output |
+* | --- |
+* | "The files are identical." |
+*
+*/
+declare const filesidentical1: ((inputs?: Filesidentical1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Filesidentical1Inputs, { locale?: "en" | "de" }, {}>;
+export { filesidentical1 as "filesIdentical" };
+/**
+* | output |
+* | --- |
+* | "The files have the same content. Only their layout differs. Switch to Source to see it." |
+*
+*/
+declare const filessamecontent2: ((inputs?: Filessamecontent2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Filessamecontent2Inputs, { locale?: "en" | "de" }, {}>;
+export { filessamecontent2 as "filesSameContent" };
 /**
 * | output |
 * | --- |
@@ -945,6 +1090,14 @@ export { languagedescription1 as "languageDescription" };
 /**
 * | output |
 * | --- |
+* | "Lines added: {added}, lines removed: {removed}" |
+*
+*/
+declare const lineschangedtitle2: ((inputs: Lineschangedtitle2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Lineschangedtitle2Inputs, { locale?: "en" | "de" }, {}>;
+export { lineschangedtitle2 as "linesChangedTitle" };
+/**
+* | output |
+* | --- |
 * | "Reading {name}…" |
 *
 */
@@ -1019,6 +1172,14 @@ export { newgroupname2 as "newGroupName" };
 /**
 * | output |
 * | --- |
+* | "Next change (F7)" |
+*
+*/
+declare const nextchange1: ((inputs?: Nextchange1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Nextchange1Inputs, { locale?: "en" | "de" }, {}>;
+export { nextchange1 as "nextChange" };
+/**
+* | output |
+* | --- |
 * | "Next match" |
 *
 */
@@ -1032,6 +1193,14 @@ export { nextmatch1 as "nextMatch" };
 */
 declare const nextmatchtitle2: ((inputs?: Nextmatchtitle2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Nextmatchtitle2Inputs, { locale?: "en" | "de" }, {}>;
 export { nextmatchtitle2 as "nextMatchTitle" };
+/**
+* | output |
+* | --- |
+* | "No changes" |
+*
+*/
+declare const nochanges1: ((inputs?: Nochanges1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Nochanges1Inputs, { locale?: "en" | "de" }, {}>;
+export { nochanges1 as "noChanges" };
 /**
 * | output |
 * | --- |
@@ -1266,6 +1435,14 @@ export { pinnedtagsdescription2 as "pinnedTagsDescription" };
 */
 declare const prefixnotdeclared2: ((inputs: Prefixnotdeclared2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Prefixnotdeclared2Inputs, { locale?: "en" | "de" }, {}>;
 export { prefixnotdeclared2 as "prefixNotDeclared" };
+/**
+* | output |
+* | --- |
+* | "Previous change (Shift+F7)" |
+*
+*/
+declare const previouschange1: ((inputs?: Previouschange1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Previouschange1Inputs, { locale?: "en" | "de" }, {}>;
+export { previouschange1 as "previousChange" };
 /**
 * | output |
 * | --- |
@@ -1579,6 +1756,23 @@ export { showremaining1 as "showRemaining" };
 /**
 * | output |
 * | --- |
+* | "Show its tab" |
+*
+*/
+declare const showtab1: ((inputs?: Showtab1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Showtab1Inputs, { locale?: "en" | "de" }, {}>;
+export { showtab1 as "showTab" };
+/**
+* | countPlural | output |
+* | --- | --- |
+* | "one" | "Show 1 unchanged line" |
+* | * | "Show {count} unchanged lines" |
+*
+*/
+declare const showunchangedlines2: ((inputs: Showunchangedlines2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Showunchangedlines2Inputs, { locale?: "en" | "de" }, {}>;
+export { showunchangedlines2 as "showUnchangedLines" };
+/**
+* | output |
+* | --- |
 * | "Shows a stored copy" |
 *
 */
@@ -1624,6 +1818,14 @@ export { statushint1 as "statusHint" };
 */
 declare const storedcopies1: ((inputs?: Storedcopies1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Storedcopies1Inputs, { locale?: "en" | "de" }, {}>;
 export { storedcopies1 as "storedCopies" };
+/**
+* | output |
+* | --- |
+* | "Swap sides" |
+*
+*/
+declare const swapsides1: ((inputs?: Swapsides1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Swapsides1Inputs, { locale?: "en" | "de" }, {}>;
+export { swapsides1 as "swapSides" };
 /**
 * | output |
 * | --- |
@@ -1894,6 +2096,8 @@ export type Addtonewgroup3Inputs = {};
 export type Allowreading1Inputs = {};
 export type Attachmentfilename2Inputs = {};
 export type Attachmentinvalid1Inputs = {};
+export type Changecount1Inputs = { count: NonNullable<unknown> };
+export type Changeposition1Inputs = { current: NonNullable<unknown>, count: NonNullable<unknown> };
 export type Choosefile1Inputs = {};
 export type Clearcopies1Inputs = {};
 export type Clearfilehistory2Inputs = {};
@@ -1915,6 +2119,18 @@ export type Colorpink1Inputs = {};
 export type Colorpurple1Inputs = {};
 export type Colorred1Inputs = {};
 export type Coloryellow1Inputs = {};
+export type Compareformattedtitle2Inputs = {};
+export type Compareinline1Inputs = {};
+export type Compareinlinetitle2Inputs = {};
+export type Comparelayoutswitch2Inputs = {};
+export type Comparemenu1Inputs = {};
+export type Comparesidebyside3Inputs = {};
+export type Comparesidebysidetitle4Inputs = {};
+export type Comparesideproblem2Inputs = { name: NonNullable<unknown> };
+export type Comparesourcetitle2Inputs = {};
+export type Comparetextswitch2Inputs = {};
+export type Comparewith1Inputs = {};
+export type Comparestwofiles2Inputs = {};
 export type Conversionoff1Inputs = { language: NonNullable<unknown> };
 export type CopiedInputs = {};
 export type Copiescleared1Inputs = {};
@@ -1941,6 +2157,7 @@ export type Copytitle1Inputs = {};
 export type Defaultsrestored1Inputs = {};
 export type Depthall1Inputs = {};
 export type Depthauto1Inputs = {};
+export type Difftruncated1Inputs = {};
 export type Dropfileshere2Inputs = {};
 export type Earliersearches1Inputs = {};
 export type Errorat1Inputs = { line: NonNullable<unknown>, column: NonNullable<unknown>, message: NonNullable<unknown> };
@@ -1957,6 +2174,9 @@ export type Filestats1Inputs = { count: NonNullable<unknown>, depth: NonNullable
 export type Filestatstitle2Inputs = { kind: NonNullable<unknown> };
 export type Fileunreadablehint2Inputs = {};
 export type Fileunreadabletitle2Inputs = { name: NonNullable<unknown> };
+export type Filesdifferinlineendings4Inputs = {};
+export type Filesidentical1Inputs = {};
+export type Filessamecontent2Inputs = {};
 export type Foldtodepth2Inputs = {};
 export type Foldtoggle1Inputs = {};
 export type Foldedchildren1Inputs = { count: NonNullable<unknown>, kind: NonNullable<unknown> };
@@ -2004,6 +2224,7 @@ export type Keptforsession2Inputs = {};
 export type LanguageInputs = {};
 export type Languagebrowser1Inputs = {};
 export type Languagedescription1Inputs = {};
+export type Lineschangedtitle2Inputs = { added: NonNullable<unknown>, removed: NonNullable<unknown> };
 export type Loadingfile1Inputs = { name: NonNullable<unknown> };
 export type Matchcase1Inputs = {};
 export type Matchcount1Inputs = { count: NonNullable<unknown> };
@@ -2013,8 +2234,10 @@ export type Morecharacters1Inputs = { count: NonNullable<unknown> };
 export type Morekilobytes1Inputs = { size: NonNullable<unknown> };
 export type Moremegabytes1Inputs = { size: NonNullable<unknown> };
 export type Newgroupname2Inputs = { number: NonNullable<unknown> };
+export type Nextchange1Inputs = {};
 export type Nextmatch1Inputs = {};
 export type Nextmatchtitle2Inputs = {};
+export type Nochanges1Inputs = {};
 export type Nocopiesstored2Inputs = {};
 export type Nomatches1Inputs = {};
 export type Noowntext2Inputs = { kind: NonNullable<unknown> };
@@ -2044,6 +2267,7 @@ export type Pinnedtab1Inputs = {};
 export type Pinnedtags1Inputs = {};
 export type Pinnedtagsdescription2Inputs = {};
 export type Prefixnotdeclared2Inputs = { prefix: NonNullable<unknown> };
+export type Previouschange1Inputs = {};
 export type Previousmatch1Inputs = {};
 export type Previousmatchtitle2Inputs = {};
 export type Privacynote1Inputs = {};
@@ -2082,12 +2306,15 @@ export type Shortenvalueslabel2Inputs = {};
 export type Showfilenow2Inputs = {};
 export type Showhidden1Inputs = { count: NonNullable<unknown> };
 export type Showremaining1Inputs = { count: NonNullable<unknown> };
+export type Showtab1Inputs = {};
+export type Showunchangedlines2Inputs = { count: NonNullable<unknown> };
 export type Showsstoredcopy2Inputs = {};
 export type Sizekilobytes1Inputs = { size: NonNullable<unknown> };
 export type Sizemegabytes1Inputs = { size: NonNullable<unknown> };
 export type Sourcerebuilt1Inputs = {};
 export type Statushint1Inputs = {};
 export type Storedcopies1Inputs = {};
+export type Swapsides1Inputs = {};
 export type Switchtitle1Inputs = { label: NonNullable<unknown>, key: NonNullable<unknown> };
 export type Tabmenu1Inputs = {};
 export type Tabslabel1Inputs = {};
