@@ -1,5 +1,10 @@
 import { describe, expect, test } from "bun:test"
+import { readdirSync, readFileSync } from "node:fs"
+import { decodeFile } from "../../src/language/decode.ts"
 import { Formatter } from "../../src/language/formatter.ts"
+import { languageOf } from "../../src/languages.ts"
+import { JSON_LANGUAGE } from "../../src/json/json-file.ts"
+import { DEFAULT_SETTINGS } from "../../src/settings.ts"
 import { LayoutPolicy } from "../../src/xml/layout.ts"
 import { XmlSyntax } from "../../src/xml/xml-syntax.ts"
 import { parseXml } from "./xml.ts"
@@ -140,5 +145,49 @@ describe("XmlFormatter.lineNumbers", () => {
       "#text": 1,
       empty: 0,
     })
+  })
+})
+
+describe("Formatter.tokenLines", () => {
+  test("gives the lines of the formatted text of every sample, token by token", () => {
+    const folder = new URL("../../samples/", import.meta.url)
+    const names = readdirSync(folder).filter((name) => languageOf(name) !== undefined)
+    expect(names.length).toBeGreaterThan(20)
+    for (const name of names) {
+      const text = decodeFile(readFileSync(new URL(name, folder)))
+      const { nodes, syntax } = languageOf(name)?.read(text, name, DEFAULT_SETTINGS) ?? { nodes: [], syntax: null }
+      if (!syntax) continue
+      const formatter = new Formatter(syntax, "  ")
+      const joined = formatter.tokenLines(nodes).map((tokens) => tokens.map((token) => token.text).join(""))
+      const expected = formatter.formatAll(nodes)
+      expect(joined.map((line) => `${line}\n`).join("")).toBe(expected)
+    }
+  })
+
+  test("keeps the kind of each token and puts the indentation in front as plain text", () => {
+    const { nodes, syntax } = JSON_LANGUAGE.read(`{"name": "Jane", "tags": [1]}`, "a.json", DEFAULT_SETTINGS)
+    const lines = new Formatter(syntax, "  ").tokenLines(nodes)
+    expect(lines.length).toBe(6)
+    expect(lines[1]).toEqual([
+      { kind: "plain", text: "  " },
+      { kind: "key", text: `"name"` },
+      { kind: "punctuation", text: ":" },
+      { kind: "plain", text: " " },
+      { kind: "value", text: `"Jane"` },
+      { kind: "punctuation", text: "," },
+    ])
+  })
+
+  test("indents the lines a token breaks into, and keeps empty lines empty", () => {
+    const root = parseXml("<a><note>\n      Leave at the door.\n\n        Ring twice.\n    </note></a>")
+    const lines = xmlFormatter([root]).tokenLines([root])
+    const texts = lines.map((tokens) => tokens.map((token) => token.text).join(""))
+    expect(texts).toEqual(["<a>", "  <note>", "    Leave at the door.", "", "      Ring twice.", "  </note>", "</a>"])
+    expect(lines[3]).toEqual([])
+    expect(lines[4]?.[0]).toEqual({ kind: "plain", text: "    " })
+  })
+
+  test("gives no lines for a file without nodes", () => {
+    expect(xmlFormatter([]).tokenLines([])).toEqual([])
   })
 })

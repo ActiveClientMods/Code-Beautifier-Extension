@@ -1,5 +1,5 @@
 import type { Syntax } from "./syntax"
-import { TextSink } from "./token-sink"
+import { LinesSink, TextSink, type Token, type TokenSink } from "./token-sink"
 
 /**
  * Where the lines of the view are in the formatted text, counted from 1.
@@ -26,8 +26,10 @@ interface Entry<N> {
   readonly node: N
   /** Whether the text is the last line of a block. */
   readonly isClosingLine: boolean
-  /** The text, indented. It has line breaks only when it covers several lines. */
-  readonly text: string
+  /** How many levels the text is indented by. */
+  readonly depth: number
+  /** Writes the text. It has line breaks only when it covers several lines. */
+  readonly write: (sink: TokenSink) => void
 }
 
 /**
@@ -57,7 +59,7 @@ export class Formatter<N extends object> {
    * @returns The formatted text, ending with a line break.
    */
   formatAll(nodes: readonly N[]): string {
-    return nodes.flatMap((node) => this.#entries(node, 0).map((entry) => entry.text + "\n")).join("")
+    return nodes.flatMap((node) => this.#entries(node, 0).map((entry) => this.#text(entry) + "\n")).join("")
   }
 
   /**
@@ -86,7 +88,7 @@ export class Formatter<N extends object> {
     let line = 1
     for (const node of nodes) {
       for (const entry of this.#entries(node, 0)) {
-        const lines = countLines(entry.text)
+        const lines = countLines(this.#text(entry))
         if (entry.isClosingLine) {
           closingLine.set(entry.node, line)
         } else if (!start.has(entry.node)) {
@@ -100,6 +102,31 @@ export class Formatter<N extends object> {
   }
 
   /**
+   * Formats the top-level nodes of a file into lines that keep the kind of each token, such as
+   * to compare files with their colours.
+   *
+   * @param nodes - The nodes.
+   * @returns The lines of the output of {@link Formatter.formatAll}, without the line break at the end.
+   */
+  tokenLines(nodes: readonly N[]): Token[][] {
+    const sink = new LinesSink(this.#indent)
+    for (const node of nodes) {
+      for (const entry of this.#entries(node, 0)) sink.write(entry.depth, entry.write)
+    }
+    return sink.lines
+  }
+
+  /**
+   * Writes the text of an entry, indented.
+   *
+   * @param entry - The entry.
+   * @returns Its text.
+   */
+  #text(entry: Entry<N>): string {
+    return TextSink.write(entry.write, { indent: this.#indent.repeat(entry.depth), step: this.#indent })
+  }
+
+  /**
    * Formats one node and everything inside it into entries that know their node.
    *
    * @param node - The node to format.
@@ -108,10 +135,11 @@ export class Formatter<N extends object> {
    */
   #entries(node: N, depth: number): Entry<N>[] {
     const syntax = this.#syntax
-    const entry = (isClosingLine: boolean, write: (sink: TextSink) => void): Entry<N> => ({
+    const entry = (isClosingLine: boolean, write: (sink: TokenSink) => void): Entry<N> => ({
       node,
       isClosingLine,
-      text: TextSink.write(write, { indent: this.#indent.repeat(depth), step: this.#indent }),
+      depth,
+      write,
     })
     const first = entry(false, (sink) => {
       syntax.writeLine(node, sink)

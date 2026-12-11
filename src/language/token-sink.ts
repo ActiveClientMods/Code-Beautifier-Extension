@@ -176,3 +176,99 @@ export class TextSink implements TokenSink {
     else this.#pending = indent === "deeper" ? this.#indent + this.#step : this.#indent
   }
 }
+
+/** A piece of text on one line, with its kind. */
+export interface Token {
+  readonly kind: TokenKind
+  readonly text: string
+}
+
+/**
+ * Lays out tokens in lines like {@link TextSink}, but keeps the kind of each token, so the
+ * lines can be shown with their colours. Indentation becomes a `plain` token.
+ */
+export class LinesSink implements TokenSink {
+  readonly #lines: Token[][] = []
+  readonly #step: string
+  #indent = ""
+  #pending = ""
+  #line: Token[] = []
+
+  /**
+   * Creates an empty sink.
+   *
+   * @param step - The indentation per level.
+   */
+  constructor(step: string) {
+    this.#step = step
+  }
+
+  /**
+   * The lines written so far.
+   *
+   * @returns The lines, each a list of tokens. An empty line has none.
+   */
+  get lines(): Token[][] {
+    return this.#lines
+  }
+
+  /**
+   * Writes text that starts on a new line.
+   *
+   * @param depth - How many levels the text is indented by.
+   * @param write - Writes the tokens.
+   */
+  write(depth: number, write: (sink: TokenSink) => void): void {
+    this.#indent = this.#step.repeat(depth)
+    this.#newLine("same")
+    write(this)
+  }
+
+  /**
+   * Adds the text of a token, starting a new line at each of its line breaks.
+   *
+   * @param kind - What the text is.
+   * @param text - The text.
+   * @param breaks - How the lines after a line break are indented.
+   */
+  token(kind: TokenKind, text: string, breaks: BreakIndent = "same"): void {
+    text.split("\n").forEach((line, index) => {
+      if (index > 0) this.#newLine(breaks)
+      if (!line) return
+      if (this.#pending) this.#line.push({ kind: "plain", text: this.#pending })
+      this.#line.push({ kind, text: line })
+      this.#pending = ""
+    })
+  }
+
+  /**
+   * Starts a new, indented line.
+   *
+   * @param indent - How the new line is indented.
+   */
+  lineBreak(indent: "same" | "deeper"): void {
+    this.#newLine(indent)
+  }
+
+  /**
+   * Writes the tokens of a part. Lines have no parts.
+   *
+   * @param _part - Not used.
+   * @param write - Writes the tokens.
+   */
+  part(_part: LinePart, write: () => void): void {
+    write()
+  }
+
+  /**
+   * Starts a new line and sets its indentation.
+   *
+   * @param indent - How the line is indented.
+   */
+  #newLine(indent: BreakIndent): void {
+    this.#line = []
+    this.#lines.push(this.#line)
+    if (indent === "exact") this.#pending = ""
+    else this.#pending = indent === "deeper" ? this.#indent + this.#step : this.#indent
+  }
+}
