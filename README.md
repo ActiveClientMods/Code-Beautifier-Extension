@@ -29,6 +29,7 @@ Open an `.xml`, `.yaml`, `.yml` or `.json` file from your disk and the extension
 
 - 🎨 **Highlighting and indent guides** in light and dark mode, with line numbers that match the copied text
 - 📑 **Tabs:** move files onto one page as they open, pin, rename and group them, and find them again after a restart, with a stored copy if the file moved or changed
+- 🔀 **Compare:** see how two open files differ, side by side or inline, with the changed words marked and F7 to go from change to change
 - 🗂️ **Folding** of any entry, everything inside it, or the whole file to a depth, smooth even with tens of thousands of entries
 - 🔍 **Search** that also finds matches in folded parts, with marks next to the scrollbar and a history per file
 - 🧭 **Paths and queries:** paste an XPath or JSONPath to go there, or a query such as `//cac:InvoiceLine` to step through what it finds
@@ -102,7 +103,7 @@ The extension only runs on local `.xml`, `.yaml`, `.yml` and `.json` files. It m
 | Page | What it covers |
 | --- | --- |
 | [Install](docs/install.md) | Building, loading it in Edge, Chrome and Firefox, browser support, troubleshooting |
-| [Using it](docs/usage.md) | Every feature, mouse and keyboard, tabs, the settings page |
+| [Using it](docs/usage.md) | Every feature, mouse and keyboard, tabs, comparing files, the settings page |
 | [XML](docs/xml.md), [YAML](docs/yaml.md), [JSON](docs/json.md) | What each language adds, its paths and queries, limitations and samples |
 | [Privacy](docs/privacy.md) | Permissions, the search history, the tabs, stored copies and what the code does |
 | [Development](docs/development.md) | Project layout, commands, customising and translations, CI and tests |

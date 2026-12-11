@@ -5,6 +5,7 @@ Everything here works the same in XML, YAML and JSON files. What is special to e
 ## Features
 
 - **Tabs:** open several files on one page, pin, rename and group their tabs, and find them again after a restart, see [Tabs](#tabs).
+- **Compare:** see how two open files differ, side by side or inline, like a diff in git or an editor, see [Comparing files](#comparing-files).
 - **Readable at a glance:** every kind of token gets its own colour, such as tags, attributes, keys, strings, numbers, comments and namespaces. Light and dark mode follow the browser, or the theme chosen on the settings page.
 - **Line numbers:** every line is numbered like the formatted text that Copy gives, so line 120 here is line 120 in your editor after pasting. Folded parts leave a gap, as in an editor, and the numbers are never selected along with the code.
 - **Folding:** fold any entry, everything inside it (Alt+click), or the whole file to a depth (the buttons 1 to 5 unfold that many levels from the top). Large files open partly folded and draw folded parts only when you open them. In a long list of entries, such as thousands of products, the lines far down get their text as they come near the screen or while the browser is idle, so the file shows sooner. The browser only lays out and paints the lines near the screen, so scrolling and hovering stay smooth with tens of thousands of entries, and **Expand all** answers at once and draws what is far off screen in the background.
@@ -70,7 +71,7 @@ Click the extension's button in the browser's toolbar to open **Tabs**, a page t
 | --- | --- |
 | Click a tab, or **Left** and **Right** on the tabs | Brings that tab to the front. **Home** and **End** go to the first and the last tab. |
 | **×** on a tab, a middle click, or **Delete** | Closes the tab. The tab to its right comes to the front, or else the one to its left. |
-| **⋯** on a tab, a right click, **Shift+F10** or the menu key | Opens the tab's menu: **Pin** or **Unpin**, **Rename**, **Reload from disk**, **Close**, **Close other tabs**, **Close tabs to the right**, **Open in its own browser tab**, and **Add to new group**, **Add to** a group, **Remove from group** and the menu of its group |
+| **⋯** on a tab, a right click, **Shift+F10** or the menu key | Opens the tab's menu: **Pin** or **Unpin**, **Rename**, **Reload from disk**, **Open in its own browser tab**, **Compare with…**, **Add to new group**, **Add to** a group, **Remove from group** and the menu of its group, **Close**, **Close other tabs** and **Close tabs to the right** |
 | Double-click a tab, or **F2** | Renames it. **Enter** or a click elsewhere keeps the new name, **Esc** keeps the old one. |
 | Drag a tab, or **Ctrl+Shift+Left** and **Right** | Moves it. Pinned tabs stay in front of the others, a tab in a group stays in it, and other tabs go around groups. |
 | Click a group's chip, or **Enter** on a collapsed group | Collapses the group to its chip, or opens it again. When the tab in front is in the group, the nearest tab outside it comes to the front. The arrow keys pass over hidden tabs and stop on a collapsed group without opening it. |
@@ -79,6 +80,18 @@ Click the extension's button in the browser's toolbar to open **Tabs**, a page t
 | Drag a chip, or **Ctrl+Shift+Left** and **Right** on a collapsed group | Moves the group with its tabs |
 | Drop a tab on a chip | Adds the tab to that group |
 | **+**, or files dropped on the page | Opens the files in new tabs |
+
+## Comparing files
+
+**Compare with…** in a tab's menu lists the other open files. Choose one, and a new tab shows how the two differ, the file of the first tab on the left. Changed lines are tinted, red for removed and green for added, and the words that changed within a line are marked more strongly.
+
+- **Formatted or source:** by default the formatted text is compared, with its colours and the line numbers of the formatted view, so two files that only differ in their layout count as the same, and a note says so. **Source** compares the files as they are, line by line.
+- **Side by side or inline:** **Side by side** shows both files next to each other, with an empty place where one has lines the other doesn't. **Inline** lists the removed lines of each change above the added ones, as `git diff` does.
+- **Only the changes:** three unchanged lines are shown before and after each change, and the rest is hidden behind a bar such as **Show 240 unchanged lines** that shows them on a click. The toolbar counts the added and removed lines, such as `+12 −5`.
+- **From change to change:** **F7** and the arrow buttons go to the next change, **Shift+F7** to the previous one, and the toolbar shows where you are, such as **Change 2 of 7**.
+- **Swap sides:** the arrows button puts the other file on the left.
+- **Very different files:** files with more than 2,000 removed and added lines are not compared line by line, which would take too long. Everything between their first and last difference is shown as removed and added, and a note says so.
+- **Remembered:** a comparison is a tab like any other, which can be pinned, renamed, grouped and moved, and it comes back with its layout and sides after a restart. It reads its files through their tabs, so it shows what they show, and it compares them again when one of them is reloaded. Closing either file closes the comparison too, while **Close other tabs** on a comparison keeps its two files open.
 
 ## Settings
 
