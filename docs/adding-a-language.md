@@ -147,7 +147,7 @@ Settings such as `copyIndent` are passed in when the language needs them. YAML n
   - Line numbers match the lines of the copied text.
   - Every entry's path leads back to it, and `isPath` tells paths from searches.
   - The first error is reported with its line and column.
-- **End-to-end test** (`tests/e2e/run.ts`): add a `Format` for the language in the `formats` table. It needs the entry noun, whether reading stops at errors, a path that matches nothing, `describe` (an independent parse with the counts the toolbar must show and a canonical form of the content) and `resolvePath`. Add the extension to the file filter. The test then opens each sample and checks the toolbar counts, folding, selection, search, paths, Copy, line numbers, Source view and Wrap.
+- **End-to-end test** (`tests/e2e/formats.ts`): add a `Format` for the language in `createFormats`. It needs the entry noun, whether reading stops at errors, a path that matches nothing, `describe` (an independent parse with the counts the toolbar must show and a canonical form of the content) and `resolvePath`. Add the extension to the file filter in `tests/e2e/run.ts`. The test then opens each sample and checks the toolbar counts, folding, selection, search, paths, Copy, line numbers, Source view and Wrap.
 
 Run `bun run lint`, `bun run test:unit`, `bun run test:e2e` and `node tests/e2e/run.ts --browser chrome`. Look at the screenshots in `tests/out/` in light and dark mode.
 

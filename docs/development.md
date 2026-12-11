@@ -114,7 +114,12 @@ tests/
     setup.ts              gives the tests a DOM (happy-dom), loaded before each test file
     support/              helpers the tests share
   e2e/                    end-to-end test in a real browser
-    run.ts                the test, run with Node.js
+    run.ts                starts the browser and runs every check, with Node.js
+    report.ts             collects the outcome of each check
+    formats.ts            reads each language on its own, to compare with what the view shows
+    page.ts, paths.ts     selectors, clicks and the clipboard, and where samples and output are
+    sample/               the checks on each sample, one module per part of the view
+    suites/               the settings, the search history, Copy text and the page of tabs
   tools/
     browser.ts            starts the browser with the extension, for the end-to-end test, the profiler and the screenshots
     profile.ts            how fast a large file opens, scrolls and hovers
