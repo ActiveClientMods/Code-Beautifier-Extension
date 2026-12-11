@@ -57,6 +57,11 @@ export interface Settings {
    * workspace, or in the workspace straight away. Files in private windows always open in their own tab.
    */
   readonly openFilesIn: OpenFilesIn
+  /**
+   * Whether the workspace keeps a copy of the text of each file open in a tab, in the browser,
+   * so it can show the file and say so when the file moved, changed or is gone.
+   */
+  readonly keepFileCopies: boolean
   /** At most this many opening tags of the elements around the top of the window stay pinned under the toolbar. 0 pins none. */
   readonly stickyHeaderLines: number
   /** Whether searches run with Enter are stored and offered again. */
@@ -84,6 +89,7 @@ export const DEFAULT_SETTINGS = {
   longValuePreview: 300,
   hideLongValues: false,
   openFilesIn: "own-tab",
+  keepFileCopies: false,
   stickyHeaderLines: 5,
   rememberSearches: true,
   searchesPerFile: 20,
