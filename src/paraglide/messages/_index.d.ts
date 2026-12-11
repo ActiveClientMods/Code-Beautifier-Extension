@@ -50,6 +50,14 @@ export { choosefile1 as "chooseFile" };
 /**
 * | output |
 * | --- |
+* | "Clear copies" |
+*
+*/
+declare const clearcopies1: ((inputs?: Clearcopies1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Clearcopies1Inputs, { locale?: "en" | "de" }, {}>;
+export { clearcopies1 as "clearCopies" };
+/**
+* | output |
+* | --- |
 * | "Clear history of this file" |
 *
 */
@@ -218,6 +226,23 @@ export const copied: ((inputs?: CopiedInputs, options?: { locale?: "en" | "de" }
 /**
 * | output |
 * | --- |
+* | "Copies cleared" |
+*
+*/
+declare const copiescleared1: ((inputs?: Copiescleared1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Copiescleared1Inputs, { locale?: "en" | "de" }, {}>;
+export { copiescleared1 as "copiesCleared" };
+/**
+* | countPlural | output |
+* | --- | --- |
+* | "one" | "{count} file is stored, {size}." |
+* | * | "{count} files are stored, {size} in all." |
+*
+*/
+declare const copiesstored1: ((inputs: Copiesstored1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Copiesstored1Inputs, { locale?: "en" | "de" }, {}>;
+export { copiesstored1 as "copiesStored" };
+/**
+* | output |
+* | --- |
 * | "Copy" |
 *
 */
@@ -230,6 +255,22 @@ export const copy: ((inputs?: CopyInputs, options?: { locale?: "en" | "de" }) =>
 */
 declare const copyas1: ((inputs: Copyas1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Copyas1Inputs, { locale?: "en" | "de" }, {}>;
 export { copyas1 as "copyAs" };
+/**
+* | output |
+* | --- |
+* | "You see the copy stored on {date}. The file in its place has other content now, such as another file a program put there." |
+*
+*/
+declare const copychangedhint2: ((inputs: Copychangedhint2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Copychangedhint2Inputs, { locale?: "en" | "de" }, {}>;
+export { copychangedhint2 as "copyChangedHint" };
+/**
+* | output |
+* | --- |
+* | "{name} changed since it was stored" |
+*
+*/
+declare const copychangedtitle2: ((inputs: Copychangedtitle2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Copychangedtitle2Inputs, { locale?: "en" | "de" }, {}>;
+export { copychangedtitle2 as "copyChangedTitle" };
 /**
 * | kind | output |
 * | --- | --- |
@@ -279,6 +320,14 @@ export { copyfileas2 as "copyFileAs" };
 /**
 * | output |
 * | --- |
+* | "You see the copy stored on {date}. The file may have been moved, renamed or deleted." |
+*
+*/
+declare const copygonehint2: ((inputs: Copygonehint2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Copygonehint2Inputs, { locale?: "en" | "de" }, {}>;
+export { copygonehint2 as "copyGoneHint" };
+/**
+* | output |
+* | --- |
 * | "Copy indentation" |
 *
 */
@@ -292,6 +341,22 @@ export { copyindentation1 as "copyIndentation" };
 */
 declare const copyindentationdescription2: ((inputs?: Copyindentationdescription2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Copyindentationdescription2Inputs, { locale?: "en" | "de" }, {}>;
 export { copyindentationdescription2 as "copyIndentationDescription" };
+/**
+* | output |
+* | --- |
+* | "You see the copy stored on {date}. Allow reading the file to check whether it changed." |
+*
+*/
+declare const copylockedhint2: ((inputs: Copylockedhint2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Copylockedhint2Inputs, { locale?: "en" | "de" }, {}>;
+export { copylockedhint2 as "copyLockedHint" };
+/**
+* | output |
+* | --- |
+* | "{name} could not be stored, because the browser has no room left." |
+*
+*/
+declare const copynoroom2: ((inputs: Copynoroom2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Copynoroom2Inputs, { locale?: "en" | "de" }, {}>;
+export { copynoroom2 as "copyNoRoom" };
 /**
 * | pathKind | output |
 * | --- | --- |
@@ -630,6 +695,14 @@ export { groupsearch1 as "groupSearch" };
 declare const groupsettings1: ((inputs: Groupsettings1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Groupsettings1Inputs, { locale?: "en" | "de" }, {}>;
 export { groupsettings1 as "groupSettings" };
 /**
+* | output |
+* | --- |
+* | "Tabs" |
+*
+*/
+declare const grouptabs1: ((inputs?: Grouptabs1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Grouptabs1Inputs, { locale?: "en" | "de" }, {}>;
+export { grouptabs1 as "groupTabs" };
+/**
 * | countPlural | output |
 * | --- | --- |
 * | "one" | "{count} character hidden" |
@@ -817,6 +890,30 @@ export { jumptoerror2 as "jumpToError" };
 /**
 * | output |
 * | --- |
+* | "Keep copies of files" |
+*
+*/
+declare const keepfilecopies2: ((inputs?: Keepfilecopies2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Keepfilecopies2Inputs, { locale?: "en" | "de" }, {}>;
+export { keepfilecopies2 as "keepFileCopies" };
+/**
+* | output |
+* | --- |
+* | "Stores the text of each file open in tabs in the browser, on this device only. When a file was moved, changed or deleted, its tab still shows it and tells yo..." |
+*
+*/
+declare const keepfilecopiesdescription3: ((inputs?: Keepfilecopiesdescription3Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Keepfilecopiesdescription3Inputs, { locale?: "en" | "de" }, {}>;
+export { keepfilecopiesdescription3 as "keepFileCopiesDescription" };
+/**
+* | output |
+* | --- |
+* | "Keep the copy" |
+*
+*/
+declare const keepstoredcopy2: ((inputs?: Keepstoredcopy2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Keepstoredcopy2Inputs, { locale?: "en" | "de" }, {}>;
+export { keepstoredcopy2 as "keepStoredCopy" };
+/**
+* | output |
+* | --- |
 * | "Kept until this page closes, because the browser doesn't let the extension open the file again" |
 *
 */
@@ -938,6 +1035,14 @@ export { nextmatchtitle2 as "nextMatchTitle" };
 /**
 * | output |
 * | --- |
+* | "No copies are stored." |
+*
+*/
+declare const nocopiesstored2: ((inputs?: Nocopiesstored2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Nocopiesstored2Inputs, { locale?: "en" | "de" }, {}>;
+export { nocopiesstored2 as "noCopiesStored" };
+/**
+* | output |
+* | --- |
 * | "No matches" |
 *
 */
@@ -1023,6 +1128,14 @@ export { openattachment1 as "openAttachment" };
 */
 declare const openattachmenttitle2: ((inputs?: Openattachmenttitle2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Openattachmenttitle2Inputs, { locale?: "en" | "de" }, {}>;
 export { openattachmenttitle2 as "openAttachmentTitle" };
+/**
+* | output |
+* | --- |
+* | "Open it in a new tab" |
+*
+*/
+declare const openfilenowinnewtab5: ((inputs?: Openfilenowinnewtab5Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Openfilenowinnewtab5Inputs, { locale?: "en" | "de" }, {}>;
+export { openfilenowinnewtab5 as "openFileNowInNewTab" };
 /**
 * | output |
 * | --- |
@@ -1172,7 +1285,7 @@ export { previousmatchtitle2 as "previousMatchTitle" };
 /**
 * | output |
 * | --- |
-* | "Settings and searches stay in this browser, on this device. The contents of files you open are never stored or sent anywhere. Changes apply to files you open..." |
+* | "Settings and searches stay in this browser, on this device. The contents of files you open are never sent anywhere, and only stored with Keep copies of files..." |
 *
 */
 declare const privacynote1: ((inputs?: Privacynote1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Privacynote1Inputs, { locale?: "en" | "de" }, {}>;
@@ -1438,6 +1551,14 @@ export { shortenvaluesdescription2 as "shortenValuesDescription" };
 declare const shortenvalueslabel2: ((inputs?: Shortenvalueslabel2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Shortenvalueslabel2Inputs, { locale?: "en" | "de" }, {}>;
 export { shortenvalueslabel2 as "shortenValuesLabel" };
 /**
+* | output |
+* | --- |
+* | "Show the file as it is now" |
+*
+*/
+declare const showfilenow2: ((inputs?: Showfilenow2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Showfilenow2Inputs, { locale?: "en" | "de" }, {}>;
+export { showfilenow2 as "showFileNow" };
+/**
 * | countPlural | output |
 * | --- | --- |
 * | "one" | "Show the hidden character" |
@@ -1458,6 +1579,30 @@ export { showremaining1 as "showRemaining" };
 /**
 * | output |
 * | --- |
+* | "Shows a stored copy" |
+*
+*/
+declare const showsstoredcopy2: ((inputs?: Showsstoredcopy2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Showsstoredcopy2Inputs, { locale?: "en" | "de" }, {}>;
+export { showsstoredcopy2 as "showsStoredCopy" };
+/**
+* | output |
+* | --- |
+* | "{size} KB" |
+*
+*/
+declare const sizekilobytes1: ((inputs: Sizekilobytes1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Sizekilobytes1Inputs, { locale?: "en" | "de" }, {}>;
+export { sizekilobytes1 as "sizeKilobytes" };
+/**
+* | output |
+* | --- |
+* | "{size} MB" |
+*
+*/
+declare const sizemegabytes1: ((inputs: Sizemegabytes1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Sizemegabytes1Inputs, { locale?: "en" | "de" }, {}>;
+export { sizemegabytes1 as "sizeMegabytes" };
+/**
+* | output |
+* | --- |
 * | "Rebuilt from what the browser parsed: quoting and entities may differ slightly from the file" |
 *
 */
@@ -1471,6 +1616,14 @@ export { sourcerebuilt1 as "sourceRebuilt" };
 */
 declare const statushint1: ((inputs?: Statushint1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Statushint1Inputs, { locale?: "en" | "de" }, {}>;
 export { statushint1 as "statusHint" };
+/**
+* | output |
+* | --- |
+* | "Stored copies" |
+*
+*/
+declare const storedcopies1: ((inputs?: Storedcopies1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Storedcopies1Inputs, { locale?: "en" | "de" }, {}>;
+export { storedcopies1 as "storedCopies" };
 /**
 * | output |
 * | --- |
@@ -1742,6 +1895,7 @@ export type Allowreading1Inputs = {};
 export type Attachmentfilename2Inputs = {};
 export type Attachmentinvalid1Inputs = {};
 export type Choosefile1Inputs = {};
+export type Clearcopies1Inputs = {};
 export type Clearfilehistory2Inputs = {};
 export type Clearhistory1Inputs = {};
 export type Closegroup1Inputs = {};
@@ -1763,15 +1917,22 @@ export type Colorred1Inputs = {};
 export type Coloryellow1Inputs = {};
 export type Conversionoff1Inputs = { language: NonNullable<unknown> };
 export type CopiedInputs = {};
+export type Copiescleared1Inputs = {};
+export type Copiesstored1Inputs = { count: NonNullable<unknown>, size: NonNullable<unknown> };
 export type CopyInputs = {};
 export type Copyas1Inputs = { language: NonNullable<unknown> };
+export type Copychangedhint2Inputs = { date: NonNullable<unknown> };
+export type Copychangedtitle2Inputs = { name: NonNullable<unknown> };
 export type Copyentry1Inputs = { kind: NonNullable<unknown> };
 export type Copyentryastitle3Inputs = { kind: NonNullable<unknown>, language: NonNullable<unknown> };
 export type Copyentrytitle2Inputs = { kind: NonNullable<unknown> };
 export type Copyfailed1Inputs = {};
 export type Copyfileas2Inputs = { language: NonNullable<unknown> };
+export type Copygonehint2Inputs = { date: NonNullable<unknown> };
 export type Copyindentation1Inputs = {};
 export type Copyindentationdescription2Inputs = {};
+export type Copylockedhint2Inputs = { date: NonNullable<unknown> };
+export type Copynoroom2Inputs = { name: NonNullable<unknown> };
 export type Copypath1Inputs = { pathKind: NonNullable<unknown> };
 export type Copypathtitle2Inputs = { kind: NonNullable<unknown>, example: NonNullable<unknown> };
 export type Copytext1Inputs = {};
@@ -1812,6 +1973,7 @@ export type Groupmenu1Inputs = {};
 export type Groupopening1Inputs = {};
 export type Groupsearch1Inputs = {};
 export type Groupsettings1Inputs = { group: NonNullable<unknown> };
+export type Grouptabs1Inputs = {};
 export type Hiddencharacters1Inputs = { count: NonNullable<unknown> };
 export type Hiddenkilobytes1Inputs = { size: NonNullable<unknown> };
 export type Hiddenmegabytes1Inputs = { size: NonNullable<unknown> };
@@ -1835,6 +1997,9 @@ export type Jsonwherekey2Inputs = {};
 export type Jsonwhereseparator2Inputs = { close: NonNullable<unknown> };
 export type Jsonwherevalue2Inputs = {};
 export type Jumptoerror2Inputs = {};
+export type Keepfilecopies2Inputs = {};
+export type Keepfilecopiesdescription3Inputs = {};
+export type Keepstoredcopy2Inputs = {};
 export type Keptforsession2Inputs = {};
 export type LanguageInputs = {};
 export type Languagebrowser1Inputs = {};
@@ -1850,6 +2015,7 @@ export type Moremegabytes1Inputs = { size: NonNullable<unknown> };
 export type Newgroupname2Inputs = { number: NonNullable<unknown> };
 export type Nextmatch1Inputs = {};
 export type Nextmatchtitle2Inputs = {};
+export type Nocopiesstored2Inputs = {};
 export type Nomatches1Inputs = {};
 export type Noowntext2Inputs = { kind: NonNullable<unknown> };
 export type Nosearchesstored2Inputs = {};
@@ -1861,6 +2027,7 @@ export type OffInputs = {};
 export type OnInputs = {};
 export type Openattachment1Inputs = {};
 export type Openattachmenttitle2Inputs = {};
+export type Openfilenowinnewtab5Inputs = {};
 export type Openfiles1Inputs = {};
 export type Openfilesin2Inputs = {};
 export type Openfilesindescription3Inputs = {};
@@ -1912,10 +2079,15 @@ export type Settingstitle1Inputs = {};
 export type Shortenvalues1Inputs = {};
 export type Shortenvaluesdescription2Inputs = {};
 export type Shortenvalueslabel2Inputs = {};
+export type Showfilenow2Inputs = {};
 export type Showhidden1Inputs = { count: NonNullable<unknown> };
 export type Showremaining1Inputs = { count: NonNullable<unknown> };
+export type Showsstoredcopy2Inputs = {};
+export type Sizekilobytes1Inputs = { size: NonNullable<unknown> };
+export type Sizemegabytes1Inputs = { size: NonNullable<unknown> };
 export type Sourcerebuilt1Inputs = {};
 export type Statushint1Inputs = {};
+export type Storedcopies1Inputs = {};
 export type Switchtitle1Inputs = { label: NonNullable<unknown>, key: NonNullable<unknown> };
 export type Tabmenu1Inputs = {};
 export type Tabslabel1Inputs = {};

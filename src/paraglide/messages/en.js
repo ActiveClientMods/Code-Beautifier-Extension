@@ -6,6 +6,7 @@
 /** @typedef {{}} Attachmentfilename2Inputs */
 /** @typedef {{}} Attachmentinvalid1Inputs */
 /** @typedef {{}} Choosefile1Inputs */
+/** @typedef {{}} Clearcopies1Inputs */
 /** @typedef {{}} Clearfilehistory2Inputs */
 /** @typedef {{}} Clearhistory1Inputs */
 /** @typedef {{}} Closegroup1Inputs */
@@ -27,15 +28,22 @@
 /** @typedef {{}} Coloryellow1Inputs */
 /** @typedef {{ language: NonNullable<unknown> }} Conversionoff1Inputs */
 /** @typedef {{}} CopiedInputs */
+/** @typedef {{}} Copiescleared1Inputs */
+/** @typedef {{ count: NonNullable<unknown>, size: NonNullable<unknown> }} Copiesstored1Inputs */
 /** @typedef {{}} CopyInputs */
 /** @typedef {{ language: NonNullable<unknown> }} Copyas1Inputs */
+/** @typedef {{ date: NonNullable<unknown> }} Copychangedhint2Inputs */
+/** @typedef {{ name: NonNullable<unknown> }} Copychangedtitle2Inputs */
 /** @typedef {{ kind: NonNullable<unknown> }} Copyentry1Inputs */
 /** @typedef {{ kind: NonNullable<unknown>, language: NonNullable<unknown> }} Copyentryastitle3Inputs */
 /** @typedef {{ kind: NonNullable<unknown> }} Copyentrytitle2Inputs */
 /** @typedef {{}} Copyfailed1Inputs */
 /** @typedef {{ language: NonNullable<unknown> }} Copyfileas2Inputs */
+/** @typedef {{ date: NonNullable<unknown> }} Copygonehint2Inputs */
 /** @typedef {{}} Copyindentation1Inputs */
 /** @typedef {{}} Copyindentationdescription2Inputs */
+/** @typedef {{ date: NonNullable<unknown> }} Copylockedhint2Inputs */
+/** @typedef {{ name: NonNullable<unknown> }} Copynoroom2Inputs */
 /** @typedef {{ pathKind: NonNullable<unknown> }} Copypath1Inputs */
 /** @typedef {{ kind: NonNullable<unknown>, example: NonNullable<unknown> }} Copypathtitle2Inputs */
 /** @typedef {{}} Copytext1Inputs */
@@ -76,6 +84,7 @@
 /** @typedef {{}} Groupopening1Inputs */
 /** @typedef {{}} Groupsearch1Inputs */
 /** @typedef {{ group: NonNullable<unknown> }} Groupsettings1Inputs */
+/** @typedef {{}} Grouptabs1Inputs */
 /** @typedef {{ count: NonNullable<unknown> }} Hiddencharacters1Inputs */
 /** @typedef {{ size: NonNullable<unknown> }} Hiddenkilobytes1Inputs */
 /** @typedef {{ size: NonNullable<unknown> }} Hiddenmegabytes1Inputs */
@@ -99,6 +108,9 @@
 /** @typedef {{ close: NonNullable<unknown> }} Jsonwhereseparator2Inputs */
 /** @typedef {{}} Jsonwherevalue2Inputs */
 /** @typedef {{}} Jumptoerror2Inputs */
+/** @typedef {{}} Keepfilecopies2Inputs */
+/** @typedef {{}} Keepfilecopiesdescription3Inputs */
+/** @typedef {{}} Keepstoredcopy2Inputs */
 /** @typedef {{}} Keptforsession2Inputs */
 /** @typedef {{}} LanguageInputs */
 /** @typedef {{}} Languagebrowser1Inputs */
@@ -114,6 +126,7 @@
 /** @typedef {{ number: NonNullable<unknown> }} Newgroupname2Inputs */
 /** @typedef {{}} Nextmatch1Inputs */
 /** @typedef {{}} Nextmatchtitle2Inputs */
+/** @typedef {{}} Nocopiesstored2Inputs */
 /** @typedef {{}} Nomatches1Inputs */
 /** @typedef {{ kind: NonNullable<unknown> }} Noowntext2Inputs */
 /** @typedef {{}} Nosearchesstored2Inputs */
@@ -125,6 +138,7 @@
 /** @typedef {{}} OnInputs */
 /** @typedef {{}} Openattachment1Inputs */
 /** @typedef {{}} Openattachmenttitle2Inputs */
+/** @typedef {{}} Openfilenowinnewtab5Inputs */
 /** @typedef {{}} Openfiles1Inputs */
 /** @typedef {{}} Openfilesin2Inputs */
 /** @typedef {{}} Openfilesindescription3Inputs */
@@ -176,10 +190,15 @@
 /** @typedef {{}} Shortenvalues1Inputs */
 /** @typedef {{}} Shortenvaluesdescription2Inputs */
 /** @typedef {{}} Shortenvalueslabel2Inputs */
+/** @typedef {{}} Showfilenow2Inputs */
 /** @typedef {{ count: NonNullable<unknown> }} Showhidden1Inputs */
 /** @typedef {{ count: NonNullable<unknown> }} Showremaining1Inputs */
+/** @typedef {{}} Showsstoredcopy2Inputs */
+/** @typedef {{ size: NonNullable<unknown> }} Sizekilobytes1Inputs */
+/** @typedef {{ size: NonNullable<unknown> }} Sizemegabytes1Inputs */
 /** @typedef {{}} Sourcerebuilt1Inputs */
 /** @typedef {{}} Statushint1Inputs */
+/** @typedef {{}} Storedcopies1Inputs */
 /** @typedef {{ label: NonNullable<unknown>, key: NonNullable<unknown> }} Switchtitle1Inputs */
 /** @typedef {{}} Tabmenu1Inputs */
 /** @typedef {{}} Tabslabel1Inputs */
@@ -238,6 +257,10 @@ export const attachmentinvalid1 = /** @type {(inputs: Attachmentinvalid1Inputs) 
 
 export const choosefile1 = /** @type {(inputs: Choosefile1Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Choose file…`)
+};
+
+export const clearcopies1 = /** @type {(inputs: Clearcopies1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Clear copies`)
 };
 
 export const clearfilehistory2 = /** @type {(inputs: Clearfilehistory2Inputs) => LocalizedString} */ () => {
@@ -326,12 +349,30 @@ export const copied = /** @type {(inputs: CopiedInputs) => LocalizedString} */ (
 	return /** @type {LocalizedString} */ (`Copied`)
 };
 
+export const copiescleared1 = /** @type {(inputs: Copiescleared1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Copies cleared`)
+};
+
+export const copiesstored1 = /** @type {(inputs: Copiesstored1Inputs) => LocalizedString} */ (i) => {
+	const countPlural = __paraglideRegistry.plural("en", i?.count, {}, true);
+	if (countPlural === "one") return /** @type {LocalizedString} */ (`${__paraglideRegistry.number("en", i?.count, {}, true)} file is stored, ${i?.size}.`);
+	return /** @type {LocalizedString} */ (`${__paraglideRegistry.number("en", i?.count, {}, true)} files are stored, ${i?.size} in all.`)
+};
+
 export const copy = /** @type {(inputs: CopyInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Copy`)
 };
 
 export const copyas1 = /** @type {(inputs: Copyas1Inputs) => LocalizedString} */ (i) => {
 	return /** @type {LocalizedString} */ (`Copy as ${i?.language}`)
+};
+
+export const copychangedhint2 = /** @type {(inputs: Copychangedhint2Inputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`You see the copy stored on ${i?.date}. The file in its place has other content now, such as another file a program put there.`)
+};
+
+export const copychangedtitle2 = /** @type {(inputs: Copychangedtitle2Inputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.name} changed since it was stored`)
 };
 
 export const copyentry1 = /** @type {(inputs: Copyentry1Inputs) => LocalizedString} */ (i) => {
@@ -360,12 +401,24 @@ export const copyfileas2 = /** @type {(inputs: Copyfileas2Inputs) => LocalizedSt
 	return /** @type {LocalizedString} */ (`Copy the whole file as ${i?.language}`)
 };
 
+export const copygonehint2 = /** @type {(inputs: Copygonehint2Inputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`You see the copy stored on ${i?.date}. The file may have been moved, renamed or deleted.`)
+};
+
 export const copyindentation1 = /** @type {(inputs: Copyindentation1Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Copy indentation`)
 };
 
 export const copyindentationdescription2 = /** @type {(inputs: Copyindentationdescription2Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`How Copy indents each level of the formatted text.`)
+};
+
+export const copylockedhint2 = /** @type {(inputs: Copylockedhint2Inputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`You see the copy stored on ${i?.date}. Allow reading the file to check whether it changed.`)
+};
+
+export const copynoroom2 = /** @type {(inputs: Copynoroom2Inputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.name} could not be stored, because the browser has no room left.`)
 };
 
 export const copypath1 = /** @type {(inputs: Copypath1Inputs) => LocalizedString} */ (i) => {
@@ -549,6 +602,10 @@ export const groupsettings1 = /** @type {(inputs: Groupsettings1Inputs) => Local
 	return /** @type {LocalizedString} */ (`Group: ${i?.group}…`)
 };
 
+export const grouptabs1 = /** @type {(inputs: Grouptabs1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Tabs`)
+};
+
 export const hiddencharacters1 = /** @type {(inputs: Hiddencharacters1Inputs) => LocalizedString} */ (i) => {
 	const countPlural = __paraglideRegistry.plural("en", i?.count, {}, true);
 	if (countPlural === "one") return /** @type {LocalizedString} */ (`${__paraglideRegistry.number("en", i?.count, {}, true)} character hidden`);
@@ -643,6 +700,18 @@ export const jumptoerror2 = /** @type {(inputs: Jumptoerror2Inputs) => Localized
 	return /** @type {LocalizedString} */ (`Jump to where reading stopped`)
 };
 
+export const keepfilecopies2 = /** @type {(inputs: Keepfilecopies2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Keep copies of files`)
+};
+
+export const keepfilecopiesdescription3 = /** @type {(inputs: Keepfilecopiesdescription3Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Stores the text of each file open in tabs in the browser, on this device only. When a file was moved, changed or deleted, its tab still shows it and tells you so. Off, tabs only remember where their files are.`)
+};
+
+export const keepstoredcopy2 = /** @type {(inputs: Keepstoredcopy2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Keep the copy`)
+};
+
 export const keptforsession2 = /** @type {(inputs: Keptforsession2Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Kept until this page closes, because the browser doesn't let the extension open the file again`)
 };
@@ -707,6 +776,10 @@ export const nextmatchtitle2 = /** @type {(inputs: Nextmatchtitle2Inputs) => Loc
 	return /** @type {LocalizedString} */ (`Next match (Enter)`)
 };
 
+export const nocopiesstored2 = /** @type {(inputs: Nocopiesstored2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`No copies are stored.`)
+};
+
 export const nomatches1 = /** @type {(inputs: Nomatches1Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`No matches`)
 };
@@ -751,6 +824,10 @@ export const openattachment1 = /** @type {(inputs: Openattachment1Inputs) => Loc
 
 export const openattachmenttitle2 = /** @type {(inputs: Openattachmenttitle2Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Open the attachment in a new tab`)
+};
+
+export const openfilenowinnewtab5 = /** @type {(inputs: Openfilenowinnewtab5Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Open it in a new tab`)
 };
 
 export const openfiles1 = /** @type {(inputs: Openfiles1Inputs) => LocalizedString} */ () => {
@@ -828,7 +905,7 @@ export const previousmatchtitle2 = /** @type {(inputs: Previousmatchtitle2Inputs
 };
 
 export const privacynote1 = /** @type {(inputs: Privacynote1Inputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Settings and searches stay in this browser, on this device. The contents of files you open are never stored or sent anywhere. Changes apply to files you open or reload afterwards.`)
+	return /** @type {LocalizedString} */ (`Settings and searches stay in this browser, on this device. The contents of files you open are never sent anywhere, and only stored with Keep copies of files on. Changes apply to files you open or reload afterwards.`)
 };
 
 export const readingstopped1 = /** @type {(inputs: Readingstopped1Inputs) => LocalizedString} */ () => {
@@ -966,6 +1043,10 @@ export const shortenvalueslabel2 = /** @type {(inputs: Shortenvalueslabel2Inputs
 	return /** @type {LocalizedString} */ (`Shorten values longer than this many characters`)
 };
 
+export const showfilenow2 = /** @type {(inputs: Showfilenow2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Show the file as it is now`)
+};
+
 export const showhidden1 = /** @type {(inputs: Showhidden1Inputs) => LocalizedString} */ (i) => {
 	const countPlural = __paraglideRegistry.plural("en", i?.count, {}, true);
 	if (countPlural === "one") return /** @type {LocalizedString} */ (`Show the hidden character`);
@@ -978,12 +1059,28 @@ export const showremaining1 = /** @type {(inputs: Showremaining1Inputs) => Local
 	return /** @type {LocalizedString} */ (`Show the remaining ${__paraglideRegistry.number("en", i?.count, {}, true)} characters`)
 };
 
+export const showsstoredcopy2 = /** @type {(inputs: Showsstoredcopy2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Shows a stored copy`)
+};
+
+export const sizekilobytes1 = /** @type {(inputs: Sizekilobytes1Inputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${__paraglideRegistry.number("en", i?.size, { maximumFractionDigits: 0 }, true)} KB`)
+};
+
+export const sizemegabytes1 = /** @type {(inputs: Sizemegabytes1Inputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${__paraglideRegistry.number("en", i?.size, { minimumFractionDigits: 1, maximumFractionDigits: 1 }, true)} MB`)
+};
+
 export const sourcerebuilt1 = /** @type {(inputs: Sourcerebuilt1Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Rebuilt from what the browser parsed: quoting and entities may differ slightly from the file`)
 };
 
 export const statushint1 = /** @type {(inputs: Statushint1Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Hover a line to see where it sits · click a line to select it · Alt+click an arrow to fold everything inside`)
+};
+
+export const storedcopies1 = /** @type {(inputs: Storedcopies1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Stored copies`)
 };
 
 export const switchtitle1 = /** @type {(inputs: Switchtitle1Inputs) => LocalizedString} */ (i) => {

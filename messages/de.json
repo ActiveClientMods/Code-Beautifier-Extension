@@ -321,7 +321,7 @@
   "resetDefaults": "Auf Standard zurücksetzen",
   "defaultsRestored": "Standard wiederhergestellt",
   "saved": "Gespeichert",
-  "privacyNote": "Einstellungen und Suchen bleiben in diesem Browser auf diesem Gerät. Der Inhalt der Dateien, die du öffnest, wird nie gespeichert oder irgendwohin gesendet. Änderungen gelten für Dateien, die du danach öffnest oder neu lädst.",
+  "privacyNote": "Einstellungen und Suchen bleiben in diesem Browser auf diesem Gerät. Der Inhalt der Dateien, die du öffnest, wird nie irgendwohin gesendet und nur mit „Kopien von Dateien speichern“ gespeichert. Änderungen gelten für Dateien, die du danach öffnest oder neu lädst.",
   "groupAppearance": "Darstellung",
   "groupOpening": "Dateien öffnen",
   "groupCopy": "Kopieren",
@@ -449,5 +449,33 @@
   "colorPink": "Rosa",
   "colorPurple": "Lila",
   "colorCyan": "Türkis",
-  "colorGrey": "Grau"
+  "colorGrey": "Grau",
+  "groupTabs": "Tabs",
+  "keepFileCopies": "Kopien von Dateien speichern",
+  "keepFileCopiesDescription": "Speichert den Text jeder Datei, die in Tabs offen ist, im Browser, nur auf diesem Gerät. Wurde eine Datei verschoben, geändert oder gelöscht, zeigt ihr Tab sie trotzdem und sagt es dir. Aus merken sich Tabs nur, wo ihre Dateien liegen.",
+  "storedCopies": "Gespeicherte Kopien",
+  "noCopiesStored": "Es sind keine Kopien gespeichert.",
+  "copiesStored": [
+    {
+      "declarations": ["input count", "input size", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count: number} Datei ist gespeichert, {size}.",
+        "countPlural=*": "{count: number} Dateien sind gespeichert, zusammen {size}."
+      }
+    }
+  ],
+  "sizeKilobytes": "{size: number maximumFractionDigits=0} KB",
+  "sizeMegabytes": "{size: number minimumFractionDigits=1 maximumFractionDigits=1} MB",
+  "clearCopies": "Kopien löschen",
+  "copiesCleared": "Kopien gelöscht",
+  "copyChangedTitle": "{name} hat sich geändert, seit es gespeichert wurde",
+  "copyChangedHint": "Du siehst die Kopie vom {date}. Die Datei an ihrem Platz hat jetzt einen anderen Inhalt, etwa eine andere Datei, die ein Programm dort abgelegt hat.",
+  "copyGoneHint": "Du siehst die Kopie vom {date}. Die Datei wurde vielleicht verschoben, umbenannt oder gelöscht.",
+  "copyLockedHint": "Du siehst die Kopie vom {date}. Erlaube das Lesen der Datei, um zu prüfen, ob sie sich geändert hat.",
+  "showFileNow": "Datei so zeigen, wie sie jetzt ist",
+  "openFileNowInNewTab": "In neuem Tab öffnen",
+  "keepStoredCopy": "Kopie behalten",
+  "showsStoredCopy": "Zeigt eine gespeicherte Kopie",
+  "copyNoRoom": "{name} konnte nicht gespeichert werden, weil der Browser keinen Platz mehr hat."
 }
