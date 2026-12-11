@@ -1,20 +1,38 @@
+import type { CompareLayout } from "../diff/rows"
+
+/** Whether a comparison compares the formatted text of its files or their source text. */
+export type CompareText = "formatted" | "source"
+
+/** A tab that compares the files of two other tabs, and how it shows them. */
+export interface Comparison {
+  readonly kind: "compare"
+  /** The tab whose file is shown on the left, or as removed lines. */
+  readonly leftId: string
+  /** The tab whose file is shown on the right, or as added lines. */
+  readonly rightId: string
+  readonly layout: CompareLayout
+  readonly text: CompareText
+}
+
 /**
  * Where the file of a tab is read from.
  *
  * - `url`: the address of a local file, read again whenever the workspace opens.
  * - `handle`: a file picked or dropped in Edge or Chrome. Its handle is kept in the browser under the key.
  * - `session`: a file picked or dropped where neither is possible. It lasts until the page closes.
+ * - `compare`: no file of its own. The tab compares the files of two other tabs.
  */
 export type TabLocation =
   | { readonly kind: "url"; readonly url: string }
   | { readonly kind: "handle"; readonly key: string }
   | { readonly kind: "session" }
+  | Comparison
 
-/** A tab of the workspace, which shows one file. */
+/** A tab of the workspace, which shows one file or compares two. */
 export interface Tab {
   /** Tells the tab apart from the others, also when two tabs show the same file. */
   readonly id: string
-  /** The name of the file, such as `invoice.xml`. */
+  /** The name of the file, such as `invoice.xml`. A comparison has the names of both files. */
   readonly name: string
   /** The name the tab was given instead, if it was renamed. */
   readonly label?: string
@@ -50,8 +68,9 @@ const GROUP_KEYS = ["name", "color", "pinned", "collapsed"] as const
  *
  * @remarks
  * Every change keeps these rules: pinned tabs come first, the tabs of a group are next to each
- * other, a group's tabs are pinned when it is and only then, every group has a tab, and the
- * tab in front is never hidden in a collapsed group.
+ * other, a group's tabs are pinned when it is and only then, every group has a tab, the tab in
+ * front is never hidden in a collapsed group, and a comparison compares two other tabs that
+ * show files.
  */
 export interface Workspace {
   /** The tabs in order, the pinned ones first. */
@@ -110,6 +129,16 @@ export function tabsAt(workspace: Workspace, url: string): Tab[] {
 }
 
 /**
+ * Returns what a tab compares, if it is a comparison.
+ *
+ * @param tab - The tab.
+ * @returns The comparison, or undefined if the tab shows a file.
+ */
+export function comparisonOf(tab: Tab | undefined): Comparison | undefined {
+  return tab?.location.kind === "compare" ? tab.location : undefined
+}
+
+/**
  * Tells whether a tab is hidden in a collapsed group.
  *
  * @param workspace - The workspace.
@@ -161,22 +190,26 @@ export function closeTab(workspace: Workspace, id: string): Workspace {
 }
 
 /**
- * Closes the tabs that are not pinned, except one, which comes to the front.
+ * Closes the tabs that are not pinned, except one, which comes to the front. The files a
+ * comparison compares stay open with it.
  *
  * @param workspace - The workspace.
  * @param id - The tab to keep.
  * @returns The workspace, unchanged if there is no such tab.
  */
 export function closeOtherTabs(workspace: Workspace, id: string): Workspace {
-  if (!tabById(workspace, id)) return workspace
+  const kept = tabById(workspace, id)
+  if (!kept) return workspace
+  const sides = sidesOf(kept)
   return activateTab(
-    closeTabs(workspace, (tab) => tab.id !== id && !tab.pinned),
+    closeTabs(workspace, (tab) => tab.id !== id && !tab.pinned && !sides.has(tab.id)),
     id,
   )
 }
 
 /**
- * Closes the tabs to the right of one that are not pinned. If the tab in front is closed, that one comes to the front.
+ * Closes the tabs to the right of one that are not pinned. If the tab in front is closed, that
+ * one comes to the front. The files a comparison compares stay open with it.
  *
  * @param workspace - The workspace.
  * @param id - The tab whose right side is closed.
@@ -184,8 +217,10 @@ export function closeOtherTabs(workspace: Workspace, id: string): Workspace {
  */
 export function closeTabsToTheRight(workspace: Workspace, id: string): Workspace {
   const index = workspace.tabs.findIndex((tab) => tab.id === id)
-  if (index < 0) return workspace
-  const right = new Set(workspace.tabs.slice(index + 1).filter((tab) => !tab.pinned))
+  const kept = workspace.tabs[index]
+  if (!kept) return workspace
+  const sides = sidesOf(kept)
+  const right = new Set(workspace.tabs.slice(index + 1).filter((tab) => !tab.pinned && !sides.has(tab.id)))
   const closed = closeTabs(workspace, (tab) => right.has(tab))
   return closed.activeId === workspace.activeId ? closed : activateTab(closed, id)
 }
@@ -267,6 +302,53 @@ export function replaceFile(workspace: Workspace, id: string, name: string, loca
   const tab = tabById(workspace, id)
   if (!tab) return workspace
   return replaceTab(workspace, tab, { ...tab, name, location })
+}
+
+/**
+ * Opens a tab that compares the files of two tabs, after every tab, and brings it to the front.
+ * If a tab already compares the two files, either way round, that one comes to the front.
+ *
+ * @param workspace - The workspace.
+ * @param id - The new tab's id.
+ * @param leftId - The tab whose file is shown on the left.
+ * @param rightId - The tab whose file is shown on the right.
+ * @returns The workspace, unchanged if either tab is missing, compares files itself, or both are the same.
+ */
+export function openComparison(workspace: Workspace, id: string, leftId: string, rightId: string): Workspace {
+  const left = tabById(workspace, leftId)
+  const right = tabById(workspace, rightId)
+  if (!left || !right || left === right || comparisonOf(left) || comparisonOf(right)) return workspace
+  const existing = workspace.tabs.find((tab) => {
+    const sides = sidesOf(tab)
+    return sides.has(leftId) && sides.has(rightId)
+  })
+  if (existing) return activateTab(workspace, existing.id)
+  const location: Comparison = { kind: "compare", leftId, rightId, layout: "split", text: "formatted" }
+  return openTab(workspace, { id, name: `${left.name} ↔ ${right.name}`, location, pinned: false })
+}
+
+/**
+ * Changes how a tab compares its files.
+ *
+ * @param workspace - The workspace.
+ * @param id - The tab's id.
+ * @param changes - The new layout or text, and whether the files swap sides.
+ * @returns The workspace, unchanged if the tab is no comparison or nothing changes.
+ */
+export function changeComparison(
+  workspace: Workspace,
+  id: string,
+  changes: { readonly layout?: CompareLayout; readonly text?: CompareText; readonly swap?: boolean },
+): Workspace {
+  const tab = tabById(workspace, id)
+  const comparison = comparisonOf(tab)
+  if (!tab || !comparison) return workspace
+  const { layout = comparison.layout, text = comparison.text, swap = false } = changes
+  if (layout === comparison.layout && text === comparison.text && !swap) return workspace
+  const [leftId, rightId] = swap ? [comparison.rightId, comparison.leftId] : [comparison.leftId, comparison.rightId]
+  const names = tab.name.split(" ↔ ")
+  const name = swap && names.length === 2 ? names.toReversed().join(" ↔ ") : tab.name
+  return replaceTab(workspace, tab, { ...tab, name, location: { ...comparison, leftId, rightId, layout, text } })
 }
 
 /**
@@ -455,14 +537,22 @@ export function nextGroupNumber(workspace: Workspace): number {
 }
 
 /**
- * Makes a workspace keep the rules of {@link Workspace}, such as one read from storage: tabs
- * of unknown groups leave them, a group's tabs take its pin, pinned tabs come first, a group's
- * tabs move to where its first tab is, empty groups go, and the group of the tab in front opens.
+ * Makes a workspace keep the rules of {@link Workspace}, such as one read from storage:
+ * comparisons of missing files close, tabs of unknown groups leave them, a group's tabs take
+ * its pin, pinned tabs come first, a group's tabs move to where its first tab is, empty groups
+ * go, and the group of the tab in front opens.
  *
- * @param workspace - The workspace.
+ * @param input - The workspace.
  * @returns The workspace that keeps the rules, unchanged if it already did.
  */
-export function repairWorkspace(workspace: Workspace): Workspace {
+export function repairWorkspace(input: Workspace): Workspace {
+  const files = new Set(input.tabs.filter((tab) => !comparisonOf(tab)).map((tab) => tab.id))
+  const workspace = closeTabs(input, (tab) => {
+    const comparison = comparisonOf(tab)
+    if (!comparison) return false
+    const { leftId, rightId } = comparison
+    return leftId === rightId || !files.has(leftId) || !files.has(rightId)
+  })
   const groups = new Map(workspace.groups.map((group) => [group.id, group]))
   const fixed = workspace.tabs.map((tab) => {
     if (tab.groupId === undefined) return tab
@@ -482,41 +572,70 @@ export function repairWorkspace(workspace: Workspace): Workspace {
 
 /**
  * Returns what each tab shows as its name. Tabs with the same name add the folder of their
- * file, and tabs that still have the same name are numbered.
+ * file, and tabs that still have the same name are numbered. A comparison that was not renamed
+ * shows the names of both its files.
  *
  * @param tabs - The tabs, in order.
  * @returns The name of each tab, by its id.
  */
 export function tabLabels(tabs: readonly Tab[]): Map<string, string> {
-  const names = tabs.map((tab) => tab.label ?? tab.name)
-  const withFolders = tabs.map((tab, index) => {
-    const name = names[index] ?? tab.name
-    const folder = tab.label === undefined ? folderOf(tab.location) : undefined
-    const isShared = names.filter((other) => other === name).length > 1
-    return isShared && folder ? `${name} · ${folder}` : name
-  })
+  const files = tabs.filter((tab) => !comparisonOf(tab))
+  const names = files.map((tab) => tab.label ?? tab.name)
+  const fileLabels = numbered(
+    files.map((tab, index) => {
+      const name = names[index] ?? tab.name
+      const folder = tab.label === undefined ? folderOf(tab.location) : undefined
+      const isShared = names.filter((other) => other === name).length > 1
+      return [tab.id, isShared && folder ? `${name} · ${folder}` : name]
+    }),
+  )
+  const labelOf = (id: string): string => fileLabels.get(id) ?? "?"
+  const comparisonLabels = numbered(
+    tabs.flatMap((tab): [string, string][] => {
+      const comparison = comparisonOf(tab)
+      if (!comparison) return []
+      return [[tab.id, tab.label ?? `${labelOf(comparison.leftId)} ↔ ${labelOf(comparison.rightId)}`]]
+    }),
+  )
+  return new Map(tabs.map((tab) => [tab.id, fileLabels.get(tab.id) ?? comparisonLabels.get(tab.id) ?? tab.name]))
+}
+
+/**
+ * Numbers the labels that are given more than once, from the second one on.
+ *
+ * @param labels - The ids and labels, in order.
+ * @returns The labels by their ids, such as `invoice.xml (2)` for the second `invoice.xml`.
+ */
+function numbered(labels: readonly (readonly [string, string])[]): Map<string, string> {
   const seen = new Map<string, number>()
   return new Map(
-    tabs.map((tab, index) => {
-      const label = withFolders[index] ?? tab.name
+    labels.map(([id, label]) => {
       const count = (seen.get(label) ?? 0) + 1
       seen.set(label, count)
-      return [tab.id, count === 1 ? label : `${label} (${String(count)})`]
+      return [id, count === 1 ? label : `${label} (${String(count)})`]
     }),
   )
 }
 
 /**
- * Closes the tabs that match, and the groups left without tabs. If the tab in front is closed,
- * the first tab left to its right comes to the front, or else the nearest one to its left.
- * Tabs that are not hidden in a collapsed group come first.
+ * Closes the tabs that match, the comparisons of their files, and the groups left without tabs.
+ * If the tab in front is closed, the first tab left to its right comes to the front, or else the
+ * nearest one to its left. Tabs that are not hidden in a collapsed group come first.
  *
  * @param workspace - The workspace.
  * @param isClosed - Tells whether a tab is closed.
  * @returns The workspace, unchanged if no tab matches.
  */
 function closeTabs(workspace: Workspace, isClosed: (tab: Tab) => boolean): Workspace {
-  const tabs = workspace.tabs.filter((tab) => !isClosed(tab))
+  const closed = new Set(workspace.tabs.filter(isClosed).map((tab) => tab.id))
+  const closes = (tab: Tab): boolean => {
+    const comparison = comparisonOf(tab)
+    return (
+      closed.has(tab.id) ||
+      (comparison !== undefined && (closed.has(comparison.leftId) || closed.has(comparison.rightId)))
+    )
+  }
+  const tabs = workspace.tabs.filter((tab) => !closes(tab))
   if (tabs.length === workspace.tabs.length) return workspace
   if (tabs.some((tab) => tab.id === workspace.activeId)) return settle({ ...workspace, tabs })
   const activeIndex = workspace.tabs.findIndex((tab) => tab.id === workspace.activeId)
@@ -550,6 +669,17 @@ function nearestShown(workspace: Workspace, index: number, matches: (tab: Tab) =
  */
 function nearestTab(tabs: readonly Tab[], index: number, matches: (tab: Tab) => boolean): Tab | undefined {
   return tabs.slice(index + 1).find(matches) ?? tabs.slice(0, Math.max(index, 0)).findLast(matches)
+}
+
+/**
+ * Returns the tabs whose files a tab compares.
+ *
+ * @param tab - The tab.
+ * @returns Their ids, none if the tab shows a file.
+ */
+function sidesOf(tab: Tab): Set<string> {
+  const comparison = comparisonOf(tab)
+  return new Set(comparison ? [comparison.leftId, comparison.rightId] : [])
 }
 
 /**

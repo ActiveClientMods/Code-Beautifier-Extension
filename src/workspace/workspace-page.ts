@@ -432,6 +432,7 @@ export class WorkspacePage implements Component {
    */
   async #readFile(tab: Tab, mayAsk: boolean): Promise<ReadResult> {
     const { location } = tab
+    if (location.kind === "compare") return { ok: false, reason: "unreadable" }
     if (location.kind === "url") return readUrl(location.url)
     if (location.kind === "session") {
       const file = this.#sessionFiles.get(tab.id)
