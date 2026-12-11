@@ -5,7 +5,7 @@ import type { Component } from "../component"
 import { createElement } from "../dom"
 import type { Block } from "../tree/block"
 import type { TreeView } from "../tree/tree-view"
-import { CopyButton } from "./copy-button"
+import { CopyButton, type CopyButtonOptions } from "./copy-button"
 
 /**
  * What the status bar needs.
@@ -40,9 +40,15 @@ export class StatusBar<N extends object> implements Component {
 
   readonly #tree: TreeView<N>
   readonly #crumbs = createElement("nav", CLASS.crumbs)
+  readonly #feedbackMs: number
   readonly #copyButtons: CopyButton[]
+  /** The titles of the copy buttons, which say what they copy while an entry is selected. */
+  readonly #titles: ReadonlyMap<CopyButton, string>
   /** Copies the value of the selected entry as plain text, in languages whose entries have one. */
   readonly #textButton: CopyButton | null
+  /** Copies the selected entry in another language, in languages that convert to one. */
+  readonly #convertButton: CopyButton | null
+  readonly #conversionOffBecause: string | null
 
   /**
    * Creates the status bar and starts following the tree.
@@ -51,80 +57,94 @@ export class StatusBar<N extends object> implements Component {
    */
   constructor({ tree, formatter, copyFeedbackMs, copyIndent, conversionOffBecause }: StatusBarOptions<N>) {
     this.#tree = tree
-    const { paths } = tree.syntax
-    const kind = tree.syntax.entryKind
-    this.#crumbs.setAttribute("aria-label", m.pathOfEntry({ kind }))
-    const selected = (): N | null => tree.selected.value?.node ?? null
+    this.#feedbackMs = copyFeedbackMs
+    this.#conversionOffBecause = conversionOffBecause
     const { syntax } = tree
+    const { paths, conversion, entryKind: kind } = syntax
+    this.#crumbs.setAttribute("aria-label", m.pathOfEntry({ kind }))
     this.#textButton = syntax.textOf
-      ? new CopyButton({
-          label: m.copyText(),
-          action: "copy-text",
-          title: m.copyTextTitle({ kind }),
-          feedbackMs: copyFeedbackMs,
-          getText: () => {
-            const node = selected()
-            return node && (syntax.textOf?.(node) ?? null)
+      ? this.#createCopyButton(
+          { label: m.copyText(), action: "copy-text", title: m.copyTextTitle({ kind }) },
+          (node) => syntax.textOf?.(node) ?? null,
+        )
+      : null
+    this.#convertButton = conversion
+      ? this.#createCopyButton(
+          {
+            label: m.copyAs({ language: conversion.name }),
+            action: "copy-converted",
+            title: m.copyEntryAsTitle({ kind, language: conversion.name }),
           },
-        })
+          (node) => conversion.convert(node, copyIndent),
+        )
       : null
     this.#copyButtons = [
-      new CopyButton({
-        label: m.copyEntry({ kind }),
-        action: "copy-element",
-        title: m.copyEntryTitle({ kind }),
-        feedbackMs: copyFeedbackMs,
-        getText: () => {
-          const node = selected()
-          return node && formatter.format(node)
-        },
-      }),
+      this.#createCopyButton(
+        { label: m.copyEntry({ kind }), action: "copy-element", title: m.copyEntryTitle({ kind }) },
+        (node) => formatter.format(node),
+      ),
       ...(this.#textButton ? [this.#textButton] : []),
-      new CopyButton({
-        label: m.copyPath({ pathKind: paths.kind }),
-        action: "copy-path",
-        title: m.copyPathTitle({ kind, example: paths.example }),
-        feedbackMs: copyFeedbackMs,
-        getText: () => {
-          const node = selected()
-          return node && paths.pathOf(node)
+      this.#createCopyButton(
+        {
+          label: m.copyPath({ pathKind: paths.kind }),
+          action: "copy-path",
+          title: m.copyPathTitle({ kind, example: paths.example }),
         },
-      }),
+        (node) => paths.pathOf(node),
+      ),
+      ...(this.#convertButton ? [this.#convertButton] : []),
     ]
-    const { conversion } = syntax
-    const convertButton = conversion
-      ? new CopyButton({
-          label: m.copyAs({ language: conversion.name }),
-          action: "copy-converted",
-          title: m.copyEntryAsTitle({ kind, language: conversion.name }),
-          feedbackMs: copyFeedbackMs,
-          getText: () => {
-            const node = selected()
-            return node && conversion.convert(node, copyIndent)
-          },
-        })
-      : null
-    if (convertButton) this.#copyButtons.push(convertButton)
+    this.#titles = new Map(this.#copyButtons.map((button) => [button, button.element.title]))
     this.element.append(this.#crumbs, ...this.#copyButtons.map((button) => button.element))
-    const titles = new Map(this.#copyButtons.map((button) => [button, button.element.title]))
     tree.hovered.subscribe(() => {
       this.#render()
     })
     tree.selected.subscribe((block) => {
-      for (const [button, title] of titles) {
-        button.disabled = !block
-        button.title = block ? title : m.selectFirst({ title })
-      }
-      if (this.#textButton && block && syntax.textOf?.(block.node) === null) {
-        this.#textButton.disabled = true
-        this.#textButton.title = m.noOwnText({ kind })
-      }
-      if (convertButton && conversionOffBecause !== null) {
-        convertButton.disabled = true
-        convertButton.title = conversionOffBecause
-      }
+      this.#enableCopying(block)
       this.#render()
     })
+  }
+
+  /**
+   * Creates a button that copies something of the selected entry.
+   *
+   * @param button - Its label, action name and title.
+   * @param textOf - Returns what it copies of an entry, or null if there is nothing to copy.
+   * @returns The button.
+   */
+  #createCopyButton(
+    button: Pick<CopyButtonOptions, "label" | "action" | "title">,
+    textOf: (node: N) => string | null,
+  ): CopyButton {
+    return new CopyButton({
+      ...button,
+      feedbackMs: this.#feedbackMs,
+      getText: () => {
+        const node = this.#tree.selected.value?.node
+        return node ? textOf(node) : null
+      },
+    })
+  }
+
+  /**
+   * Lets the copy buttons copy the selected entry, and says why one can't, such as when
+   * nothing is selected or the entry has no text of its own.
+   *
+   * @param block - The selected entry, or null.
+   */
+  #enableCopying(block: Block<N> | null): void {
+    for (const [button, title] of this.#titles) {
+      button.disabled = !block
+      button.title = block ? title : m.selectFirst({ title })
+    }
+    if (this.#textButton && block && this.#tree.syntax.textOf?.(block.node) === null) {
+      this.#textButton.disabled = true
+      this.#textButton.title = m.noOwnText({ kind: this.#tree.syntax.entryKind })
+    }
+    if (this.#convertButton && this.#conversionOffBecause !== null) {
+      this.#convertButton.disabled = true
+      this.#convertButton.title = this.#conversionOffBecause
+    }
   }
 
   /**
