@@ -15,6 +15,12 @@ export const THEME_CHOICES = ["system", "light", "dark"] as const
 /** Whether the page is light, dark, or follows the system. */
 export type Theme = (typeof THEME_CHOICES)[number]
 
+/** Where local files open, in the order the settings page shows them. */
+export const OPEN_FILES_IN_CHOICES = ["own-tab", "workspace"] as const
+
+/** Where a local file opens: in its own browser tab, or in the workspace's tabs. */
+export type OpenFilesIn = (typeof OPEN_FILES_IN_CHOICES)[number]
+
 /** Numbers that tune how files are laid out and how the view behaves. */
 export interface Settings {
   /** The language of the text of the page, or `auto` for the browser's. */
@@ -46,6 +52,11 @@ export interface Settings {
    * lines just as long. The button in the toolbar switches it for the open file.
    */
   readonly hideLongValues: boolean
+  /**
+   * Where a local file opens: in its own browser tab, with a button that moves it to the
+   * workspace, or in the workspace straight away. Files in private windows always open in their own tab.
+   */
+  readonly openFilesIn: OpenFilesIn
   /** At most this many opening tags of the elements around the top of the window stay pinned under the toolbar. 0 pins none. */
   readonly stickyHeaderLines: number
   /** Whether searches run with Enter are stored and offered again. */
@@ -72,6 +83,7 @@ export const DEFAULT_SETTINGS = {
   longValueLength: 2000,
   longValuePreview: 300,
   hideLongValues: false,
+  openFilesIn: "own-tab",
   stickyHeaderLines: 5,
   rememberSearches: true,
   searchesPerFile: 20,

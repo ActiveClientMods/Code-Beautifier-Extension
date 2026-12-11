@@ -109,7 +109,14 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Openattachment1Inputs */
 /** @typedef {{}} Openattachmenttitle2Inputs */
 /** @typedef {{}} Openfiles1Inputs */
+/** @typedef {{}} Openfilesin2Inputs */
+/** @typedef {{}} Openfilesindescription3Inputs */
+/** @typedef {{}} Openfilesinowntab4Inputs */
+/** @typedef {{}} Openfilesinworkspace3Inputs */
 /** @typedef {{}} Openfilestitle2Inputs */
+/** @typedef {{}} Openinowntab3Inputs */
+/** @typedef {{}} Openintabs2Inputs */
+/** @typedef {{}} Openintabstitle3Inputs */
 /** @typedef {{ kind: NonNullable<unknown> }} Pathofentry2Inputs */
 /** @typedef {{}} Pintab1Inputs */
 /** @typedef {{}} Pinnedtab1Inputs */
@@ -1817,6 +1824,66 @@ export { openfiles1 as "openFiles" }
 /**
 * | output |
 * | --- |
+* | "Open local files" |
+*
+* @param {Openfilesin2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const openfilesin2 = /** @type {((inputs?: Openfilesin2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Openfilesin2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.openfilesin2(inputs)
+	return __en.openfilesin2(inputs)
+});
+export { openfilesin2 as "openFilesIn" }
+/**
+* | output |
+* | --- |
+* | "Where a file shows when you open it from your disk. In tabs, it moves to the page of tabs and its own browser tab closes. Files in private windows always ope..." |
+*
+* @param {Openfilesindescription3Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const openfilesindescription3 = /** @type {((inputs?: Openfilesindescription3Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Openfilesindescription3Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.openfilesindescription3(inputs)
+	return __en.openfilesindescription3(inputs)
+});
+export { openfilesindescription3 as "openFilesInDescription" }
+/**
+* | output |
+* | --- |
+* | "In their own tab" |
+*
+* @param {Openfilesinowntab4Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const openfilesinowntab4 = /** @type {((inputs?: Openfilesinowntab4Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Openfilesinowntab4Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.openfilesinowntab4(inputs)
+	return __en.openfilesinowntab4(inputs)
+});
+export { openfilesinowntab4 as "openFilesInOwnTab" }
+/**
+* | output |
+* | --- |
+* | "In tabs" |
+*
+* @param {Openfilesinworkspace3Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const openfilesinworkspace3 = /** @type {((inputs?: Openfilesinworkspace3Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Openfilesinworkspace3Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.openfilesinworkspace3(inputs)
+	return __en.openfilesinworkspace3(inputs)
+});
+export { openfilesinworkspace3 as "openFilesInWorkspace" }
+/**
+* | output |
+* | --- |
 * | "Open XML, YAML or JSON files in new tabs" |
 *
 * @param {Openfilestitle2Inputs} inputs
@@ -1829,6 +1896,51 @@ const openfilestitle2 = /** @type {((inputs?: Openfilestitle2Inputs, options?: {
 	return __en.openfilestitle2(inputs)
 });
 export { openfilestitle2 as "openFilesTitle" }
+/**
+* | output |
+* | --- |
+* | "Open in its own browser tab" |
+*
+* @param {Openinowntab3Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const openinowntab3 = /** @type {((inputs?: Openinowntab3Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Openinowntab3Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.openinowntab3(inputs)
+	return __en.openinowntab3(inputs)
+});
+export { openinowntab3 as "openInOwnTab" }
+/**
+* | output |
+* | --- |
+* | "Open in tabs" |
+*
+* @param {Openintabs2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const openintabs2 = /** @type {((inputs?: Openintabs2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Openintabs2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.openintabs2(inputs)
+	return __en.openintabs2(inputs)
+});
+export { openintabs2 as "openInTabs" }
+/**
+* | output |
+* | --- |
+* | "Move this file to the page of tabs, next to your other files" |
+*
+* @param {Openintabstitle3Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const openintabstitle3 = /** @type {((inputs?: Openintabstitle3Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Openintabstitle3Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.openintabstitle3(inputs)
+	return __en.openintabstitle3(inputs)
+});
+export { openintabstitle3 as "openInTabsTitle" }
 /**
 * | kind | output |
 * | --- | --- |

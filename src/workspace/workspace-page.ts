@@ -4,7 +4,7 @@ import { SearchHistory } from "../search-history"
 import type { Settings } from "../settings"
 import { CLASS } from "../view/classes"
 import type { Component } from "../view/component"
-import { Menu, type MenuPlace } from "../view/components/menu"
+import { Menu, type MenuEntry, type MenuPlace } from "../view/components/menu"
 import { createButton, createElement } from "../view/dom"
 import { createIcon } from "../view/icons"
 import { Viewer } from "../view/viewer"
@@ -20,6 +20,7 @@ import {
   readUrl,
 } from "./file-access"
 import { forgetHandles, loadHandle, saveHandle } from "./handle-store"
+import { type OpenRequest, STANDALONE_HASH } from "./messages"
 import {
   activateTab,
   closeOtherTabs,
@@ -35,6 +36,7 @@ import {
   tabById,
   type TabLocation,
   tabLabels,
+  tabsAt,
   type Workspace,
 } from "./state"
 import { type TabMark, tabElementId, tabPanelId, TabStrip } from "./tab-strip"
@@ -56,7 +58,7 @@ const NOTICE_MS = 6000
  * {@link Viewer} the first time it comes to the front. Only the tab in front is shown. Files are
  * read again from where they are each time the workspace opens: by their address, by the handle
  * the browser gave for a picked or dropped file, or, where neither works, from the file picked
- * in this session. A tab whose file can't be read says why and offers to choose the file again.
+ * or the text sent in this session. A tab whose file can't be read says why and offers to choose the file again.
  *
  * Every change of the tabs is handed to `save`, which stores them.
  */
@@ -74,8 +76,8 @@ export class WorkspacePage implements Component {
   /** Counts the reads of each tab, so a read that was overtaken by a newer one is dropped. */
   readonly #reads = new Map<string, number>()
   readonly #handles = new Map<string, FileHandle>()
-  /** The files of tabs that last only while the page is open. */
-  readonly #sessionFiles = new Map<string, File>()
+  /** The files of tabs that last only while the page is open, or their text where it was sent. */
+  readonly #sessionFiles = new Map<string, File | string>()
   #workspace: Workspace = EMPTY_WORKSPACE
   #shownId: string | null = null
   #noticeTimer: ReturnType<typeof setTimeout> | undefined
@@ -156,6 +158,64 @@ export class WorkspacePage implements Component {
     if (last !== undefined) workspace = activateTab(workspace, last)
     this.#update(workspace)
     if (rejected.length > 0) this.#notify(rejected.map((name) => m.notAFileType({ name })).join(" "))
+  }
+
+  /**
+   * Opens files that were sent from their own browser tabs, and brings the last one to the front.
+   *
+   * @remarks
+   * A file whose address is open in a tab with the same text brings that tab to the front. With
+   * other text, such as from a temporary file that was used again for another file, it opens in
+   * a new tab. A file that can't be read by its address, as in Firefox, opens from the text that
+   * was sent and lasts until the page closes.
+   *
+   * @param requests - The files.
+   * @returns A promise that settles once the tabs are open.
+   */
+  async openRequests(requests: readonly OpenRequest[]): Promise<void> {
+    const added: Tab[] = []
+    const unreadable: string[] = []
+    let last: string | undefined
+    for (const request of requests) {
+      const result = await readUrl(request.url)
+      const text = result.ok ? result.text : request.text
+      if (text === undefined || !languageOf(request.name)) {
+        unreadable.push(request.name)
+        continue
+      }
+      const open =
+        this.#tabWithText(request.url, text) ??
+        added.find(({ location }) => location.kind === "url" && location.url === request.url)?.id
+      if (open !== undefined) {
+        if (this.#contents.get(open)?.kind === "problem") void this.#read(open, false)
+        last = open
+        continue
+      }
+      const id = crypto.randomUUID()
+      if (!result.ok) this.#sessionFiles.set(id, text)
+      const location: TabLocation = result.ok ? { kind: "url", url: request.url } : { kind: "session" }
+      added.push({ id, name: request.name, location, pinned: false })
+      last = id
+    }
+    let workspace = this.#workspace
+    for (const tab of added) workspace = openTab(workspace, tab, false)
+    if (last !== undefined) workspace = activateTab(workspace, last)
+    this.#update(workspace)
+    if (unreadable.length > 0) this.#notify(unreadable.map((name) => m.fileUnreadableTitle({ name })).join(" "))
+  }
+
+  /**
+   * Finds the tab of a file's address that shows the given text, or has not read its file yet.
+   *
+   * @param url - The file's address.
+   * @param text - The text.
+   * @returns The tab's id, or undefined if no such tab is open.
+   */
+  #tabWithText(url: string, text: string): string | undefined {
+    return tabsAt(this.#workspace, url).find(({ id }) => {
+      const content = this.#contents.get(id)
+      return content?.kind !== "view" || content.text === text
+    })?.id
   }
 
   /**
@@ -240,6 +300,7 @@ export class WorkspacePage implements Component {
     if (location.kind === "url") return readUrl(location.url)
     if (location.kind === "session") {
       const file = this.#sessionFiles.get(tab.id)
+      if (typeof file === "string") return { ok: true, text: file }
       return file ? readBlob(file) : { ok: false, reason: "unreadable" }
     }
     const handle = this.#handles.get(tab.id) ?? (await loadHandle(location.key))
@@ -434,6 +495,7 @@ export class WorkspacePage implements Component {
             void this.#read(id, true)
           },
         },
+        ...(tab.location.kind === "url" ? [this.#ownTabEntry(tab.location.url)] : []),
         "separator",
         {
           label: m.closeTab(),
@@ -462,6 +524,23 @@ export class WorkspacePage implements Component {
       ],
       place,
     )
+  }
+
+  /**
+   * Returns the menu entry that opens a file in a browser tab of its own, where it stays even when files open in the workspace.
+   *
+   * @param url - The file's address.
+   * @returns The entry.
+   */
+  #ownTabEntry(url: string): MenuEntry {
+    return {
+      label: m.openInOwnTab(),
+      action: "open-in-own-tab",
+      icon: "externalLink",
+      onSelect: () => {
+        void chrome.tabs.create({ url: `${url}${STANDALONE_HASH}` })
+      },
+    }
   }
 
   /**

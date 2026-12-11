@@ -409,5 +409,12 @@
   "notAFileType": "{name} ist keine XML-, YAML- oder JSON-Datei und wurde nicht geöffnet.",
   "workspaceElsewhereTitle": "Die Tabs sind in einem anderen Browser-Tab geöffnet",
   "workspaceElsewhereHint": "Es kann nur eine Seite mit Tabs offen sein, damit Änderungen in der einen nie die andere überschreiben.",
-  "goToWorkspace": "Dorthin wechseln"
+  "goToWorkspace": "Dorthin wechseln",
+  "openInTabs": "In Tabs öffnen",
+  "openInTabsTitle": "Diese Datei auf die Seite mit den Tabs verschieben, zu deinen anderen Dateien",
+  "openInOwnTab": "In eigenem Browser-Tab öffnen",
+  "openFilesIn": "Lokale Dateien öffnen",
+  "openFilesInDescription": "Wo eine Datei erscheint, wenn du sie von der Festplatte öffnest. In Tabs kommt sie auf die Seite mit den Tabs, und ihr eigener Browser-Tab schließt sich. Dateien in privaten Fenstern öffnen immer im eigenen Tab.",
+  "openFilesInOwnTab": "Im eigenen Tab",
+  "openFilesInWorkspace": "In Tabs"
 }

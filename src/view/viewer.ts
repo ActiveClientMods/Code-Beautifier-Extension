@@ -56,8 +56,14 @@ export class Viewer implements Component {
    * @param file - The file to show.
    * @param settings - Limits for layout, search and copying.
    * @param history - Where the searches of the file are kept, or null to keep none.
+   * @param openInTabs - Moves the file to the workspace, from a button in the toolbar. Null shows no such button.
    */
-  constructor(file: OpenedFile<object>, settings: Settings = DEFAULT_SETTINGS, history: SearchHistory | null = null) {
+  constructor(
+    file: OpenedFile<object>,
+    settings: Settings = DEFAULT_SETTINGS,
+    history: SearchHistory | null = null,
+    openInTabs: (() => void) | null = null,
+  ) {
     const { nodes, syntax } = file
     const { conversion } = syntax
     // A broken file would fail to convert, or be converted from a guess at what it meant
@@ -104,6 +110,7 @@ export class Viewer implements Component {
             offBecause: conversionOffBecause,
           }
         : null,
+      openInTabs,
     })
 
     if (settings.stickyHeaderLines > 0) {

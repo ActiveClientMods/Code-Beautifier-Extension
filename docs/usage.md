@@ -40,6 +40,7 @@ Everything here works the same in XML, YAML and JSON files. What is special to e
 | Formatted / Source | Switches between the formatted view and the unformatted file |
 | Wrap (the button left of Copy) | Switches line wrapping on or off in this file until it is reloaded. Whether files open wrapped is set on the settings page. |
 | Hide long values (the eye left of Copy) | Shows long values only as a badge with their size, and folds lines that long in Source view, in this file until it is reloaded. A click on a badge shows that value. Whether files open with long values hidden is set on the settings page. |
+| Open in tabs (the window left of Copy) | Moves the file to [Tabs](#tabs) and closes its own browser tab. Private windows don't have it. |
 | Copy | Copies the whole file, formatted (in Source view: as the browser read it) |
 | Copy element, Copy entry, Copy value | Copies the selected entry, formatted |
 | Copy text | Copies the selected entry's value as plain text. It is off for entries that hold others. |
@@ -58,6 +59,8 @@ Click the extension's button in the browser's toolbar to open **Tabs**, a page t
 - **Remembered:** the tabs, their order, names and pins and the tab in front come back the next time the page opens, also after a restart. A tab reads its file from your disk when it is first shown, so it shows the file as it is now. **Reload from disk** in the tab's menu reads it again.
 - **After a restart:** the browser asks once more before the extension may read a file you opened. The tab is marked and shows **Allow**, and one click lets it read the file again.
 - **Files that are gone:** when a file was moved, renamed or deleted, its tab is marked and shows **Try again** and **Choose file…**. The file you choose opens in that tab, which keeps its place, name and pin. Hover a tab to see where its file is and why it is marked.
+- **Moving a file here:** **Open in tabs** in a file's toolbar moves it to Tabs: its own browser tab closes, and the file opens here in a tab in front. With **Open local files** set to **In tabs** on the settings page, every local file goes here as soon as it opens. Files in private windows always stay in their own tab. **Open in its own browser tab** in a tab's menu shows a file on its own again, where it stays.
+- **The same file again:** in Edge and Chrome, a file that is already open brings its tab to the front. When the file at that address has other content by now, such as a temporary file that a PDF reader used again for another attachment, it opens in a new tab and the earlier tab keeps what it showed.
 - **One page of tabs:** only one can be open at a time, so changes in one never overwrite the other. A second one offers to go to the first.
 - **In Firefox:** Firefox doesn't let the extension open a file again later, so the files you open there last until the page closes, and their tabs aren't remembered.
 
@@ -80,7 +83,7 @@ Right-click the extension's icon and choose **Options**, or open **Details** on 
 </picture>
 
 - **Appearance:** the language (the browser's, English or Deutsch), the theme (System, Light or Dark), whether long lines wrap when a file opens, and how many opening lines stay pinned under the toolbar (Off, 3, 5 or 8).
-- **Opening files:** how far files unfold when they open (as much as fits in about 3,000 lines, levels 1 to 3, or everything), from how many characters values are shortened, and whether shortened values start hidden.
+- **Opening files:** whether local files open in their own tab or in [Tabs](#tabs), how far files unfold when they open (as much as fits in about 3,000 lines, levels 1 to 3, or everything), from how many characters values are shortened, and whether shortened values start hidden.
 - **Copy:** the copy indentation (2 spaces, 4 spaces or a tab).
 - **Search:** whether searches are remembered and how many per file. It also shows how many searches are stored and clears them.
 

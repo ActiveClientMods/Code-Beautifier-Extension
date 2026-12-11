@@ -14,7 +14,9 @@ import { clearHistories, countSearches, loadHistories } from "../search-history"
 import {
   DEFAULT_SETTINGS,
   OPEN_DEPTH_CHOICES,
+  OPEN_FILES_IN_CHOICES,
   type OpenDepth,
+  type OpenFilesIn,
   type Settings,
   THEME_CHOICES,
   type Theme,
@@ -38,6 +40,11 @@ const THEME_LABELS: Readonly<Record<Theme, () => string>> = {
   system: m.themeSystem,
   light: m.themeLight,
   dark: m.themeDark,
+}
+/** Returns what each place where files open is called. */
+const OPEN_FILES_IN_LABELS: Readonly<Record<OpenFilesIn, () => string>> = {
+  "own-tab": m.openFilesInOwnTab,
+  workspace: m.openFilesInWorkspace,
 }
 /** The action names and labels of the indentations. */
 const INDENTS: Readonly<Record<string, { readonly key: string; readonly label: () => string }>> = {
@@ -235,6 +242,21 @@ class OptionsPage {
         ),
       ]),
       createGroup(m.groupOpening(), [
+        createRow(
+          m.openFilesIn(),
+          m.openFilesInDescription(),
+          createChoices(
+            m.openFilesIn(),
+            "open-files-in",
+            OPEN_FILES_IN_CHOICES,
+            String,
+            (place) => OPEN_FILES_IN_LABELS[place](),
+            settings.openFilesIn,
+            (openFilesIn) => {
+              this.#save({ openFilesIn })
+            },
+          ),
+        ),
         createRow(
           m.unfoldOnOpen(),
           m.unfoldOnOpenDescription(),

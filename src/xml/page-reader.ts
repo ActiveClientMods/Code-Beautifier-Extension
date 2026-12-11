@@ -1,3 +1,4 @@
+import { decodeFile } from "../language/decode"
 import { FIREFOX_ERROR_NAMESPACE } from "./nodes"
 import { parseFirefoxReport, readablePart } from "./parse-error"
 
@@ -208,6 +209,32 @@ function textOfFile(url: string): string | null {
     request.overrideMimeType("text/plain; charset=utf-8")
     request.send()
     return request.responseText
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Reads the text of a local file again, as {@link FirefoxErrorReader} does.
+ *
+ * @remarks
+ * Firefox's extension pages can't read local files, so there the content script reads the file
+ * for the workspace. Edge and Chrome refuse the request, so it is only made where the workspace
+ * needs it. The bytes are decoded as the workspace decodes files, by their byte order mark or
+ * declared encoding.
+ *
+ * @param url - The address of the file.
+ * @returns The text, or null if the file could not be read.
+ */
+export function readFileAsPage(url: string): string | null {
+  try {
+    const Request = (globalThis as FirefoxContentScope).content?.XMLHttpRequest ?? XMLHttpRequest
+    const request = new Request()
+    request.open("GET", url, false)
+    // Each byte becomes one character, U+0000 to U+007F or U+F780 to U+F7FF
+    request.overrideMimeType("text/plain; charset=x-user-defined")
+    request.send()
+    return decodeFile(Uint8Array.from(request.responseText, (char) => char.charCodeAt(0) & 0xff))
   } catch {
     return null
   }

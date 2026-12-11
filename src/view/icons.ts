@@ -99,6 +99,12 @@ const ICONS = {
     ["circle", { cx: "19", cy: "12", r: "1" }],
     ["circle", { cx: "5", cy: "12", r: "1" }],
   ],
+  appWindow: [
+    ["rect", { x: "2", y: "4", width: "20", height: "16", rx: "2" }],
+    ["path", { d: "M10 4v4" }],
+    ["path", { d: "M2 8h20" }],
+    ["path", { d: "M6 4v4" }],
+  ],
   folderOpen: [
     [
       "path",

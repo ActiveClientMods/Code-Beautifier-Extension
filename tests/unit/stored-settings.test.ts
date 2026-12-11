@@ -21,6 +21,8 @@ describe("stored settings", () => {
     })
     expect(readUserSettings({ hideLongValues: true })).toEqual({ hideLongValues: true })
     expect(readUserSettings({ hideLongValues: false })).toEqual({ hideLongValues: false })
+    expect(readUserSettings({ openFilesIn: "workspace" })).toEqual({ openFilesIn: "workspace" })
+    expect(readUserSettings({ openFilesIn: "own-tab" })).toEqual({ openFilesIn: "own-tab" })
   })
 
   test("leave out values that are not valid, so their defaults apply", () => {
@@ -31,6 +33,9 @@ describe("stored settings", () => {
     expect(readUserSettings({ hideLongValues: "yes" })).toEqual({})
     expect(readUserSettings({ hideLongValues: 1 })).toEqual({})
     expect(readUserSettings({ hideLongValues: null })).toEqual({})
+    expect(readUserSettings({ openFilesIn: "tabs" })).toEqual({})
+    expect(readUserSettings({ openFilesIn: "WORKSPACE" })).toEqual({})
+    expect(readUserSettings({ openFilesIn: true })).toEqual({})
     expect(readUserSettings("settings")).toEqual({})
     expect(readUserSettings(undefined)).toEqual({})
   })

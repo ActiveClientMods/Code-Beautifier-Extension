@@ -107,7 +107,14 @@
 /** @typedef {{}} Openattachment1Inputs */
 /** @typedef {{}} Openattachmenttitle2Inputs */
 /** @typedef {{}} Openfiles1Inputs */
+/** @typedef {{}} Openfilesin2Inputs */
+/** @typedef {{}} Openfilesindescription3Inputs */
+/** @typedef {{}} Openfilesinowntab4Inputs */
+/** @typedef {{}} Openfilesinworkspace3Inputs */
 /** @typedef {{}} Openfilestitle2Inputs */
+/** @typedef {{}} Openinowntab3Inputs */
+/** @typedef {{}} Openintabs2Inputs */
+/** @typedef {{}} Openintabstitle3Inputs */
 /** @typedef {{ kind: NonNullable<unknown> }} Pathofentry2Inputs */
 /** @typedef {{}} Pintab1Inputs */
 /** @typedef {{}} Pinnedtab1Inputs */
@@ -648,8 +655,36 @@ export const openfiles1 = /** @type {(inputs: Openfiles1Inputs) => LocalizedStri
 	return /** @type {LocalizedString} */ (`Open files`)
 };
 
+export const openfilesin2 = /** @type {(inputs: Openfilesin2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Open local files`)
+};
+
+export const openfilesindescription3 = /** @type {(inputs: Openfilesindescription3Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Where a file shows when you open it from your disk. In tabs, it moves to the page of tabs and its own browser tab closes. Files in private windows always open in their own tab.`)
+};
+
+export const openfilesinowntab4 = /** @type {(inputs: Openfilesinowntab4Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`In their own tab`)
+};
+
+export const openfilesinworkspace3 = /** @type {(inputs: Openfilesinworkspace3Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`In tabs`)
+};
+
 export const openfilestitle2 = /** @type {(inputs: Openfilestitle2Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Open XML, YAML or JSON files in new tabs`)
+};
+
+export const openinowntab3 = /** @type {(inputs: Openinowntab3Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Open in its own browser tab`)
+};
+
+export const openintabs2 = /** @type {(inputs: Openintabs2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Open in tabs`)
+};
+
+export const openintabstitle3 = /** @type {(inputs: Openintabstitle3Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Move this file to the page of tabs, next to your other files`)
 };
 
 export const pathofentry2 = /** @type {(inputs: Pathofentry2Inputs) => LocalizedString} */ (i) => {
