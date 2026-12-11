@@ -1,3 +1,4 @@
+import type { OpenedFile } from "../language/language"
 import { languageOf } from "../languages"
 import { m } from "../paraglide/messages"
 import { getLocale } from "../paraglide/runtime"
@@ -20,16 +21,19 @@ import {
   type ReadResult,
   readUrl,
 } from "./file-access"
+import { type ComparisonChange, CompareView } from "./compare-view"
 import { compareWithCopy, type CopyStatus, type FileCopies } from "./file-copies"
 import { forgetHandles, loadHandle, saveHandle } from "./handle-store"
 import { type OpenRequest, STANDALONE_HASH } from "./messages"
 import {
   activateTab,
   addToGroup,
+  changeComparison,
   closeGroup,
   closeOtherTabs,
   closeTab,
   closeTabsToTheRight,
+  comparisonOf,
   createGroup,
   EMPTY_WORKSPACE,
   GROUP_COLORS,
@@ -38,6 +42,7 @@ import {
   moveGroup,
   moveTab,
   nextGroupNumber,
+  openComparison,
   openTab,
   removeFromGroup,
   renameGroup,
@@ -64,13 +69,28 @@ interface ShownCopy {
 }
 
 /**
- * What a tab shows: its file or the file's stored copy, a note that the file is being read, or
- * why it can't be read.
+ * What a tab shows: its file or the file's stored copy, how two files differ, a note that the
+ * file is being read, why it can't be read, or why two files can't be compared.
  */
 type TabContent =
-  | { readonly kind: "view"; readonly viewer: Viewer; readonly text: string; readonly copy: ShownCopy | null }
+  | {
+      readonly kind: "view"
+      readonly viewer: Viewer
+      readonly file: OpenedFile<object>
+      readonly text: string
+      readonly copy: ShownCopy | null
+    }
+  | {
+      readonly kind: "compare"
+      readonly viewer: CompareView
+      readonly left: OpenedFile<object>
+      readonly right: OpenedFile<object>
+      /** The names of the tabs of both files, when they were compared. */
+      readonly names: string
+    }
   | { readonly kind: "loading"; readonly element: HTMLElement }
   | { readonly kind: "problem"; readonly element: HTMLElement; readonly reason: ReadFailure }
+  | { readonly kind: "message"; readonly element: HTMLElement }
 
 /** How long a notice stays, in milliseconds. */
 const NOTICE_MS = 6000
@@ -97,6 +117,9 @@ const COLOR_LABELS: Readonly<Record<GroupColor, () => string>> = {
  * the browser gave for a picked or dropped file, or, where neither works, from the file picked
  * or the text sent in this session. A tab whose file can't be read says why and offers to choose the file again.
  *
+ * A tab can also compare the files of two others (see `compare-view.ts`). It reads them as
+ * their own tabs do, and compares them again whenever either shows other text.
+ *
  * With stored copies on, it keeps the text of each file it shows (see `file-copies.ts`). A tab
  * whose file has other text than its copy, or can't be read, shows the copy and says why, so a
  * temporary file that was used again for another file never shows in its place unnoticed.
@@ -111,6 +134,7 @@ export class WorkspacePage implements Component {
   readonly #strip: TabStrip
   readonly #menu = new Menu(m.tabMenu())
   readonly #groupMenu = new Menu(m.groupMenu())
+  readonly #compareMenu = new Menu(m.compareMenu())
   readonly #panels = createElement("div", CLASS.tabPanels)
   readonly #empty = createEmptyState()
   readonly #notice = createElement("div", CLASS.workspaceNotice)
@@ -184,6 +208,7 @@ export class WorkspacePage implements Component {
       this.#dropOverlay,
       this.#menu.element,
       this.#groupMenu.element,
+      this.#compareMenu.element,
     )
     this.#listenToDrops()
     new ResizeObserver(() => {
@@ -303,6 +328,9 @@ export class WorkspacePage implements Component {
     }
     this.#renderStrip()
     this.#show(next.activeId)
+    for (const tab of next.tabs) {
+      if (this.#contents.get(tab.id)?.kind === "compare") this.#compare(tab.id)
+    }
     this.#save(next)
   }
 
@@ -312,7 +340,7 @@ export class WorkspacePage implements Component {
     for (const [id, content] of this.#contents) {
       if (content.kind === "loading") marks.set(id, "loading")
       else if (content.kind === "problem") marks.set(id, content.reason)
-      else if (content.copy) marks.set(id, "stored-copy")
+      else if (content.kind === "view" && content.copy) marks.set(id, "stored-copy")
     }
     this.#strip.render(this.#workspace, marks)
   }
@@ -325,11 +353,11 @@ export class WorkspacePage implements Component {
   #show(id: string | null): void {
     if (id !== this.#shownId) {
       const previous = this.#shownId === null ? undefined : this.#contents.get(this.#shownId)
-      if (previous?.kind === "view") previous.viewer.deactivate()
+      if (previous && "viewer" in previous) previous.viewer.deactivate()
       else if (previous) previous.element.hidden = true
       this.#shownId = id
       const content = id === null ? undefined : this.#contents.get(id)
-      if (content?.kind === "view") content.viewer.activate()
+      if (content && "viewer" in content) content.viewer.activate()
       else if (content) this.#showMessage(content.element)
       else if (id !== null) void this.#read(id, false)
     }
@@ -354,6 +382,14 @@ export class WorkspacePage implements Component {
   async #read(id: string, mayAsk: boolean, preferFile = false): Promise<void> {
     const tab = tabById(this.#workspace, id)
     if (!tab) return
+    const comparison = comparisonOf(tab)
+    if (comparison) {
+      for (const side of [comparison.leftId, comparison.rightId]) {
+        if (preferFile || !this.#contents.has(side)) void this.#read(side, mayAsk, preferFile)
+      }
+      this.#compare(id)
+      return
+    }
     const count = (this.#reads.get(id) ?? 0) + 1
     this.#reads.set(id, count)
     if (!this.#contents.has(id)) this.#setContent(id, { kind: "loading", element: createLoading(tab) })
@@ -461,9 +497,59 @@ export class WorkspacePage implements Component {
       tab.location.kind === "url" && settings.rememberSearches
         ? new SearchHistory(tab.location.url, settings.searchesPerFile)
         : null
-    const viewer = new Viewer(language.read(text, tab.name, settings), settings, history)
+    const file = language.read(text, tab.name, settings)
+    const viewer = new Viewer(file, settings, history)
     if (copy) viewer.setNotice(this.#createCopyNote(tab, copy, viewer))
-    return { kind: "view", viewer, text, copy }
+    return { kind: "view", viewer, file, text, copy }
+  }
+
+  /**
+   * Shows how the files of a comparison differ once both are read, or why they can't be
+   * compared. Does nothing when it already compares the files its tabs show, under their names.
+   *
+   * @param id - The id of the comparison's tab.
+   */
+  #compare(id: string): void {
+    const tab = tabById(this.#workspace, id)
+    const comparison = comparisonOf(tab)
+    if (!tab || !comparison) return
+    const { leftId, rightId } = comparison
+    const [left, right] = [this.#contents.get(leftId), this.#contents.get(rightId)]
+    const current = this.#contents.get(id)
+    if (left?.kind === "view" && right?.kind === "view") {
+      const labels = tabLabels(this.#workspace.tabs)
+      const leftLabel = labels.get(leftId) ?? left.file.fileName
+      const rightLabel = labels.get(rightId) ?? right.file.fileName
+      const names = `${leftLabel}\n${rightLabel}`
+      const isSame = current?.kind === "compare" && current.left === left.file && current.right === right.file
+      if (isSame && current.names === names) return
+      const viewer = new CompareView({
+        left: { file: left.file, label: leftLabel },
+        right: { file: right.file, label: rightLabel },
+        layout: comparison.layout,
+        text: comparison.text,
+        settings: this.#settings,
+        onChange: (change) => {
+          this.#changeComparison(id, change)
+        },
+      })
+      this.#setContent(id, { kind: "compare", viewer, left: left.file, right: right.file, names })
+      return
+    }
+    const unreadable = [leftId, rightId].find((side) => this.#contents.get(side)?.kind === "problem")
+    const side = unreadable === undefined ? undefined : tabById(this.#workspace, unreadable)
+    if (side) this.#setContent(id, { kind: "message", element: this.#createComparisonProblem(tab, side) })
+    else if (current?.kind !== "loading") this.#setContent(id, { kind: "loading", element: createLoading(tab) })
+  }
+
+  /**
+   * Keeps what the user changed about a comparison. Swapped files are compared again.
+   *
+   * @param id - The id of the comparison's tab.
+   * @param change - What changed.
+   */
+  #changeComparison(id: string, change: ComparisonChange): void {
+    this.#update(changeComparison(this.#workspace, id, change))
   }
 
   /**
@@ -475,17 +561,32 @@ export class WorkspacePage implements Component {
   #setContent(id: string, content: TabContent): void {
     this.#removeContent(id)
     this.#contents.set(id, content)
-    const element = content.kind === "view" ? content.viewer.element : content.element
+    const viewer = "viewer" in content ? content.viewer : undefined
+    const element = "viewer" in content ? content.viewer.element : content.element
     element.id = tabPanelId(id)
     element.setAttribute("role", "tabpanel")
     element.setAttribute("aria-labelledby", tabElementId(id))
     this.#panels.appendChild(element)
     const isShown = id === this.#shownId
-    if (content.kind === "view" && !isShown) content.viewer.deactivate()
-    else if (content.kind === "view") scrollTo({ top: 0, left: 0, behavior: "instant" })
-    else if (isShown) this.#showMessage(content.element)
-    else content.element.hidden = true
+    if (viewer && !isShown) viewer.deactivate()
+    else if (viewer) scrollTo({ top: 0, left: 0, behavior: "instant" })
+    else if (isShown) this.#showMessage(element)
+    else element.hidden = true
     this.#renderStrip()
+    if (!comparisonOf(tabById(this.#workspace, id))) this.#compareAgain(id)
+  }
+
+  /**
+   * Compares the files again in the comparisons of a tab that shows other content now.
+   *
+   * @param id - The tab's id.
+   */
+  #compareAgain(id: string): void {
+    for (const tab of this.#workspace.tabs) {
+      const comparison = comparisonOf(tab)
+      const usesTab = comparison?.leftId === id || comparison?.rightId === id
+      if (usesTab && this.#contents.has(tab.id)) this.#compare(tab.id)
+    }
   }
 
   /**
@@ -505,7 +606,7 @@ export class WorkspacePage implements Component {
    */
   #removeContent(id: string): void {
     const content = this.#contents.get(id)
-    if (content?.kind === "view") content.viewer.dispose()
+    if (content && "viewer" in content) content.viewer.dispose()
     else content?.element.remove()
     this.#contents.delete(id)
   }
@@ -605,6 +706,7 @@ export class WorkspacePage implements Component {
     const index = this.#workspace.tabs.indexOf(tab)
     const hasOthers = this.#workspace.tabs.some((other) => other !== tab && !other.pinned)
     const hasRight = this.#workspace.tabs.slice(index + 1).some((other) => !other.pinned)
+    const isComparison = comparisonOf(tab) !== undefined
     this.#menu.open(
       [
         {
@@ -631,6 +733,7 @@ export class WorkspacePage implements Component {
           },
         },
         ...(tab.location.kind === "url" ? [this.#ownTabEntry(tab.location.url)] : []),
+        ...(isComparison ? [] : [this.#compareEntry(tab, place)]),
         "separator",
         ...this.#groupEntries(tab, place),
         "separator",
@@ -661,6 +764,37 @@ export class WorkspacePage implements Component {
       ],
       place,
     )
+  }
+
+  /**
+   * Returns the entry of a tab's menu that compares its file with the file of another tab, which
+   * a second menu offers.
+   *
+   * @param tab - The tab.
+   * @param place - Where the tab's menu opened, where the second menu opens too.
+   * @returns The entry.
+   */
+  #compareEntry(tab: Tab, place: MenuPlace): MenuEntry {
+    const others = this.#workspace.tabs.filter((other) => other !== tab && !comparisonOf(other))
+    return {
+      label: m.compareWith(),
+      action: "compare-with",
+      icon: "compare",
+      disabled: others.length === 0,
+      onSelect: () => {
+        const labels = tabLabels(this.#workspace.tabs)
+        this.#compareMenu.open(
+          others.map((other): MenuEntry => ({
+            label: labels.get(other.id) ?? other.name,
+            action: "compare-with-tab",
+            onSelect: () => {
+              this.#update(openComparison(this.#workspace, crypto.randomUUID(), tab.id, other.id))
+            },
+          })),
+          place,
+        )
+      },
+    }
   }
 
   /**
@@ -906,6 +1040,40 @@ export class WorkspacePage implements Component {
     )
     const hint = needsPermission ? m.fileNeedsPermissionHint() : m.fileUnreadableHint()
     element.append(title, createElement("p", undefined, hint), actions)
+    return element
+  }
+
+  /**
+   * Creates what a comparison shows when the file of one of its tabs can't be read.
+   *
+   * @param tab - The comparison's tab.
+   * @param side - The tab whose file can't be read.
+   * @returns The element.
+   */
+  #createComparisonProblem(tab: Tab, side: Tab): HTMLElement {
+    const element = createElement("section", CLASS.tabMessage)
+    const title = createElement("h2")
+    const name = tabLabels(this.#workspace.tabs).get(side.id) ?? side.name
+    title.append(createIcon("alert"), m.compareSideProblem({ name }))
+    const actions = createElement("div", CLASS.tabMessageActions)
+    actions.append(
+      createButton({
+        label: m.showTab(),
+        action: "show-tab",
+        variant: "outline",
+        onClick: () => {
+          this.#update(activateTab(this.#workspace, side.id))
+        },
+      }),
+      createButton({
+        label: m.closeTab(),
+        action: "close-tab",
+        onClick: () => {
+          this.#update(closeTab(this.#workspace, tab.id))
+        },
+      }),
+    )
+    element.append(title, actions)
     return element
   }
 
