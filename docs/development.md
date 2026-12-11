@@ -28,6 +28,7 @@ src/
     messages.ts           the messages between a file's page, the background script and the page of tabs
     i18n.ts               the language of the page: the chosen one, or the browser's
     chrome.d.ts           the parts of the extension API used, typed
+    guards.ts             checks of values read from storage or messages, and the schemas built from them
   formats/                reading and writing files, no drawing
     languages.ts          the languages, picked by the file extension
     core/                 what every language shares

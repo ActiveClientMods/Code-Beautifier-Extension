@@ -1,3 +1,4 @@
+import { isFiniteNumber, isObject, isString } from "../../shared/guards"
 import { inStore, STORE } from "./database"
 import type { ReadFailure, ReadResult } from "./file-access"
 
@@ -33,7 +34,7 @@ export const indexedCopyStore: CopyStore = {
   },
   ids: async () => {
     const keys = await inStore(STORE.copies, "readonly", (store) => store.getAllKeys())
-    return keys.filter((key): key is string => typeof key === "string")
+    return keys.filter(isString)
   },
   all: () => inStore(STORE.copies, "readonly", (store) => store.getAll()),
   clear: async () => {
@@ -75,10 +76,9 @@ export function compareWithCopy(copy: string | undefined, read: ReadResult): Cop
  * @returns The copy, or undefined if it is missing or not valid.
  */
 export function readStoredCopy(stored: unknown): StoredCopy | undefined {
-  if (stored === null || typeof stored !== "object") return undefined
-  const { text, savedAt } = stored as Record<string, unknown>
-  if (typeof text !== "string" || typeof savedAt !== "number" || !Number.isFinite(savedAt)) return undefined
-  return { text, savedAt }
+  if (!isObject(stored)) return undefined
+  const { text, savedAt } = stored
+  return isString(text) && isFiniteNumber(savedAt) ? { text, savedAt } : undefined
 }
 
 /**

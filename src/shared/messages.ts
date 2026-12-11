@@ -1,4 +1,5 @@
 import type { OpenFilesIn } from "../settings/settings"
+import { isObject, isString } from "./guards"
 
 /** The page of the workspace, within the extension. */
 export const WORKSPACE_PAGE = "workspace.html"
@@ -46,7 +47,7 @@ export interface OpenRequest {
  * @returns Whether it is.
  */
 export function isMessageLike(message: unknown, kind: { readonly type: string }): boolean {
-  return typeof message === "object" && message !== null && (message as { type?: unknown }).type === kind.type
+  return isObject(message) && message["type"] === kind.type
 }
 
 /**
@@ -66,12 +67,13 @@ export function isFocusRequest(message: unknown): boolean {
  * @returns The request, or undefined if the message is not a well-formed request for a local file.
  */
 export function readOpenRequest(message: unknown): OpenRequest | undefined {
-  if (typeof message !== "object" || message === null) return undefined
-  const { type, url, name, text } = message as Record<string, unknown>
-  if (type !== OPEN_IN_WORKSPACE || typeof url !== "string" || !url.startsWith("file:")) return undefined
-  if (url.includes("#") || typeof name !== "string" || name.trim() === "") return undefined
-  if (text !== undefined && typeof text !== "string") return undefined
-  return text === undefined ? { type, url, name } : { type, url, name, text }
+  if (!isObject(message)) return undefined
+  const { type, url, name, text } = message
+  const isLocalFile = isString(url) && url.startsWith("file:") && !url.includes("#")
+  const hasName = isString(name) && name.trim() !== ""
+  if (type !== OPEN_IN_WORKSPACE || !isLocalFile || !hasName) return undefined
+  if (text === undefined) return { type, url, name }
+  return isString(text) ? { type, url, name, text } : undefined
 }
 
 /**
