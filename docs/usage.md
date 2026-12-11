@@ -12,7 +12,7 @@ Everything here works the same in XML, YAML and JSON files. What is special to e
 - **Search history:** searches run with Enter are kept for each file. The empty search box offers them again, newest first, with recent searches from other files below. Each one runs with the switches it had, and the **×** next to it removes it.
 - **Paths and queries:** paste a path into the search box to go there, such as an XPath from Copy XPath or a validator report, or a JSONPath in YAML and JSON. A query that finds several entries, such as `//cac:InvoiceLine` or `$..containers[*]`, highlights them all, and Enter steps through them.
 - **Orientation:** hovering a line highlights its entry's first and last line and its indent guide. The bar at the bottom shows the path, such as `Invoice / cac:InvoiceLine[3] / cbc:ID`. Deep inside a long entry, the first lines of the entries around you stay pinned under the toolbar.
-- **Long values and attachments:** values longer than 2,000 characters, such as a PDF embedded as base64 in an e-invoice, show their start and a badge like `… 1.4 MB more` that shows the rest when clicked. Copy always copies the whole value.
+- **Long values and attachments:** values longer than 2,000 characters, such as a PDF embedded as base64 in an e-invoice, show their start and a badge like `… 1.4 MB more` that shows the rest when clicked. **Hide long values** (the eye in the toolbar) leaves only a badge like `… 1.4 MB hidden`, so an invoice with an embedded PDF reads like one without, and Source view folds lines that long the same way. Search still finds what is hidden and shows it, and Copy always copies the whole value.
 - **Copying:** copy the whole file or one entry as formatted text, the selected entry's path, or its value as plain text. **Copy as JSON** in YAML files and **Copy as YAML** in JSON files convert the whole file from the toolbar, or the selected entry from the status bar.
 - **Broken files:** a banner shows the error with line and column, and the view marks where reading stopped.
 - **Smooth:** the Formatted / Source switch slides and the page cross-fades, unfolded parts fade in, search and every other jump scroll smoothly and light up the line once they arrive, and the toolbar casts a soft shadow once the page scrolls under it. Hover tints appear at once and fade out, so nothing lags behind the pointer.
@@ -38,6 +38,7 @@ Everything here works the same in XML, YAML and JSON files. What is special to e
 | Path in the bottom bar | Click a name to jump to that entry |
 | Formatted / Source | Switches between the formatted view and the unformatted file |
 | Wrap (the button left of Copy) | Switches line wrapping on or off in this file until it is reloaded. Whether files open wrapped is set on the settings page. |
+| Hide long values (the eye left of Copy) | Shows long values only as a badge with their size, and folds lines that long in Source view, in this file until it is reloaded. A click on a badge shows that value. Whether files open with long values hidden is set on the settings page. |
 | Copy | Copies the whole file, formatted (in Source view: as the browser read it) |
 | Copy element, Copy entry, Copy value | Copies the selected entry, formatted |
 | Copy text | Copies the selected entry's value as plain text. It is off for entries that hold others. |
@@ -55,7 +56,7 @@ Right-click the extension's icon and choose **Options**, or open **Details** on 
 </picture>
 
 - **Appearance:** the language (the browser's, English or Deutsch), the theme (System, Light or Dark), whether long lines wrap when a file opens, and how many opening lines stay pinned under the toolbar (Off, 3, 5 or 8).
-- **Opening files:** how far files unfold when they open (as much as fits in about 3,000 lines, levels 1 to 3, or everything), and from how many characters values are shortened.
+- **Opening files:** how far files unfold when they open (as much as fits in about 3,000 lines, levels 1 to 3, or everything), from how many characters values are shortened, and whether shortened values start hidden.
 - **Copy:** the copy indentation (2 spaces, 4 spaces or a tab).
 - **Search:** whether searches are remembered and how many per file. It also shows how many searches are stored and clears them.
 

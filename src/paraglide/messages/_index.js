@@ -48,6 +48,12 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Groupcopy1Inputs */
 /** @typedef {{}} Groupopening1Inputs */
 /** @typedef {{}} Groupsearch1Inputs */
+/** @typedef {{ count: NonNullable<unknown> }} Hiddencharacters1Inputs */
+/** @typedef {{ size: NonNullable<unknown> }} Hiddenkilobytes1Inputs */
+/** @typedef {{ size: NonNullable<unknown> }} Hiddenmegabytes1Inputs */
+/** @typedef {{}} Hidelongvalues2Inputs */
+/** @typedef {{}} Hidelongvaluesdescription3Inputs */
+/** @typedef {{}} Hidelongvaluestitle3Inputs */
 /** @typedef {{}} Historycleared1Inputs */
 /** @typedef {{}} Indentfourspaces2Inputs */
 /** @typedef {{}} Indenttab1Inputs */
@@ -121,6 +127,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Shortenvalues1Inputs */
 /** @typedef {{}} Shortenvaluesdescription2Inputs */
 /** @typedef {{}} Shortenvalueslabel2Inputs */
+/** @typedef {{ count: NonNullable<unknown> }} Showhidden1Inputs */
 /** @typedef {{ count: NonNullable<unknown> }} Showremaining1Inputs */
 /** @typedef {{}} Sourcerebuilt1Inputs */
 /** @typedef {{}} Statushint1Inputs */
@@ -859,6 +866,97 @@ const groupsearch1 = /** @type {((inputs?: Groupsearch1Inputs, options?: { local
 	return __en.groupsearch1(inputs)
 });
 export { groupsearch1 as "groupSearch" }
+/**
+* | countPlural | output |
+* | --- | --- |
+* | "one" | "{count} character hidden" |
+* | * | "{count} characters hidden" |
+*
+* @param {Hiddencharacters1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const hiddencharacters1 = /** @type {((inputs: Hiddencharacters1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Hiddencharacters1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.hiddencharacters1(inputs)
+	return __en.hiddencharacters1(inputs)
+});
+export { hiddencharacters1 as "hiddenCharacters" }
+/**
+* | output |
+* | --- |
+* | "{size} KB hidden" |
+*
+* @param {Hiddenkilobytes1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const hiddenkilobytes1 = /** @type {((inputs: Hiddenkilobytes1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Hiddenkilobytes1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.hiddenkilobytes1(inputs)
+	return __en.hiddenkilobytes1(inputs)
+});
+export { hiddenkilobytes1 as "hiddenKilobytes" }
+/**
+* | output |
+* | --- |
+* | "{size} MB hidden" |
+*
+* @param {Hiddenmegabytes1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const hiddenmegabytes1 = /** @type {((inputs: Hiddenmegabytes1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Hiddenmegabytes1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.hiddenmegabytes1(inputs)
+	return __en.hiddenmegabytes1(inputs)
+});
+export { hiddenmegabytes1 as "hiddenMegabytes" }
+/**
+* | output |
+* | --- |
+* | "Hide long values" |
+*
+* @param {Hidelongvalues2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const hidelongvalues2 = /** @type {((inputs?: Hidelongvalues2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Hidelongvalues2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.hidelongvalues2(inputs)
+	return __en.hidelongvalues2(inputs)
+});
+export { hidelongvalues2 as "hideLongValues" }
+/**
+* | output |
+* | --- |
+* | "Shortened values show only a badge with their size, and Source view folds lines just as long. The button in a file switches it for that file only, until it i..." |
+*
+* @param {Hidelongvaluesdescription3Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const hidelongvaluesdescription3 = /** @type {((inputs?: Hidelongvaluesdescription3Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Hidelongvaluesdescription3Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.hidelongvaluesdescription3(inputs)
+	return __en.hidelongvaluesdescription3(inputs)
+});
+export { hidelongvaluesdescription3 as "hideLongValuesDescription" }
+/**
+* | output |
+* | --- |
+* | "Show long values in this file, such as embedded files, only as a badge with their size. Whether files open with them hidden is set on the settings page." |
+*
+* @param {Hidelongvaluestitle3Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const hidelongvaluestitle3 = /** @type {((inputs?: Hidelongvaluestitle3Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Hidelongvaluestitle3Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.hidelongvaluestitle3(inputs)
+	return __en.hidelongvaluestitle3(inputs)
+});
+export { hidelongvaluestitle3 as "hideLongValuesTitle" }
 /**
 * | output |
 * | --- |
@@ -1961,6 +2059,22 @@ const shortenvalueslabel2 = /** @type {((inputs?: Shortenvalueslabel2Inputs, opt
 	return __en.shortenvalueslabel2(inputs)
 });
 export { shortenvalueslabel2 as "shortenValuesLabel" }
+/**
+* | countPlural | output |
+* | --- | --- |
+* | "one" | "Show the hidden character" |
+* | * | "Show the {count} hidden characters" |
+*
+* @param {Showhidden1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const showhidden1 = /** @type {((inputs: Showhidden1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Showhidden1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.showhidden1(inputs)
+	return __en.showhidden1(inputs)
+});
+export { showhidden1 as "showHidden" }
 /**
 * | countPlural | output |
 * | --- | --- |

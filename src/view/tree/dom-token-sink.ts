@@ -33,6 +33,10 @@ const PART_CLASSES: Readonly<Record<LinePart, string>> = {
 export interface DomTokenSinkOptions {
   /** Which values and texts are shortened. Without it, nothing is. */
   readonly longValues?: LongValueSettings
+  /** Whether shortened values show none of their start, only the badge. */
+  readonly hideLongValues?: boolean
+  /** Called each time a value is shortened. */
+  readonly onShorten?: () => void
   /** Whether {@link DomTokenSink.lineBreak} writes a space instead, so the line stays one line. */
   readonly oneLine?: boolean
 }
@@ -48,6 +52,8 @@ export interface DomTokenSinkOptions {
 export class DomTokenSink implements TokenSink {
   readonly #line: Element
   readonly #longValues: LongValueSettings | undefined
+  readonly #hideLongValues: boolean
+  readonly #onShorten: (() => void) | undefined
   readonly #oneLine: boolean
   /** Where tokens go: the line, its last sub-line, or a part. */
   #target: Element
@@ -56,12 +62,17 @@ export class DomTokenSink implements TokenSink {
    * Creates a sink that appends to a line.
    *
    * @param line - The element to append to.
-   * @param options - Which values are shortened, and whether breaks become spaces.
+   * @param options - Which values are shortened and how, and whether breaks become spaces.
    */
-  constructor(line: Element, { longValues, oneLine = false }: DomTokenSinkOptions = {}) {
+  constructor(
+    line: Element,
+    { longValues, hideLongValues = false, onShorten, oneLine = false }: DomTokenSinkOptions = {},
+  ) {
     this.#line = line
     this.#target = line
     this.#longValues = longValues
+    this.#hideLongValues = hideLongValues
+    this.#onShorten = onShorten
     this.#oneLine = oneLine
   }
 
@@ -74,14 +85,16 @@ export class DomTokenSink implements TokenSink {
    */
   token(kind: TokenKind, text: string, breaks: BreakIndent = "same"): void {
     const longValues = kind === "value" || kind === "text" ? this.#longValues : undefined
-    const shortened = longValues ? shortenValue(text, longValues) : null
+    const shortened = longValues ? shortenValue(text, longValues, this.#hideLongValues) : null
     const className = TOKEN_CLASSES[kind]
     const parts = (shortened?.shown ?? text).split("\n")
     parts.forEach((part, index) => {
       if (index > 0) this.#startSubLine(breaks === "deeper" ? "deeper" : "same")
       if (part) appendSpan(this.#target, part, className)
     })
-    if (shortened) appendMoreBadge(this.#target, shortened.hidden, className)
+    if (!shortened) return
+    appendMoreBadge(this.#target, shortened, className)
+    this.#onShorten?.()
   }
 
   /**

@@ -32,7 +32,7 @@ Open an `.xml`, `.yaml`, `.yml` or `.json` file from your disk and the extension
 - 🔍 **Search** that also finds matches in folded parts, with marks next to the scrollbar and a history per file
 - 🧭 **Paths and queries:** paste an XPath or JSONPath to go there, or a query such as `//cac:InvoiceLine` to step through what it finds
 - 📋 **Copy** the file, an entry, its path or its plain text, and **Copy as JSON** or **Copy as YAML**
-- 📎 **Long values and attachments:** embedded base64 files, as in e-invoices, are shortened and get **Open** and **Save**
+- 📎 **Long values and attachments:** embedded base64 files, as in e-invoices, are shortened or hidden behind a badge, and get **Open** and **Save**
 - 🩹 **Broken files** show what could be read, with the error's line and column
 - 🌍 **English and German,** following the browser or the language chosen on the settings page
 - ⌨️ **Accessible:** works with the keyboard, meets WCAG AA contrast, respects high contrast and reduced motion

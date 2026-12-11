@@ -48,7 +48,7 @@ export class TreeView<N extends object = object> implements Component {
    * Draws a file. Every entry starts folded.
    *
    * @param nodes - The top-level nodes of the file.
-   * @param options - The syntax, which values are shortened, and the line numbers.
+   * @param options - The syntax, which values are shortened and how, and the line numbers.
    */
   constructor(nodes: readonly N[], options: RenderOptions<N>) {
     this.syntax = options.syntax
@@ -101,6 +101,15 @@ export class TreeView<N extends object = object> implements Component {
     if (!(target instanceof Element)) return null
     const view = target.closest(`.${CLASS.element}`)
     return view ? (this.#renderer.blockOfView(view) ?? null) : null
+  }
+
+  /**
+   * Shows shortened values with their start, or as their badge alone.
+   *
+   * @param hide - Whether shortened values show only their badge.
+   */
+  setHideLongValues(hide: boolean): void {
+    this.#renderer.setHideLongValues(hide)
   }
 
   /**

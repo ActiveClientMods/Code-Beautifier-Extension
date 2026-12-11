@@ -46,6 +46,12 @@
 /** @typedef {{}} Groupcopy1Inputs */
 /** @typedef {{}} Groupopening1Inputs */
 /** @typedef {{}} Groupsearch1Inputs */
+/** @typedef {{ count: NonNullable<unknown> }} Hiddencharacters1Inputs */
+/** @typedef {{ size: NonNullable<unknown> }} Hiddenkilobytes1Inputs */
+/** @typedef {{ size: NonNullable<unknown> }} Hiddenmegabytes1Inputs */
+/** @typedef {{}} Hidelongvalues2Inputs */
+/** @typedef {{}} Hidelongvaluesdescription3Inputs */
+/** @typedef {{}} Hidelongvaluestitle3Inputs */
 /** @typedef {{}} Historycleared1Inputs */
 /** @typedef {{}} Indentfourspaces2Inputs */
 /** @typedef {{}} Indenttab1Inputs */
@@ -119,6 +125,7 @@
 /** @typedef {{}} Shortenvalues1Inputs */
 /** @typedef {{}} Shortenvaluesdescription2Inputs */
 /** @typedef {{}} Shortenvalueslabel2Inputs */
+/** @typedef {{ count: NonNullable<unknown> }} Showhidden1Inputs */
 /** @typedef {{ count: NonNullable<unknown> }} Showremaining1Inputs */
 /** @typedef {{}} Sourcerebuilt1Inputs */
 /** @typedef {{}} Statushint1Inputs */
@@ -356,6 +363,32 @@ export const groupopening1 = /** @type {(inputs: Groupopening1Inputs) => Localiz
 
 export const groupsearch1 = /** @type {(inputs: Groupsearch1Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Search`)
+};
+
+export const hiddencharacters1 = /** @type {(inputs: Hiddencharacters1Inputs) => LocalizedString} */ (i) => {
+	const countPlural = __paraglideRegistry.plural("en", i?.count, {}, true);
+	if (countPlural === "one") return /** @type {LocalizedString} */ (`${__paraglideRegistry.number("en", i?.count, {}, true)} character hidden`);
+	return /** @type {LocalizedString} */ (`${__paraglideRegistry.number("en", i?.count, {}, true)} characters hidden`)
+};
+
+export const hiddenkilobytes1 = /** @type {(inputs: Hiddenkilobytes1Inputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${__paraglideRegistry.number("en", i?.size, { maximumFractionDigits: 0 }, true)} KB hidden`)
+};
+
+export const hiddenmegabytes1 = /** @type {(inputs: Hiddenmegabytes1Inputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${__paraglideRegistry.number("en", i?.size, { minimumFractionDigits: 1, maximumFractionDigits: 1 }, true)} MB hidden`)
+};
+
+export const hidelongvalues2 = /** @type {(inputs: Hidelongvalues2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Hide long values`)
+};
+
+export const hidelongvaluesdescription3 = /** @type {(inputs: Hidelongvaluesdescription3Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Shortened values show only a badge with their size, and Source view folds lines just as long. The button in a file switches it for that file only, until it is reloaded. Copy always copies the whole value.`)
+};
+
+export const hidelongvaluestitle3 = /** @type {(inputs: Hidelongvaluestitle3Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Show long values in this file, such as embedded files, only as a badge with their size. Whether files open with them hidden is set on the settings page.`)
 };
 
 export const historycleared1 = /** @type {(inputs: Historycleared1Inputs) => LocalizedString} */ () => {
@@ -663,6 +696,12 @@ export const shortenvaluesdescription2 = /** @type {(inputs: Shortenvaluesdescri
 
 export const shortenvalueslabel2 = /** @type {(inputs: Shortenvalueslabel2Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Shorten values longer than this many characters`)
+};
+
+export const showhidden1 = /** @type {(inputs: Showhidden1Inputs) => LocalizedString} */ (i) => {
+	const countPlural = __paraglideRegistry.plural("en", i?.count, {}, true);
+	if (countPlural === "one") return /** @type {LocalizedString} */ (`Show the hidden character`);
+	return /** @type {LocalizedString} */ (`Show the ${__paraglideRegistry.number("en", i?.count, {}, true)} hidden characters`)
 };
 
 export const showremaining1 = /** @type {(inputs: Showremaining1Inputs) => LocalizedString} */ (i) => {

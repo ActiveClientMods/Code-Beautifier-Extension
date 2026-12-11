@@ -10,6 +10,7 @@ export type UserSettings = Pick<
   | "stickyHeaderLines"
   | "copyIndent"
   | "longValueLength"
+  | "hideLongValues"
   | "openDepth"
   | "rememberSearches"
   | "searchesPerFile"
@@ -53,6 +54,7 @@ export function readUserSettings(stored: unknown): Partial<UserSettings> {
     stickyHeaderLines,
     copyIndent,
     longValueLength,
+    hideLongValues,
     openDepth,
     rememberSearches,
     searchesPerFile,
@@ -68,6 +70,7 @@ export function readUserSettings(stored: unknown): Partial<UserSettings> {
   }
   if (typeof copyIndent === "string" && INDENT_CHOICES.includes(copyIndent)) settings.copyIndent = copyIndent
   if (isWholeNumberIn(longValueLength, LONG_VALUE_RANGE)) settings.longValueLength = longValueLength
+  if (typeof hideLongValues === "boolean") settings.hideLongValues = hideLongValues
   const depth = OPEN_DEPTH_CHOICES.find((choice) => choice === openDepth)
   if (depth !== undefined) settings.openDepth = depth
   if (typeof rememberSearches === "boolean") settings.rememberSearches = rememberSearches

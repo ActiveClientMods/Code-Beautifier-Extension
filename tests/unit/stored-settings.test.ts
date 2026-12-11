@@ -19,6 +19,8 @@ describe("stored settings", () => {
       rememberSearches: false,
       searchesPerFile: 50,
     })
+    expect(readUserSettings({ hideLongValues: true })).toEqual({ hideLongValues: true })
+    expect(readUserSettings({ hideLongValues: false })).toEqual({ hideLongValues: false })
   })
 
   test("leave out values that are not valid, so their defaults apply", () => {
@@ -26,6 +28,9 @@ describe("stored settings", () => {
     expect(readUserSettings({ longValueLength: 2500.5, openDepth: "2" })).toEqual({})
     expect(readUserSettings({ rememberSearches: "no", searchesPerFile: 1000 })).toEqual({})
     expect(readUserSettings({ theme: "blue", wrapLines: 1, stickyHeaderLines: 4 })).toEqual({})
+    expect(readUserSettings({ hideLongValues: "yes" })).toEqual({})
+    expect(readUserSettings({ hideLongValues: 1 })).toEqual({})
+    expect(readUserSettings({ hideLongValues: null })).toEqual({})
     expect(readUserSettings("settings")).toEqual({})
     expect(readUserSettings(undefined)).toEqual({})
   })

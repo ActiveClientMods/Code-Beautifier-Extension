@@ -389,6 +389,55 @@ export { groupopening1 as "groupOpening" };
 declare const groupsearch1: ((inputs?: Groupsearch1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Groupsearch1Inputs, { locale?: "en" | "de" }, {}>;
 export { groupsearch1 as "groupSearch" };
 /**
+* | countPlural | output |
+* | --- | --- |
+* | "one" | "{count} character hidden" |
+* | * | "{count} characters hidden" |
+*
+*/
+declare const hiddencharacters1: ((inputs: Hiddencharacters1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Hiddencharacters1Inputs, { locale?: "en" | "de" }, {}>;
+export { hiddencharacters1 as "hiddenCharacters" };
+/**
+* | output |
+* | --- |
+* | "{size} KB hidden" |
+*
+*/
+declare const hiddenkilobytes1: ((inputs: Hiddenkilobytes1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Hiddenkilobytes1Inputs, { locale?: "en" | "de" }, {}>;
+export { hiddenkilobytes1 as "hiddenKilobytes" };
+/**
+* | output |
+* | --- |
+* | "{size} MB hidden" |
+*
+*/
+declare const hiddenmegabytes1: ((inputs: Hiddenmegabytes1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Hiddenmegabytes1Inputs, { locale?: "en" | "de" }, {}>;
+export { hiddenmegabytes1 as "hiddenMegabytes" };
+/**
+* | output |
+* | --- |
+* | "Hide long values" |
+*
+*/
+declare const hidelongvalues2: ((inputs?: Hidelongvalues2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Hidelongvalues2Inputs, { locale?: "en" | "de" }, {}>;
+export { hidelongvalues2 as "hideLongValues" };
+/**
+* | output |
+* | --- |
+* | "Shortened values show only a badge with their size, and Source view folds lines just as long. The button in a file switches it for that file only, until it i..." |
+*
+*/
+declare const hidelongvaluesdescription3: ((inputs?: Hidelongvaluesdescription3Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Hidelongvaluesdescription3Inputs, { locale?: "en" | "de" }, {}>;
+export { hidelongvaluesdescription3 as "hideLongValuesDescription" };
+/**
+* | output |
+* | --- |
+* | "Show long values in this file, such as embedded files, only as a badge with their size. Whether files open with them hidden is set on the settings page." |
+*
+*/
+declare const hidelongvaluestitle3: ((inputs?: Hidelongvaluestitle3Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Hidelongvaluestitle3Inputs, { locale?: "en" | "de" }, {}>;
+export { hidelongvaluestitle3 as "hideLongValuesTitle" };
+/**
 * | output |
 * | --- |
 * | "Search history cleared" |
@@ -982,6 +1031,15 @@ export { shortenvalueslabel2 as "shortenValuesLabel" };
 /**
 * | countPlural | output |
 * | --- | --- |
+* | "one" | "Show the hidden character" |
+* | * | "Show the {count} hidden characters" |
+*
+*/
+declare const showhidden1: ((inputs: Showhidden1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Showhidden1Inputs, { locale?: "en" | "de" }, {}>;
+export { showhidden1 as "showHidden" };
+/**
+* | countPlural | output |
+* | --- | --- |
 * | "one" | "Show the remaining character" |
 * | * | "Show the remaining {count} characters" |
 *
@@ -1228,6 +1286,12 @@ export type Groupappearance1Inputs = {};
 export type Groupcopy1Inputs = {};
 export type Groupopening1Inputs = {};
 export type Groupsearch1Inputs = {};
+export type Hiddencharacters1Inputs = { count: NonNullable<unknown> };
+export type Hiddenkilobytes1Inputs = { size: NonNullable<unknown> };
+export type Hiddenmegabytes1Inputs = { size: NonNullable<unknown> };
+export type Hidelongvalues2Inputs = {};
+export type Hidelongvaluesdescription3Inputs = {};
+export type Hidelongvaluestitle3Inputs = {};
 export type Historycleared1Inputs = {};
 export type Indentfourspaces2Inputs = {};
 export type Indenttab1Inputs = {};
@@ -1301,6 +1365,7 @@ export type Settingstitle1Inputs = {};
 export type Shortenvalues1Inputs = {};
 export type Shortenvaluesdescription2Inputs = {};
 export type Shortenvalueslabel2Inputs = {};
+export type Showhidden1Inputs = { count: NonNullable<unknown> };
 export type Showremaining1Inputs = { count: NonNullable<unknown> };
 export type Sourcerebuilt1Inputs = {};
 export type Statushint1Inputs = {};

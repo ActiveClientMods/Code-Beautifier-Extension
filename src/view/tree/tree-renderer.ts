@@ -31,6 +31,8 @@ export interface RenderOptions<N extends object> {
   readonly syntax: Syntax<N>
   /** Which values and texts are shortened. */
   readonly longValues: LongValueSettings
+  /** Whether shortened values show only their badge at first. */
+  readonly hideLongValues?: boolean
   /** The number each line shows, the same as in the text the Copy button gives. */
   readonly lineNumbers: LineNumbers<N>
 }
@@ -51,18 +53,40 @@ export class TreeRenderer<N extends object> implements ChildRenderer<N> {
   readonly #blockOfView = new WeakMap<Element, Block<N>>()
   readonly #viewOfNode = new WeakMap<N, HTMLElement>()
   readonly #lazy: LazyDrawing<N>
+  #hideLongValues: boolean
+  /** Writes the lines of each view that holds a shortened value again, by the view. */
+  readonly #shortenedViews = new Map<HTMLElement, () => void>()
+  /** How many values were shortened so far, which tells whether writing a view shortened any. */
+  #shortenedCount = 0
 
   /**
    * Creates a renderer.
    *
-   * @param options - The syntax, which values are shortened, and the line numbers.
+   * @param options - The syntax, which values are shortened and how, and the line numbers.
    * @param tree - The element the tree is drawn into.
    */
-  constructor({ syntax, longValues, lineNumbers }: RenderOptions<N>, tree: HTMLElement) {
+  constructor({ syntax, longValues, hideLongValues = false, lineNumbers }: RenderOptions<N>, tree: HTMLElement) {
     this.#syntax = syntax
     this.#longValues = longValues
+    this.#hideLongValues = hideLongValues
     this.#lineNumbers = lineNumbers
     this.#lazy = new LazyDrawing(tree)
+  }
+
+  /**
+   * Shows shortened values with their start or as their badge alone, from now on and in every
+   * line already written.
+   *
+   * @remarks
+   * Only the lines that hold a shortened value are written again. Lines not written yet, and
+   * the children of blocks not drawn yet, are written the new way when their time comes.
+   *
+   * @param hide - Whether shortened values show only their badge.
+   */
+  setHideLongValues(hide: boolean): void {
+    if (hide === this.#hideLongValues) return
+    this.#hideLongValues = hide
+    for (const rewrite of [...this.#shortenedViews.values()]) rewrite()
   }
 
   /**
@@ -78,9 +102,12 @@ export class TreeRenderer<N extends object> implements ChildRenderer<N> {
     const blocks: Block<N>[] = []
     const isLong = nodes.length > WRITTEN_AT_ONCE
     for (const node of nodes) {
-      const write = (view: HTMLElement, writeLines: () => void): void => {
-        if (isLong && views.length >= WRITTEN_AT_ONCE) this.#lazy.writeLater(view, writeLines)
-        else writeLines()
+      const write: WriteLines = (view, lines, writeLines) => {
+        const tracked = (): void => {
+          this.#writeTracked(view, lines, writeLines)
+        }
+        if (isLong && views.length >= WRITTEN_AT_ONCE) this.#lazy.writeLater(view, tracked)
+        else tracked()
       }
       const shape = this.#syntax.shapeOf(node)
       if (shape.kind === "line") {
@@ -188,7 +215,7 @@ export class TreeRenderer<N extends object> implements ChildRenderer<N> {
     const line = createElement("div", CLASS.line)
     const number = this.#lineNumbers.start.get(node)
     setLineNumber(line, number)
-    write(line, () => {
+    write(line, [line], () => {
       this.#syntax.writeLine(node, this.#sink(line))
       const attachment = this.#syntax.attachmentOf?.(node)
       if (attachment) line.appendChild(createAttachmentButtons(attachment))
@@ -222,7 +249,7 @@ export class TreeRenderer<N extends object> implements ChildRenderer<N> {
       block = this.#drawFoldable(parts, shape.children, write)
     } else {
       view.classList.add(CLASS.leaf)
-      write(view, () => {
+      write(view, [openingLine], () => {
         const reason = this.#syntax.verbatimReason?.(node)
         if (reason) {
           view.classList.add(CLASS.verbatim)
@@ -256,7 +283,7 @@ export class TreeRenderer<N extends object> implements ChildRenderer<N> {
       : null
     const closingNumber = this.#lineNumbers.closingLine.get(node)
     if (closingLine) setLineNumber(closingLine, closingNumber)
-    write(view, () => {
+    write(view, [openingLine, closingLine], () => {
       openingLine.appendChild(createElement("span", CLASS.foldToggle)).title = m.foldToggle()
       syntax.writeLine(node, this.#sink(openingLine))
       appendSpan(openingLine, "…", CLASS.foldedMore).title = foldedSummary(children, syntax)
@@ -293,18 +320,48 @@ export class TreeRenderer<N extends object> implements ChildRenderer<N> {
   }
 
   /**
+   * Writes the lines of a view, and remembers how to write them again if they hold a shortened
+   * value, so they can follow when long values are hidden or shown.
+   *
+   * @param view - The view, a block's `div` or a line.
+   * @param lines - The lines `writeLines` writes into, which are emptied before writing again.
+   * @param writeLines - Writes the text of the lines.
+   */
+  #writeTracked(view: HTMLElement, lines: readonly (HTMLElement | null)[], writeLines: () => void): void {
+    const before = this.#shortenedCount
+    writeLines()
+    if (this.#shortenedCount === before) return
+    this.#shortenedViews.set(view, () => {
+      for (const line of lines) line?.replaceChildren()
+      this.#writeTracked(view, lines, writeLines)
+    })
+  }
+
+  /**
    * Creates a sink that draws into a line and shortens long values.
    *
    * @param line - The line.
    * @returns The sink.
    */
   #sink(line: Element): DomTokenSink {
-    return new DomTokenSink(line, { longValues: this.#longValues })
+    return new DomTokenSink(line, {
+      longValues: this.#longValues,
+      hideLongValues: this.#hideLongValues,
+      onShorten: () => {
+        this.#shortenedCount++
+      },
+    })
   }
 }
 
-/** Writes the text of a view's lines, at once or once the view comes near the screen. */
-type WriteLines = (view: HTMLElement, writeLines: () => void) => void
+/**
+ * Writes the text of a view's lines, at once or once the view comes near the screen.
+ *
+ * @param view - The view, a block's `div` or a line.
+ * @param lines - The lines the text goes into.
+ * @param writeLines - Writes the text.
+ */
+type WriteLines = (view: HTMLElement, lines: readonly (HTMLElement | null)[], writeLines: () => void) => void
 
 /**
  * Returns the tooltip of the `…` shown in place of folded children.

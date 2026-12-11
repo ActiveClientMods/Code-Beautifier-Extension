@@ -265,6 +265,21 @@ class OptionsPage {
             },
           }),
         ),
+        createRow(
+          m.hideLongValues(),
+          m.hideLongValuesDescription(),
+          createChoices(
+            m.hideLongValues(),
+            "hide-long-values",
+            [true, false],
+            onOffKey,
+            onOffLabel,
+            settings.hideLongValues,
+            (hideLongValues) => {
+              this.#save({ hideLongValues })
+            },
+          ),
+        ),
       ]),
       createGroup(m.groupCopy(), [
         createRow(

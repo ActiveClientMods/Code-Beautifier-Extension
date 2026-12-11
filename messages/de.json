@@ -51,6 +51,8 @@
   ],
   "wrapLines": "Lange Zeilen umbrechen",
   "wrapLinesTitle": "Lange Zeilen in dieser Datei umbrechen. Ob Dateien umgebrochen öffnen, legt die Einstellungsseite fest.",
+  "hideLongValues": "Lange Werte ausblenden",
+  "hideLongValuesTitle": "Lange Werte in dieser Datei, etwa eingebettete Dateien, nur als Abzeichen mit ihrer Größe zeigen. Ob Dateien mit ausgeblendeten Werten öffnen, legt die Einstellungsseite fest.",
   "copied": "Kopiert",
   "copyFailed": "Kopieren fehlgeschlagen",
 
@@ -264,6 +266,18 @@
   ],
   "moreKilobytes": "{size: number maximumFractionDigits=0} KB mehr",
   "moreMegabytes": "{size: number minimumFractionDigits=1 maximumFractionDigits=1} MB mehr",
+  "hiddenCharacters": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count: number} Zeichen ausgeblendet",
+        "countPlural=*": "{count: number} Zeichen ausgeblendet"
+      }
+    }
+  ],
+  "hiddenKilobytes": "{size: number maximumFractionDigits=0} KB ausgeblendet",
+  "hiddenMegabytes": "{size: number minimumFractionDigits=1 maximumFractionDigits=1} MB ausgeblendet",
   "showRemaining": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],
@@ -271,6 +285,16 @@
       "match": {
         "countPlural=one": "Das restliche Zeichen anzeigen",
         "countPlural=*": "Die restlichen {count: number} Zeichen anzeigen"
+      }
+    }
+  ],
+  "showHidden": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Das ausgeblendete Zeichen anzeigen",
+        "countPlural=*": "Die {count: number} ausgeblendeten Zeichen anzeigen"
       }
     }
   ],
@@ -322,6 +346,7 @@
   "shortenValues": "Werte kürzen, die länger sind als",
   "shortenValuesDescription": "Längere Werte zeigen ihren Anfang und ein Abzeichen, das den Rest zeigt. Kopieren kopiert immer den ganzen Wert.",
   "shortenValuesLabel": "Werte kürzen, die länger als so viele Zeichen sind",
+  "hideLongValuesDescription": "Gekürzte Werte zeigen nur ein Abzeichen mit ihrer Größe, und die Quelltextansicht faltet ebenso lange Zeilen. Die Schaltfläche in einer Datei schaltet es nur für diese Datei um, bis sie neu geladen wird. Kopieren kopiert immer den ganzen Wert.",
   "unitCharacters": "Zeichen",
   "copyIndentation": "Einrückung beim Kopieren",
   "copyIndentationDescription": "Wie Kopieren jede Ebene des formatierten Texts einrückt.",
