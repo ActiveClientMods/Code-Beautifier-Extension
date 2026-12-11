@@ -168,6 +168,21 @@ describe("Viewer", () => {
     background.dispose()
     expect(CSS.highlights.get(HIGHLIGHT.hit)).toBe(hits)
   })
+
+  test("shows a note right under the toolbar, in place of an earlier one, and takes it away", () => {
+    const viewer = openViewer()
+    const toolbar = viewer.element.querySelector(`.${CLASS.toolbar}`)
+    const first = document.createElement("section")
+    const second = document.createElement("section")
+    viewer.setNotice(first)
+    expect(toolbar?.nextElementSibling).toBe(first)
+    viewer.setNotice(second)
+    expect(first.isConnected).toBe(false)
+    expect(toolbar?.nextElementSibling).toBe(second)
+    viewer.setNotice(null)
+    expect(second.isConnected).toBe(false)
+    expect(toolbar?.nextElementSibling?.classList.contains(CLASS.tree)).toBe(true)
+  })
 })
 
 describe("showAsPage", () => {
