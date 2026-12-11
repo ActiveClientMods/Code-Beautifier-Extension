@@ -117,6 +117,7 @@ export class SearchBox<N extends object> implements Component {
    */
   constructor(options: SearchBoxOptions<N>) {
     this.#options = options
+    this.#paths = options.tree.syntax.paths
     this.marks = new SearchMarks(
       options.tree,
       (index) => {
@@ -131,15 +132,37 @@ export class SearchBox<N extends object> implements Component {
         })
       : null
     void this.#history?.load()
-    const paths = options.tree.syntax.paths
-    this.#paths = paths
+    this.#setUpInput()
+    this.element.append(
+      createIcon("search"),
+      this.#input,
+      this.#counter,
+      ...this.#createSwitches(),
+      ...this.#createStepButtons(),
+    )
+    if (this.#historyList) this.element.appendChild(this.#historyList.element)
+    this.element.appendChild(this.#hint.element)
+    this.#listen()
+  }
+
+  /** Gives the input its texts for the language's paths and for screen readers. */
+  #setUpInput(): void {
+    const paths = this.#paths
     this.#input.type = "search"
     this.#input.placeholder = m.searchPlaceholder({ pathKind: paths.kind })
     this.#input.spellcheck = false
     this.#input.title = m.searchTitle({ example: paths.example, queryExample: paths.queryExample })
     this.#input.setAttribute("aria-label", m.searchLabel())
     this.#counter.setAttribute("aria-live", "polite")
-    const switches = OPTION_SWITCHES.map(({ option, text, label, key }) => {
+  }
+
+  /**
+   * Creates the switches that change how the text is matched, all off.
+   *
+   * @returns The switches, in the order they are shown.
+   */
+  #createSwitches(): HTMLButtonElement[] {
+    return OPTION_SWITCHES.map(({ option, text, label, key }) => {
       const button = createButton({
         label: text,
         action: `search-${option}`,
@@ -154,11 +177,15 @@ export class SearchBox<N extends object> implements Component {
       this.#switches.set(option, button)
       return button
     })
-    this.element.append(
-      createIcon("search"),
-      this.#input,
-      this.#counter,
-      ...switches,
+  }
+
+  /**
+   * Creates the buttons that go to the previous and the next match.
+   *
+   * @returns The buttons.
+   */
+  #createStepButtons(): HTMLButtonElement[] {
+    return [
       createButton({
         label: m.previousMatch(),
         action: "search-previous",
@@ -179,10 +206,15 @@ export class SearchBox<N extends object> implements Component {
           this.step(1)
         },
       }),
-    )
-    if (this.#historyList) this.element.appendChild(this.#historyList.element)
-    this.element.appendChild(this.#hint.element)
-    options.tree.element.addEventListener(WRITTEN_EVENT, (event) => {
+    ]
+  }
+
+  /**
+   * Follows the input, the box's focus and lines the tree writes: changed text clears the
+   * results, the empty box offers the history, and written lines get their highlights.
+   */
+  #listen(): void {
+    this.#options.tree.element.addEventListener(WRITTEN_EVENT, (event) => {
       if (event instanceof CustomEvent) this.#highlightWritten(event.detail as readonly Element[])
     })
     this.element.addEventListener("focusout", (event) => {
