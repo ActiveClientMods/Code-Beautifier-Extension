@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { namesAsWritten } from "../../src/xml/xpath-query.ts"
+import { namesAsWritten } from "../../src/formats/xml/xpath-query.ts"
 
 describe("namesAsWritten", () => {
   test("tests element names as written, with or without a prefix", () => {

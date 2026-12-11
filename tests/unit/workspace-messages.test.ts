@@ -9,7 +9,7 @@ import {
   readOpenRequest,
   STANDALONE_HASH,
   WORKSPACE_STARTED,
-} from "../../src/workspace/messages.ts"
+} from "../../src/shared/messages.ts"
 
 /** A well-formed request to open a file. */
 const REQUEST: OpenRequest = { type: OPEN_IN_WORKSPACE, url: "file:///C:/Temp/invoice.xml", name: "invoice.xml" }

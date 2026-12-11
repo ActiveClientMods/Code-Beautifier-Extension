@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { LayoutPolicy } from "../../src/xml/layout.ts"
+import { LayoutPolicy } from "../../src/formats/xml/layout.ts"
 import { parseXml, withSpace } from "./xml.ts"
 
 const policy = new LayoutPolicy({ inlineTextMaxLength: 20, openingTagMaxLength: 30 })

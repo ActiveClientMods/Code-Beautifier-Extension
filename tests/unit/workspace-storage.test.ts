@@ -1,12 +1,12 @@
 import { describe, expect, test } from "bun:test"
-import { EMPTY_WORKSPACE, type Tab, type TabGroup, type Workspace } from "../../src/workspace/state.ts"
+import { EMPTY_WORKSPACE, type Tab, type TabGroup, type Workspace } from "../../src/workspace/state/state.ts"
 import {
   loadWorkspace,
   MAX_STORED_TABS,
   readWorkspace,
   saveWorkspace,
   storedWorkspace,
-} from "../../src/workspace/workspace-storage.ts"
+} from "../../src/workspace/storage/workspace-storage.ts"
 
 /**
  * Makes a tab of a file in `C:\data`.

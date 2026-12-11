@@ -8,9 +8,9 @@
  *
  * @packageDocumentation
  */
-import { LANGUAGE_CHOICES, type Language, useLanguage } from "../i18n"
+import { LANGUAGE_CHOICES, type Language, useLanguage } from "../shared/i18n"
 import { m } from "../paraglide/messages"
-import { clearHistories, countSearches, loadHistories } from "../search-history"
+import { clearHistories, countSearches, loadHistories } from "../view/search/search-history"
 import {
   DEFAULT_SETTINGS,
   MANY_TABS_CHOICES,
@@ -22,7 +22,7 @@ import {
   type Settings,
   THEME_CHOICES,
   type Theme,
-} from "../settings"
+} from "../settings/settings"
 import {
   clearUserSettings,
   INDENT_CHOICES,
@@ -32,11 +32,11 @@ import {
   SEARCHES_PER_FILE_RANGE,
   STICKY_LINE_CHOICES,
   type UserSettings,
-} from "../stored-settings"
+} from "../settings/stored-settings"
 import { CLASS } from "../view/classes"
 import { createButton, createElement, setPressed } from "../view/dom"
 import { applyTheme } from "../view/theme"
-import { clearCopies, copyUsage } from "../workspace/file-copies"
+import { clearCopies, copyUsage } from "../workspace/storage/file-copies"
 
 /** Returns what each theme is called. */
 const THEME_LABELS: Readonly<Record<Theme, () => string>> = {

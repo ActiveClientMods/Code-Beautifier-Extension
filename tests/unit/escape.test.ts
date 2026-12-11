@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { escapeAttribute, escapeText, escapeVerbatimText } from "../../src/xml/escape.ts"
+import { escapeAttribute, escapeText, escapeVerbatimText } from "../../src/formats/xml/escape.ts"
 
 describe("escapeText", () => {
   test("escapes markup characters", () => {

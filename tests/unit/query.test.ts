@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { DEFAULT_SEARCH_OPTIONS, type SearchOptions, TextQuery, wildcardPattern } from "../../src/language/query.ts"
+import { DEFAULT_SEARCH_OPTIONS, type SearchOptions, TextQuery, wildcardPattern } from "../../src/formats/core/query.ts"
 
 /**
  * Finds the hits of a query and returns their text.

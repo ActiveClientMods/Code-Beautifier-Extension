@@ -6,7 +6,7 @@ import {
   readBlob,
   readHandle,
   readUrl,
-} from "../../src/workspace/file-access.ts"
+} from "../../src/workspace/storage/file-access.ts"
 
 /**
  * Makes a `fetch` that answers every request with one response, or fails.

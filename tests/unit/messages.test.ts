@@ -1,9 +1,9 @@
 import { describe, expect, test } from "bun:test"
 import en from "../../messages/en.json"
 import de from "../../messages/de.json"
-import { LANGUAGE_CHOICES, useLanguage } from "../../src/i18n.ts"
+import { LANGUAGE_CHOICES, useLanguage } from "../../src/shared/i18n.ts"
 import { m } from "../../src/paraglide/messages.js"
-import { readUserSettings } from "../../src/stored-settings.ts"
+import { readUserSettings } from "../../src/settings/stored-settings.ts"
 
 describe("messages", () => {
   test("every language has every message", () => {

@@ -1,11 +1,11 @@
 import { afterAll, afterEach, beforeAll, describe, expect, test } from "bun:test"
 import type { CompareLayout } from "../../src/diff/rows.ts"
-import { useLanguage } from "../../src/i18n.ts"
-import { JSON_LANGUAGE } from "../../src/json/json-file.ts"
-import { DEFAULT_SETTINGS, type Settings } from "../../src/settings.ts"
+import { useLanguage } from "../../src/shared/i18n.ts"
+import { JSON_LANGUAGE } from "../../src/formats/json/json-file.ts"
+import { DEFAULT_SETTINGS, type Settings } from "../../src/settings/settings.ts"
 import { CLASS } from "../../src/view/classes.ts"
-import { type ComparisonChange, CompareView } from "../../src/workspace/compare-view.ts"
-import type { CompareText } from "../../src/workspace/state.ts"
+import { type ComparisonChange, CompareView } from "../../src/workspace/compare/compare-view.ts"
+import type { CompareText } from "../../src/workspace/state/state.ts"
 
 /** The views a test opened, closed after it. */
 const opened: CompareView[] = []

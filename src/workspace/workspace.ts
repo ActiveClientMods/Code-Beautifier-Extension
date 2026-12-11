@@ -10,17 +10,23 @@
  *
  * @packageDocumentation
  */
-import { useLanguage } from "../i18n"
+import { useLanguage } from "../shared/i18n"
 import { m } from "../paraglide/messages"
-import { loadSettings, watchSettings } from "../stored-settings"
+import { loadSettings, watchSettings } from "../settings/stored-settings"
 import { CLASS } from "../view/classes"
 import { createButton, createElement } from "../view/dom"
 import { applyTheme } from "../view/theme"
-import { FileCopies, indexedCopyStore } from "./file-copies"
-import { forgetHandles } from "./handle-store"
-import { FOCUS_WORKSPACE, isFocusRequest, OPEN_REQUEST_PREFIX, readOpenRequest, WORKSPACE_STARTED } from "./messages"
-import { WorkspacePage } from "./workspace-page"
-import { loadWorkspace, saveWorkspace } from "./workspace-storage"
+import { FileCopies, indexedCopyStore } from "./storage/file-copies"
+import { forgetHandles } from "./storage/handle-store"
+import {
+  FOCUS_WORKSPACE,
+  isFocusRequest,
+  OPEN_REQUEST_PREFIX,
+  readOpenRequest,
+  WORKSPACE_STARTED,
+} from "../shared/messages"
+import { WorkspacePage } from "./page/workspace-page"
+import { loadWorkspace, saveWorkspace } from "./storage/workspace-storage"
 
 /** The lock the running workspace holds while its page is open. */
 const LOCK = "code-language-beautifier-workspace"

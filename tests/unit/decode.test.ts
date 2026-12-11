@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { decodeFile } from "../../src/language/decode.ts"
+import { decodeFile } from "../../src/formats/core/decode.ts"
 
 /**
  * Encodes a text as UTF-8.

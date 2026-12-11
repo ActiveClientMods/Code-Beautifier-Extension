@@ -1,4 +1,4 @@
-import type { TextQuery } from "../../language/query"
+import type { TextQuery } from "../../formats/core/query"
 import { CLASS } from "../classes"
 
 /**

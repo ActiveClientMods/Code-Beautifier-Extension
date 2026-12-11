@@ -1,10 +1,15 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test"
-import { useLanguage } from "../../src/i18n.ts"
-import type { Language, OpenedFile } from "../../src/language/language.ts"
-import { languageOf } from "../../src/languages.ts"
-import { DEFAULT_SETTINGS } from "../../src/settings.ts"
-import { FIREFOX_ERROR_NAMESPACE, isElement, isProcessingInstruction, XHTML_NAMESPACE } from "../../src/xml/nodes.ts"
-import { parseXmlText, readFileAsPage } from "../../src/xml/page-reader.ts"
+import { useLanguage } from "../../src/shared/i18n.ts"
+import type { Language, OpenedFile } from "../../src/formats/core/language.ts"
+import { languageOf } from "../../src/formats/languages.ts"
+import { DEFAULT_SETTINGS } from "../../src/settings/settings.ts"
+import {
+  FIREFOX_ERROR_NAMESPACE,
+  isElement,
+  isProcessingInstruction,
+  XHTML_NAMESPACE,
+} from "../../src/formats/xml/nodes.ts"
+import { parseXmlText, readFileAsPage } from "../../src/formats/xml/page-reader.ts"
 import { errorReport } from "./xml.ts"
 
 /**

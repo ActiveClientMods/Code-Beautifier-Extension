@@ -34,7 +34,7 @@ import {
   tabsOfGroup,
   ungroup,
   type Workspace,
-} from "../../src/workspace/state.ts"
+} from "../../src/workspace/state/state.ts"
 
 /**
  * Makes a tab of a file in `C:\data`.

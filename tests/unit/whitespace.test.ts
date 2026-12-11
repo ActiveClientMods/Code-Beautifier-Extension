@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { dedentLines, displayLines, preservesWhitespace } from "../../src/xml/whitespace.ts"
+import { dedentLines, displayLines, preservesWhitespace } from "../../src/formats/xml/whitespace.ts"
 import { parseXml, withSpace } from "./xml.ts"
 
 describe("dedentLines", () => {

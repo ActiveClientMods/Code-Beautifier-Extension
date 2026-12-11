@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test"
-import { loadSettings, readUserSettings, saveUserSettings } from "../../src/stored-settings.ts"
-import { DEFAULT_SETTINGS } from "../../src/settings.ts"
+import { loadSettings, readUserSettings, saveUserSettings } from "../../src/settings/stored-settings.ts"
+import { DEFAULT_SETTINGS } from "../../src/settings/settings.ts"
 
 describe("stored settings", () => {
   test("keep valid values", () => {

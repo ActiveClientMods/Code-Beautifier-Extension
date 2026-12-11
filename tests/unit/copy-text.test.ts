@@ -1,9 +1,9 @@
 import { describe, expect, test } from "bun:test"
-import { JsonFile } from "../../src/json/json-file.ts"
-import type { OutlineNode } from "../../src/language/outline-node.ts"
-import { LayoutPolicy } from "../../src/xml/layout.ts"
-import { XmlSyntax } from "../../src/xml/xml-syntax.ts"
-import { YamlFile } from "../../src/yaml/yaml-file.ts"
+import { JsonFile } from "../../src/formats/json/json-file.ts"
+import type { OutlineNode } from "../../src/formats/core/outline-node.ts"
+import { LayoutPolicy } from "../../src/formats/xml/layout.ts"
+import { XmlSyntax } from "../../src/formats/xml/xml-syntax.ts"
+import { YamlFile } from "../../src/formats/yaml/yaml-file.ts"
 import { parseXml, withSpace } from "./xml.ts"
 
 /**

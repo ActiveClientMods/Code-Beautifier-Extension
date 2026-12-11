@@ -1,4 +1,4 @@
-import type { BreakIndent, LinePart, TokenKind, TokenSink } from "../../language/token-sink"
+import type { BreakIndent, LinePart, TokenKind, TokenSink } from "../../formats/core/token-sink"
 import { CLASS } from "../classes"
 import { appendSpan, createElement } from "../dom"
 import { appendMoreBadge, type LongValueSettings, shortenValue } from "./long-values"

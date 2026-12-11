@@ -1,4 +1,4 @@
-import type { Settings } from "../../settings"
+import type { Settings } from "../../settings/settings"
 import { CLASS } from "../classes"
 import { createElement } from "../dom"
 import { m } from "../../paraglide/messages"

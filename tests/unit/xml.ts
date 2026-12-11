@@ -3,7 +3,7 @@
  *
  * @packageDocumentation
  */
-import { XHTML_NAMESPACE, XML_NAMESPACE } from "../../src/xml/nodes.ts"
+import { XHTML_NAMESPACE, XML_NAMESPACE } from "../../src/formats/xml/nodes.ts"
 
 /**
  * Parses XML and returns its root element.

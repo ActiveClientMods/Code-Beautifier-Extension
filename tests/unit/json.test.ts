@@ -1,10 +1,10 @@
 import { describe, expect, test } from "bun:test"
 import { readFileSync } from "node:fs"
-import { findMatches } from "../../src/language/find.ts"
-import { Formatter } from "../../src/language/formatter.ts"
-import type { OutlineNode } from "../../src/language/outline-node.ts"
-import { DEFAULT_SEARCH_OPTIONS, TextQuery } from "../../src/language/query.ts"
-import { JsonFile } from "../../src/json/json-file.ts"
+import { findMatches } from "../../src/formats/core/find.ts"
+import { Formatter } from "../../src/formats/core/formatter.ts"
+import type { OutlineNode } from "../../src/formats/core/outline-node.ts"
+import { DEFAULT_SEARCH_OPTIONS, TextQuery } from "../../src/formats/core/query.ts"
+import { JsonFile } from "../../src/formats/json/json-file.ts"
 
 /**
  * Opens JSON text the way the extension does.

@@ -1,11 +1,11 @@
 import { describe, expect, test } from "bun:test"
 import { readFileSync } from "node:fs"
 import { parseAllDocuments } from "yaml"
-import { findMatches } from "../../src/language/find.ts"
-import { DEFAULT_SEARCH_OPTIONS, TextQuery } from "../../src/language/query.ts"
-import { Formatter } from "../../src/language/formatter.ts"
-import { YamlFile } from "../../src/yaml/yaml-file.ts"
-import type { OutlineNode } from "../../src/language/outline-node.ts"
+import { findMatches } from "../../src/formats/core/find.ts"
+import { DEFAULT_SEARCH_OPTIONS, TextQuery } from "../../src/formats/core/query.ts"
+import { Formatter } from "../../src/formats/core/formatter.ts"
+import { YamlFile } from "../../src/formats/yaml/yaml-file.ts"
+import type { OutlineNode } from "../../src/formats/core/outline-node.ts"
 
 /**
  * Opens YAML text the way the extension does.

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { splitLongLines, type TextPart } from "../../src/language/long-lines.ts"
+import { splitLongLines, type TextPart } from "../../src/formats/core/long-lines.ts"
 
 /**
  * Joins the texts of parts, which must give back the text they were split from.

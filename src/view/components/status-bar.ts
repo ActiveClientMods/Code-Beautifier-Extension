@@ -1,4 +1,4 @@
-import type { Formatter } from "../../language/formatter"
+import type { Formatter } from "../../formats/core/formatter"
 import { m } from "../../paraglide/messages"
 import { CLASS } from "../classes"
 import type { Component } from "../component"

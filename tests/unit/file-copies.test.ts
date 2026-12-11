@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import type { ReadResult } from "../../src/workspace/file-access.ts"
+import type { ReadResult } from "../../src/workspace/storage/file-access.ts"
 import {
   clearCopies,
   compareWithCopy,
@@ -8,7 +8,7 @@ import {
   FileCopies,
   readStoredCopy,
   type StoredCopy,
-} from "../../src/workspace/file-copies.ts"
+} from "../../src/workspace/storage/file-copies.ts"
 
 /** A store that keeps copies in memory, and fails as asked. */
 interface FakeStore extends CopyStore {

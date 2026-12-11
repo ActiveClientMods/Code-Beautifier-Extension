@@ -4,5 +4,5 @@
     "types": ["bun", "node"],
     "allowImportingTsExtensions": true
   },
-  "include": [".", "../src/chrome.d.ts"]
+  "include": [".", "../src/shared/chrome.d.ts"]
 }

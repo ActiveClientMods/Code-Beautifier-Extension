@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { findByPath, xpathOf, xpathStep } from "../../src/xml/xpath.ts"
+import { findByPath, xpathOf, xpathStep } from "../../src/formats/xml/xpath.ts"
 import { parseXml } from "./xml.ts"
 
 const root = parseXml(

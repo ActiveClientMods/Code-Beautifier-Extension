@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { LANGUAGES, languageOf } from "../../src/languages.ts"
+import { LANGUAGES, languageOf } from "../../src/formats/languages.ts"
 import manifest from "../../src/manifest.json"
 
 const matches = manifest.content_scripts.flatMap((script) => script.matches)

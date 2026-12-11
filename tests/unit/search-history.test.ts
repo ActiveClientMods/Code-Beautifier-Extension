@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { DEFAULT_SEARCH_OPTIONS } from "../../src/language/query.ts"
+import { DEFAULT_SEARCH_OPTIONS } from "../../src/formats/core/query.ts"
 import {
   addSearch,
   countSearches,
@@ -11,7 +11,7 @@ import {
   type SavedSearch,
   SearchHistory,
   searchesElsewhere,
-} from "../../src/search-history.ts"
+} from "../../src/view/search/search-history.ts"
 
 /**
  * Makes a search with the default switches.
