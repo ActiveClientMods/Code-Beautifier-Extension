@@ -25,6 +25,8 @@ describe("stored settings", () => {
     expect(readUserSettings({ openFilesIn: "own-tab" })).toEqual({ openFilesIn: "own-tab" })
     expect(readUserSettings({ keepFileCopies: true })).toEqual({ keepFileCopies: true })
     expect(readUserSettings({ keepFileCopies: false })).toEqual({ keepFileCopies: false })
+    for (const manyTabs of ["shrink", "scroll", "wrap"] as const)
+      expect(readUserSettings({ manyTabs })).toEqual({ manyTabs })
   })
 
   test("leave out values that are not valid, so their defaults apply", () => {
@@ -40,6 +42,10 @@ describe("stored settings", () => {
     expect(readUserSettings({ openFilesIn: true })).toEqual({})
     expect(readUserSettings({ keepFileCopies: "on" })).toEqual({})
     expect(readUserSettings({ keepFileCopies: 0 })).toEqual({})
+    expect(readUserSettings({ manyTabs: "Wrap" })).toEqual({})
+    expect(readUserSettings({ manyTabs: "rows" })).toEqual({})
+    expect(readUserSettings({ manyTabs: 2 })).toEqual({})
+    expect(readUserSettings({ manyTabs: null })).toEqual({})
     expect(readUserSettings("settings")).toEqual({})
     expect(readUserSettings(undefined)).toEqual({})
   })
