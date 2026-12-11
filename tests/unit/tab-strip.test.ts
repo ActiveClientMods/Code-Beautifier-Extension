@@ -545,6 +545,15 @@ describe("many tabs", () => {
     return event.defaultPrevented
   }
 
+  test("the strip carries the chosen way", () => {
+    const strip = stripOf(SIX)
+    expect(strip.element.dataset["manyTabs"]).toBeUndefined()
+    for (const mode of ["scroll", "wrap", "shrink"] as const) {
+      strip.setManyTabs(mode)
+      expect(strip.element.dataset["manyTabs"]).toBe(mode)
+    }
+  })
+
   test("the mouse wheel scrolls a row that doesn't fit sideways", () => {
     stripOf(SIX)
     layOut(250, 6)
@@ -603,6 +612,15 @@ describe("many tabs", () => {
     list().scrollLeft = 0
     strip.render({ ...SIX, activeId: "e" })
     expect(list().scrollLeft).toBe(0)
+  })
+
+  test("brings the tab in front into view when the way changes", () => {
+    const strip = stripOf(SIX)
+    layOut(250, 6)
+    strip.render({ ...SIX, activeId: "f" })
+    list().scrollLeft = 0
+    strip.setManyTabs("scroll")
+    expect(list().scrollLeft).toBe(350)
   })
 
   test("brings the tab in front into view once the strip is on the page", () => {

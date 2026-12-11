@@ -69,6 +69,25 @@
     scrollbar-width: thin;
   }
 
+  /* Tabs that don't fit in one row shrink by default, and the row scrolls once they can't.
+     The setting Many tabs lets them keep their width and scroll, or go on in more rows. */
+  .xb-tab-strip[data-many-tabs="scroll"] .xb-tab {
+    flex-shrink: 0;
+  }
+
+  .xb-tab-strip[data-many-tabs="wrap"] {
+    & > .xb-tab-list {
+      flex-wrap: wrap;
+      row-gap: var(--space-1);
+      overflow-x: visible;
+    }
+
+    /* + stays next to the last row */
+    & > .xb-button {
+      align-self: end;
+    }
+  }
+
   .xb-tab {
     position: relative;
     display: flex;

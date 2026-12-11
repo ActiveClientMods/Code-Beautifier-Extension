@@ -1,4 +1,5 @@
 import { m } from "../paraglide/messages"
+import type { ManyTabs } from "../settings"
 import { CLASS } from "../view/classes"
 import type { Component } from "../view/component"
 import type { MenuPlace } from "../view/components/menu"
@@ -199,6 +200,16 @@ export class TabStrip implements Component {
     const active = workspace.activeId === null ? undefined : this.#elements.get(workspace.activeId)
     if (hadFocus && !this.#list.contains(document.activeElement)) active?.focus()
     if (workspace.activeId !== this.#revealedId) this.#reveal()
+  }
+
+  /**
+   * Sets what the tabs do when they don't fit in one row, and brings the tab in front into view.
+   *
+   * @param mode - Shrink, scroll or wrap.
+   */
+  setManyTabs(mode: ManyTabs): void {
+    this.element.dataset["manyTabs"] = mode
+    this.#reveal()
   }
 
   /**
