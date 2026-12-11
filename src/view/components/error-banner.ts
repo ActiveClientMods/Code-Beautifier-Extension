@@ -1,4 +1,4 @@
-import type { OpenedFile, ParseError } from "../../language/language"
+import type { OpenedFile, ParseError } from "../../formats/core/language"
 import { m } from "../../paraglide/messages"
 import { CLASS } from "../classes"
 import { createButton, createElement } from "../dom"

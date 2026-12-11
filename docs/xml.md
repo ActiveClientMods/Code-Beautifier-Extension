@@ -30,7 +30,7 @@
 
 ## More file types
 
-`.xsd`, `.xslt`, `.config`, `.csproj` and other XML files can be added: add the extension to `extensions` of `XML` in `src/xml/xml-document.ts`, and `"file:///*.xsd"` and `"file:///*.XSD"` to `"matches"` in `src/manifest.json`. Files the browser shows as plain text (like `.config`) work too, and their error banner also quotes the broken line.
+`.xsd`, `.xslt`, `.config`, `.csproj` and other XML files can be added: add the extension to `extensions` of `XML` in `src/formats/xml/xml-document.ts`, and `"file:///*.xsd"` and `"file:///*.XSD"` to `"matches"` in `src/manifest.json`. Files the browser shows as plain text (like `.config`) work too, and their error banner also quotes the broken line.
 
 ## Limitations
 

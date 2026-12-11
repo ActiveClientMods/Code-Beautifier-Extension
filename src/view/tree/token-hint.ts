@@ -1,4 +1,4 @@
-import type { TokenKind } from "../../language/token-sink"
+import type { TokenKind } from "../../formats/core/token-sink"
 import { CLASS } from "../classes"
 import type { Component } from "../component"
 import { createElement } from "../dom"

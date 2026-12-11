@@ -1,4 +1,4 @@
-import type { Attachment } from "../../language/syntax"
+import type { Attachment } from "../../formats/core/syntax"
 import { m } from "../../paraglide/messages"
 import { CLASS } from "../classes"
 import { createButton, createElement } from "../dom"

@@ -1,4 +1,4 @@
-import type { Theme } from "../settings"
+import type { Theme } from "../settings/settings"
 
 /**
  * Makes a page light or dark, or lets it follow the system.

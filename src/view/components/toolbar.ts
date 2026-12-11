@@ -1,5 +1,5 @@
-import type { FileStats } from "../../language/language"
-import type { EntryKind } from "../../language/syntax"
+import type { FileStats } from "../../formats/core/language"
+import type { EntryKind } from "../../formats/core/syntax"
 import { m } from "../../paraglide/messages"
 import { CLASS } from "../classes"
 import type { Component } from "../component"

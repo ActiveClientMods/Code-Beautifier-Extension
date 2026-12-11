@@ -1,4 +1,4 @@
-import { XHTML_NAMESPACE } from "../xml/nodes"
+import { XHTML_NAMESPACE } from "../formats/xml/nodes"
 import { CLASS } from "./classes"
 import { createIcon, type IconName } from "./icons"
 

@@ -1,5 +1,5 @@
-import type { LineNumbers } from "../../language/formatter"
-import type { Shape, Syntax } from "../../language/syntax"
+import type { LineNumbers } from "../../formats/core/formatter"
+import type { Shape, Syntax } from "../../formats/core/syntax"
 import { CLASS } from "../classes"
 import { appendSpan, createElement } from "../dom"
 import { m } from "../../paraglide/messages"

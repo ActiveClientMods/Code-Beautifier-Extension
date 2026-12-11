@@ -1,4 +1,4 @@
-import type { Settings } from "../../settings"
+import type { Settings } from "../../settings/settings"
 import { CLASS } from "../classes"
 import type { Component } from "../component"
 import { createElement, observeResize } from "../dom"

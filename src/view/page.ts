@@ -1,4 +1,4 @@
-import type { Theme } from "../settings"
+import type { Theme } from "../settings/settings"
 import { CLASS } from "./classes"
 import { createElement } from "./dom"
 import { applyTheme } from "./theme"
