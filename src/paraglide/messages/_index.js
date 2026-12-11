@@ -137,6 +137,11 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Languagedescription1Inputs */
 /** @typedef {{ added: NonNullable<unknown>, removed: NonNullable<unknown> }} Lineschangedtitle2Inputs */
 /** @typedef {{ name: NonNullable<unknown> }} Loadingfile1Inputs */
+/** @typedef {{}} Manytabs1Inputs */
+/** @typedef {{}} Manytabsdescription2Inputs */
+/** @typedef {{}} Manytabsscroll2Inputs */
+/** @typedef {{}} Manytabsshrink2Inputs */
+/** @typedef {{}} Manytabswrap2Inputs */
 /** @typedef {{}} Matchcase1Inputs */
 /** @typedef {{ count: NonNullable<unknown> }} Matchcount1Inputs */
 /** @typedef {{ position: NonNullable<unknown>, count: NonNullable<unknown> }} Matchposition1Inputs */
@@ -2310,6 +2315,81 @@ const loadingfile1 = /** @type {((inputs: Loadingfile1Inputs, options?: { locale
 	return __en.loadingfile1(inputs)
 });
 export { loadingfile1 as "loadingFile" }
+/**
+* | output |
+* | --- |
+* | "Many tabs" |
+*
+* @param {Manytabs1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const manytabs1 = /** @type {((inputs?: Manytabs1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Manytabs1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.manytabs1(inputs)
+	return __en.manytabs1(inputs)
+});
+export { manytabs1 as "manyTabs" }
+/**
+* | output |
+* | --- |
+* | "What the tabs do when they don't fit in one row. Shrink makes them narrower, down to a few letters, and then the row scrolls. Scroll keeps their names readab..." |
+*
+* @param {Manytabsdescription2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const manytabsdescription2 = /** @type {((inputs?: Manytabsdescription2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Manytabsdescription2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.manytabsdescription2(inputs)
+	return __en.manytabsdescription2(inputs)
+});
+export { manytabsdescription2 as "manyTabsDescription" }
+/**
+* | output |
+* | --- |
+* | "Scroll" |
+*
+* @param {Manytabsscroll2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const manytabsscroll2 = /** @type {((inputs?: Manytabsscroll2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Manytabsscroll2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.manytabsscroll2(inputs)
+	return __en.manytabsscroll2(inputs)
+});
+export { manytabsscroll2 as "manyTabsScroll" }
+/**
+* | output |
+* | --- |
+* | "Shrink" |
+*
+* @param {Manytabsshrink2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const manytabsshrink2 = /** @type {((inputs?: Manytabsshrink2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Manytabsshrink2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.manytabsshrink2(inputs)
+	return __en.manytabsshrink2(inputs)
+});
+export { manytabsshrink2 as "manyTabsShrink" }
+/**
+* | output |
+* | --- |
+* | "Wrap" |
+*
+* @param {Manytabswrap2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const manytabswrap2 = /** @type {((inputs?: Manytabswrap2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Manytabswrap2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.manytabswrap2(inputs)
+	return __en.manytabswrap2(inputs)
+});
+export { manytabswrap2 as "manyTabsWrap" }
 /**
 * | output |
 * | --- |

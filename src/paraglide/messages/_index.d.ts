@@ -1106,6 +1106,46 @@ export { loadingfile1 as "loadingFile" };
 /**
 * | output |
 * | --- |
+* | "Many tabs" |
+*
+*/
+declare const manytabs1: ((inputs?: Manytabs1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Manytabs1Inputs, { locale?: "en" | "de" }, {}>;
+export { manytabs1 as "manyTabs" };
+/**
+* | output |
+* | --- |
+* | "What the tabs do when they don't fit in one row. Shrink makes them narrower, down to a few letters, and then the row scrolls. Scroll keeps their names readab..." |
+*
+*/
+declare const manytabsdescription2: ((inputs?: Manytabsdescription2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Manytabsdescription2Inputs, { locale?: "en" | "de" }, {}>;
+export { manytabsdescription2 as "manyTabsDescription" };
+/**
+* | output |
+* | --- |
+* | "Scroll" |
+*
+*/
+declare const manytabsscroll2: ((inputs?: Manytabsscroll2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Manytabsscroll2Inputs, { locale?: "en" | "de" }, {}>;
+export { manytabsscroll2 as "manyTabsScroll" };
+/**
+* | output |
+* | --- |
+* | "Shrink" |
+*
+*/
+declare const manytabsshrink2: ((inputs?: Manytabsshrink2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Manytabsshrink2Inputs, { locale?: "en" | "de" }, {}>;
+export { manytabsshrink2 as "manyTabsShrink" };
+/**
+* | output |
+* | --- |
+* | "Wrap" |
+*
+*/
+declare const manytabswrap2: ((inputs?: Manytabswrap2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Manytabswrap2Inputs, { locale?: "en" | "de" }, {}>;
+export { manytabswrap2 as "manyTabsWrap" };
+/**
+* | output |
+* | --- |
 * | "Match case" |
 *
 */
@@ -2226,6 +2266,11 @@ export type Languagebrowser1Inputs = {};
 export type Languagedescription1Inputs = {};
 export type Lineschangedtitle2Inputs = { added: NonNullable<unknown>, removed: NonNullable<unknown> };
 export type Loadingfile1Inputs = { name: NonNullable<unknown> };
+export type Manytabs1Inputs = {};
+export type Manytabsdescription2Inputs = {};
+export type Manytabsscroll2Inputs = {};
+export type Manytabsshrink2Inputs = {};
+export type Manytabswrap2Inputs = {};
 export type Matchcase1Inputs = {};
 export type Matchcount1Inputs = { count: NonNullable<unknown> };
 export type Matchposition1Inputs = { position: NonNullable<unknown>, count: NonNullable<unknown> };
