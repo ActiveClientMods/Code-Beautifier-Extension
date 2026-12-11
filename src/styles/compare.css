@@ -99,10 +99,21 @@
     user-select: none;
   }
 
+  /* A wrapped line goes on under its text, after its indentation, which --hang holds */
   .xb-diff-text {
-    padding-inline: var(--space-1);
+    padding-inline: calc(var(--space-1) + var(--hang, 0ch)) var(--space-1);
+    text-indent: calc(-1 * var(--hang, 0ch));
     white-space: pre-wrap;
     overflow-wrap: anywhere;
+
+    & * {
+      text-indent: 0;
+    }
+  }
+
+  /* No line breaks after the indentation, so a long text starts beside it */
+  .xb-diff-indent {
+    white-space: pre;
   }
 
   .xb-diff-sign {

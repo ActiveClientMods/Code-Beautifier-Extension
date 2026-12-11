@@ -50,6 +50,22 @@ function compare(
 }
 
 /**
+ * Writes the text of a cell short, with `[...]` around changed words, also in its indentation.
+ *
+ * @param parent - The cell, or its indentation.
+ * @returns The text.
+ */
+function cellText(parent: ParentNode): string {
+  return [...parent.childNodes]
+    .map((node) => {
+      if (!(node instanceof Element)) return node.textContent ?? ""
+      if (node.classList.contains(CLASS.diffWord)) return `[${node.textContent}]`
+      return node.classList.contains(CLASS.diffIndent) ? cellText(node) : node.textContent
+    })
+    .join("")
+}
+
+/**
  * Writes the rows of a view short: the numbers and texts of their cells, `|` between cells,
  * `[...]` around changed words, `_` for an empty place and `…` for a row of hidden lines.
  *
@@ -59,19 +75,23 @@ function compare(
 function rowsOf(view: CompareView): string[] {
   return [...view.element.querySelectorAll(`.${CLASS.diffRow}`)].map((row) => {
     if (row.classList.contains(CLASS.diffSkipped)) return `… ${row.textContent}`
-    return [...row.children]
-      .map((cell) => {
-        if (cell.classList.contains(CLASS.diffEmpty)) return "_"
-        return [...cell.childNodes]
-          .map((node) =>
-            node instanceof Element && node.classList.contains(CLASS.diffWord)
-              ? `[${node.textContent}]`
-              : (node.textContent ?? ""),
-          )
-          .join("")
-      })
-      .join("|")
+    return [...row.children].map((cell) => (cell.classList.contains(CLASS.diffEmpty) ? "_" : cellText(cell))).join("|")
   })
+}
+
+/**
+ * Returns how the text cells of a row are indented.
+ *
+ * @param view - The view.
+ * @param index - The row, counted from 0.
+ * @returns For each text cell its indentation and how far its wrapped parts go in.
+ */
+function indentsOf(view: CompareView, index: number): { indent: string | null; hang: string }[] {
+  const row = view.element.querySelectorAll(`.${CLASS.diffRow}`)[index]
+  return [...(row?.querySelectorAll<HTMLElement>(`.${CLASS.diffText}`) ?? [])].map((cell) => ({
+    indent: cell.querySelector(`.${CLASS.diffIndent}`)?.textContent ?? null,
+    hang: cell.style.getPropertyValue("--hang"),
+  }))
 }
 
 /**
@@ -300,5 +320,41 @@ describe("CompareView", () => {
     const view = compare("[1]", "[2]")
     expect(textOf(view, CLASS.compareHead)).toBe("−old.json+new.json")
     expect(textOf(view, CLASS.fileName)).toBe("old.json ↔ new.json")
+  })
+
+  test("keeps the indentation apart, so a wrapped line goes on under its text", () => {
+    const view = compare('{"a": 1}', '{"a": 2}')
+    expect(indentsOf(view, 0)).toEqual([
+      { indent: null, hang: "" },
+      { indent: null, hang: "" },
+    ])
+    expect(indentsOf(view, 1)).toEqual([
+      { indent: "  ", hang: "2ch" },
+      { indent: "  ", hang: "2ch" },
+    ])
+    expect(rowsOf(view)[1]).toBe('2|  "a": [1]|2|  "a": [2]')
+  })
+
+  test("counts a tab in the indentation to the next tab stop", () => {
+    const view = compare('{\n\t  "a": 1\n}', '{\n\t  "a": 2\n}', { text: "source" })
+    expect(indentsOf(view, 1)).toEqual([
+      { indent: "\t  ", hang: "6ch" },
+      { indent: "\t  ", hang: "6ch" },
+    ])
+  })
+
+  test("marks an indentation that changed", () => {
+    const view = compare('{\n  "a": 1\n}', '{\n    "a": 1\n}', { text: "source" })
+    expect(rowsOf(view)[1]).toBe('2|[  ]"a": 1|2|[    ]"a": 1')
+    expect(indentsOf(view, 1).map(({ hang }) => hang)).toEqual(["2ch", "4ch"])
+  })
+
+  test("lets the wrapped part of a deep line go in no further than 40 columns", () => {
+    const deep = " ".repeat(60)
+    const view = compare(`{\n${deep}"a": 1\n}`, `{\n${deep}"a": 2\n}`, { text: "source" })
+    expect(indentsOf(view, 1)).toEqual([
+      { indent: deep, hang: "40ch" },
+      { indent: deep, hang: "40ch" },
+    ])
   })
 })
