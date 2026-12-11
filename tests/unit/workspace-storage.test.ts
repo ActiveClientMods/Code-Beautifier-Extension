@@ -217,7 +217,72 @@ describe("reading groups", () => {
   })
 })
 
+/**
+ * Makes a tab that compares the files of two tabs side by side.
+ *
+ * @param id - The tab's id.
+ * @param leftId - The tab shown on the left.
+ * @param rightId - The tab shown on the right.
+ * @returns The tab.
+ */
+const comparison = (id: string, leftId: string, rightId: string): Tab => ({
+  id,
+  name: `${leftId}.xml ↔ ${rightId}.xml`,
+  location: { kind: "compare", leftId, rightId, layout: "split", text: "formatted" },
+  pinned: false,
+})
+
+describe("reading comparisons", () => {
+  test("reads back stored comparisons", () => {
+    const inline: Tab = {
+      id: "y",
+      name: "b.xml ↔ a.xml",
+      label: "Mine",
+      location: { kind: "compare", leftId: "b", rightId: "a", layout: "inline", text: "source" },
+      pinned: false,
+    }
+    const workspace: Workspace = {
+      tabs: [tab("a"), tab("b"), comparison("x", "a", "b"), inline],
+      groups: [],
+      activeId: "x",
+    }
+    expect(readWorkspace(JSON.parse(JSON.stringify(workspace)))).toEqual(workspace)
+  })
+
+  test("gives an unknown layout or text the default one", () => {
+    const stored = comparison("x", "a", "b")
+    const tabs = [tab("a"), tab("b"), { ...stored, location: { ...stored.location, layout: "grid", text: 1 } }]
+    expect(readWorkspace({ tabs }).tabs[2]).toEqual(stored)
+  })
+
+  test("leaves out comparisons without both files, of a missing tab or of another comparison", () => {
+    const stored = {
+      tabs: [
+        tab("a"),
+        tab("b"),
+        { ...comparison("x", "a", "b"), location: { kind: "compare", leftId: "a" } },
+        comparison("y", "a", "missing"),
+        comparison("z", "a", "b"),
+        comparison("w", "z", "a"),
+      ],
+      activeId: "y",
+    }
+    const workspace = readWorkspace(stored)
+    expect(workspace.tabs.map(({ id }) => id)).toEqual(["a", "b", "z"])
+    expect(workspace.activeId).toBe("z")
+  })
+})
+
 describe("storedWorkspace", () => {
+  test("leaves out comparisons of tabs that last only while the page is open", () => {
+    const workspace: Workspace = {
+      tabs: [tab("a"), tab("s", { location: { kind: "session" } }), comparison("x", "a", "s")],
+      groups: [],
+      activeId: "x",
+    }
+    expect(storedWorkspace(workspace)).toEqual({ tabs: [tab("a")], groups: [], activeId: "a" })
+  })
+
   test("leaves out tabs that last only while the page is open", () => {
     const workspace: Workspace = {
       tabs: [tab("a"), tab("s", { location: { kind: "session" } })],
