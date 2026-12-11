@@ -1,0 +1,180 @@
+/**
+ * What the suites share: opening the extension's pages and the samples, storing tabs, and the menus.
+ *
+ * @packageDocumentation
+ */
+import path from "node:path"
+import { pathToFileURL } from "node:url"
+import type { Browser, Page } from "puppeteer-core"
+import { openExtensionPage } from "../../tools/browser.ts"
+import { SELECTOR } from "../page.ts"
+import { sampleUrl } from "../paths.ts"
+
+/** A page of the extension that a suite works on, and the script errors raised on it. */
+export interface ExtensionPage {
+  readonly page: Page
+  readonly errors: string[]
+}
+
+/** The selector of the menu that is open. */
+export const OPEN_MENU = `${SELECTOR.menu}:popover-open`
+
+/**
+ * Returns whether the browser is Firefox.
+ *
+ * @param browser - The browser with the extension.
+ * @returns Whether it is Firefox.
+ */
+export async function isFirefox(browser: Browser): Promise<boolean> {
+  return (await browser.version()).toLowerCase().startsWith("firefox")
+}
+
+/**
+ * Opens a page of the extension in a new tab and collects its script errors.
+ *
+ * @param browser - The browser with the extension.
+ * @param file - The page, such as `options.html`.
+ * @param what - What the page is called when the suite is skipped.
+ * @returns The page and its errors, or null if the browser does not let the test open it.
+ */
+export async function openPage(browser: Browser, file: string, what: string): Promise<ExtensionPage | null> {
+  const errors: string[] = []
+  const page = await browser.newPage()
+  page.on("pageerror", (error) => errors.push(String(error)))
+  if (!(await openExtensionPage(page, file))) {
+    console.log(`    skipped: this browser does not let the test open ${what}`)
+    await page.close()
+    return null
+  }
+  return { page, errors }
+}
+
+/**
+ * Opens a sample in a browser tab of its own and collects its script errors.
+ *
+ * @param browser - The browser with the extension.
+ * @param errors - Collects the script errors.
+ * @param file - The file name of the sample.
+ * @returns The page, once it shows the file.
+ */
+export async function openSample(browser: Browser, errors: string[], file: string): Promise<Page> {
+  const page = await browser.newPage()
+  page.on("pageerror", (error) => errors.push(String(error)))
+  await page.goto(sampleUrl(file))
+  await page.waitForSelector(SELECTOR.tree)
+  return page
+}
+
+/**
+ * Opens the workspace for a suite. Skips Firefox, which does not let the workspace read files by their address.
+ *
+ * @param browser - The browser with the extension.
+ * @returns The workspace and its errors, or null if the suite is skipped.
+ */
+export async function openWorkspace(browser: Browser): Promise<ExtensionPage | null> {
+  if (await isFirefox(browser)) {
+    console.log("    skipped: Firefox does not let the workspace read files by their address")
+    return null
+  }
+  return openPage(browser, "workspace.html", "the workspace")
+}
+
+/**
+ * Gives the stored form of a tab that shows a file by its address.
+ *
+ * @param id - The id of the tab.
+ * @param file - The full path of the file.
+ * @param pinned - Whether the tab is pinned.
+ * @returns The tab as the workspace stores it.
+ */
+export function storedTab(id: string, file: string, pinned = false): object {
+  return { id, name: path.basename(file), location: { kind: "url", url: pathToFileURL(file).href }, pinned }
+}
+
+/**
+ * Stores what the extension keeps and reloads the workspace, as when the browser starts again.
+ *
+ * @param page - The workspace.
+ * @param stored - The values to store, such as `{ workspace }`.
+ */
+export async function restoreWorkspace(page: Page, stored: Record<string, unknown>): Promise<void> {
+  await page.evaluate(async (values) => {
+    await chrome.storage.local.set(values)
+  }, stored)
+  await page.reload()
+  await page.waitForSelector(`${SELECTOR.view}:not([hidden]) ${SELECTOR.tree}`)
+}
+
+/**
+ * Chooses an entry of the open menu.
+ *
+ * @param page - The page with the menu.
+ * @param label - The text or the action of the entry.
+ * @returns Whether the entry was there.
+ */
+export function chooseInMenu(page: Page, label: string): Promise<boolean> {
+  return page.evaluate(
+    (selector, label) => {
+      const entries = Array.from(document.querySelectorAll<HTMLElement>(`${selector} [role^="menuitem"]`))
+      const entry = entries.find((each) => each.textContent === label || each.dataset["action"] === label)
+      entry?.click()
+      return entry !== undefined
+    },
+    OPEN_MENU,
+    label,
+  )
+}
+
+/**
+ * Reads the names of the tabs.
+ *
+ * @param page - The workspace.
+ * @returns The names, joined by commas.
+ */
+export function tabLabels(page: Page): Promise<string> {
+  return page.$$eval(
+    SELECTOR.tab,
+    (tabs, labelSelector) => tabs.map((tab) => tab.querySelector(labelSelector)?.textContent ?? "").join(", "),
+    SELECTOR.tabLabel,
+  )
+}
+
+/**
+ * Finds a tab by its name.
+ *
+ * @param page - The workspace.
+ * @param label - The name of the tab.
+ * @returns A selector of the tab.
+ */
+export async function tabNamed(page: Page, label: string): Promise<string> {
+  const labels = await page.$$eval(
+    SELECTOR.tab,
+    (elements, labelSelector) => elements.map((tab) => tab.querySelector(labelSelector)?.textContent ?? ""),
+    SELECTOR.tabLabel,
+  )
+  return `${SELECTOR.tab}:nth-child(${String(labels.indexOf(label) + 1)})`
+}
+
+/**
+ * Reads the name of the file the tab in front shows.
+ *
+ * @param page - The workspace.
+ * @returns The file name, or an empty string if no file is shown.
+ */
+export function shownFile(page: Page): Promise<string> {
+  return page
+    .$eval(`${SELECTOR.view}:not([hidden]) ${SELECTOR.fileName}`, (element) => element.textContent)
+    .catch(() => "")
+}
+
+/**
+ * Removes what a suite stored, so the next suite starts afresh.
+ *
+ * @param page - A page of the extension.
+ * @param keys - The stored values to remove.
+ */
+export async function forgetStored(page: Page, keys: readonly string[]): Promise<void> {
+  await page.evaluate(async (names) => {
+    await chrome.storage.local.remove(names)
+  }, keys)
+}
