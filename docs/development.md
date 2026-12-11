@@ -6,72 +6,76 @@
 
 ```
 src/
-  main.ts                 entry point of the content script
-  background.ts           the background script: the toolbar button opens the page of tabs or brings it to the front
-  languages.ts            the languages, picked by the file extension
-  settings.ts             tunable numbers
-  stored-settings.ts      what the settings page stored, checked and merged with the defaults
-  search-history.ts       the searches of each file, kept in storage
-  chrome.d.ts             the parts of the extension API used, typed
+  manifest.json           the extension manifest (the version comes from package.json)
+  content/                the content script: content.ts shows a local file as a page of its own
+  background/             the background script: the toolbar button opens the page of tabs or brings it to the front
   options/                the settings page: options.html and options.ts
   workspace/              the page of tabs: workspace.html and workspace.ts
-    state.ts              the tabs, their groups and the one in front, and every change to them, as pure functions
-    workspace-storage.ts  the stored tabs and groups, checked when they are read
-    file-access.ts        reads a file by its address, its handle or as picked, and asks for files
-    database.ts           the extension's IndexedDB, with its stores
-    handle-store.ts       keeps the handles of files in IndexedDB
-    file-copies.ts        the stored copies of files, and what a tab shows compared with its copy
-    tab-strip.ts          the tabs and the chips of their groups at the top, with the mouse and the keyboard
-    compare-view.ts       shows how the files of two tabs differ, side by side or inline
-    workspace-page.ts     puts the tabs and the view of each file together
+    state/                the tabs, their groups and the one in front, and every change to them, as pure functions
+    storage/              what the page keeps on this device and reads from disk
+      workspace-storage.ts  the stored tabs and groups, checked when they are read
+      file-access.ts      reads a file by its address, its handle or as picked, and asks for files
+      database.ts         the extension's IndexedDB, with its stores
+      handle-store.ts     keeps the handles of files in IndexedDB
+      file-copies.ts      the stored copies of files, and what a tab shows compared with its copy
+    tab-strip/            the tabs and the chips of their groups at the top, with the mouse and the keyboard
+    compare/              shows how the files of two tabs differ, side by side or inline
+    page/                 puts the tabs and the view of each file together
+  settings/
+    settings.ts           the settings with their choices and defaults, and tunable numbers
+    stored-settings.ts    what the settings page stored, checked and merged with the defaults
+  shared/                 what the entry points share
     messages.ts           the messages between a file's page, the background script and the page of tabs
+    i18n.ts               the language of the page: the chosen one, or the browser's
+    chrome.d.ts           the parts of the extension API used, typed
+  formats/                reading and writing files, no drawing
+    languages.ts          the languages, picked by the file extension
+    core/                 what every language shares
+      language.ts         a language, the file it opened, parse errors and statistics
+      decode.ts           turns the bytes of a file into text, by its byte order mark or declared encoding
+      long-lines.ts       splits a text into its long lines and the runs between them
+      syntax.ts           the interface that tells the view how a language's lines look
+      token-sink.ts       where lines are written to, and the sinks that join them into text or keep them in lines
+      formatter.ts        formatted text for the Copy buttons and comparisons, and the line numbers
+      find.ts             which lines match a search
+      outline-node.ts     the lines and entries of an outline, as YAML builds it
+      json-path.ts        paths of outline entries, and JSONPath with wildcards and filters
+    xml/                  XML
+      xml-document.ts     the parsed file, its statistics and its source text
+      page-reader.ts      reads the XML the browser parsed (one reader per kind of page), or parses its text
+      parse-error.ts      the browser's parse error, with line and column
+      xml-syntax.ts       the syntax of XML, and its XPaths and queries
+      xml-writer.ts       writes tags, comments, CDATA and the like as tokens
+      nodes.ts            node type checks, a visitor and tree walking
+      escape.ts           escaping of text and attribute values
+      layout.ts           whether an element goes on one line or several
+      whitespace.ts       xml:space handling and indentation of text
+      xpath.ts            XPath of an element, and the element a validator's path points to
+      xpath-query.ts      evaluates XPath queries with names as written in the file
+    yaml/                 YAML
+      yaml-file.ts        reads the file, with the first error
+      yaml-outline.ts     turns the parser's syntax tree into lines
+      yaml-syntax.ts      the syntax of YAML
+    json/                 JSON
+      json-file.ts        reads the file, with the first error
+      json-outline.ts     reads JSON into an outline, keeping how values are written
+      json-syntax.ts      the syntax of JSON
   diff/                   comparing files, no drawing
     sequence-diff.ts      the fewest removed and added lines between two files, with a cost limit
     word-diff.ts          the changed words within a changed line
     rows.ts               the rows of a comparison, with unchanged lines hidden around the changes
-  i18n.ts                 the language of the page: the chosen one, or the browser's
-  paraglide/              the compiled messages (generated by `bun run i18n`, committed)
-  _locales/               the description of the extension in each language
-  manifest.json           the extension manifest (the version comes from package.json)
-  language/               what every language shares, no drawing
-    language.ts           a language, the file it opened, parse errors and statistics
-    decode.ts             turns the bytes of a file into text, by its byte order mark or declared encoding
-    long-lines.ts         splits a text into its long lines and the runs between them
-    syntax.ts             the interface that tells the view how a language's lines look
-    token-sink.ts         where lines are written to, and the sinks that join them into text or keep them in lines
-    formatter.ts          formatted text for the Copy buttons and comparisons, and the line numbers
-    find.ts               which lines match a search
-    outline-node.ts       the lines and entries of an outline, as YAML builds it
-    json-path.ts          paths of outline entries, and JSONPath with wildcards and filters
-  xml/                    XML
-    xml-document.ts       the parsed file, its statistics and its source text
-    page-reader.ts        reads the XML the browser parsed (one reader per kind of page), or parses its text
-    parse-error.ts        the browser's parse error, with line and column
-    xml-syntax.ts         the syntax of XML, and its XPaths and queries
-    xml-writer.ts         writes tags, comments, CDATA and the like as tokens
-    nodes.ts              node type checks, a visitor and tree walking
-    escape.ts             escaping of text and attribute values
-    layout.ts             whether an element goes on one line or several
-    whitespace.ts         xml:space handling and indentation of text
-    xpath.ts              XPath of an element, and the element a validator's path points to
-    xpath-query.ts        evaluates XPath queries with names as written in the file
-  yaml/                   YAML
-    yaml-file.ts          reads the file, with the first error
-    yaml-outline.ts       turns the parser's syntax tree into lines
-    yaml-syntax.ts        the syntax of YAML
-  json/                   JSON
-    json-file.ts          reads the file, with the first error
-    json-outline.ts       reads JSON into an outline, keeping how values are written
-    json-syntax.ts        the syntax of JSON
   view/                   the page
     viewer.ts             puts the view of one file together, handles the keyboard, goes to the background and back
     page.ts               builds the page of a local file around its view
     tree/                 the foldable tree: blocks, drawing, hover, selection, long values, attachments, pinned tags, hints
-    components/           toolbar, search box with its history list and marks, Source view, status bar, error banner, copy button, menu
+    search/               the search box with its history list, hint and marks, and the stored searches of each file
+    components/           toolbar, Source view, status bar, error banner, copy button, menu
     observable.ts         a value that tells listeners when it changes
     icons.ts              inline SVG icons
     classes.ts            CSS class names used by the stylesheets
     dom.ts                small helpers
+  paraglide/              the compiled messages (generated by `bun run i18n`, committed)
+  _locales/               the description of the extension in each language
   styles/                 tokens.css first, then one file per part of the page
   icons/                  extension icons, rendered from assets/icon.svg
 messages/                 the texts of the view and the settings page, one file per language
@@ -79,11 +83,15 @@ project.inlang/           the languages, for Paraglide JS
 scripts/                  build, packaging, messages, icons and sample generator (run with bun)
 docs/                     these pages, the screenshots in docs/images and the icons of the README in docs/images/icons
 tests/
-  unit/                   unit tests (bun test)
-  e2e.ts                  end-to-end test in a real browser
-  profile.ts              how fast a large file opens, scrolls and hovers
-  screenshots.ts          the screenshots of the README and the docs
-  browser.ts              starts the browser with the extension, for all of them
+  unit/                   unit tests (bun test), in the same folders as the code they test
+    setup.ts              gives the tests a DOM (happy-dom), loaded before each test file
+    support/              helpers the tests share
+  e2e/                    end-to-end test in a real browser
+    run.ts                the test, run with Node.js
+  tools/
+    browser.ts            starts the browser with the extension, for the end-to-end test, the profiler and the screenshots
+    profile.ts            how fast a large file opens, scrolls and hovers
+    screenshots.ts        the screenshots of the README and the docs
 samples/                  XML, YAML and JSON files for trying it out
 ```
 
@@ -115,7 +123,7 @@ Classes are used where something holds state or configuration together with beha
 - **More XML file types:** see [XML](xml.md#more-file-types).
 - **Translations:** every text of the view and the settings page is in `messages/en.json`, with its German translation in `messages/de.json`. [Paraglide JS](https://inlang.com/m/gerre34r/library-inlang-paraglideJs) compiles them into typed functions in `src/paraglide/`, with plural rules and number formats for each language. To add a language, add its code to `locales` in `project.inlang/settings.json`, translate `messages/en.json` into a file of the same name, add `src/_locales/<code>/messages.json` for the description in the browser's list of extensions, and run `bun run i18n`. The settings page lists it by its own name.
 - **More file languages:** [Adding a language](adding-a-language.md) describes what a new language needs, with YAML as the example.
-- **Behaviour:** `src/settings.ts` holds the defaults of the settings page and the settings it doesn't show: how long text may be before it moves to its own line, when attributes go one per line, and how many lines **Auto** unfolds.
+- **Behaviour:** `src/settings/settings.ts` holds the defaults of the settings page and the settings it doesn't show: how long text may be before it moves to its own line, when attributes go one per line, and how many lines **Auto** unfolds.
 - **Colours, spacing and fonts:** the design tokens in `src/styles/tokens.css`. Colours are defined once for light and dark mode with `light-dark()`. The indent width is `--indent`, and `--duration` and its siblings set how long animations take.
 
 Rebuild and reload the extension after a change.

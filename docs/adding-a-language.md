@@ -1,6 +1,6 @@
 # Adding a language
 
-The extension shows XML, YAML and JSON. All three go through the same view, Copy, line numbers, search, paths and pinned lines. A new language only says how its files are read and how their lines are written. This page lists what that takes, in the order to do it. YAML (`src/yaml/`) is the worked example. JSON (`src/json/`) is a smaller one, with its own parser and closing lines.
+The extension shows XML, YAML and JSON. All three go through the same view, Copy, line numbers, search, paths and pinned lines. A new language only says how its files are read and how their lines are written. This page lists what that takes, in the order to do it. YAML (`src/formats/yaml/`) is the worked example. JSON (`src/formats/json/`) is a smaller one, with its own parser and closing lines.
 
 ## How it fits together
 
@@ -19,7 +19,7 @@ manifest.json matches ──► main.ts ──► languageOf(path) ──► Lan
                   (DomTokenSink)       (TextSink)            (TextSink, one line)    (paths)
 ```
 
-The shared parts live in `src/language/`:
+The shared parts live in `src/formats/core/`:
 
 | File | What it is |
 | --- | --- |
@@ -33,9 +33,9 @@ Three patterns carry the design:
 
 - **Strategy:** `Syntax<N>` is everything the view needs to know about a language. The view, Copy and search never look at a node themselves.
 - **Bridge:** a language writes a line as tokens into a `TokenSink`. `DomTokenSink` draws them, `TextSink` joins them into text. So what is copied always matches what is shown, and line numbers match the copied text.
-- **Registry:** `LANGUAGES` in `src/languages.ts` picks the language by the file extension.
+- **Registry:** `LANGUAGES` in `src/formats/languages.ts` picks the language by the file extension.
 
-`N` is the type of the language's nodes. XML uses the browser's DOM `Node`. YAML builds an outline of `OutlineNode`s (`src/language/outline-node.ts`), which also gets it JSONPath for free (`JsonPaths` in `json-path.ts`). Use whatever is easiest, as long as each node is an object (the view keeps nodes in `WeakMap`s).
+`N` is the type of the language's nodes. XML uses the browser's DOM `Node`. YAML builds an outline of `OutlineNode`s (`src/formats/core/outline-node.ts`), which also gets it JSONPath for free (`JsonPaths` in `json-path.ts`). Use whatever is easiest, as long as each node is an object (the view keeps nodes in `WeakMap`s).
 
 ## 1. Check how the browser shows the file
 
@@ -98,7 +98,7 @@ Keep spacing and indentation out of tokens where you can. The sinks indent each 
 
 Reuse the kinds in `TokenKind` where they fit: `punctuation`, `key`, `value` (strings), `number`, `keyword` (`true`, `null`), `comment`, `anchor`, `typeTag` and the XML ones. A new kind needs three changes:
 
-1. Add it to `TokenKind` in `src/language/token-sink.ts`.
+1. Add it to `TokenKind` in `src/formats/core/token-sink.ts`.
 2. Map it to a class in `TOKEN_CLASSES` in `src/view/tree/dom-token-sink.ts` and add the class to `CLASS` in `src/view/classes.ts`.
 3. Give the class a colour in `src/styles/tree.css`, using one of the `--syntax-*` tokens from `tokens.css`, so light and dark mode work.
 
@@ -119,7 +119,7 @@ const text = page.body.textContent
 page.replaceChildren()
 ```
 
-`decodeFile` in `src/language/decode.ts` turns the bytes of a file into that text, by its byte order mark or the encoding its XML declaration names.
+`decodeFile` in `src/formats/core/decode.ts` turns the bytes of a file into that text, by its byte order mark or the encoding its XML declaration names.
 
 Settings such as `copyIndent` are passed in when the language needs them. YAML needs the indentation to line up `- name: web` with the keys under it.
 
@@ -134,22 +134,22 @@ Settings such as `copyIndent` are passed in when the language needs them. YAML n
 
 ## 6. Register it
 
-1. Add the language to `LANGUAGES` in `src/languages.ts`.
-2. Add `file:///*.ext` and `file:///*.EXT` for each extension to the `matches` in `src/manifest.json`. The unit test in `tests/unit/languages.test.ts` fails when the two lists differ.
+1. Add the language to `LANGUAGES` in `src/formats/languages.ts`.
+2. Add `file:///*.ext` and `file:///*.EXT` for each extension to the `matches` in `src/manifest.json`. The unit test in `tests/unit/formats/languages.test.ts` fails when the two lists differ.
 3. A library for the parser goes in `dependencies` with `bun add`. It is bundled into the content script, which runs on every file the manifest matches. The `yaml` library grew the script from about 80 KB to about 300 KB, which still loads in a few milliseconds. A much larger parser would be a reason to build one content script per language instead.
 
 ## 7. Test it
 
 - **Samples:** add a few files to `samples/`: everyday ones, one that shows every feature of the language, and a broken one. Keep the broken one's error on a known line.
-- **Unit tests** (`tests/unit/`, see `yaml.test.ts`):
+- **Unit tests** (`tests/unit/formats/`, see `yaml/yaml.test.ts`):
   - Copy reads back the same: parse the original and the copied text with an independent parser and compare the values.
   - Copy reads back the same with another indentation, such as four spaces.
   - Line numbers match the lines of the copied text.
   - Every entry's path leads back to it, and `isPath` tells paths from searches.
   - The first error is reported with its line and column.
-- **End-to-end test** (`tests/e2e.ts`): add a `Format` for the language in the `formats` table. It needs the entry noun, whether reading stops at errors, a path that matches nothing, `describe` (an independent parse with the counts the toolbar must show and a canonical form of the content) and `resolvePath`. Add the extension to the file filter. The test then opens each sample and checks the toolbar counts, folding, selection, search, paths, Copy, line numbers, Source view and Wrap.
+- **End-to-end test** (`tests/e2e/run.ts`): add a `Format` for the language in the `formats` table. It needs the entry noun, whether reading stops at errors, a path that matches nothing, `describe` (an independent parse with the counts the toolbar must show and a canonical form of the content) and `resolvePath`. Add the extension to the file filter. The test then opens each sample and checks the toolbar counts, folding, selection, search, paths, Copy, line numbers, Source view and Wrap.
 
-Run `bun run lint`, `bun run test:unit`, `bun run test:e2e` and `node tests/e2e.ts --browser chrome`. Look at the screenshots in `tests/out/` in light and dark mode.
+Run `bun run lint`, `bun run test:unit`, `bun run test:e2e` and `node tests/e2e/run.ts --browser chrome`. Look at the screenshots in `tests/out/` in light and dark mode.
 
 ## 8. Document it
 
