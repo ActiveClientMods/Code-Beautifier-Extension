@@ -23,7 +23,7 @@
   <img alt="An XRechnung e-invoice in the extension, with an invoice line selected by an XPath query" src="docs/images/xml-light.png">
 </picture>
 
-Open an `.xml`, `.yaml`, `.yml` or `.json` file from your disk and the extension replaces the browser's plain view with one that reads like a code editor. One build runs in Edge, Chrome and Firefox, and it never touches the network.
+Open an `.xml`, `.yaml`, `.yml` or `.json` file from your disk and the extension replaces the browser's plain view with one that reads like a code editor. Several files can share one page of tabs, and two of them can be compared like a diff. One build runs in Edge, Chrome and Firefox, and it never touches the network.
 
 ## Highlights
 
@@ -74,6 +74,35 @@ Open an `.xml`, `.yaml`, `.yml` or `.json` file from your disk and the extension
   </tr>
 </table>
 
+## Tabs and comparisons
+
+<table>
+  <tr>
+    <th width="50%"><a href="docs/usage.md#tabs">Tabs</a></th>
+    <th width="50%"><a href="docs/usage.md#comparing-files">Compare</a></th>
+  </tr>
+  <tr>
+    <td>
+      <a href="docs/usage.md#tabs"><picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/images/tabs-dark.png">
+        <img alt="Several files in tabs, with a group of e-invoices and the embedded PDF of one hidden behind its badge" src="docs/images/tabs-light.png">
+      </picture></a>
+    </td>
+    <td>
+      <a href="docs/usage.md#comparing-files"><picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/images/compare-dark.png">
+        <img alt="An e-invoice compared with its corrected copy, side by side with the changed words marked" src="docs/images/compare-light.png">
+      </picture></a>
+    </td>
+  </tr>
+  <tr>
+    <td>Several files on one page, pinned, renamed and grouped, and back after a restart. Long values such as the PDF in a ZUGFeRD invoice can hide behind a badge.</td>
+    <td>Two open files side by side or inline, with the changed words marked, unchanged lines hidden and F7 to go from change to change.</td>
+  </tr>
+</table>
+
+Click the extension's button in the browser's toolbar to open the tabs, or **Open in tabs** in the toolbar of a file. A setting sends every local file there as it opens. **Compare with…** in a tab's menu compares it with another file.
+
 ## Quick start
 
 You need [bun](https://bun.sh) 1.3 or later.
@@ -87,16 +116,17 @@ bun run build
 2. Click **Load unpacked** and choose the `dist` folder.
 3. Open **Details** and turn on **Allow access to file URLs**.
 4. Drag any `.xml`, `.yaml`, `.yml` or `.json` file into a tab.
+5. Click the extension's button in the toolbar to open several files in tabs. At first it may sit in the extensions menu behind the puzzle piece, where you can pin it.
 
 Firefox works too, from the same build. [Install](docs/install.md) explains how to load it there, how to keep it with a signed package, and what to check when a file still looks plain.
 
 ## Settings
 
-Right-click the extension's icon and choose **Options** to pick the language, the theme, line wrapping, pinned lines, where local files open, how far files unfold, when long values are shortened, the copy indentation and the search history. The choices are kept in the browser and apply to every file. [Settings](docs/usage.md#settings) shows the page.
+Right-click the extension's button and choose **Options** to pick the language, the theme, line wrapping, pinned lines, where local files open, how far files unfold, when long values are shortened and whether they start hidden, the copy indentation, stored copies of the files in tabs and the search history. The choices are kept in the browser and apply to every file. [Settings](docs/usage.md#settings) shows the page.
 
 ## Privacy
 
-The extension only runs on local `.xml`, `.yaml`, `.yml` and `.json` files. It makes no network requests and doesn't store the contents of your files, unless you switch on stored copies for tabs. Its one permission, `storage`, keeps the settings, your searches and your tabs on this device, and private windows keep no searches at all. [Privacy](docs/privacy.md) has the details.
+The extension only runs on local `.xml`, `.yaml`, `.yml` and `.json` files and on its own page of tabs. It makes no network requests and doesn't store the contents of your files, unless you switch on stored copies for tabs. Its one permission, `storage`, keeps the settings, your searches and your tabs on this device, and private windows keep no searches at all. [Privacy](docs/privacy.md) has the details.
 
 ## Documentation
 
