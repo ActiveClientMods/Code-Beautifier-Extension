@@ -4,13 +4,20 @@
  * @packageDocumentation
  */
 import path from "node:path"
-import { pathToFileURL } from "node:url"
 import type { Browser, Page } from "puppeteer-core"
 import { CLASS } from "../../../src/view/classes.ts"
-import { openExtensionPage } from "../../tools/browser.ts"
 import { clickAction, copyToClipboard, countVisible, SELECTOR, sleep } from "../page.ts"
-import { OUT_DIR, SAMPLES_DIR } from "../paths.ts"
-import type { Report } from "../report.ts"
+import { OUT_DIR } from "../paths.ts"
+import type { Check, Report } from "../report.ts"
+import { openPage, openSample } from "./extension-pages.ts"
+
+/** What the settings change in a file's view, as the test reads it. */
+interface FileLook {
+  readonly scheme: string
+  readonly wraps: boolean
+  readonly pinned: boolean
+  readonly hides: boolean
+}
 
 /**
  * Changes the settings on the settings page and checks that a file opened afterwards uses them,
@@ -22,17 +29,28 @@ import type { Report } from "../report.ts"
 export async function testSettings(browser: Browser, report: Report): Promise<void> {
   const name = "settings page"
   console.log(name)
-  const check = (checkName: string, ok: boolean, detail?: string): void => {
-    report.check(name, checkName, ok, detail)
-  }
-  const errors: string[] = []
-  const options = await browser.newPage()
-  options.on("pageerror", (error) => errors.push(String(error)))
-  if (!(await openExtensionPage(options, "options.html"))) {
-    console.log("    skipped: this browser does not let the test open the settings page")
-    await options.close()
-    return
-  }
+  const opened = await openPage(browser, "options.html", "the settings page")
+  if (!opened) return
+  const { page: options, errors } = opened
+  const check = report.checksOf(name)
+
+  await changeSettings(options, check)
+  await checkChangedFile(browser, errors, check)
+  await clickAction(options, "reset-settings")
+  await sleep(300)
+  await checkResetFile(browser, errors, check)
+  await options.close()
+  check("no script errors", errors.length === 0, errors.join(" | "))
+}
+
+/**
+ * Changes every setting the test checks, and checks that the settings page saves them and takes
+ * the theme and the language at once.
+ *
+ * @param options - The settings page.
+ * @param check - Records the checks.
+ */
+async function changeSettings(options: Page, check: Check): Promise<void> {
   await options.waitForSelector(SELECTOR.option)
   await clickAction(options, "indent-4-spaces")
   await clickAction(options, "open-depth-1")
@@ -64,36 +82,17 @@ export async function testSettings(browser: Browser, report: Report): Promise<vo
     german.lang === "de" && german.heading === "Einstellungen" && german.language === "de",
     JSON.stringify(german),
   )
+}
 
-  const open = async (): Promise<Page> => {
-    const page = await browser.newPage()
-    page.on("pageerror", (error) => errors.push(String(error)))
-    await page.goto(pathToFileURL(path.join(SAMPLES_DIR, "json-features.json")).href)
-    await page.waitForSelector(SELECTOR.tree)
-    return page
-  }
-  const looks = (page: Page): Promise<{ scheme: string; wraps: boolean; pinned: boolean; hides: boolean }> =>
-    page.evaluate(
-      (s, noWrap) => ({
-        scheme: getComputedStyle(document.documentElement).colorScheme,
-        wraps: document.querySelector(s.view)?.classList.contains(noWrap) === false,
-        pinned: document.querySelector(s.stickyHeaders) !== null,
-        hides: document.querySelector('[data-action="hide-long-values"]')?.getAttribute("aria-pressed") === "true",
-      }),
-      SELECTOR,
-      CLASS.noWrap,
-    )
-  const shown = (page: Page, text: string): Promise<boolean> =>
-    page.evaluate(
-      (s, text) =>
-        Array.from(document.querySelectorAll<HTMLElement>(`${s.tree} ${s.line}`)).some(
-          (line) => line.offsetParent !== null && line.textContent.includes(text),
-        ),
-      SELECTOR,
-      text,
-    )
-
-  const changed = await open()
+/**
+ * Opens a file and checks that it uses every setting that was changed.
+ *
+ * @param browser - The browser with the extension.
+ * @param errors - Collects the script errors of the file's page.
+ * @param check - Records the checks.
+ */
+async function checkChangedFile(browser: Browser, errors: string[], check: Check): Promise<void> {
+  const changed = await openSample(browser, errors, "json-features.json")
   check(
     "a file opens unfolded to the chosen level",
     (await shown(changed, '"strings"')) && !(await shown(changed, '"plain"')),
@@ -112,10 +111,17 @@ export async function testSettings(browser: Browser, report: Report): Promise<vo
   const changedSource = await changed.$eval(`[data-action="view-source"]`, (button) => button.textContent)
   check("a file is shown in the chosen language", changedSource === "Quelltext", changedSource)
   await changed.close()
+}
 
-  await clickAction(options, "reset-settings")
-  await sleep(300)
-  const reset = await open()
+/**
+ * Opens a file after the settings were reset and checks that it uses the defaults again.
+ *
+ * @param browser - The browser with the extension.
+ * @param errors - Collects the script errors of the file's page.
+ * @param check - Records the checks.
+ */
+async function checkResetFile(browser: Browser, errors: string[], check: Check): Promise<void> {
+  const reset = await openSample(browser, errors, "json-features.json")
   check(
     "after a reset Copy indents by two spaces again",
     (await copyToClipboard(reset)).split("\n")[1]?.startsWith('  "strings"') === true,
@@ -129,6 +135,41 @@ export async function testSettings(browser: Browser, report: Report): Promise<vo
   const resetSource = await reset.$eval(`[data-action="view-source"]`, (button) => button.textContent)
   check("after a reset a file is shown in the browser's language", resetSource === "Source", resetSource)
   await reset.close()
-  await options.close()
-  check("no script errors", errors.length === 0, errors.join(" | "))
+}
+
+/**
+ * Reads what the settings change in a file's view.
+ *
+ * @param page - The page of the file.
+ * @returns The colour scheme, and whether lines wrap, tags are pinned and long values hidden.
+ */
+function looks(page: Page): Promise<FileLook> {
+  return page.evaluate(
+    (s, noWrap) => ({
+      scheme: getComputedStyle(document.documentElement).colorScheme,
+      wraps: document.querySelector(s.view)?.classList.contains(noWrap) === false,
+      pinned: document.querySelector(s.stickyHeaders) !== null,
+      hides: document.querySelector('[data-action="hide-long-values"]')?.getAttribute("aria-pressed") === "true",
+    }),
+    SELECTOR,
+    CLASS.noWrap,
+  )
+}
+
+/**
+ * Returns whether a line with a text is shown, and not inside a folded entry.
+ *
+ * @param page - The page of the file.
+ * @param text - The text.
+ * @returns Whether such a line is shown.
+ */
+function shown(page: Page, text: string): Promise<boolean> {
+  return page.evaluate(
+    (s, text) =>
+      Array.from(document.querySelectorAll<HTMLElement>(`${s.tree} ${s.line}`)).some(
+        (line) => line.offsetParent !== null && line.textContent.includes(text),
+      ),
+    SELECTOR,
+    text,
+  )
 }

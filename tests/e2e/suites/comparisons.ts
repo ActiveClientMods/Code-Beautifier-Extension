@@ -5,12 +5,22 @@
  */
 import fs from "node:fs"
 import path from "node:path"
-import { pathToFileURL } from "node:url"
-import type { Browser } from "puppeteer-core"
-import { openExtensionPage } from "../../tools/browser.ts"
+import type { Browser, Page } from "puppeteer-core"
 import { clickAction, SELECTOR, sleep } from "../page.ts"
 import { OUT_DIR } from "../paths.ts"
-import type { Report } from "../report.ts"
+import type { Check, Report } from "../report.ts"
+import {
+  chooseInMenu,
+  forgetStored,
+  OPEN_MENU,
+  openWorkspace,
+  restoreWorkspace,
+  storedTab,
+  tabLabels,
+} from "./extension-pages.ts"
+
+/** The selector of the comparison that is shown. */
+const SHOWN = `${SELECTOR.compare}:not([hidden])`
 
 /**
  * Checks comparing two files: Compare with in a tab's menu opens a tab that shows both side by
@@ -24,22 +34,49 @@ import type { Report } from "../report.ts"
 export async function testComparisons(browser: Browser, report: Report): Promise<void> {
   const name = "comparisons"
   console.log(name)
-  if ((await browser.version()).toLowerCase().startsWith("firefox")) {
-    console.log("    skipped: Firefox does not let the workspace read files by their address")
-    return
-  }
-  const check = (checkName: string, ok: boolean, detail?: string): void => {
-    report.check(name, checkName, ok, detail)
-  }
-  const errors: string[] = []
-  const page = await browser.newPage()
-  page.on("pageerror", (error) => errors.push(String(error)))
-  if (!(await openExtensionPage(page, "workspace.html"))) {
-    console.log("    skipped: this browser does not let the test open the workspace")
-    await page.close()
-    return
-  }
-  // Both files are written to the test output, again on every run
+  const opened = await openWorkspace(browser)
+  if (!opened) return
+  const { page, errors } = opened
+  const check = report.checksOf(name)
+  const [oldFile, newFile] = writeInvoices()
+  await restoreWorkspace(page, {
+    workspace: { tabs: [storedTab("a", oldFile), storedTab("b", newFile)], activeId: "a" },
+  })
+
+  await checkOpening(page, check)
+  await checkChanges(page, check)
+  await checkLayouts(page, check)
+  await page.reload()
+  await page.waitForSelector(`${SHOWN} ${SELECTOR.diffRow}`)
+  const pressed = await page.$$eval(`${SHOWN} [aria-pressed="true"]`, (buttons) =>
+    buttons.map((button) => (button as HTMLElement).dataset["action"]).join(),
+  )
+  check(
+    "after a reload the comparison comes back as it was left",
+    pressed === "compare-inline,compare-source" &&
+      (await textOf(page, SELECTOR.fileName)) === "compare-new.xml ↔ compare-old.xml",
+    `${pressed} · ${await textOf(page, SELECTOR.fileName)}`,
+  )
+
+  await page.click(`${SELECTOR.tab}:nth-child(2) ${SELECTOR.tabClose}`)
+  await sleep(300)
+  check(
+    "closing one of its files closes the comparison",
+    (await tabLabels(page)) === "compare-old.xml",
+    await tabLabels(page),
+  )
+
+  check("no script errors", errors.length === 0, errors.join(" | "))
+  await forgetStored(page, ["workspace"])
+  await page.close()
+}
+
+/**
+ * Writes two invoices that differ in a few lines to the test output, again on every run.
+ *
+ * @returns The paths of the old and the new invoice.
+ */
+function writeInvoices(): [string, string] {
   const items = Array.from({ length: 12 }, (_, index) => `  <Item n="${String(index + 1)}">Pen</Item>`)
   const invoice = (id: string, total: string, extra: readonly string[]): string =>
     [
@@ -55,98 +92,78 @@ export async function testComparisons(browser: Browser, report: Report): Promise
   const newFile = path.join(OUT_DIR, "compare-new.xml")
   fs.writeFileSync(oldFile, invoice("A-1", "100.00", []))
   fs.writeFileSync(newFile, invoice("A-2", "120.00", ["  <Note>Paid</Note>"]))
+  return [oldFile, newFile]
+}
 
-  const urlTab = (id: string, file: string): object => ({
-    id,
-    name: path.basename(file),
-    location: { kind: "url", url: pathToFileURL(file).href },
-    pinned: false,
-  })
-  await page.evaluate(
-    async (workspace) => {
-      await chrome.storage.local.set({ workspace })
-    },
-    { tabs: [urlTab("a", oldFile), urlTab("b", newFile)], activeId: "a" },
-  )
-  await page.reload()
-  await page.waitForSelector(`${SELECTOR.view}:not([hidden]) ${SELECTOR.tree}`)
-
-  const openMenu = `${SELECTOR.menu}:popover-open`
-  const chooseInMenu = (label: string): Promise<boolean> =>
-    page.evaluate(
-      (selector, label) => {
-        const entries = Array.from(document.querySelectorAll<HTMLElement>(`${selector} [role^="menuitem"]`))
-        const entry = entries.find((each) => each.textContent === label || each.dataset["action"] === label)
-        entry?.click()
-        return entry !== undefined
-      },
-      openMenu,
-      label,
-    )
-  const shown = `${SELECTOR.compare}:not([hidden])`
-  const textOf = (selector: string): Promise<string> =>
-    page.$eval(`${shown} ${selector}`, (element) => element.textContent).catch(() => "")
-  const labels = (): Promise<string> =>
-    page.$$eval(
-      SELECTOR.tab,
-      (tabs, labelSelector) => tabs.map((tab) => tab.querySelector(labelSelector)?.textContent ?? "").join(", "),
-      SELECTOR.tabLabel,
-    )
-  const storedComparison = async (): Promise<Record<string, unknown> | undefined> => {
-    await sleep(300)
-    return page.evaluate(async () => {
-      const workspace = (await chrome.storage.local.get("workspace"))["workspace"] as
-        { tabs?: { location?: Record<string, unknown> }[] } | undefined
-      return workspace?.tabs?.find((tab) => tab.location?.["kind"] === "compare")?.location
-    })
-  }
-
+/**
+ * Checks that Compare with offers the other file and opens a tab that shows both side by side.
+ *
+ * @param page - The workspace.
+ * @param check - Records the checks.
+ */
+async function checkOpening(page: Page, check: Check): Promise<void> {
   await page.click(`${SELECTOR.tab}:nth-child(1)`, { button: "right" })
-  await page.waitForSelector(openMenu)
-  await chooseInMenu("compare-with")
+  await page.waitForSelector(OPEN_MENU)
+  await chooseInMenu(page, "compare-with")
   await sleep(200)
-  const offered = await page.$$eval(`${openMenu} [role^="menuitem"]`, (entries) =>
+  const offered = await page.$$eval(`${OPEN_MENU} [role^="menuitem"]`, (entries) =>
     entries.map((entry) => entry.textContent),
   )
-  await chooseInMenu("compare-new.xml")
-  await page.waitForSelector(`${shown} ${SELECTOR.diffRow}`)
+  await chooseInMenu(page, "compare-new.xml")
+  await page.waitForSelector(`${SHOWN} ${SELECTOR.diffRow}`)
   check(
     "Compare with offers the other files and opens a tab that compares them",
     offered.join() === "compare-new.xml" &&
-      (await labels()) === "compare-old.xml, compare-new.xml, compare-old.xml ↔ compare-new.xml",
-    `${offered.join()} · ${await labels()}`,
+      (await tabLabels(page)) === "compare-old.xml, compare-new.xml, compare-old.xml ↔ compare-new.xml",
+    `${offered.join()} · ${await tabLabels(page)}`,
   )
-  const words = await page.$$eval(`${shown} ${SELECTOR.diffWord}`, (marks) => marks.map((mark) => mark.textContent))
+  const words = await page.$$eval(`${SHOWN} ${SELECTOR.diffWord}`, (marks) => marks.map((mark) => mark.textContent))
   check(
     "the changed lines are side by side, with the changed words marked",
-    (await textOf(SELECTOR.changeCounts)) === "+3 −2" && words.join() === "1,2,100,120",
-    `${await textOf(SELECTOR.changeCounts)} · ${words.join()}`,
+    (await textOf(page, SELECTOR.changeCounts)) === "+3 −2" && words.join() === "1,2,100,120",
+    `${await textOf(page, SELECTOR.changeCounts)} · ${words.join()}`,
   )
   await sleep(500)
   await page.screenshot({ path: path.join(OUT_DIR, "compare.png") })
+}
 
-  const skipped = await textOf(SELECTOR.diffSkipped)
-  await page.click(`${shown} [data-action="show-unchanged"]`)
+/**
+ * Checks showing the unchanged lines, and going from change to change with F7.
+ *
+ * @param page - The workspace.
+ * @param check - Records the checks.
+ */
+async function checkChanges(page: Page, check: Check): Promise<void> {
+  const skipped = await textOf(page, SELECTOR.diffSkipped)
+  await page.click(`${SHOWN} [data-action="show-unchanged"]`)
   await sleep(200)
   check(
     "unchanged lines between the changes are hidden until asked for",
-    skipped === "Show 6 unchanged lines" && (await page.$$(`${shown} ${SELECTOR.diffSkipped}`)).length === 0,
+    skipped === "Show 6 unchanged lines" && (await page.$$(`${SHOWN} ${SELECTOR.diffSkipped}`)).length === 0,
     skipped,
   )
 
   await page.keyboard.press("F7")
   await page.keyboard.press("F7")
   await sleep(200)
-  const current = await textOf(`${SELECTOR.currentChange} ${SELECTOR.diffNumber}`)
+  const current = await textOf(page, `${SELECTOR.currentChange} ${SELECTOR.diffNumber}`)
   check(
     "F7 goes from change to change",
-    (await textOf(SELECTOR.changePosition)) === "Change 2 of 2" && current === "15",
-    `${await textOf(SELECTOR.changePosition)} · ${current}`,
+    (await textOf(page, SELECTOR.changePosition)) === "Change 2 of 2" && current === "15",
+    `${await textOf(page, SELECTOR.changePosition)} · ${current}`,
   )
+}
 
+/**
+ * Checks switching to inline and to source, swapping the files, and that all three are stored.
+ *
+ * @param page - The workspace.
+ * @param check - Records the checks.
+ */
+async function checkLayouts(page: Page, check: Check): Promise<void> {
   await clickAction(page, "compare-inline")
   await sleep(200)
-  const signs = await page.$$eval(`${shown} ${SELECTOR.diffRow} ${SELECTOR.diffSign}`, (elements) =>
+  const signs = await page.$$eval(`${SHOWN} ${SELECTOR.diffRow} ${SELECTOR.diffSign}`, (elements) =>
     elements.map((sign) => sign.textContent).join(""),
   )
   check("Inline lists removed lines before added ones", signs === "−+−++", signs)
@@ -157,34 +174,28 @@ export async function testComparisons(browser: Browser, report: Report): Promise
   await page.waitForFunction(
     (selector) => document.querySelector(selector)?.textContent === "compare-new.xml ↔ compare-old.xml",
     {},
-    `${shown} ${SELECTOR.fileName}`,
+    `${SHOWN} ${SELECTOR.fileName}`,
   )
-  const location = await storedComparison()
+  await sleep(300)
+  const location = await page.evaluate(async () => {
+    const workspace = (await chrome.storage.local.get("workspace"))["workspace"] as
+      { tabs?: { location?: Record<string, unknown> }[] } | undefined
+    return workspace?.tabs?.find((tab) => tab.location?.["kind"] === "compare")?.location
+  })
   check(
     "the layout, the text and the swapped files are stored",
     location?.["layout"] === "inline" && location["text"] === "source" && location["leftId"] === "b",
     JSON.stringify(location),
   )
+}
 
-  await page.reload()
-  await page.waitForSelector(`${shown} ${SELECTOR.diffRow}`)
-  const pressed = await page.$$eval(`${shown} [aria-pressed="true"]`, (buttons) =>
-    buttons.map((button) => (button as HTMLElement).dataset["action"]).join(),
-  )
-  check(
-    "after a reload the comparison comes back as it was left",
-    pressed === "compare-inline,compare-source" &&
-      (await textOf(SELECTOR.fileName)) === "compare-new.xml ↔ compare-old.xml",
-    `${pressed} · ${await textOf(SELECTOR.fileName)}`,
-  )
-
-  await page.click(`${SELECTOR.tab}:nth-child(2) ${SELECTOR.tabClose}`)
-  await sleep(300)
-  check("closing one of its files closes the comparison", (await labels()) === "compare-old.xml", await labels())
-
-  check("no script errors", errors.length === 0, errors.join(" | "))
-  await page.evaluate(async () => {
-    await chrome.storage.local.remove("workspace")
-  })
-  await page.close()
+/**
+ * Reads the text of a part of the comparison that is shown.
+ *
+ * @param page - The workspace.
+ * @param selector - The part, inside the comparison.
+ * @returns Its text, or an empty string if it is not there.
+ */
+function textOf(page: Page, selector: string): Promise<string> {
+  return page.$eval(`${SHOWN} ${selector}`, (element) => element.textContent).catch(() => "")
 }

@@ -4,12 +4,21 @@
  * @packageDocumentation
  */
 import path from "node:path"
-import { pathToFileURL } from "node:url"
 import type { Browser, Page } from "puppeteer-core"
 import { openExtensionPage } from "../../tools/browser.ts"
 import { clickAction, SELECTOR, sleep } from "../page.ts"
-import { OUT_DIR, SAMPLES_DIR } from "../paths.ts"
-import type { Report } from "../report.ts"
+import { OUT_DIR } from "../paths.ts"
+import type { Check, Report } from "../report.ts"
+import { openPage, openSample } from "./extension-pages.ts"
+
+/** Opens a sample in a browser tab of its own and waits until it is shown. */
+type OpenFile = (file: string) => Promise<Page>
+
+/** What the empty search box offers: the earlier searches, and the heading above them. */
+interface Offered {
+  readonly texts: string[]
+  readonly heading: string
+}
 
 /**
  * Runs searches in two files and checks that the empty search box offers them again, that an
@@ -22,53 +31,35 @@ import type { Report } from "../report.ts"
 export async function testSearchHistory(browser: Browser, report: Report): Promise<void> {
   const name = "search history"
   console.log(name)
-  const check = (checkName: string, ok: boolean, detail?: string): void => {
-    report.check(name, checkName, ok, detail)
-  }
-  const errors: string[] = []
-  const options = await browser.newPage()
-  options.on("pageerror", (error) => errors.push(String(error)))
-  if (!(await openExtensionPage(options, "options.html"))) {
-    console.log("    skipped: this browser does not let the test open the settings page")
-    await options.close()
-    return
-  }
+  const opened = await openPage(browser, "options.html", "the settings page")
+  if (!opened) return
+  const { page: options, errors } = opened
+  const check = report.checksOf(name)
   await options.waitForSelector(SELECTOR.option)
   await clickAction(options, "clear-search-history")
-
-  const open = async (file: string): Promise<Page> => {
-    const page = await browser.newPage()
-    page.on("pageerror", (error) => errors.push(String(error)))
-    await page.goto(pathToFileURL(path.join(SAMPLES_DIR, file)).href)
-    await page.waitForSelector(SELECTOR.tree)
+  const open: OpenFile = async (file) => {
+    const page = await openSample(browser, errors, file)
     await sleep(200)
     return page
   }
-  const search = async (page: Page, text: string): Promise<void> => {
-    await page.click(SELECTOR.searchInput, { count: 3 })
-    await page.keyboard.type(text)
-    await page.keyboard.press("Enter")
-    await sleep(100)
-  }
-  const offered = async (page: Page): Promise<{ texts: string[]; heading: string }> => {
-    await page.$eval(SELECTOR.searchInput, (input) => {
-      ;(input as HTMLInputElement).blur()
-      ;(input as HTMLInputElement).value = ""
-    })
-    await page.click(SELECTOR.searchInput)
-    await sleep(100)
-    return page.evaluate(
-      (s) => ({
-        texts: Array.from(
-          document.querySelectorAll(`${s.history}:not([hidden]) ${s.historyText}`),
-          (e) => e.textContent,
-        ),
-        heading: document.querySelector(`${s.history}:not([hidden]) ${s.historyHeading}`)?.textContent ?? "",
-      }),
-      SELECTOR,
-    )
-  }
 
+  await checkOwnSearches(open, check)
+  await checkOtherFiles(open, check)
+  await checkClearing(options, open, check)
+  await checkTurningOff(options, open, check)
+  await clickAction(options, "reset-settings")
+  await sleep(200)
+  await options.close()
+  check("no script errors", errors.length === 0, errors.join(" | "))
+}
+
+/**
+ * Checks that a file offers its own searches again, and that an earlier search runs with its switches.
+ *
+ * @param open - Opens a sample.
+ * @param check - Records the checks.
+ */
+async function checkOwnSearches(open: OpenFile, check: Check): Promise<void> {
   const first = await open("einvoice-ubl-simple.xml")
   await search(first, "Seller")
   await clickAction(first, "search-regex")
@@ -97,7 +88,15 @@ export async function testSearchHistory(browser: Browser, report: Report): Promi
   check("Enter runs an earlier search", rerun.value === "cbc:I[D]" && /^1 of \d+$/.test(rerun.counter), rerun.counter)
   check("an earlier search runs with its switches", rerun.regex === "true", rerun.regex)
   await first.close()
+}
 
+/**
+ * Checks that another file offers the searches of other files, and that one can be removed.
+ *
+ * @param open - Opens a sample.
+ * @param check - Records the checks.
+ */
+async function checkOtherFiles(open: OpenFile, check: Check): Promise<void> {
   const second = await open("sample.xml")
   const elsewhere = await offered(second)
   check("searches of other files are offered", elsewhere.heading === "Recent in other files", elsewhere.heading)
@@ -107,14 +106,17 @@ export async function testSearchHistory(browser: Browser, report: Report): Promi
   const removed = await second.$$eval(SELECTOR.historyText, (texts) => texts.map((text) => text.textContent).join())
   check("a search can be removed from the list", removed === "Seller", removed)
   await second.close()
+}
 
-  await openExtensionPage(options, "options.html")
-  await options.waitForSelector(SELECTOR.option)
-  await sleep(200)
-  const stored = await options.$eval(
-    '[data-action="clear-search-history"]',
-    (button) => button.closest("section")?.textContent ?? "",
-  )
+/**
+ * Checks that the settings page counts the stored searches and clears them.
+ *
+ * @param options - The settings page.
+ * @param open - Opens a sample.
+ * @param check - Records the checks.
+ */
+async function checkClearing(options: Page, open: OpenFile, check: Check): Promise<void> {
+  const stored = await historyUsage(options)
   check("the settings page counts the stored searches", stored.includes("1 search in 1 file is stored"), stored)
   await clickAction(options, "clear-search-history")
   await sleep(200)
@@ -122,7 +124,16 @@ export async function testSearchHistory(browser: Browser, report: Report): Promi
   const none = await offered(cleared)
   check("the settings page clears the history", none.texts.length === 0, none.texts.join())
   await cleared.close()
+}
 
+/**
+ * Checks that nothing is stored once searches are not remembered.
+ *
+ * @param options - The settings page.
+ * @param open - Opens a sample.
+ * @param check - Records the checks.
+ */
+async function checkTurningOff(options: Page, open: OpenFile, check: Check): Promise<void> {
   await clickAction(options, "remember-searches-off")
   await sleep(200)
   const perFileOff = await options.$eval(
@@ -133,16 +144,54 @@ export async function testSearchHistory(browser: Browser, report: Report): Promi
   const off = await open("einvoice-ubl-simple.xml")
   await search(off, "Seller")
   await off.close()
+  const notStored = await historyUsage(options)
+  check("nothing is stored with Remember searches off", notStored.includes("No searches are stored"), notStored)
+}
+
+/**
+ * Runs a search.
+ *
+ * @param page - The page of a file.
+ * @param text - What to search for.
+ */
+async function search(page: Page, text: string): Promise<void> {
+  await page.click(SELECTOR.searchInput, { count: 3 })
+  await page.keyboard.type(text)
+  await page.keyboard.press("Enter")
+  await sleep(100)
+}
+
+/**
+ * Empties the search box and reads what it offers.
+ *
+ * @param page - The page of a file.
+ * @returns The earlier searches and their heading.
+ */
+async function offered(page: Page): Promise<Offered> {
+  await page.$eval(SELECTOR.searchInput, (input) => {
+    ;(input as HTMLInputElement).blur()
+    ;(input as HTMLInputElement).value = ""
+  })
+  await page.click(SELECTOR.searchInput)
+  await sleep(100)
+  return page.evaluate(
+    (s) => ({
+      texts: Array.from(document.querySelectorAll(`${s.history}:not([hidden]) ${s.historyText}`), (e) => e.textContent),
+      heading: document.querySelector(`${s.history}:not([hidden]) ${s.historyHeading}`)?.textContent ?? "",
+    }),
+    SELECTOR,
+  )
+}
+
+/**
+ * Opens the settings page again and reads the row of the search history.
+ *
+ * @param options - The settings page.
+ * @returns The text of the row, which says how many searches are stored.
+ */
+async function historyUsage(options: Page): Promise<string> {
   await openExtensionPage(options, "options.html")
   await options.waitForSelector(SELECTOR.option)
   await sleep(200)
-  const notStored = await options.$eval(
-    '[data-action="clear-search-history"]',
-    (button) => button.closest("section")?.textContent ?? "",
-  )
-  check("nothing is stored with Remember searches off", notStored.includes("No searches are stored"), notStored)
-  await clickAction(options, "reset-settings")
-  await sleep(200)
-  await options.close()
-  check("no script errors", errors.length === 0, errors.join(" | "))
+  return options.$eval('[data-action="clear-search-history"]', (button) => button.closest("section")?.textContent ?? "")
 }

@@ -4,12 +4,21 @@
  * @packageDocumentation
  */
 import path from "node:path"
-import { pathToFileURL } from "node:url"
-import type { Browser } from "puppeteer-core"
+import type { Browser, Page } from "puppeteer-core"
 import { openExtensionPage } from "../../tools/browser.ts"
 import { clickAction, countVisible, SELECTOR, sleep } from "../page.ts"
 import { OUT_DIR, SAMPLES_DIR } from "../paths.ts"
-import type { Report } from "../report.ts"
+import type { Check, Report } from "../report.ts"
+import {
+  forgetStored,
+  OPEN_MENU,
+  openWorkspace,
+  restoreWorkspace,
+  shownFile,
+  storedTab,
+  tabLabels,
+  tabNamed,
+} from "./extension-pages.ts"
 
 /** What a tab of the workspace shows, as the test reads it. */
 interface TabInfo {
@@ -29,77 +38,53 @@ interface TabInfo {
 export async function testWorkspace(browser: Browser, report: Report): Promise<void> {
   const name = "workspace"
   console.log(name)
-  if ((await browser.version()).toLowerCase().startsWith("firefox")) {
-    console.log("    skipped: Firefox does not let the workspace read files by their address")
-    return
-  }
-  const check = (checkName: string, ok: boolean, detail?: string): void => {
-    report.check(name, checkName, ok, detail)
-  }
-  const errors: string[] = []
-  const page = await browser.newPage()
-  page.on("pageerror", (error) => errors.push(String(error)))
-  if (!(await openExtensionPage(page, "workspace.html"))) {
-    console.log("    skipped: this browser does not let the test open the workspace")
-    await page.close()
-    return
-  }
+  const opened = await openWorkspace(browser)
+  if (!opened) return
+  const { page, errors } = opened
+  const check = report.checksOf(name)
+
   await page.waitForSelector(SELECTOR.workspaceEmpty)
   check("an empty workspace says how to open files", (await countVisible(page, SELECTOR.workspaceEmpty)) === 1)
+  await checkRestoring(page, check)
+  await checkSwitching(page, check)
+  await checkMissingFile(page, check)
+  await checkPinningRenamingAndMoving(page, check)
+  await checkDropping(page, check)
+  await checkStoring(page, check)
+  await checkSecondWorkspace(browser, check)
 
-  const tabs = (): Promise<TabInfo[]> =>
-    page.$$eval(
-      SELECTOR.tab,
-      (elements, labelSelector) =>
-        elements.map((tab) => ({
-          label: tab.querySelector(labelSelector)?.textContent ?? "",
-          selected: tab.getAttribute("aria-selected") === "true",
-          pinned: (tab as HTMLElement).dataset["pinned"] === "true",
-          mark: (tab as HTMLElement).dataset["mark"] ?? "",
-        })),
-      SELECTOR.tabLabel,
-    )
-  const labels = async (): Promise<string> => (await tabs()).map(({ label }) => label).join(", ")
-  const shownFile = (): Promise<string> =>
-    page.$eval(`${SELECTOR.view}:not([hidden]) ${SELECTOR.fileName}`, (element) => element.textContent).catch(() => "")
-  const stored = (): Promise<unknown> =>
-    page.evaluate(async () => (await chrome.storage.local.get("workspace"))["workspace"])
-  const tabElement = async (label: string): Promise<string> => {
-    const index = (await tabs()).findIndex((tab) => tab.label === label)
-    return `${SELECTOR.tab}:nth-child(${String(index + 1)})`
-  }
-  const sample = (file: string): string => pathToFileURL(path.join(SAMPLES_DIR, file)).href
-  const urlTab = (id: string, file: string, pinned = false): object => ({
-    id,
-    name: file,
-    location: { kind: "url", url: sample(file) },
-    pinned,
-  })
+  check("no script errors", errors.length === 0, errors.join(" | "))
+  await forgetStored(page, ["workspace"])
+  await page.close()
+}
 
-  await page.evaluate(
-    async (workspace) => {
-      await chrome.storage.local.set({ workspace })
-    },
-    {
+/**
+ * Checks that stored tabs come back, and that only the tab in front is read.
+ *
+ * @param page - The workspace.
+ * @param check - Records the checks.
+ */
+async function checkRestoring(page: Page, check: Check): Promise<void> {
+  const sample = (file: string): string => path.join(SAMPLES_DIR, file)
+  await restoreWorkspace(page, {
+    workspace: {
       tabs: [
-        urlTab("a", "api-response.json", true),
-        urlTab("b", "sample.xml"),
-        urlTab("c", "yaml-features.yaml"),
-        urlTab("d", "missing-file.xml"),
+        storedTab("a", sample("api-response.json"), true),
+        storedTab("b", sample("sample.xml")),
+        storedTab("c", sample("yaml-features.yaml")),
+        storedTab("d", sample("missing-file.xml")),
       ],
       activeId: "b",
     },
-  )
-  await page.reload()
-  await page.waitForSelector(`${SELECTOR.view}:not([hidden]) ${SELECTOR.tree}`)
-  const restored = await tabs()
+  })
+  const restored = await readTabs(page)
   check(
     "the stored tabs come back, pinned first",
-    (await labels()) === "api-response.json, sample.xml, yaml-features.yaml, missing-file.xml" &&
+    (await tabLabels(page)) === "api-response.json, sample.xml, yaml-features.yaml, missing-file.xml" &&
       restored.map(({ pinned }) => pinned).join() === "true,false,false,false",
-    await labels(),
+    await tabLabels(page),
   )
-  check("the stored tab in front shows its file", (await shownFile()) === "sample.xml", await shownFile())
+  check("the stored tab in front shows its file", (await shownFile(page)) === "sample.xml", await shownFile(page))
   check("the page is named after the tab in front", (await page.title()) === "sample.xml", await page.title())
   check("only the tab in front was read", (await page.$$(SELECTOR.view)).length === 1)
   // Chromium gives extension pages a font of its own, which must not reach the lines of a file
@@ -111,17 +96,18 @@ export async function testWorkspace(browser: Browser, report: Report): Promise<v
   })
   check("the lines of the file in front use the code font", lineFont.ok, lineFont.font)
   await page.screenshot({ path: path.join(OUT_DIR, "workspace.png") })
+}
 
-  const shownFileIs = (file: string): Promise<unknown> =>
-    page.waitForFunction(
-      (selector, expected) => document.querySelector(selector)?.textContent === expected,
-      {},
-      `${SELECTOR.view}:not([hidden]) ${SELECTOR.fileName}`,
-      file,
-    )
-  await page.click(await tabElement("yaml-features.yaml"))
-  await shownFileIs("yaml-features.yaml")
-  check("a click brings a tab to the front", (await shownFile()) === "yaml-features.yaml", await shownFile())
+/**
+ * Checks bringing tabs to the front by a click and by the arrow keys, and that Ctrl+F goes to the tab in front.
+ *
+ * @param page - The workspace.
+ * @param check - Records the checks.
+ */
+async function checkSwitching(page: Page, check: Check): Promise<void> {
+  await page.click(await tabNamed(page, "yaml-features.yaml"))
+  await waitForShownFile(page, "yaml-features.yaml")
+  check("a click brings a tab to the front", (await shownFile(page)) === "yaml-features.yaml", await shownFile(page))
   check("the other tab's view is kept but hidden", (await countVisible(page, SELECTOR.view)) === 1)
   await page.keyboard.down("Control")
   await page.keyboard.press("f")
@@ -132,43 +118,59 @@ export async function testWorkspace(browser: Browser, report: Report): Promise<v
   )
   check("Ctrl+F goes to the search box of the tab in front", focusedShown)
 
-  await page.focus(await tabElement("yaml-features.yaml"))
+  await page.focus(await tabNamed(page, "yaml-features.yaml"))
   await page.keyboard.press("ArrowLeft")
   await sleep(200)
-  check("the arrow keys go to the next tab", (await shownFile()) === "sample.xml", await shownFile())
+  check("the arrow keys go to the next tab", (await shownFile(page)) === "sample.xml", await shownFile(page))
+}
 
-  await page.click(await tabElement("missing-file.xml"))
+/**
+ * Checks the tab of a file that is gone, and closing it with Delete.
+ *
+ * @param page - The workspace.
+ * @param check - Records the checks.
+ */
+async function checkMissingFile(page: Page, check: Check): Promise<void> {
+  await page.click(await tabNamed(page, "missing-file.xml"))
   await page.waitForSelector(`${SELECTOR.tabMessage}:not([hidden]) h2`)
   const problem = await page.$eval(`${SELECTOR.tabMessage}:not([hidden]) h2`, (title) => title.textContent)
-  const missing = (await tabs()).find(({ label }) => label === "missing-file.xml")
+  const missing = (await readTabs(page)).find(({ label }) => label === "missing-file.xml")
   check(
     "a file that is gone says so, and its tab is marked",
     problem === "missing-file.xml can't be read" && missing?.mark === "unreadable",
     `${problem} · ${missing?.mark ?? ""}`,
   )
-  await page.focus(await tabElement("missing-file.xml"))
+  await page.focus(await tabNamed(page, "missing-file.xml"))
   await page.keyboard.press("Delete")
   await sleep(300)
   check(
     "Delete closes the tab and the one to its left comes to the front",
-    (await labels()) === "api-response.json, sample.xml, yaml-features.yaml" &&
-      (await tabs()).find(({ selected }) => selected)?.label === "yaml-features.yaml",
-    await labels(),
+    (await tabLabels(page)) === "api-response.json, sample.xml, yaml-features.yaml" &&
+      (await readTabs(page)).find(({ selected }) => selected)?.label === "yaml-features.yaml",
+    await tabLabels(page),
   )
+}
 
-  await page.click(await tabElement("sample.xml"), { button: "right" })
-  await page.waitForSelector(`${SELECTOR.menu}:popover-open`)
-  check("a right click opens the tab's menu", (await page.$$(`${SELECTOR.menu}:popover-open`)).length === 1)
+/**
+ * Checks pinning a tab from its menu, renaming it with F2 and moving it with Ctrl+Shift+Left.
+ *
+ * @param page - The workspace.
+ * @param check - Records the checks.
+ */
+async function checkPinningRenamingAndMoving(page: Page, check: Check): Promise<void> {
+  await page.click(await tabNamed(page, "sample.xml"), { button: "right" })
+  await page.waitForSelector(OPEN_MENU)
+  check("a right click opens the tab's menu", (await page.$$(OPEN_MENU)).length === 1)
   await clickAction(page, "pin-tab")
   await sleep(200)
   check(
     "Pin moves the tab to the end of the pinned tabs",
-    (await tabs()).map(({ label, pinned }) => `${label}${pinned ? "*" : ""}`).join(", ") ===
+    (await readTabs(page)).map(({ label, pinned }) => `${label}${pinned ? "*" : ""}`).join(", ") ===
       "api-response.json*, sample.xml*, yaml-features.yaml",
-    await labels(),
+    await tabLabels(page),
   )
 
-  await page.focus(await tabElement("sample.xml"))
+  await page.focus(await tabNamed(page, "sample.xml"))
   await page.keyboard.press("F2")
   await page.waitForSelector(SELECTOR.tabRename)
   await page.keyboard.down("Control")
@@ -177,9 +179,13 @@ export async function testWorkspace(browser: Browser, report: Report): Promise<v
   await page.keyboard.type("Order")
   await page.keyboard.press("Enter")
   await sleep(200)
-  check("F2 renames a tab", (await labels()) === "api-response.json, Order, yaml-features.yaml", await labels())
+  check(
+    "F2 renames a tab",
+    (await tabLabels(page)) === "api-response.json, Order, yaml-features.yaml",
+    await tabLabels(page),
+  )
 
-  await page.focus(await tabElement("Order"))
+  await page.focus(await tabNamed(page, "Order"))
   await page.keyboard.down("Control")
   await page.keyboard.down("Shift")
   await page.keyboard.press("ArrowLeft")
@@ -188,40 +194,70 @@ export async function testWorkspace(browser: Browser, report: Report): Promise<v
   await sleep(200)
   check(
     "Ctrl+Shift+Left moves a tab",
-    (await labels()) === "Order, api-response.json, yaml-features.yaml",
-    await labels(),
+    (await tabLabels(page)) === "Order, api-response.json, yaml-features.yaml",
+    await tabLabels(page),
   )
+}
 
+/**
+ * Checks that dropped files open in new tabs, and that files of other types are left out.
+ *
+ * @param page - The workspace.
+ * @param check - Records the checks.
+ */
+async function checkDropping(page: Page, check: Check): Promise<void> {
   await page.evaluate(() => {
     const data = new DataTransfer()
     data.items.add(new File(['{ "dropped": [1, 2] }'], "dropped.json", { type: "application/json" }))
     data.items.add(new File(["just text"], "notes.txt", { type: "text/plain" }))
     document.body.dispatchEvent(new DragEvent("drop", { dataTransfer: data, bubbles: true, cancelable: true }))
   })
-  await shownFileIs("dropped.json")
+  await waitForShownFile(page, "dropped.json")
   const notice = await page.$eval(SELECTOR.workspaceNotice, (element) => element.textContent)
-  check("a dropped file opens in a new tab in front", (await shownFile()) === "dropped.json", await labels())
+  check("a dropped file opens in a new tab in front", (await shownFile(page)) === "dropped.json", await tabLabels(page))
   check("a dropped file of another type is left out, with a notice", notice.includes("notes.txt"), notice)
+}
 
-  await page.click(`${await tabElement("yaml-features.yaml")} ${SELECTOR.tabClose}`)
+/**
+ * Checks closing a tab by its button, what is stored, and that a reload brings the tabs back as they were.
+ *
+ * @param page - The workspace.
+ * @param check - Records the checks.
+ */
+async function checkStoring(page: Page, check: Check): Promise<void> {
+  await page.click(`${await tabNamed(page, "yaml-features.yaml")} ${SELECTOR.tabClose}`)
   await sleep(200)
-  check("the close button closes a tab", (await labels()) === "Order, api-response.json, dropped.json", await labels())
-  const saved = JSON.stringify(await stored())
+  check(
+    "the close button closes a tab",
+    (await tabLabels(page)) === "Order, api-response.json, dropped.json",
+    await tabLabels(page),
+  )
+  const saved = JSON.stringify(
+    await page.evaluate(async () => (await chrome.storage.local.get("workspace"))["workspace"]),
+  )
   check(
     "the tabs are stored with their pins and names, without the dropped file",
     saved.includes('"label":"Order"') && !saved.includes("dropped.json") && !saved.includes("yaml-features"),
     saved,
   )
 
-  await page.click(await tabElement("Order"))
+  await page.click(await tabNamed(page, "Order"))
   await page.reload()
   await page.waitForSelector(`${SELECTOR.view}:not([hidden]) ${SELECTOR.tree}`)
   check(
     "after a reload the tabs come back as they were left",
-    (await labels()) === "Order, api-response.json" && (await shownFile()) === "sample.xml",
-    `${await labels()} · ${await shownFile()}`,
+    (await tabLabels(page)) === "Order, api-response.json" && (await shownFile(page)) === "sample.xml",
+    `${await tabLabels(page)} · ${await shownFile(page)}`,
   )
+}
 
+/**
+ * Checks that a second workspace offers to go to the first one, and closes when it does.
+ *
+ * @param browser - The browser with the extension.
+ * @param check - Records the checks.
+ */
+async function checkSecondWorkspace(browser: Browser, check: Check): Promise<void> {
   const second = await browser.newPage()
   await openExtensionPage(second, "workspace.html")
   await second.waitForSelector('[data-action="go-to-workspace"]')
@@ -230,10 +266,39 @@ export async function testWorkspace(browser: Browser, report: Report): Promise<v
   await second.click('[data-action="go-to-workspace"]')
   await sleep(800)
   check("going there closes the second workspace", (await browser.pages()).length === pagesBefore - 1)
+}
 
-  check("no script errors", errors.length === 0, errors.join(" | "))
-  await page.evaluate(async () => {
-    await chrome.storage.local.set({ workspace: null })
-  })
-  await page.close()
+/**
+ * Reads what every tab shows.
+ *
+ * @param page - The workspace.
+ * @returns The tabs, in order.
+ */
+function readTabs(page: Page): Promise<TabInfo[]> {
+  return page.$$eval(
+    SELECTOR.tab,
+    (elements, labelSelector) =>
+      elements.map((tab) => ({
+        label: tab.querySelector(labelSelector)?.textContent ?? "",
+        selected: tab.getAttribute("aria-selected") === "true",
+        pinned: (tab as HTMLElement).dataset["pinned"] === "true",
+        mark: (tab as HTMLElement).dataset["mark"] ?? "",
+      })),
+    SELECTOR.tabLabel,
+  )
+}
+
+/**
+ * Waits until the tab in front shows a file.
+ *
+ * @param page - The workspace.
+ * @param file - The name of the file.
+ */
+async function waitForShownFile(page: Page, file: string): Promise<void> {
+  await page.waitForFunction(
+    (selector, expected) => document.querySelector(selector)?.textContent === expected,
+    {},
+    `${SELECTOR.view}:not([hidden]) ${SELECTOR.fileName}`,
+    file,
+  )
 }
