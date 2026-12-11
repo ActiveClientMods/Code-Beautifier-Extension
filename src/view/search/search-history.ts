@@ -1,4 +1,5 @@
 import { DEFAULT_SEARCH_OPTIONS, type SearchOptions } from "../../formats/core/query"
+import { isBoolean, isNonEmptyString, isObject, pickValid, type Schema } from "../../shared/guards"
 
 /** A search that was run with Enter: its text and the switches it was run with. */
 export interface SavedSearch {
@@ -25,6 +26,9 @@ export const MAX_SEARCH_LENGTH = 500
 /** At most this many searches of other files are offered. */
 const MAX_ELSEWHERE = 5
 
+/** What each stored switch of a search may be. */
+const SEARCH_OPTIONS: Schema<SearchOptions> = { caseSensitive: isBoolean, wholeWord: isBoolean, regex: isBoolean }
+
 /**
  * Reads the switches of a stored search.
  *
@@ -32,10 +36,18 @@ const MAX_ELSEWHERE = 5
  * @returns The switches, with the defaults for those that are missing or not valid.
  */
 function readOptions(stored: unknown): SearchOptions {
-  const options = stored !== null && typeof stored === "object" ? (stored as Record<string, unknown>) : {}
-  const flag = (name: keyof SearchOptions): boolean =>
-    typeof options[name] === "boolean" ? options[name] : DEFAULT_SEARCH_OPTIONS[name]
-  return { caseSensitive: flag("caseSensitive"), wholeWord: flag("wholeWord"), regex: flag("regex") }
+  return { ...DEFAULT_SEARCH_OPTIONS, ...pickValid(stored, SEARCH_OPTIONS) }
+}
+
+/**
+ * Reads a stored search.
+ *
+ * @param stored - What was stored.
+ * @returns The search, or null if it has no text.
+ */
+function readSearch(stored: unknown): SavedSearch | null {
+  if (!isObject(stored) || !isNonEmptyString(stored["text"])) return null
+  return { text: stored["text"], options: readOptions(stored["options"]) }
 }
 
 /**
@@ -45,16 +57,13 @@ function readOptions(stored: unknown): SearchOptions {
  * @returns The searches of every file.
  */
 export function readHistories(stored: unknown): Histories {
-  if (stored === null || typeof stored !== "object") return {}
+  if (!isObject(stored)) return {}
   const histories: Record<string, FileHistory> = {}
   for (const [file, history] of Object.entries(stored)) {
-    if (history === null || typeof history !== "object") continue
-    const { used, searches } = history as Record<string, unknown>
+    if (!isObject(history)) continue
+    const { used, searches } = history
     if (typeof used !== "number" || !Array.isArray(searches)) continue
-    const valid = searches.flatMap((search: unknown) => {
-      const { text, options } = (search ?? {}) as Record<string, unknown>
-      return typeof text === "string" && text ? [{ text, options: readOptions(options) }] : []
-    })
+    const valid = searches.flatMap((search: unknown) => readSearch(search) ?? [])
     if (valid.length > 0) histories[file] = { used, searches: valid }
   }
   return histories

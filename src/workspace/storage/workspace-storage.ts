@@ -1,3 +1,4 @@
+import { isNonEmptyString, isObject, isString, oneOf } from "../../shared/guards"
 import {
   activateTab,
   EMPTY_WORKSPACE,
@@ -24,11 +25,11 @@ export const MAX_STORED_TABS = 500
  * @returns The location, or null if it is not valid or lasts only while the page is open.
  */
 function readLocation(stored: unknown): TabLocation | null {
-  if (stored === null || typeof stored !== "object") return null
-  const { kind, url, key, leftId, rightId, layout, text } = stored as Record<string, unknown>
-  if (kind === "url" && typeof url === "string" && url.startsWith("file:")) return { kind, url }
-  if (kind === "handle" && typeof key === "string" && key !== "") return { kind, key }
-  if (kind === "compare" && typeof leftId === "string" && typeof rightId === "string") {
+  if (!isObject(stored)) return null
+  const { kind, url, key, leftId, rightId, layout, text } = stored
+  if (kind === "url" && isString(url) && url.startsWith("file:")) return { kind, url }
+  if (kind === "handle" && isNonEmptyString(key)) return { kind, key }
+  if (kind === "compare" && isString(leftId) && isString(rightId)) {
     return {
       kind,
       leftId,
@@ -47,19 +48,19 @@ function readLocation(stored: unknown): TabLocation | null {
  * @returns The tab, or null if it is not valid.
  */
 function readTab(stored: unknown): Tab | null {
-  if (stored === null || typeof stored !== "object") return null
-  const { id, name, label, location, pinned, groupId } = stored as Record<string, unknown>
+  if (!isObject(stored)) return null
+  const { id, name, label, location, pinned, groupId } = stored
   const where = readLocation(location)
-  if (typeof id !== "string" || id === "" || typeof name !== "string" || name === "" || !where) return null
-  const tab: Tab = {
+  if (!isNonEmptyString(id) || !isNonEmptyString(name) || !where) return null
+  const ownLabel = isString(label) ? label.trim() : ""
+  return {
     id,
     name,
     location: where,
     pinned: pinned === true,
-    ...(typeof label === "string" && label.trim() !== "" ? { label: label.trim() } : {}),
-    ...(typeof groupId === "string" && groupId !== "" ? { groupId } : {}),
+    ...(ownLabel !== "" && { label: ownLabel }),
+    ...(isNonEmptyString(groupId) && { groupId }),
   }
-  return tab
 }
 
 /**
@@ -69,13 +70,13 @@ function readTab(stored: unknown): Tab | null {
  * @returns The group, or null if it is not valid.
  */
 function readGroup(stored: unknown): TabGroup | null {
-  if (stored === null || typeof stored !== "object") return null
-  const { id, name, color, pinned, collapsed } = stored as Record<string, unknown>
-  if (typeof id !== "string" || id === "" || typeof name !== "string") return null
+  if (!isObject(stored)) return null
+  const { id, name, color, pinned, collapsed } = stored
+  if (!isNonEmptyString(id) || !isString(name)) return null
   return {
     id,
     name: name.trim(),
-    color: GROUP_COLORS.find((each) => each === color) ?? GROUP_COLORS[0],
+    color: oneOf(GROUP_COLORS)(color) ? color : GROUP_COLORS[0],
     pinned: pinned === true,
     collapsed: collapsed === true,
   }
@@ -124,11 +125,11 @@ function withTabInFront(workspace: Workspace): Workspace {
  * @returns The workspace.
  */
 export function readWorkspace(stored: unknown): Workspace {
-  if (stored === null || typeof stored !== "object") return EMPTY_WORKSPACE
-  const { tabs, groups, activeId } = stored as Record<string, unknown>
+  if (!isObject(stored)) return EMPTY_WORKSPACE
+  const { tabs, groups, activeId } = stored
   const valid = readList(tabs, readTab)
   if (valid.length === 0) return EMPTY_WORKSPACE
-  const active = typeof activeId === "string" && valid.some((tab) => tab.id === activeId) ? activeId : null
+  const active = isString(activeId) && valid.some((tab) => tab.id === activeId) ? activeId : null
   return withTabInFront(repairWorkspace({ tabs: valid, groups: readList(groups, readGroup), activeId: active }))
 }
 
