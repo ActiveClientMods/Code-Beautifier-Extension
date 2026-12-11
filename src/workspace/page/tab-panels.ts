@@ -10,7 +10,7 @@ import { createElement } from "../../view/dom"
 import type { Viewer } from "../../view/viewer"
 import type { CompareView } from "../compare/compare-view"
 import type { ReadFailure } from "../storage/file-access"
-import { type TabMark, tabElementId, tabPanelId } from "../tab-strip/tab-strip"
+import { type TabMark, tabElementId, tabPanelId } from "../tab-strip/tab-elements"
 import { createEmptyState, type ShownCopy } from "./tab-messages"
 
 /**
