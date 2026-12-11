@@ -47,6 +47,13 @@ interface Dragged {
   readonly id: string
 }
 
+/** Where a dragged tab would go, and the tab whose side shows it with a line. */
+interface DropPlace {
+  /** The place among the tabs, from 0 to their number. */
+  readonly index: number
+  readonly line: { readonly id: string; readonly side: "before" | "after" } | null
+}
+
 /** How far one line of the mouse wheel moves the tabs, in pixels. */
 const WHEEL_LINE = 40
 
@@ -533,7 +540,7 @@ export class TabStrip implements Component {
       event.dataTransfer.dropEffect = "move"
       const into = this.#dropGroup(event.target)
       this.#showDropInto(into)
-      this.#showDropAt(into === undefined ? this.#dropIndex(event.clientX) : null)
+      this.#showDropAt(into === undefined ? this.#dropAt(event.clientX, event.clientY).line : null)
     })
     this.#list.addEventListener("dragleave", (event) => {
       if (event.relatedTarget instanceof Node && this.#list.contains(event.relatedTarget)) return
@@ -545,7 +552,7 @@ export class TabStrip implements Component {
       event.preventDefault()
       event.stopPropagation()
       const into = this.#dropGroup(event.target)
-      const target = this.#dropIndex(event.clientX)
+      const target = this.#dropAt(event.clientX, event.clientY).index
       this.#showDropAt(null)
       this.#showDropInto(undefined)
       const dragged = this.#dragged
@@ -615,34 +622,39 @@ export class TabStrip implements Component {
   }
 
   /**
-   * Returns where a dragged tab would go: before the first shown tab whose middle is right of the pointer.
+   * Returns where a dragged tab would go. In the row under the pointer, or the nearest one above
+   * it, that is before the first shown tab whose middle is right of the pointer, or else after
+   * the row's last tab.
    *
    * @param x - The pointer's distance from the left of the window.
-   * @returns The place among the tabs, from 0 to their number.
+   * @param y - The pointer's distance from the top of the window.
+   * @returns The place among the tabs, with the line that shows it.
    */
-  #dropIndex(x: number): number {
-    const index = this.#workspace.tabs.findIndex(({ id }) => {
+  #dropAt(x: number, y: number): DropPlace {
+    const shown = this.#workspace.tabs.flatMap(({ id }, index) => {
       const element = this.#elements.get(id)
-      if (!element || element.hidden) return false
-      const box = element.getBoundingClientRect()
-      return x < box.left + box.width / 2
+      return element && !element.hidden ? [{ id, index, box: element.getBoundingClientRect() }] : []
     })
-    return index < 0 ? this.#workspace.tabs.length : index
+    const rowTop = (shown.findLast(({ box }) => box.top <= y) ?? shown[0])?.box.top ?? 0
+    const row = shown.filter(({ box }) => Math.abs(box.top - rowTop) <= box.height / 2)
+    const before = row.find(({ box }) => x < box.left + box.width / 2)
+    if (before) return { index: before.index, line: { id: before.id, side: "before" } }
+    const last = row.at(-1)
+    if (!last) return { index: this.#workspace.tabs.length, line: null }
+    const next = shown[shown.indexOf(last) + 1]
+    return { index: next?.index ?? this.#workspace.tabs.length, line: { id: last.id, side: "after" } }
   }
 
   /**
    * Shows where a dragged tab would go, with a line before or after a tab.
    *
-   * @param index - The place among the tabs, or null to show nothing.
+   * @param line - The tab and its side, or null to show nothing.
    */
-  #showDropAt(index: number | null): void {
-    const tabs = this.#workspace.tabs
-    const lastShown = tabs.findLastIndex(({ id }) => this.#elements.get(id)?.hidden !== true)
-    tabs.forEach(({ id }, place) => {
-      const element = this.#elements.get(id)
-      element?.classList.toggle(CLASS.dropBefore, index === place)
-      element?.classList.toggle(CLASS.dropAfter, index === tabs.length && place === lastShown)
-    })
+  #showDropAt(line: DropPlace["line"]): void {
+    for (const [id, element] of this.#elements) {
+      element.classList.toggle(CLASS.dropBefore, line?.id === id && line.side === "before")
+      element.classList.toggle(CLASS.dropAfter, line?.id === id && line.side === "after")
+    }
   }
 
   /**

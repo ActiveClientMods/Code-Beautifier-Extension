@@ -628,17 +628,19 @@ describe("dragging", () => {
   }
 
   /**
-   * Makes a drag event. happy-dom drops `dataTransfer` and `clientX` from the init, so they are set on the event.
+   * Makes a drag event. happy-dom drops `dataTransfer`, `clientX` and `clientY` from the init, so they are set on the event.
    *
    * @param type - The event's type.
    * @param data - What is dragged.
    * @param x - Where the pointer is, in pixels from the left.
+   * @param y - Where the pointer is, in pixels from the top.
    * @returns The event.
    */
-  function dragEvent(type: string, data: DataTransfer, x = 0): DragEvent {
+  function dragEvent(type: string, data: DataTransfer, x = 0, y = 0): DragEvent {
     const event = new DragEvent(type, { bubbles: true, cancelable: true })
     Object.defineProperty(event, "dataTransfer", { value: data })
     Object.defineProperty(event, "clientX", { value: x })
+    Object.defineProperty(event, "clientY", { value: y })
     return event
   }
 
@@ -647,13 +649,14 @@ describe("dragging", () => {
    *
    * @param id - The tab's id.
    * @param x - Where it is dropped, in pixels from the left.
+   * @param y - Where it is dropped, in pixels from the top.
    */
-  function drag(id: string, x: number): void {
+  function drag(id: string, x: number, y = 0): void {
     const data = new DataTransfer()
     tabElement(id).dispatchEvent(dragEvent("dragstart", data))
     const list = document.querySelector(`.${CLASS.tabList}`)
-    list?.dispatchEvent(dragEvent("dragover", data, x))
-    list?.dispatchEvent(dragEvent("drop", data, x))
+    list?.dispatchEvent(dragEvent("dragover", data, x, y))
+    list?.dispatchEvent(dragEvent("drop", data, x, y))
     tabElement(id).dispatchEvent(dragEvent("dragend", data))
   }
 
@@ -677,6 +680,57 @@ describe("dragging", () => {
     layOut(["p", "a", "b"])
     drag("b", 120)
     expect(document.querySelectorAll(`.${CLASS.dropBefore}, .${CLASS.dropAfter}, .${CLASS.tabDragged}`)).toHaveLength(0)
+  })
+
+  describe("in more rows", () => {
+    const FIVE: Workspace = { tabs: ["a", "b", "c", "d", "e"].map((id) => tab(id)), groups: [], activeId: "a" }
+
+    /** Lays out a, b and c in the first row and d and e in the second, 34 pixels lower. */
+    function layOutRows(): void {
+      FIVE.tabs.forEach(({ id }, index) => {
+        tabElement(id).getBoundingClientRect = () => new DOMRect((index % 3) * 100, Math.floor(index / 3) * 34, 100, 32)
+      })
+    }
+
+    test("drops a tab into the row under the pointer", () => {
+      stripOf(FIVE)
+      layOutRows()
+      drag("a", 60, 40)
+      drag("e", 120, 10)
+      expect(asked).toEqual(["move a 3", "move e 1"])
+    })
+
+    test("drops a tab right of a row's last tab before the first tab of the next row", () => {
+      stripOf(FIVE)
+      layOutRows()
+      drag("e", 290, 10)
+      expect(asked).toEqual(["move e 3"])
+    })
+
+    test("shows the line after the row's last tab, not before the next row's first one", () => {
+      stripOf(FIVE)
+      layOutRows()
+      const data = new DataTransfer()
+      tabElement("e").dispatchEvent(dragEvent("dragstart", data))
+      document.querySelector(`.${CLASS.tabList}`)?.dispatchEvent(dragEvent("dragover", data, 290, 10))
+      expect(tabElement("c").classList.contains(CLASS.dropAfter)).toBe(true)
+      expect(document.querySelectorAll(`.${CLASS.dropBefore}`)).toHaveLength(0)
+    })
+
+    test("a pointer between two rows drops into the upper one, and above all rows into the first", () => {
+      stripOf(FIVE)
+      layOutRows()
+      drag("e", 120, 33)
+      drag("e", 20, -10)
+      expect(asked).toEqual(["move e 1", "move e 0"])
+    })
+
+    test("a pointer below the last row drops into it", () => {
+      stripOf(FIVE)
+      layOutRows()
+      drag("a", 290, 80)
+      expect(asked).toEqual(["move a 4"])
+    })
   })
 
   describe("with groups", () => {
