@@ -1,6 +1,19 @@
 import { CST } from "yaml"
-import type { BreakIndent, TokenKind } from "../core/token-sink"
-import { type LinePiece, OutlineNode } from "../core/outline-node"
+import { OutlineNode } from "../core/outline-node"
+import type { TokenKind } from "../core/token-sink"
+import { type Comments, LineBuilder } from "./yaml-line"
+import {
+  blockScalarBody,
+  commentsIn,
+  dedentRest,
+  isCompact,
+  isFlowScalar,
+  isSourceToken,
+  keyText,
+  type Pair,
+  reflow,
+  scalarKind,
+} from "./yaml-tokens"
 
 /** The outline of a YAML file and its counts. */
 export interface YamlOutline {
@@ -11,12 +24,6 @@ export interface YamlOutline {
   /** How deeply they nest, where the top level is level 1. */
   readonly depth: number
 }
-
-/** Plain scalars the core schema reads as null or a boolean. */
-const KEYWORD = /^(?:~|null|Null|NULL|true|True|TRUE|false|False|FALSE)$/
-/** Plain scalars the core schema reads as a number. */
-const NUMBER =
-  /^(?:[-+]?(?:\d+|0o[0-7]+|0x[\dA-Fa-f]+)|[-+]?(?:\.\d+|\d+(?:\.\d*)?)(?:[eE][-+]?\d+)?|[-+]?\.(?:inf|Inf|INF)|\.(?:nan|NaN|NAN))$/
 
 /**
  * Builds the outline of a YAML file from the tokens of `yaml`'s parser.
@@ -33,17 +40,6 @@ const NUMBER =
  */
 export function buildOutline(tokens: readonly CST.Token[], step: string): YamlOutline {
   return new OutlineBuilder(step).build(tokens)
-}
-
-/** A key with its value in a block map, rather than comments at its end. */
-type Pair = Extract<CST.BlockMap["items"][number], { sep: CST.SourceToken[] }>
-
-/** Comments found while a line is built, by where they go. */
-interface Comments {
-  /** On lines of their own before the entry. */
-  readonly before: string[]
-  /** On lines of their own after the entry's line: first among its children, or after it. */
-  readonly inside: string[]
 }
 
 /** Builds the outline, keeping count of the entries. */
@@ -462,135 +458,6 @@ class OutlineBuilder {
 }
 
 /**
- * Collects the pieces of one line, with a space between words and comments at the end.
- *
- * @remarks
- * Comments must end a line, so a comment found in the middle of it waits until the line is done.
- */
-class LineBuilder {
-  readonly #pieces: LinePiece[] = []
-  readonly #dashGap: string
-  readonly #trailing: string[] = []
-  /** What goes before the next word. */
-  #space = ""
-  /** Whether a line break has come since the line's first word. */
-  #broken = false
-
-  /**
-   * Creates an empty line.
-   *
-   * @param dashGap - What follows a list item's `-`.
-   */
-  constructor(dashGap: string) {
-    this.#dashGap = dashGap
-  }
-
-  /**
-   * Whether nothing is written yet.
-   *
-   * @returns Whether the line is empty.
-   */
-  get isEmpty(): boolean {
-    return this.#pieces.length === 0
-  }
-
-  /**
-   * Writes a word, after a space if something comes before it.
-   *
-   * @param kind - What it is.
-   * @param text - The text.
-   * @param breaks - How the lines after a line break in it are indented.
-   */
-  word(kind: TokenKind, text: string, breaks?: BreakIndent): void {
-    if (this.#space) this.#pieces.push({ kind: "plain", text: this.#space })
-    this.#pieces.push(breaks ? { kind, text, breaks } : { kind, text })
-    this.#space = " "
-  }
-
-  /**
-   * Writes a word right after the one before, such as `:` after a key.
-   *
-   * @param kind - What it is.
-   * @param text - The text.
-   */
-  glue(kind: TokenKind, text: string): void {
-    this.#pieces.push({ kind, text })
-    this.#space = " "
-  }
-
-  /**
-   * Writes a word that the next one follows without a space, such as `[`.
-   *
-   * @param kind - What it is.
-   * @param text - The text.
-   */
-  open(kind: TokenKind, text: string): void {
-    this.word(kind, text)
-    this.#space = ""
-  }
-
-  /** Writes the `-` of a list item. */
-  dash(): void {
-    this.word("punctuation", "-")
-    this.#space = this.#dashGap
-  }
-
-  /**
-   * Places a comment: at the end of this line if it is on it, or on a line of its own.
-   *
-   * @param text - The comment, with its `#`.
-   * @param comments - Where comments on lines of their own go.
-   */
-  comment(text: string, comments: Comments): void {
-    if (this.isEmpty) comments.before.push(text)
-    else if (this.#broken) comments.inside.push(text)
-    else this.#trailing.push(text)
-  }
-
-  /** Notes a line break in the file. Comments after it are not on this line. */
-  newline(): void {
-    if (!this.isEmpty) this.#broken = true
-  }
-
-  /**
-   * Starts a new line inside this one, after the comments that wait for the end of the line.
-   *
-   * @param indent - How it is indented.
-   */
-  lineBreak(indent: "same" | "deeper"): void {
-    this.#flushComments()
-    this.#pieces.push({ lineBreak: indent })
-    this.#space = ""
-    this.#broken = false
-  }
-
-  /**
-   * Writes the content of a block scalar on the lines after this one.
-   *
-   * @param text - The content, without indentation.
-   */
-  body(text: string): void {
-    this.#flushComments()
-    if (text) this.#pieces.push({ kind: "value", text: `\n${text}`, breaks: "deeper" })
-  }
-
-  /**
-   * Ends the line.
-   *
-   * @returns Its pieces.
-   */
-  finish(): LinePiece[] {
-    this.#flushComments()
-    return this.#pieces
-  }
-
-  /** Writes the comments that wait for the end of the line. */
-  #flushComments(): void {
-    for (const text of this.#trailing.splice(0)) this.word("comment", text)
-  }
-}
-
-/**
  * Creates a line with one token.
  *
  * @param parent - The node it is nested in.
@@ -613,138 +480,4 @@ function lineOf(parent: OutlineNode | null, kind: TokenKind, text: string): Outl
  */
 function linesOf(parent: OutlineNode | null, comments: readonly string[]): OutlineNode[] {
   return comments.map((comment) => lineOf(parent, "comment", comment))
-}
-
-/**
- * Returns the comments among tokens.
- *
- * @param tokens - The tokens.
- * @returns The text of each comment.
- */
-function commentsIn(tokens: readonly CST.SourceToken[]): string[] {
-  return tokens.filter((token) => token.type === "comment").map((token) => token.source)
-}
-
-/**
- * Tells whether a token is a single piece of the source, such as an indicator or a comment.
- *
- * @param token - The token.
- * @returns Whether it is one.
- */
-function isSourceToken(token: CST.Token): token is CST.SourceToken {
-  return !CST.isScalar(token) && !CST.isCollection(token) && "source" in token
-}
-
-/**
- * Tells whether a token is a scalar written in flow style, or an alias.
- *
- * @param token - The token.
- * @returns Whether it is one.
- */
-function isFlowScalar(token: CST.Token): token is CST.FlowScalar {
-  return (
-    token.type === "scalar" ||
-    token.type === "single-quoted-scalar" ||
-    token.type === "double-quoted-scalar" ||
-    token.type === "alias"
-  )
-}
-
-/**
- * Tells whether the first pair of a map in a list can go on the item's line.
- *
- * @remarks
- * The other keys of the map are indented one level deeper than the item. A value on more than
- * one line, a block value or a comment would end up less indented than the map, so such pairs
- * stay on lines of their own.
- *
- * @param pair - The first pair of the map.
- * @returns Whether it can.
- */
-function isCompact(pair: Pair): boolean {
-  const { key, value } = pair
-  if (pair.explicitKey === true || !key || !isFlowScalar(key) || key.source.includes("\n")) return false
-  if ([...pair.start, ...pair.sep].some((token) => token.type === "comment")) return false
-  if (!value) return true
-  if (isFlowScalar(value)) return !value.source.includes("\n")
-  return value.type === "flow-collection" && !CST.stringify(value).includes("#")
-}
-
-/**
- * Returns what kind of token a flow scalar is: a string, a number, a keyword or an alias.
- *
- * @param scalar - The scalar.
- * @returns Its kind.
- */
-function scalarKind(scalar: CST.FlowScalar): TokenKind {
-  if (scalar.type === "alias") return "anchor"
-  if (scalar.type !== "scalar") return "value"
-  if (KEYWORD.test(scalar.source)) return "keyword"
-  return NUMBER.test(scalar.source) ? "number" : "value"
-}
-
-/**
- * Returns a key as paths name it: plain and quoted keys without quotes and escapes, other keys
- * as written.
- *
- * @param key - The key's token.
- * @returns The key.
- */
-function keyText(key: CST.Token): string {
-  if (key.type === "alias" || !CST.isScalar(key)) return CST.stringify(key).trim()
-  return CST.resolveAsScalar(key).value
-}
-
-/**
- * Removes the indentation of the lines after the first of a multi-line scalar.
- *
- * @remarks
- * In flow scalars, the spaces at the start of a continuation line are not part of the value,
- * so the lines can be indented anew.
- *
- * @param source - The scalar as written in the file.
- * @returns The scalar, with its continuation lines not indented.
- */
-function reflow(source: string): string {
-  if (!source.includes("\n")) return source
-  return source
-    .split("\n")
-    .map((line, index) => (index === 0 ? line : line.trimStart()))
-    .join("\n")
-}
-
-/**
- * Removes the indentation that the lines after the first share, keeping how they are indented
- * relative to each other.
- *
- * @param text - The text.
- * @returns The text, dedented.
- */
-function dedentRest(text: string): string {
-  const [first = "", ...rest] = text.split("\n")
-  const indents = rest.filter((line) => line.trim()).map((line) => line.length - line.trimStart().length)
-  const shared = indents.length > 0 ? Math.min(...indents) : 0
-  return [first, ...rest.map((line) => line.slice(shared))].join("\n")
-}
-
-/**
- * Returns the content of a block scalar without its indentation.
- *
- * @remarks
- * Lines keep the spaces they have beyond the content's indentation. Empty lines at the end
- * only matter with the `+` chomping indicator, so they are dropped otherwise.
- *
- * @param scalar - The block scalar.
- * @param header - Its header, such as `|` or `>-`.
- * @returns The content's lines, joined.
- */
-function blockScalarBody(scalar: CST.BlockScalar, header: string): string {
-  const lines = scalar.source.split("\n")
-  if (lines.at(-1) === "") lines.pop()
-  if (!header.includes("+")) while (lines.length > 0 && !lines.at(-1)?.trim()) lines.pop()
-  const firstContent = lines.find((line) => line.trim())
-  const detected = firstContent === undefined ? 0 : firstContent.length - firstContent.trimStart().length
-  const explicit = Number(/[1-9]/.exec(header)?.[0] ?? 0)
-  const indent = explicit > 0 ? Math.min(detected, scalar.indent + explicit) : detected
-  return lines.map((line) => (line.trim() ? line.slice(indent) : line.slice(Math.min(indent, line.length)))).join("\n")
 }

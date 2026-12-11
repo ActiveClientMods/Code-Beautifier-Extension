@@ -2773,11 +2773,12 @@ async function testOpenInTabs(browser: Browser, report: Report): Promise<void> {
   await workspace.waitForSelector(`${SELECTOR.menu}:popover-open`)
   await workspace.click('[data-action="open-in-own-tab"]')
   const standalone = `${sample("sample.xml")}#standalone`
-  let ownTab: Page | undefined
-  for (let tries = 0; tries < 50 && !ownTab; tries++) {
-    ownTab = (await browser.pages()).find((page) => page.url() === standalone)
-    if (!ownTab) await sleep(100)
-  }
+  const ownTab = await browser
+    .waitForTarget((target) => target.url() === standalone, { timeout: 5000 })
+    .then(
+      (target) => target.page(),
+      () => null,
+    )
   const stays = ownTab
     ? await ownTab.waitForSelector(SELECTOR.tree, { timeout: 5000 }).then(
         () => true,

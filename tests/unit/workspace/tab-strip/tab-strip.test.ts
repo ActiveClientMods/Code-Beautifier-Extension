@@ -1,8 +1,9 @@
 import { afterAll, afterEach, beforeAll, describe, expect, test } from "bun:test"
 import { useLanguage } from "../../../../src/shared/i18n.ts"
 import { CLASS } from "../../../../src/view/classes.ts"
-import type { Tab, TabGroup, Workspace } from "../../../../src/workspace/state/state.ts"
-import { type TabMark, TabStrip, type TabStripActions } from "../../../../src/workspace/tab-strip/tab-strip.ts"
+import type { Tab, TabGroup, Workspace } from "../../../../src/workspace/state/workspace.ts"
+import type { TabMark } from "../../../../src/workspace/tab-strip/tab-elements.ts"
+import { TabStrip, type TabStripActions } from "../../../../src/workspace/tab-strip/tab-strip.ts"
 
 /** What the strip asked for, in order, such as `activate b` or `move b 0`. */
 let asked: string[] = []

@@ -1,121 +1,57 @@
 import type { OpenedFile } from "../../formats/core/language"
 import { languageOf } from "../../formats/languages"
 import { m } from "../../paraglide/messages"
-import { getLocale } from "../../paraglide/runtime"
-import { SearchHistory } from "../../view/search/search-history"
 import type { ManyTabs, Settings } from "../../settings/settings"
+import { type OpenRequest, STANDALONE_HASH } from "../../shared/messages"
 import { CLASS } from "../../view/classes"
 import type { Component } from "../../view/component"
-import { Menu, type MenuEntry, type MenuPlace } from "../../view/components/menu"
-import { createButton, createElement } from "../../view/dom"
-import { createIcon } from "../../view/icons"
+import { Menu, type MenuPlace } from "../../view/components/menu"
+import { createElement } from "../../view/dom"
+import { SearchHistory } from "../../view/search/search-history"
 import { Viewer } from "../../view/viewer"
+import { CompareView } from "../compare/compare-view"
+import { changeComparison } from "../state/comparisons"
+import { addToGroup, moveGroup, renameGroup, setGroupCollapsed } from "../state/groups"
+import { tabLabels } from "../state/labels"
+import { activateTab, closeTab, moveTab, openTab, renameTab, replaceFile } from "../state/tabs"
 import {
-  droppedFiles,
-  type FileHandle,
-  pickFiles,
-  type PickedFile,
-  readBlob,
-  type ReadFailure,
-  readHandle,
-  type ReadResult,
-  readUrl,
-} from "../storage/file-access"
-import { type ComparisonChange, CompareView } from "../compare/compare-view"
-import { compareWithCopy, type CopyStatus, type FileCopies } from "../storage/file-copies"
-import { forgetHandles, loadHandle, saveHandle } from "../storage/handle-store"
-import { type OpenRequest, STANDALONE_HASH } from "../../shared/messages"
-import {
-  activateTab,
-  addToGroup,
-  changeComparison,
-  closeGroup,
-  closeOtherTabs,
-  closeTab,
-  closeTabsToTheRight,
+  type Comparison,
   comparisonOf,
-  createGroup,
   EMPTY_WORKSPACE,
-  GROUP_COLORS,
-  type GroupColor,
   groupById,
-  moveGroup,
-  moveTab,
-  nextGroupNumber,
-  openComparison,
-  openTab,
-  removeFromGroup,
-  renameGroup,
-  renameTab,
-  replaceFile,
-  setGroupCollapsed,
-  setGroupColor,
-  setGroupPinned,
-  setPinned,
   type Tab,
   tabById,
   type TabLocation,
-  tabLabels,
   tabsAt,
-  ungroup,
   type Workspace,
-} from "../state/state"
-import { type TabMark, tabElementId, tabPanelId, TabStrip } from "../tab-strip/tab-strip"
-
-/** Why a tab shows the stored copy of its file, and when the copy was stored. */
-interface ShownCopy {
-  readonly status: Extract<CopyStatus, "changed" | "gone" | "locked">
-  readonly savedAt: number
-}
-
-/**
- * What a tab shows: its file or the file's stored copy, how two files differ, a note that the
- * file is being read, why it can't be read, or why two files can't be compared.
- */
-type TabContent =
-  | {
-      readonly kind: "view"
-      readonly viewer: Viewer
-      readonly file: OpenedFile<object>
-      readonly text: string
-      readonly copy: ShownCopy | null
-    }
-  | {
-      readonly kind: "compare"
-      readonly viewer: CompareView
-      readonly left: OpenedFile<object>
-      readonly right: OpenedFile<object>
-      /** The names of the tabs of both files, when they were compared. */
-      readonly names: string
-    }
-  | { readonly kind: "loading"; readonly element: HTMLElement }
-  | { readonly kind: "problem"; readonly element: HTMLElement; readonly reason: ReadFailure }
-  | { readonly kind: "message"; readonly element: HTMLElement }
+} from "../state/workspace"
+import { pickFiles, type PickedFile, type ReadFailure, readUrl } from "../storage/file-access"
+import { compareWithCopy, type FileCopies } from "../storage/file-copies"
+import { TabStrip, type TabStripActions } from "../tab-strip/tab-strip"
+import { createDropOverlay, listenToDrops } from "./file-drops"
+import { TabFiles } from "./tab-files"
+import { compareMenuEntries, groupMenuEntries, type MenuActions, tabMenuEntries } from "./tab-menus"
+import {
+  createComparisonProblem,
+  createCopyNote,
+  createLoading,
+  createProblem,
+  type ShownCopy,
+  showsCopy,
+} from "./tab-messages"
+import { type TabContent, TabPanels } from "./tab-panels"
 
 /** How long a notice stays, in milliseconds. */
 const NOTICE_MS = 6000
-
-/** Returns what each colour of a group is called. */
-const COLOR_LABELS: Readonly<Record<GroupColor, () => string>> = {
-  blue: m.colorBlue,
-  red: m.colorRed,
-  yellow: m.colorYellow,
-  green: m.colorGreen,
-  pink: m.colorPink,
-  purple: m.colorPurple,
-  cyan: m.colorCyan,
-  grey: m.colorGrey,
-}
 
 /**
  * The workspace: local files in tabs on one page.
  *
  * @remarks
- * It keeps the tabs (see `state.ts`), shows them in a {@link TabStrip}, and gives each tab a
- * {@link Viewer} the first time it comes to the front. Only the tab in front is shown. Files are
- * read again from where they are each time the workspace opens: by their address, by the handle
- * the browser gave for a picked or dropped file, or, where neither works, from the file picked
- * or the text sent in this session. A tab whose file can't be read says why and offers to choose the file again.
+ * It keeps the tabs (see `state/`), shows them in a {@link TabStrip}, and gives each tab a
+ * {@link Viewer} the first time it comes to the front (see `tab-panels.ts`). Only the tab in
+ * front is shown. Files are read again from where they are each time the workspace opens (see
+ * `tab-files.ts`). A tab whose file can't be read says why and offers to choose the file again.
  *
  * A tab can also compare the files of two others (see `compare-view.ts`). It reads them as
  * their own tabs do, and compares them again whenever either shows other text.
@@ -131,22 +67,17 @@ export class WorkspacePage implements Component {
   readonly #settings: Settings
   readonly #save: (workspace: Workspace) => void
   readonly #copies: FileCopies
+  readonly #files = new TabFiles()
+  readonly #panels = new TabPanels()
   readonly #strip: TabStrip
   readonly #menu = new Menu(m.tabMenu())
   readonly #groupMenu = new Menu(m.groupMenu())
   readonly #compareMenu = new Menu(m.compareMenu())
-  readonly #panels = createElement("div", CLASS.tabPanels)
-  readonly #empty = createEmptyState()
   readonly #notice = createElement("div", CLASS.workspaceNotice)
-  readonly #dropOverlay = createElement("div", CLASS.dropOverlay)
-  readonly #contents = new Map<string, TabContent>()
+  readonly #dropOverlay = createDropOverlay()
   /** Counts the reads of each tab, so a read that was overtaken by a newer one is dropped. */
   readonly #reads = new Map<string, number>()
-  readonly #handles = new Map<string, FileHandle>()
-  /** The files of tabs that last only while the page is open, or their text where it was sent. */
-  readonly #sessionFiles = new Map<string, File | string>()
   #workspace: Workspace = EMPTY_WORKSPACE
-  #shownId: string | null = null
   #noticeTimer: ReturnType<typeof setTimeout> | undefined
 
   /**
@@ -160,50 +91,12 @@ export class WorkspacePage implements Component {
     this.#settings = settings
     this.#save = save
     this.#copies = copies
-    this.#strip = new TabStrip({
-      activate: (id) => {
-        this.#update(activateTab(this.#workspace, id))
-      },
-      close: (id) => {
-        this.#update(closeTab(this.#workspace, id))
-      },
-      move: (id, index) => {
-        this.#update(moveTab(this.#workspace, id, index))
-      },
-      rename: (id, label) => {
-        this.#update(renameTab(this.#workspace, id, label))
-      },
-      openMenu: (id, place) => {
-        this.#openMenu(id, place)
-      },
-      add: () => {
-        void pickFiles(m.openFilesTitle()).then((files) => this.addFiles(files))
-      },
-      toggleGroup: (groupId) => {
-        const group = groupById(this.#workspace, groupId)
-        if (group) this.#update(setGroupCollapsed(this.#workspace, groupId, !group.collapsed))
-      },
-      renameGroup: (groupId, name) => {
-        this.#update(renameGroup(this.#workspace, groupId, name))
-      },
-      openGroupMenu: (groupId, place) => {
-        this.#openGroupMenu(groupId, place)
-      },
-      addToGroup: (tabId, groupId) => {
-        this.#update(addToGroup(this.#workspace, tabId, groupId))
-      },
-      moveGroup: (groupId, index) => {
-        this.#update(moveGroup(this.#workspace, groupId, index))
-      },
-    })
+    this.#strip = new TabStrip(this.#stripActions())
     this.#notice.setAttribute("role", "status")
     this.#notice.hidden = true
-    this.#dropOverlay.append(createIcon("plus"), createElement("span", undefined, m.dropFilesHere()))
-    this.#dropOverlay.hidden = true
-    this.#panels.appendChild(this.#empty)
     this.element.append(
       this.#strip.element,
-      this.#panels,
+      this.#panels.element,
       this.#notice,
       this.#dropOverlay,
       this.#menu.element,
@@ -211,7 +104,9 @@ export class WorkspacePage implements Component {
       this.#compareMenu.element,
     )
     this.#strip.setManyTabs(settings.manyTabs)
-    this.#listenToDrops()
+    listenToDrops(this.#dropOverlay, (files) => {
+      void this.addFiles(files)
+    })
     new ResizeObserver(() => {
       document.documentElement.style.setProperty("--tab-strip-height", `${String(this.#strip.element.offsetHeight)}px`)
     }).observe(this.#strip.element)
@@ -242,15 +137,12 @@ export class WorkspacePage implements Component {
         rejected.push(picked.name)
         continue
       }
-      const open = picked.handle ? await this.#tabOfHandle(picked.handle) : undefined
-      const tab = open ? undefined : await this.#tabFor(picked)
+      const open = picked.handle ? await this.#files.tabOfHandle(this.#workspace.tabs, picked.handle) : undefined
+      const tab = open ? undefined : await this.#files.tabFor(picked)
       if (tab) added.push(tab)
       last = open ?? tab?.id ?? last
     }
-    let workspace = this.#workspace
-    for (const tab of added) workspace = openTab(workspace, tab, false)
-    if (last !== undefined) workspace = activateTab(workspace, last)
-    this.#update(workspace)
+    this.#openTabs(added, last)
     if (rejected.length > 0) this.#notify(rejected.map((name) => m.notAFileType({ name })).join(" "))
   }
 
@@ -281,21 +173,154 @@ export class WorkspacePage implements Component {
         this.#tabWithText(request.url, text) ??
         added.find(({ location }) => location.kind === "url" && location.url === request.url)?.id
       if (open !== undefined) {
-        if (this.#contents.get(open)?.kind === "problem") void this.#read(open, false)
+        if (this.#panels.get(open)?.kind === "problem") void this.#read(open, false)
         last = open
         continue
       }
       const id = crypto.randomUUID()
-      if (!result.ok) this.#sessionFiles.set(id, text)
+      if (!result.ok) this.#files.keepText(id, text)
       const location: TabLocation = result.ok ? { kind: "url", url: request.url } : { kind: "session" }
       added.push({ id, name: request.name, location, pinned: false })
       last = id
     }
+    this.#openTabs(added, last)
+    if (unreadable.length > 0) this.#notify(unreadable.map((name) => m.fileUnreadableTitle({ name })).join(" "))
+  }
+
+  /**
+   * Starts or stops keeping copies of the files in tabs. Starting keeps a copy of each file shown so far.
+   *
+   * @param on - Whether copies are kept.
+   * @returns A promise that settles once the change is done.
+   */
+  async setKeepCopies(on: boolean): Promise<void> {
+    if (on === this.#copies.enabled) return
+    await this.#copies.setEnabled(on)
+    if (!on) return
+    for (const tab of this.#workspace.tabs) {
+      const content = this.#panels.get(tab.id)
+      if (content?.kind === "view" && content.copy === null) void this.#keepCopy(tab, content.text)
+    }
+  }
+
+  /**
+   * Sets what the tabs do when they don't fit in one row.
+   *
+   * @param mode - Shrink, scroll or wrap.
+   */
+  setManyTabs(mode: ManyTabs): void {
+    this.#strip.setManyTabs(mode)
+  }
+
+  /**
+   * Returns what the tab strip asks the page to do.
+   *
+   * @returns The actions.
+   */
+  #stripActions(): TabStripActions {
+    return {
+      activate: (id) => {
+        this.#change((current) => activateTab(current, id))
+      },
+      close: (id) => {
+        this.#change((current) => closeTab(current, id))
+      },
+      move: (id, index) => {
+        this.#change((current) => moveTab(current, id, index))
+      },
+      rename: (id, label) => {
+        this.#change((current) => renameTab(current, id, label))
+      },
+      openMenu: (id, place) => {
+        this.#openMenu(id, place)
+      },
+      add: () => {
+        void pickFiles(m.openFilesTitle()).then((files) => this.addFiles(files))
+      },
+      toggleGroup: (groupId) => {
+        const group = groupById(this.#workspace, groupId)
+        if (group) this.#change((current) => setGroupCollapsed(current, groupId, !group.collapsed))
+      },
+      renameGroup: (groupId, name) => {
+        this.#change((current) => renameGroup(current, groupId, name))
+      },
+      openGroupMenu: (groupId, place) => {
+        this.#openGroupMenu(groupId, place)
+      },
+      addToGroup: (tabId, groupId) => {
+        this.#change((current) => addToGroup(current, tabId, groupId))
+      },
+      moveGroup: (groupId, index) => {
+        this.#change((current) => moveGroup(current, groupId, index))
+      },
+    }
+  }
+
+  /**
+   * Returns what the entries of the menus ask the page to do.
+   *
+   * @param place - Where the menu opened, where the menus it opens open too.
+   * @returns The actions.
+   */
+  #menuActions(place: MenuPlace): MenuActions {
+    return {
+      change: (next) => {
+        this.#change(next)
+      },
+      rename: (id) => {
+        this.#strip.startRename(id)
+      },
+      renameGroup: (groupId) => {
+        this.#strip.startGroupRename(groupId)
+      },
+      reload: (id) => {
+        void this.#read(id, true, true)
+      },
+      openCompareMenu: (tab) => {
+        this.#compareMenu.open(compareMenuEntries(this.#workspace, tab, this.#menuActions(place)), place)
+      },
+      openGroupMenu: (groupId) => {
+        this.#openGroupMenu(groupId, place)
+      },
+      openInOwnTab: (url) => {
+        void chrome.tabs.create({ url: `${url}${STANDALONE_HASH}` })
+      },
+    }
+  }
+
+  /**
+   * Opens the menu of a tab.
+   *
+   * @param id - The tab's id.
+   * @param place - Where the menu opens.
+   */
+  #openMenu(id: string, place: MenuPlace): void {
+    const tab = tabById(this.#workspace, id)
+    if (tab) this.#menu.open(tabMenuEntries(this.#workspace, tab, this.#menuActions(place)), place)
+  }
+
+  /**
+   * Opens the menu of a group.
+   *
+   * @param groupId - The group's id.
+   * @param place - Where the menu opens.
+   */
+  #openGroupMenu(groupId: string, place: MenuPlace): void {
+    const group = groupById(this.#workspace, groupId)
+    if (group) this.#groupMenu.open(groupMenuEntries(this.#workspace, group, this.#menuActions(place)), place)
+  }
+
+  /**
+   * Opens new tabs, then brings a tab to the front.
+   *
+   * @param added - The new tabs.
+   * @param last - The id of the tab to bring to the front, if any.
+   */
+  #openTabs(added: readonly Tab[], last: string | undefined): void {
     let workspace = this.#workspace
     for (const tab of added) workspace = openTab(workspace, tab, false)
     if (last !== undefined) workspace = activateTab(workspace, last)
     this.#update(workspace)
-    if (unreadable.length > 0) this.#notify(unreadable.map((name) => m.fileUnreadableTitle({ name })).join(" "))
   }
 
   /**
@@ -307,9 +332,18 @@ export class WorkspacePage implements Component {
    */
   #tabWithText(url: string, text: string): string | undefined {
     return tabsAt(this.#workspace, url).find(({ id }) => {
-      const content = this.#contents.get(id)
+      const content = this.#panels.get(id)
       return content?.kind !== "view" || content.text === text
     })?.id
+  }
+
+  /**
+   * Changes the tabs as they are now.
+   *
+   * @param next - Returns the new state from the current one.
+   */
+  #change(next: (workspace: Workspace) => Workspace): void {
+    this.#update(next(this.#workspace))
   }
 
   /**
@@ -321,29 +355,23 @@ export class WorkspacePage implements Component {
     if (next === this.#workspace) return
     const closed = this.#workspace.tabs.filter((tab) => !tabById(next, tab.id))
     this.#workspace = next
-    for (const tab of closed) this.#forget(tab.id)
-    void this.#copies.forget(closed.map(({ id }) => id))
-    if (closed.some((tab) => tab.location.kind === "handle")) {
-      const kept = new Set(next.tabs.flatMap(({ location }) => (location.kind === "handle" ? [location.key] : [])))
-      void forgetHandles((key) => kept.has(key))
+    for (const { id } of closed) {
+      this.#panels.forget(id)
+      this.#reads.delete(id)
     }
+    this.#files.forget(closed, next.tabs)
+    void this.#copies.forget(closed.map(({ id }) => id))
     this.#renderStrip()
     this.#show(next.activeId)
     for (const tab of next.tabs) {
-      if (this.#contents.get(tab.id)?.kind === "compare") this.#compare(tab.id)
+      if (this.#panels.get(tab.id)?.kind === "compare") this.#compare(tab.id)
     }
     this.#save(next)
   }
 
   /** Draws the tabs again, with the marks of their files. */
   #renderStrip(): void {
-    const marks = new Map<string, TabMark>()
-    for (const [id, content] of this.#contents) {
-      if (content.kind === "loading") marks.set(id, "loading")
-      else if (content.kind === "problem") marks.set(id, content.reason)
-      else if (content.kind === "view" && content.copy) marks.set(id, "stored-copy")
-    }
-    this.#strip.render(this.#workspace, marks)
+    this.#strip.render(this.#workspace, this.#panels.marks())
   }
 
   /**
@@ -352,17 +380,7 @@ export class WorkspacePage implements Component {
    * @param id - The tab's id, or null to show that no file is open.
    */
   #show(id: string | null): void {
-    if (id !== this.#shownId) {
-      const previous = this.#shownId === null ? undefined : this.#contents.get(this.#shownId)
-      if (previous && "viewer" in previous) previous.viewer.deactivate()
-      else if (previous) previous.element.hidden = true
-      this.#shownId = id
-      const content = id === null ? undefined : this.#contents.get(id)
-      if (content && "viewer" in content) content.viewer.activate()
-      else if (content) this.#showMessage(content.element)
-      else if (id !== null) void this.#read(id, false)
-    }
-    this.#empty.hidden = id !== null
+    if (this.#panels.show(id) && id !== null) void this.#read(id, false)
     const tab = id === null ? undefined : tabById(this.#workspace, id)
     document.title = tab ? (tabLabels(this.#workspace.tabs).get(tab.id) ?? tab.name) : m.workspaceTitle()
   }
@@ -373,7 +391,7 @@ export class WorkspacePage implements Component {
    * @remarks
    * When the file has other text than its stored copy, or can't be read, the tab shows the copy
    * and says why, unless the file is preferred and can be read. A file shown as it is becomes
-   * the new copy.
+   * the new copy. A comparison reads the files of its two tabs.
    *
    * @param id - The tab's id.
    * @param mayAsk - Whether the browser may ask for permission, which it only does right after a click.
@@ -386,15 +404,15 @@ export class WorkspacePage implements Component {
     const comparison = comparisonOf(tab)
     if (comparison) {
       for (const side of [comparison.leftId, comparison.rightId]) {
-        if (preferFile || !this.#contents.has(side)) void this.#read(side, mayAsk, preferFile)
+        if (preferFile || !this.#panels.has(side)) void this.#read(side, mayAsk, preferFile)
       }
       this.#compare(id)
       return
     }
     const count = (this.#reads.get(id) ?? 0) + 1
     this.#reads.set(id, count)
-    if (!this.#contents.has(id)) this.#setContent(id, { kind: "loading", element: createLoading(tab) })
-    const [result, copy] = await Promise.all([this.#readFile(tab, mayAsk), this.#copies.load(id)])
+    if (!this.#panels.has(id)) this.#setContent(id, { kind: "loading", element: createLoading(tab.name) })
+    const [result, copy] = await Promise.all([this.#files.read(tab, mayAsk), this.#copies.load(id)])
     if (this.#reads.get(id) !== count || !tabById(this.#workspace, id)) return
     const status = compareWithCopy(preferFile && result.ok ? undefined : copy?.text, result)
     if (result.ok && status === "file") {
@@ -403,8 +421,7 @@ export class WorkspacePage implements Component {
     } else if (copy && showsCopy(status)) {
       this.#showText(tab, copy.text, { status, savedAt: copy.savedAt })
     } else {
-      const reason = result.ok ? "unreadable" : result.reason
-      this.#setContent(id, { kind: "problem", element: this.#createProblem(tab, reason), reason })
+      this.#setContent(id, this.#problemOf(tab, result.ok ? "unreadable" : result.reason))
     }
   }
 
@@ -417,15 +434,13 @@ export class WorkspacePage implements Component {
    * @param copy - Why the text is the stored copy, or null if it is the file as it is.
    */
   #showText(tab: Tab, text: string, copy: ShownCopy | null): void {
-    const current = this.#contents.get(tab.id)
+    const current = this.#panels.get(tab.id)
     if (current?.kind !== "view" || current.text !== text) {
       this.#setContent(tab.id, this.#viewOf(tab, text, copy))
-      return
+    } else if (current.copy?.status !== copy?.status) {
+      this.#panels.setCopy(tab.id, copy, copy && this.#createCopyNote(tab, copy, current.viewer))
+      this.#renderStrip()
     }
-    if (current.copy?.status === copy?.status) return
-    current.viewer.setNotice(copy && this.#createCopyNote(tab, copy, current.viewer))
-    this.#contents.set(tab.id, { ...current, copy })
-    this.#renderStrip()
   }
 
   /**
@@ -445,53 +460,6 @@ export class WorkspacePage implements Component {
   }
 
   /**
-   * Starts or stops keeping copies of the files in tabs. Starting keeps a copy of each file shown so far.
-   *
-   * @param on - Whether copies are kept.
-   * @returns A promise that settles once the change is done.
-   */
-  async setKeepCopies(on: boolean): Promise<void> {
-    if (on === this.#copies.enabled) return
-    await this.#copies.setEnabled(on)
-    if (!on) return
-    for (const tab of this.#workspace.tabs) {
-      const content = this.#contents.get(tab.id)
-      if (content?.kind === "view" && content.copy === null) void this.#keepCopy(tab, content.text)
-    }
-  }
-
-  /**
-   * Sets what the tabs do when they don't fit in one row.
-   *
-   * @param mode - Shrink, scroll or wrap.
-   */
-  setManyTabs(mode: ManyTabs): void {
-    this.#strip.setManyTabs(mode)
-  }
-
-  /**
-   * Reads the file of a tab from where it is.
-   *
-   * @param tab - The tab.
-   * @param mayAsk - Whether the browser may ask for permission.
-   * @returns The text of the file, or why it could not be read.
-   */
-  async #readFile(tab: Tab, mayAsk: boolean): Promise<ReadResult> {
-    const { location } = tab
-    if (location.kind === "compare") return { ok: false, reason: "unreadable" }
-    if (location.kind === "url") return readUrl(location.url)
-    if (location.kind === "session") {
-      const file = this.#sessionFiles.get(tab.id)
-      if (typeof file === "string") return { ok: true, text: file }
-      return file ? readBlob(file) : { ok: false, reason: "unreadable" }
-    }
-    const handle = this.#handles.get(tab.id) ?? (await loadHandle(location.key))
-    if (!handle) return { ok: false, reason: "unreadable" }
-    this.#handles.set(tab.id, handle)
-    return readHandle(handle, mayAsk)
-  }
-
-  /**
    * Returns the view of a text in a tab, with a note when it is the stored copy.
    *
    * @param tab - The tab.
@@ -501,7 +469,7 @@ export class WorkspacePage implements Component {
    */
   #viewOf(tab: Tab, text: string, copy: ShownCopy | null): TabContent {
     const language = languageOf(tab.name)
-    if (!language) return { kind: "problem", element: this.#createProblem(tab, "unreadable"), reason: "unreadable" }
+    if (!language) return this.#problemOf(tab, "unreadable")
     const settings = this.#settings
     const history =
       tab.location.kind === "url" && settings.rememberSearches
@@ -514,8 +482,7 @@ export class WorkspacePage implements Component {
   }
 
   /**
-   * Shows how the files of a comparison differ once both are read, or why they can't be
-   * compared. Does nothing when it already compares the files its tabs show, under their names.
+   * Shows how the files of a comparison differ once both are read, or why they can't be compared.
    *
    * @param id - The id of the comparison's tab.
    */
@@ -523,165 +490,66 @@ export class WorkspacePage implements Component {
     const tab = tabById(this.#workspace, id)
     const comparison = comparisonOf(tab)
     if (!tab || !comparison) return
-    const { leftId, rightId } = comparison
-    const [left, right] = [this.#contents.get(leftId), this.#contents.get(rightId)]
-    const current = this.#contents.get(id)
+    const sides = [comparison.leftId, comparison.rightId]
+    const [left, right] = sides.map((side) => this.#panels.get(side))
     if (left?.kind === "view" && right?.kind === "view") {
-      const labels = tabLabels(this.#workspace.tabs)
-      const leftLabel = labels.get(leftId) ?? left.file.fileName
-      const rightLabel = labels.get(rightId) ?? right.file.fileName
-      const names = `${leftLabel}\n${rightLabel}`
-      const isSame = current?.kind === "compare" && current.left === left.file && current.right === right.file
-      if (isSame && current.names === names) return
-      const viewer = new CompareView({
-        left: { file: left.file, label: leftLabel },
-        right: { file: right.file, label: rightLabel },
-        layout: comparison.layout,
-        text: comparison.text,
-        settings: this.#settings,
-        onChange: (change) => {
-          this.#changeComparison(id, change)
-        },
-      })
-      this.#setContent(id, { kind: "compare", viewer, left: left.file, right: right.file, names })
+      this.#showComparison(id, comparison, left.file, right.file)
       return
     }
-    const unreadable = [leftId, rightId].find((side) => this.#contents.get(side)?.kind === "problem")
+    const unreadable = sides.find((side) => this.#panels.get(side)?.kind === "problem")
     const side = unreadable === undefined ? undefined : tabById(this.#workspace, unreadable)
     if (side) this.#setContent(id, { kind: "message", element: this.#createComparisonProblem(tab, side) })
-    else if (current?.kind !== "loading") this.#setContent(id, { kind: "loading", element: createLoading(tab) })
+    else if (this.#panels.get(id)?.kind !== "loading") {
+      this.#setContent(id, { kind: "loading", element: createLoading(tab.name) })
+    }
   }
 
   /**
-   * Keeps what the user changed about a comparison. Swapped files are compared again.
+   * Shows how two read files differ. Does nothing when the tab already compares them under the
+   * names their tabs have.
    *
    * @param id - The id of the comparison's tab.
-   * @param change - What changed.
+   * @param comparison - The comparison.
+   * @param left - The file of its left tab.
+   * @param right - The file of its right tab.
    */
-  #changeComparison(id: string, change: ComparisonChange): void {
-    this.#update(changeComparison(this.#workspace, id, change))
+  #showComparison(id: string, comparison: Comparison, left: OpenedFile<object>, right: OpenedFile<object>): void {
+    const labels = tabLabels(this.#workspace.tabs)
+    const leftLabel = labels.get(comparison.leftId) ?? left.fileName
+    const rightLabel = labels.get(comparison.rightId) ?? right.fileName
+    const names = `${leftLabel}\n${rightLabel}`
+    const current = this.#panels.get(id)
+    const isSame = current?.kind === "compare" && current.left === left && current.right === right
+    if (isSame && current.names === names) return
+    const viewer = new CompareView({
+      left: { file: left, label: leftLabel },
+      right: { file: right, label: rightLabel },
+      layout: comparison.layout,
+      text: comparison.text,
+      settings: this.#settings,
+      onChange: (change) => {
+        this.#change((workspace) => changeComparison(workspace, id, change))
+      },
+    })
+    this.#setContent(id, { kind: "compare", viewer, left, right, names })
   }
 
   /**
-   * Puts a tab's content in place of what it showed, in front if the tab is.
+   * Puts a tab's content in place of what it showed, and compares the files again in the
+   * comparisons of the tab.
    *
    * @param id - The tab's id.
    * @param content - The content.
    */
   #setContent(id: string, content: TabContent): void {
-    this.#removeContent(id)
-    this.#contents.set(id, content)
-    const viewer = "viewer" in content ? content.viewer : undefined
-    const element = "viewer" in content ? content.viewer.element : content.element
-    element.id = tabPanelId(id)
-    element.setAttribute("role", "tabpanel")
-    element.setAttribute("aria-labelledby", tabElementId(id))
-    this.#panels.appendChild(element)
-    const isShown = id === this.#shownId
-    if (viewer && !isShown) viewer.deactivate()
-    else if (viewer) scrollTo({ top: 0, left: 0, behavior: "instant" })
-    else if (isShown) this.#showMessage(element)
-    else element.hidden = true
+    this.#panels.set(id, content)
     this.#renderStrip()
-    if (!comparisonOf(tabById(this.#workspace, id))) this.#compareAgain(id)
-  }
-
-  /**
-   * Compares the files again in the comparisons of a tab that shows other content now.
-   *
-   * @param id - The tab's id.
-   */
-  #compareAgain(id: string): void {
+    if (comparisonOf(tabById(this.#workspace, id))) return
     for (const tab of this.#workspace.tabs) {
       const comparison = comparisonOf(tab)
       const usesTab = comparison?.leftId === id || comparison?.rightId === id
-      if (usesTab && this.#contents.has(tab.id)) this.#compare(tab.id)
+      if (usesTab && this.#panels.has(tab.id)) this.#compare(tab.id)
     }
-  }
-
-  /**
-   * Shows what a tab shows in place of its file, at the top of the page.
-   *
-   * @param element - The note that the file is being read, or why it can't be.
-   */
-  #showMessage(element: HTMLElement): void {
-    element.hidden = false
-    scrollTo({ top: 0, left: 0, behavior: "instant" })
-  }
-
-  /**
-   * Takes a tab's content out of the page.
-   *
-   * @param id - The tab's id.
-   */
-  #removeContent(id: string): void {
-    const content = this.#contents.get(id)
-    if (content && "viewer" in content) content.viewer.dispose()
-    else content?.element.remove()
-    this.#contents.delete(id)
-  }
-
-  /**
-   * Forgets everything about a closed tab.
-   *
-   * @param id - The tab's id.
-   */
-  #forget(id: string): void {
-    this.#removeContent(id)
-    this.#reads.delete(id)
-    this.#handles.delete(id)
-    this.#sessionFiles.delete(id)
-    if (this.#shownId === id) this.#shownId = null
-  }
-
-  /**
-   * Makes a new tab for a file, keeping its handle where the browser gives one.
-   *
-   * @param picked - The file.
-   * @returns The tab, or undefined if the file could not be kept.
-   */
-  async #tabFor(picked: PickedFile): Promise<Tab | undefined> {
-    const id = crypto.randomUUID()
-    const location = await this.#keep(id, picked)
-    return location ? { id, name: picked.name, location, pinned: false } : undefined
-  }
-
-  /**
-   * Keeps what is needed to read a file again: its handle, or else the file for this session.
-   *
-   * @param id - The tab the file is for.
-   * @param picked - The file.
-   * @returns Where the tab reads it from, or undefined if it could not be kept.
-   */
-  async #keep(id: string, picked: PickedFile): Promise<TabLocation | undefined> {
-    if (picked.handle) {
-      try {
-        await saveHandle(id, picked.handle)
-        this.#handles.set(id, picked.handle)
-        return { kind: "handle", key: id }
-      } catch {
-        // The browser can't keep the handle, so the file lasts for this session
-      }
-    }
-    const file = picked.file ?? (await picked.handle?.getFile().catch(() => undefined))
-    if (!file) return undefined
-    this.#sessionFiles.set(id, file)
-    return { kind: "session" }
-  }
-
-  /**
-   * Finds the tab that shows the file of a handle.
-   *
-   * @param handle - The handle.
-   * @returns The tab's id, or undefined if no tab shows the file.
-   */
-  async #tabOfHandle(handle: FileHandle): Promise<string | undefined> {
-    for (const tab of this.#workspace.tabs) {
-      if (tab.location.kind !== "handle") continue
-      const known = this.#handles.get(tab.id) ?? (await loadHandle(tab.location.key))
-      if (known && (await known.isSameEntry(handle).catch(() => false))) return tab.id
-    }
-    return undefined
   }
 
   /**
@@ -697,297 +565,11 @@ export class WorkspacePage implements Component {
       this.#notify(m.notAFileType({ name: picked.name }))
       return
     }
-    const location = await this.#keep(id, picked)
+    const location = await this.#files.keep(id, picked)
     if (!location) return
-    this.#update(replaceFile(this.#workspace, id, picked.name, location))
-    this.#removeContent(id)
+    this.#change((current) => replaceFile(current, id, picked.name, location))
+    this.#panels.remove(id)
     await this.#read(id, false, true)
-  }
-
-  /**
-   * Opens the menu of a tab.
-   *
-   * @param id - The tab's id.
-   * @param place - Where the menu opens.
-   */
-  #openMenu(id: string, place: MenuPlace): void {
-    const tab = tabById(this.#workspace, id)
-    if (!tab) return
-    const index = this.#workspace.tabs.indexOf(tab)
-    const hasOthers = this.#workspace.tabs.some((other) => other !== tab && !other.pinned)
-    const hasRight = this.#workspace.tabs.slice(index + 1).some((other) => !other.pinned)
-    const isComparison = comparisonOf(tab) !== undefined
-    this.#menu.open(
-      [
-        {
-          label: tab.pinned ? m.unpinTab() : m.pinTab(),
-          action: tab.pinned ? "unpin-tab" : "pin-tab",
-          icon: "pin",
-          onSelect: () => {
-            this.#update(setPinned(this.#workspace, id, !tab.pinned))
-          },
-        },
-        {
-          label: m.renameTab(),
-          action: "rename-tab",
-          onSelect: () => {
-            this.#strip.startRename(id)
-          },
-        },
-        {
-          label: m.reloadTab(),
-          action: "reload-tab",
-          icon: "reset",
-          onSelect: () => {
-            void this.#read(id, true, true)
-          },
-        },
-        ...(tab.location.kind === "url" ? [this.#ownTabEntry(tab.location.url)] : []),
-        ...(isComparison ? [] : [this.#compareEntry(tab, place)]),
-        "separator",
-        ...this.#groupEntries(tab, place),
-        "separator",
-        {
-          label: m.closeTab(),
-          action: "close-tab",
-          icon: "close",
-          onSelect: () => {
-            this.#update(closeTab(this.#workspace, id))
-          },
-        },
-        {
-          label: m.closeOtherTabs(),
-          action: "close-other-tabs",
-          disabled: !hasOthers,
-          onSelect: () => {
-            this.#update(closeOtherTabs(this.#workspace, id))
-          },
-        },
-        {
-          label: m.closeTabsToTheRight(),
-          action: "close-tabs-to-the-right",
-          disabled: !hasRight,
-          onSelect: () => {
-            this.#update(closeTabsToTheRight(this.#workspace, id))
-          },
-        },
-      ],
-      place,
-    )
-  }
-
-  /**
-   * Returns the entry of a tab's menu that compares its file with the file of another tab, which
-   * a second menu offers.
-   *
-   * @param tab - The tab.
-   * @param place - Where the tab's menu opened, where the second menu opens too.
-   * @returns The entry.
-   */
-  #compareEntry(tab: Tab, place: MenuPlace): MenuEntry {
-    const others = this.#workspace.tabs.filter((other) => other !== tab && !comparisonOf(other))
-    return {
-      label: m.compareWith(),
-      action: "compare-with",
-      icon: "compare",
-      disabled: others.length === 0,
-      onSelect: () => {
-        const labels = tabLabels(this.#workspace.tabs)
-        this.#compareMenu.open(
-          others.map((other): MenuEntry => ({
-            label: labels.get(other.id) ?? other.name,
-            action: "compare-with-tab",
-            onSelect: () => {
-              this.#update(openComparison(this.#workspace, crypto.randomUUID(), tab.id, other.id))
-            },
-          })),
-          place,
-        )
-      },
-    }
-  }
-
-  /**
-   * Returns the entries of a tab's menu that put it in a group, take it out, or open its group's menu.
-   *
-   * @param tab - The tab.
-   * @param place - Where the tab's menu opened, where the group's menu opens too.
-   * @returns The entries.
-   */
-  #groupEntries(tab: Tab, place: MenuPlace): MenuEntry[] {
-    const group = tab.groupId === undefined ? undefined : groupById(this.#workspace, tab.groupId)
-    const entries: MenuEntry[] = [
-      {
-        label: m.addToNewGroup(),
-        action: "add-to-new-group",
-        onSelect: () => {
-          const groupId = crypto.randomUUID()
-          const name = m.newGroupName({ number: nextGroupNumber(this.#workspace) })
-          this.#update(createGroup(this.#workspace, tab.id, groupId, name))
-          this.#strip.startGroupRename(groupId)
-        },
-      },
-      ...this.#workspace.groups
-        .filter((other) => other !== group)
-        .map((other): MenuEntry => ({
-          label: m.addToGroup({ group: other.name }),
-          action: "add-to-group",
-          swatch: other.color,
-          onSelect: () => {
-            this.#update(addToGroup(this.#workspace, tab.id, other.id))
-          },
-        })),
-    ]
-    if (!group) return entries
-    return [
-      ...entries,
-      {
-        label: m.removeFromGroup(),
-        action: "remove-from-group",
-        onSelect: () => {
-          this.#update(removeFromGroup(this.#workspace, tab.id))
-        },
-      },
-      {
-        label: m.groupSettings({ group: group.name }),
-        action: "group-menu",
-        swatch: group.color,
-        onSelect: () => {
-          this.#openGroupMenu(group.id, place)
-        },
-      },
-    ]
-  }
-
-  /**
-   * Opens the menu of a group.
-   *
-   * @param groupId - The group's id.
-   * @param place - Where the menu opens.
-   */
-  #openGroupMenu(groupId: string, place: MenuPlace): void {
-    const group = groupById(this.#workspace, groupId)
-    if (!group) return
-    const change = (next: (workspace: Workspace) => Workspace) => (): void => {
-      this.#update(next(this.#workspace))
-    }
-    const cantCollapse = !group.collapsed && setGroupCollapsed(this.#workspace, groupId, true) === this.#workspace
-    this.#groupMenu.open(
-      [
-        {
-          label: m.renameGroup(),
-          action: "rename-group",
-          onSelect: () => {
-            this.#strip.startGroupRename(groupId)
-          },
-        },
-        {
-          label: group.collapsed ? m.expandGroup() : m.collapseGroup(),
-          action: group.collapsed ? "expand-group" : "collapse-group",
-          disabled: cantCollapse,
-          onSelect: change((workspace) => setGroupCollapsed(workspace, groupId, !group.collapsed)),
-        },
-        {
-          label: group.pinned ? m.unpinGroup() : m.pinGroup(),
-          action: group.pinned ? "unpin-group" : "pin-group",
-          icon: "pin",
-          onSelect: change((workspace) => setGroupPinned(workspace, groupId, !group.pinned)),
-        },
-        "separator",
-        ...GROUP_COLORS.map((color): MenuEntry => ({
-          label: COLOR_LABELS[color](),
-          action: `group-color-${color}`,
-          swatch: color,
-          checked: group.color === color,
-          onSelect: change((workspace) => setGroupColor(workspace, groupId, color)),
-        })),
-        "separator",
-        {
-          label: m.ungroup(),
-          action: "ungroup",
-          onSelect: change((workspace) => ungroup(workspace, groupId)),
-        },
-        {
-          label: m.closeGroup(),
-          action: "close-group",
-          icon: "close",
-          onSelect: change((workspace) => closeGroup(workspace, groupId)),
-        },
-      ],
-      place,
-    )
-  }
-
-  /**
-   * Returns the menu entry that opens a file in a browser tab of its own, where it stays even when files open in the workspace.
-   *
-   * @param url - The file's address.
-   * @returns The entry.
-   */
-  #ownTabEntry(url: string): MenuEntry {
-    return {
-      label: m.openInOwnTab(),
-      action: "open-in-own-tab",
-      icon: "externalLink",
-      onSelect: () => {
-        void chrome.tabs.create({ url: `${url}${STANDALONE_HASH}` })
-      },
-    }
-  }
-
-  /**
-   * Creates the note over a view that shows the stored copy of a file: why, when the copy was
-   * stored, and what can be done.
-   *
-   * @param tab - The tab.
-   * @param copy - Why the view shows the copy, and when it was stored.
-   * @param viewer - The view, which the note is taken out of when the copy is kept.
-   * @returns The note.
-   */
-  #createCopyNote(tab: Tab, copy: ShownCopy, viewer: Viewer): HTMLElement {
-    const date = new Intl.DateTimeFormat(getLocale(), { dateStyle: "medium", timeStyle: "short" }).format(copy.savedAt)
-    const { name } = tab
-    const texts = {
-      changed: { title: m.copyChangedTitle({ name }), hint: m.copyChangedHint({ date }) },
-      gone: { title: m.fileUnreadableTitle({ name }), hint: m.copyGoneHint({ date }) },
-      locked: { title: m.fileNeedsPermissionTitle({ name }), hint: m.copyLockedHint({ date }) },
-    }[copy.status]
-    const button = (label: string, action: string, onClick: () => void): HTMLButtonElement =>
-      createButton({ label, action, variant: "outline", onClick })
-    const readAgain = (): void => {
-      void this.#read(tab.id, true)
-    }
-    const actions = createElement("div", CLASS.tabMessageActions)
-    if (copy.status === "changed") {
-      actions.append(
-        button(m.showFileNow(), "show-file-now", () => {
-          void this.#read(tab.id, true, true)
-        }),
-        button(m.openFileNowInNewTab(), "open-file-now-in-new-tab", () => {
-          this.#openFileInNewTab(tab.id)
-        }),
-      )
-    } else if (copy.status === "gone") {
-      actions.append(
-        button(m.tryAgain(), "try-again", readAgain),
-        button(m.chooseFile(), "choose-file", () => {
-          void this.#chooseFile(tab.id)
-        }),
-      )
-    } else {
-      actions.append(button(m.allowReading(), "allow-reading", readAgain))
-    }
-    actions.append(
-      button(m.keepStoredCopy(), "keep-stored-copy", () => {
-        viewer.setNotice(null)
-      }),
-    )
-    const note = createElement("section", CLASS.copyNote)
-    note.setAttribute("role", "status")
-    const title = createElement("h2")
-    title.append(createIcon("alert"), texts.title)
-    note.append(title, createElement("p", undefined, texts.hint), actions)
-    return note
   }
 
   /**
@@ -998,59 +580,58 @@ export class WorkspacePage implements Component {
   #openFileInNewTab(id: string): void {
     const tab = tabById(this.#workspace, id)
     if (!tab || tab.location.kind === "session") return
-    const opened = openTab(this.#workspace, {
-      id: crypto.randomUUID(),
-      name: tab.name,
-      location: tab.location,
-      pinned: false,
-    })
-    this.#update(opened)
+    const { name, location } = tab
+    this.#change((current) => openTab(current, { id: crypto.randomUUID(), name, location, pinned: false }))
   }
 
   /**
-   * Creates what a tab shows when its file can't be read: why, and what can be done.
+   * Returns what a tab shows when its file can't be read.
    *
    * @param tab - The tab.
    * @param reason - Why the file can't be read.
-   * @returns The element.
+   * @returns The content.
    */
-  #createProblem(tab: Tab, reason: ReadFailure): HTMLElement {
-    const needsPermission = reason === "needs-permission"
-    const element = createElement("section", CLASS.tabMessage)
-    const title = createElement("h2")
-    title.append(
-      createIcon("alert"),
-      needsPermission ? m.fileNeedsPermissionTitle({ name: tab.name }) : m.fileUnreadableTitle({ name: tab.name }),
-    )
-    const actions = createElement("div", CLASS.tabMessageActions)
-    actions.append(
-      createButton({
-        label: needsPermission ? m.allowReading() : m.tryAgain(),
-        action: needsPermission ? "allow-reading" : "try-again",
-        variant: "outline",
-        onClick: () => {
-          void this.#read(tab.id, true)
-        },
-      }),
-      createButton({
-        label: m.chooseFile(),
-        action: "choose-file",
-        icon: "folderOpen",
-        onClick: () => {
-          void this.#chooseFile(tab.id)
-        },
-      }),
-      createButton({
-        label: m.closeTab(),
-        action: "close-tab",
-        onClick: () => {
-          this.#update(closeTab(this.#workspace, tab.id))
-        },
-      }),
-    )
-    const hint = needsPermission ? m.fileNeedsPermissionHint() : m.fileUnreadableHint()
-    element.append(title, createElement("p", undefined, hint), actions)
-    return element
+  #problemOf(tab: Tab, reason: ReadFailure): TabContent {
+    const element = createProblem(tab.name, reason, {
+      readAgain: () => {
+        void this.#read(tab.id, true)
+      },
+      chooseFile: () => {
+        void this.#chooseFile(tab.id)
+      },
+      close: () => {
+        this.#change((current) => closeTab(current, tab.id))
+      },
+    })
+    return { kind: "problem", element, reason }
+  }
+
+  /**
+   * Creates the note over a view that shows the stored copy of a file.
+   *
+   * @param tab - The tab.
+   * @param copy - Why the view shows the copy, and when it was stored.
+   * @param viewer - The view, which the note is taken out of when the copy is kept.
+   * @returns The note.
+   */
+  #createCopyNote(tab: Tab, copy: ShownCopy, viewer: Viewer): HTMLElement {
+    return createCopyNote(tab.name, copy, {
+      readAgain: () => {
+        void this.#read(tab.id, true)
+      },
+      showFileNow: () => {
+        void this.#read(tab.id, true, true)
+      },
+      openFileNowInNewTab: () => {
+        this.#openFileInNewTab(tab.id)
+      },
+      chooseFile: () => {
+        void this.#chooseFile(tab.id)
+      },
+      keepCopy: () => {
+        viewer.setNotice(null)
+      },
+    })
   }
 
   /**
@@ -1061,30 +642,14 @@ export class WorkspacePage implements Component {
    * @returns The element.
    */
   #createComparisonProblem(tab: Tab, side: Tab): HTMLElement {
-    const element = createElement("section", CLASS.tabMessage)
-    const title = createElement("h2")
-    const name = tabLabels(this.#workspace.tabs).get(side.id) ?? side.name
-    title.append(createIcon("alert"), m.compareSideProblem({ name }))
-    const actions = createElement("div", CLASS.tabMessageActions)
-    actions.append(
-      createButton({
-        label: m.showTab(),
-        action: "show-tab",
-        variant: "outline",
-        onClick: () => {
-          this.#update(activateTab(this.#workspace, side.id))
-        },
-      }),
-      createButton({
-        label: m.closeTab(),
-        action: "close-tab",
-        onClick: () => {
-          this.#update(closeTab(this.#workspace, tab.id))
-        },
-      }),
-    )
-    element.append(title, actions)
-    return element
+    return createComparisonProblem(tabLabels(this.#workspace.tabs).get(side.id) ?? side.name, {
+      showTab: () => {
+        this.#change((current) => activateTab(current, side.id))
+      },
+      close: () => {
+        this.#change((current) => closeTab(current, tab.id))
+      },
+    })
   }
 
   /**
@@ -1100,59 +665,4 @@ export class WorkspacePage implements Component {
       this.#notice.hidden = true
     }, NOTICE_MS)
   }
-
-  /** Opens files dropped anywhere on the page, and shows where they can be dropped while they are dragged. */
-  #listenToDrops(): void {
-    const carriesFiles = (event: DragEvent): boolean => event.dataTransfer?.types.includes("Files") === true
-    document.addEventListener("dragover", (event) => {
-      if (!carriesFiles(event)) return
-      event.preventDefault()
-      if (event.dataTransfer) event.dataTransfer.dropEffect = "copy"
-      this.#dropOverlay.hidden = false
-    })
-    document.addEventListener("dragleave", (event) => {
-      if (event.relatedTarget === null) this.#dropOverlay.hidden = true
-    })
-    document.addEventListener("drop", (event) => {
-      this.#dropOverlay.hidden = true
-      if (!carriesFiles(event) || !event.dataTransfer) return
-      event.preventDefault()
-      void droppedFiles(event.dataTransfer).then((files) => this.addFiles(files))
-    })
-  }
-}
-
-/**
- * Creates what the workspace shows when no file is open.
- *
- * @returns The element.
- */
-function createEmptyState(): HTMLElement {
-  const element = createElement("section", CLASS.workspaceEmpty)
-  const title = createElement("h2")
-  title.append(createIcon("file"), m.workspaceEmptyTitle())
-  element.append(title, createElement("p", undefined, m.workspaceEmptyHint()))
-  return element
-}
-
-/**
- * Creates what a tab shows while its file is read.
- *
- * @param tab - The tab.
- * @returns The element.
- */
-function createLoading(tab: Tab): HTMLElement {
-  const element = createElement("section", CLASS.tabMessage)
-  element.appendChild(createElement("p", undefined, m.loadingFile({ name: tab.name })))
-  return element
-}
-
-/**
- * Tells whether a tab shows the stored copy of its file.
- *
- * @param status - What the tab shows, compared with the copy.
- * @returns Whether it shows the copy.
- */
-function showsCopy(status: CopyStatus): status is ShownCopy["status"] {
-  return status === "changed" || status === "gone" || status === "locked"
 }

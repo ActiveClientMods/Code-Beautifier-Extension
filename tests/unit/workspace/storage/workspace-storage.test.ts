@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { EMPTY_WORKSPACE, type Tab, type TabGroup, type Workspace } from "../../../../src/workspace/state/state.ts"
+import { EMPTY_WORKSPACE, type Tab, type TabGroup, type Workspace } from "../../../../src/workspace/state/workspace.ts"
 import {
   loadWorkspace,
   MAX_STORED_TABS,

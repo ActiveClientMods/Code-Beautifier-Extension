@@ -9,18 +9,41 @@ src/
   manifest.json           the extension manifest (the version comes from package.json)
   content/                the content script: content.ts shows a local file as a page of its own
   background/             the background script: the toolbar button opens the page of tabs or brings it to the front
-  options/                the settings page: options.html and options.ts
+  options/                the settings page
+    options.ts            the page, with one method per group of settings
+    controls.ts           the parts it is built from: groups, rows, switches and number fields
+    labels.ts             what the choices are called, and the texts about what is stored
   workspace/              the page of tabs: workspace.html and workspace.ts
     state/                the tabs, their groups and the one in front, and every change to them, as pure functions
+      workspace.ts        the types, the empty workspace and lookups
+      tabs.ts             opening, closing, moving, pinning and renaming tabs
+      groups.ts           making, changing and closing groups
+      comparisons.ts      opening and changing the tabs that compare two files
+      labels.ts           the names tabs show, told apart where files have the same name
+      rules.ts            what every change keeps true, such as pinned tabs coming first
     storage/              what the page keeps on this device and reads from disk
       workspace-storage.ts  the stored tabs and groups, checked when they are read
       file-access.ts      reads a file by its address, its handle or as picked, and asks for files
       database.ts         the extension's IndexedDB, with its stores
       handle-store.ts     keeps the handles of files in IndexedDB
       file-copies.ts      the stored copies of files, and what a tab shows compared with its copy
-    tab-strip/            the tabs and the chips of their groups at the top, with the mouse and the keyboard
+    tab-strip/            the tabs and the chips of their groups at the top
+      tab-strip.ts        draws the tabs and follows the pointer and the keys
+      tab-elements.ts     the element of a tab and the chip of a group
+      rename-field.ts     the field a tab or a group is renamed in
+      tab-drags.ts        dragging tabs and groups to another place, and tabs into a group
     compare/              shows how the files of two tabs differ, side by side or inline
+      compare-view.ts     the rows of the comparison, drawn in chunks, and going from change to change
+      compare-toolbar.ts  the names of the files, the switches and the buttons
+      compared-lines.ts   the lines of both files in the text compared, and how they differ
+      diff-line.ts        the number and the text of a line, with its colours and changed words
     page/                 puts the tabs and the view of each file together
+      workspace-page.ts   keeps the tabs, reads their files and shows the one in front
+      tab-panels.ts       what each tab shows, of which only the one in front is on the page
+      tab-files.ts        where the file of each tab is read from: its address, its handle or this session
+      tab-menus.ts        the menus of a tab, a group and the files to compare with
+      tab-messages.ts     what a tab shows in place of its file: loading, problems and the note over a stored copy
+      file-drops.ts       files dropped anywhere on the page
   settings/
     settings.ts           the settings with their choices and defaults, and tunable numbers
     stored-settings.ts    what the settings page stored, checked and merged with the defaults
@@ -56,6 +79,8 @@ src/
     yaml/                 YAML
       yaml-file.ts        reads the file, with the first error
       yaml-outline.ts     turns the parser's syntax tree into lines
+      yaml-line.ts        one line while it is built, with its words and comments
+      yaml-tokens.ts      what the parser's tokens hold: kinds of scalars, keys, comments and block text
       yaml-syntax.ts      the syntax of YAML
     json/                 JSON
       json-file.ts        reads the file, with the first error
@@ -82,6 +107,7 @@ src/
 messages/                 the texts of the view and the settings page, one file per language
 project.inlang/           the languages, for Paraglide JS
 scripts/                  build, packaging, messages, icons and sample generator (run with bun)
+  samples/                each generated sample in its own module, the e-invoice in xrechnung/
 docs/                     these pages, the screenshots in docs/images and the icons of the README in docs/images/icons
 tests/
   unit/                   unit tests (bun test), in the same folders as the code they test

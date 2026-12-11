@@ -1,6 +1,6 @@
 import { m } from "../paraglide/messages"
 import { Formatter } from "../formats/core/formatter"
-import type { OpenedFile } from "../formats/core/language"
+import type { OpenedFile, ParseError } from "../formats/core/language"
 import type { SearchHistory } from "./search/search-history"
 import { DEFAULT_SETTINGS, type Settings } from "../settings/settings"
 import { CLASS } from "./classes"
@@ -67,14 +67,10 @@ export class Viewer implements Component {
     openInTabs: (() => void) | null = null,
   ) {
     const { nodes, syntax } = file
-    const { conversion } = syntax
-    // A broken file would fail to convert, or be converted from a guess at what it meant
-    const conversionOffBecause = conversion && file.error ? m.conversionOff({ language: conversion.name }) : null
     const { signal } = this.#lifetime
+    const formatter = new Formatter(syntax, settings.copyIndent)
     this.#wrap = new Observable(settings.wrapLines)
     this.#hideLong = new Observable(settings.hideLongValues)
-    const formatter = new Formatter(syntax, settings.copyIndent)
-
     this.#tree = new TreeView(nodes, {
       syntax,
       longValues: settings,
@@ -82,9 +78,7 @@ export class Viewer implements Component {
       lineNumbers: formatter.lineNumbers(nodes),
       signal,
     })
-    const { openDepth } = settings
-    if (openDepth === "auto") this.#tree.unfoldWithinBudget(settings.initialLineBudget)
-    else this.#tree.showLevels(openDepth === "all" ? Infinity : openDepth)
+    unfoldOnOpen(this.#tree, settings)
     this.#search = new SearchBox({ tree: this.#tree, nodes, settings, history, signal })
     const sourceView = new SourceView(file, settings)
     const statusBar = new StatusBar({
@@ -92,66 +86,18 @@ export class Viewer implements Component {
       formatter,
       copyFeedbackMs: settings.copyFeedbackMs,
       copyIndent: settings.copyIndent,
-      conversionOffBecause,
+      conversionOffBecause: conversionOffReason(file),
     })
-    const toolbar = new Toolbar({
-      fileName: file.fileName,
-      stats: file.stats,
-      entryKind: syntax.entryKind,
-      search: this.#search,
-      tree: this.#tree,
-      mode: this.#mode,
-      wrap: this.#wrap,
-      hideLong: this.#hideLong,
-      copyText: () => (this.#mode.value === "source" ? file.sourceText : formatter.formatAll(nodes)),
-      copyFeedbackMs: settings.copyFeedbackMs,
-      copyConverted: conversion
-        ? {
-            name: conversion.name,
-            getText: () => conversion.convert(null, settings.copyIndent),
-            offBecause: conversionOffBecause,
-          }
-        : null,
-      openInTabs,
-    })
-
-    if (settings.stickyHeaderLines > 0) {
-      toolbar.element.appendChild(new StickyHeaders(this.#tree, toolbar.element, settings, signal).element)
-    }
-    toolbar.element.appendChild(this.#search.marks.element)
-
-    this.element.appendChild(toolbar.element)
-    this.#toolbar = toolbar.element
-    if (file.error) {
-      const marker = file.stopsAtError && file.nodes.length > 0 ? this.#tree.markWhereReadingStopped(file.error) : null
-      const jump = marker
-        ? (): void => {
-            this.#mode.set("formatted")
-            marker.scrollIntoView({ block: "center" })
-          }
-        : null
-      this.element.appendChild(createErrorBanner(file, file.error, jump))
-    }
+    this.#toolbar = this.#createToolbar(file, formatter, settings, openInTabs)
+    this.element.appendChild(this.#toolbar)
+    if (file.error) this.element.appendChild(this.#createErrorBanner(file, file.error))
     this.element.append(
       this.#tree.element,
       sourceView.element,
       statusBar.element,
       new TokenHint(this.#tree, signal).element,
     )
-
-    this.#mode.subscribe((mode) => {
-      this.#tree.element.classList.toggle(CLASS.hidden, mode === "source")
-      sourceView.setVisible(mode === "source")
-    })
-    this.#wrap.subscribe((wrap) => {
-      this.element.classList.toggle(CLASS.noWrap, !wrap)
-    })
-    this.#hideLong.subscribe((hide, previous) => {
-      if (hide === previous) return
-      this.#tree.setHideLongValues(hide)
-      sourceView.setHideLongLines(hide)
-      this.#search.refresh()
-    })
+    this.#connect(sourceView)
     document.addEventListener(
       "keydown",
       (event) => {
@@ -208,6 +154,92 @@ export class Viewer implements Component {
   }
 
   /**
+   * Creates the toolbar with what goes under it: the pinned tags and the marks of search hits.
+   *
+   * @param file - The file shown.
+   * @param formatter - Formats the file's text for copying.
+   * @param settings - Limits for layout and copying.
+   * @param openInTabs - Moves the file to the workspace, or null to show no such button.
+   * @returns The toolbar's element.
+   */
+  #createToolbar(
+    file: OpenedFile<object>,
+    formatter: Formatter<object>,
+    settings: Settings,
+    openInTabs: (() => void) | null,
+  ): HTMLElement {
+    const { nodes, syntax } = file
+    const { conversion } = syntax
+    const toolbar = new Toolbar({
+      fileName: file.fileName,
+      stats: file.stats,
+      entryKind: syntax.entryKind,
+      search: this.#search,
+      tree: this.#tree,
+      mode: this.#mode,
+      wrap: this.#wrap,
+      hideLong: this.#hideLong,
+      copyText: () => (this.#mode.value === "source" ? file.sourceText : formatter.formatAll(nodes)),
+      copyFeedbackMs: settings.copyFeedbackMs,
+      copyConverted: conversion
+        ? {
+            name: conversion.name,
+            getText: () => conversion.convert(null, settings.copyIndent),
+            offBecause: conversionOffReason(file),
+          }
+        : null,
+      openInTabs,
+    })
+    if (settings.stickyHeaderLines > 0) {
+      const headers = new StickyHeaders(this.#tree, toolbar.element, settings, this.#lifetime.signal)
+      toolbar.element.appendChild(headers.element)
+    }
+    toolbar.element.appendChild(this.#search.marks.element)
+    return toolbar.element
+  }
+
+  /**
+   * Creates the banner that reports an error in the file. Where reading stopped at the error,
+   * the tree marks the place, and the banner jumps to it.
+   *
+   * @param file - The file.
+   * @param error - Its error.
+   * @returns The banner.
+   */
+  #createErrorBanner(file: OpenedFile<object>, error: ParseError): HTMLElement {
+    const marker = file.stopsAtError && file.nodes.length > 0 ? this.#tree.markWhereReadingStopped(error) : null
+    const jump = marker
+      ? (): void => {
+          this.#mode.set("formatted")
+          marker.scrollIntoView({ block: "center" })
+        }
+      : null
+    return createErrorBanner(file, error, jump)
+  }
+
+  /**
+   * Shows what the shared state chooses: the tree or the source, wrapped lines or not, and
+   * long values or not.
+   *
+   * @param sourceView - The source of the file.
+   */
+  #connect(sourceView: SourceView): void {
+    this.#mode.subscribe((mode) => {
+      this.#tree.element.classList.toggle(CLASS.hidden, mode === "source")
+      sourceView.setVisible(mode === "source")
+    })
+    this.#wrap.subscribe((wrap) => {
+      this.element.classList.toggle(CLASS.noWrap, !wrap)
+    })
+    this.#hideLong.subscribe((hide, previous) => {
+      if (hide === previous) return
+      this.#tree.setHideLongValues(hide)
+      sourceView.setHideLongLines(hide)
+      this.#search.refresh()
+    })
+  }
+
+  /**
    * Handles the page-wide shortcuts: Escape clears the selection, and in the beautified
    * view Ctrl+F focuses the search box and F3 goes to the next or previous match.
    *
@@ -224,4 +256,29 @@ export class Viewer implements Component {
       this.#search.step(event.shiftKey ? -1 : 1)
     }
   }
+}
+
+/**
+ * Unfolds a new tree as far as the settings say: to a depth, all of it, or as far as fits in
+ * a number of lines.
+ *
+ * @param tree - The tree.
+ * @param settings - How far files unfold, and the number of lines.
+ */
+function unfoldOnOpen(tree: TreeView, settings: Settings): void {
+  const { openDepth } = settings
+  if (openDepth === "auto") tree.unfoldWithinBudget(settings.initialLineBudget)
+  else tree.showLevels(openDepth === "all" ? Infinity : openDepth)
+}
+
+/**
+ * Tells why a file can't be converted to another language: a broken file would fail to
+ * convert, or be converted from a guess at what it meant.
+ *
+ * @param file - The file.
+ * @returns The reason, or null if the file can be converted or its language converts to none.
+ */
+function conversionOffReason(file: OpenedFile<object>): string | null {
+  const { conversion } = file.syntax
+  return conversion && file.error ? m.conversionOff({ language: conversion.name }) : null
 }

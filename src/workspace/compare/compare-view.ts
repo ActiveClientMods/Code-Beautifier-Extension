@@ -1,18 +1,16 @@
-import { type CompareLayout, countChanges, layOutRows, type Row, type Rows } from "../../diff/rows"
-import { type Diff, diffSequences } from "../../diff/sequence-diff"
+import { type CompareLayout, countChanges, layOutRows, type LineRow, type Row, type Rows } from "../../diff/rows"
 import { diffWords, type Span, type WordChanges } from "../../diff/word-diff"
-import { Formatter } from "../../formats/core/formatter"
 import type { OpenedFile } from "../../formats/core/language"
-import type { Token } from "../../formats/core/token-sink"
 import { m } from "../../paraglide/messages"
 import type { Settings } from "../../settings/settings"
 import { CLASS } from "../../view/classes"
 import type { Component } from "../../view/component"
-import { appendSpan, createButton, createDivider, createElement, setPressed } from "../../view/dom"
-import { createIcon } from "../../view/icons"
-import { TOKEN_CLASSES } from "../../view/tree/dom-token-sink"
-import { appendMoreBadge, expandLongValue, type LongValueSettings, shortenValue } from "../../view/tree/long-values"
-import type { CompareText } from "../state/state"
+import { createButton, createElement } from "../../view/dom"
+import { expandLongValue } from "../../view/tree/long-values"
+import type { CompareText } from "../state/workspace"
+import { CompareToolbar } from "./compare-toolbar"
+import { type Compared, compareFiles } from "./compared-lines"
+import { createLineText, createNumber, createSideLabel, createSign, type LineChange } from "./diff-line"
 
 /** One of the two files of a comparison. */
 export interface CompareSide {
@@ -45,15 +43,6 @@ export interface CompareViewOptions {
   readonly onChange: (change: ComparisonChange) => void
 }
 
-/** The lines of both files in one of the texts that can be compared, and how they differ. */
-interface Compared {
-  readonly lines: readonly [left: readonly (readonly Token[])[], right: readonly (readonly Token[])[]]
-  readonly texts: readonly [left: readonly string[], right: readonly string[]]
-  readonly diff: Diff
-  /** The keys of the unchanged runs shown in full. */
-  readonly expanded: Set<number>
-}
-
 /** A run of rows drawn together. Rows far off screen are drawn once they come near it. */
 interface Chunk {
   readonly element: HTMLElement
@@ -67,15 +56,6 @@ const CHUNK_ROWS = 200
 
 /** How many rows are drawn at once. The others wait until they come near the screen. */
 const EAGER_ROWS = 1000
-
-/** How the rows of each kind are marked. */
-const ROW_CLASSES = { removed: CLASS.diffRemoved, added: CLASS.diffAdded } as const
-
-/** How many columns a tab takes, as `tab-size` in base.css. */
-const TAB_SIZE = 4
-
-/** How far wrapped parts of a line go in at most, in columns, so a deep line keeps room for its text. */
-const MAX_HANG = 40
 
 /**
  * Shows how the files of two tabs differ, side by side or inline, like a diff in git or an editor.
@@ -108,13 +88,9 @@ export class CompareView implements Component {
   #words = new Map<string, WordChanges>()
   /** The change last gone to, as an index into the changes, or -1 for none. */
   #current = -1
+  /** Draws chunks of rows once they come near the screen, where the browser can tell. */
   readonly #observer: IntersectionObserver | null
-  readonly #counts = createElement("span", [CLASS.stats, CLASS.changeCounts])
-  readonly #position = createElement("span", CLASS.changePosition)
-  readonly #previous: HTMLButtonElement
-  readonly #next: HTMLButtonElement
-  readonly #layoutButtons: ReadonlyMap<CompareLayout, HTMLButtonElement>
-  readonly #textButtons: ReadonlyMap<CompareText, HTMLButtonElement>
+  readonly #toolbar: CompareToolbar
   readonly #note = createElement("p", CLASS.compareNote)
   readonly #head = createElement("div", CLASS.compareHead)
   readonly #body = createElement("div", CLASS.compareRows)
@@ -131,67 +107,22 @@ export class CompareView implements Component {
     this.#onChange = onChange
     this.#layout = layout
     this.#text = text
-    const { signal } = this.#lifetime
-    this.#observer =
-      typeof IntersectionObserver === "function"
-        ? new IntersectionObserver(
-            (entries) => {
-              for (const entry of entries) {
-                const chunk = this.#chunkOf.get(entry.target)
-                if (entry.isIntersecting && chunk) this.#write(chunk)
-              }
-            },
-            { rootMargin: "1000px 0px" },
-          )
-        : null
-
-    this.#previous = createButton({
-      label: m.previousChange(),
-      action: "previous-change",
-      icon: "chevronUp",
-      iconOnly: true,
-      onClick: () => {
-        this.step(-1)
+    this.#observer = this.#createObserver()
+    this.#toolbar = new CompareToolbar(`${left.label} ↔ ${right.label}`, {
+      step: (direction) => {
+        this.step(direction)
+      },
+      setLayout: (choice) => {
+        this.#setLayout(choice)
+      },
+      setText: (choice) => {
+        this.#setText(choice)
+      },
+      swap: () => {
+        onChange({ swap: true })
       },
     })
-    this.#next = createButton({
-      label: m.nextChange(),
-      action: "next-change",
-      icon: "chevronDown",
-      iconOnly: true,
-      onClick: () => {
-        this.step(1)
-      },
-    })
-    this.#layoutButtons = new Map([
-      [
-        "split",
-        createChoice(m.compareSideBySide(), m.compareSideBySideTitle(), "compare-side-by-side", () => {
-          this.#setLayout("split")
-        }),
-      ],
-      [
-        "inline",
-        createChoice(m.compareInline(), m.compareInlineTitle(), "compare-inline", () => {
-          this.#setLayout("inline")
-        }),
-      ],
-    ])
-    this.#textButtons = new Map([
-      [
-        "formatted",
-        createChoice(m.viewFormatted(), m.compareFormattedTitle(), "compare-formatted", () => {
-          this.#setText("formatted")
-        }),
-      ],
-      [
-        "source",
-        createChoice(m.viewSource(), m.compareSourceTitle(), "compare-source", () => {
-          this.#setText("source")
-        }),
-      ],
-    ])
-    this.element.append(this.#createToolbar(), this.#note, this.#head, this.#body)
+    this.element.append(this.#toolbar.element, this.#note, this.#head, this.#body)
     this.#body.addEventListener("click", (event) => {
       const badge = event.target instanceof Element ? event.target.closest(`.${CLASS.more}`) : null
       if (badge) expandLongValue(badge)
@@ -203,7 +134,7 @@ export class CompareView implements Component {
         event.preventDefault()
         this.step(event.shiftKey ? -1 : 1)
       },
-      { signal },
+      { signal: this.#lifetime.signal },
     )
     this.#render()
   }
@@ -247,39 +178,21 @@ export class CompareView implements Component {
   }
 
   /**
-   * Creates the toolbar: the names of the files, how many lines changed, the switches and the
-   * buttons that go from change to change.
+   * Creates the observer that draws chunks of rows once they come near the screen.
    *
-   * @returns The toolbar.
+   * @returns The observer, or null where the browser has none, so every row is drawn at once.
    */
-  #createToolbar(): HTMLElement {
-    const toolbar = createElement("div", CLASS.toolbar)
-    const title = createElement("div", CLASS.toolbarTitle)
-    const names = `${this.#left.label} ↔ ${this.#right.label}`
-    const name = createElement("span", CLASS.fileName, names)
-    name.title = names
-    title.append(createIcon("compare"), name, this.#counts)
-    const controls = createElement("div", CLASS.toolbarControls)
-    controls.append(
-      createSegmented(m.compareLayoutSwitch(), [...this.#layoutButtons.values()]),
-      createSegmented(m.compareTextSwitch(), [...this.#textButtons.values()]),
-      createButton({
-        label: m.swapSides(),
-        action: "swap-sides",
-        icon: "swap",
-        iconOnly: true,
-        onClick: () => {
-          this.#onChange({ swap: true })
-        },
-      }),
-      createDivider(),
-      this.#position,
-      this.#previous,
-      this.#next,
+  #createObserver(): IntersectionObserver | null {
+    if (typeof IntersectionObserver !== "function") return null
+    return new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const chunk = this.#chunkOf.get(entry.target)
+          if (entry.isIntersecting && chunk) this.#write(chunk)
+        }
+      },
+      { rootMargin: "1000px 0px" },
     )
-    this.#position.setAttribute("aria-live", "polite")
-    toolbar.append(title, controls)
-    return toolbar
   }
 
   /**
@@ -328,14 +241,7 @@ export class CompareView implements Component {
   #comparedNow(): Compared {
     const known = this.#compared.get(this.#text)
     if (known) return known
-    const linesOf = ({ file }: CompareSide): Token[][] =>
-      this.#text === "formatted"
-        ? new Formatter(file.syntax, this.#settings.copyIndent).tokenLines(file.nodes)
-        : file.sourceText.split(/\r\n|\r|\n/).map((line) => (line === "" ? [] : [{ kind: "plain", text: line }]))
-    const lines = [linesOf(this.#left), linesOf(this.#right)] as const
-    const textOf = (tokens: readonly Token[]): string => tokens.map((token) => token.text).join("")
-    const texts = [lines[0].map(textOf), lines[1].map(textOf)] as const
-    const compared: Compared = { lines, texts, diff: diffSequences(texts[0], texts[1]), expanded: new Set() }
+    const compared = compareFiles(this.#left.file, this.#right.file, this.#text, this.#settings.copyIndent)
     this.#compared.set(this.#text, compared)
     return compared
   }
@@ -345,11 +251,28 @@ export class CompareView implements Component {
     const compared = this.#comparedNow()
     this.#rows = layOutRows(compared.diff.runs, this.#layout, compared.expanded)
     this.#words = new Map()
-    this.#observer?.disconnect()
-    this.#chunks = []
     const lineCount = Math.max(compared.lines[0].length, compared.lines[1].length, 1)
     this.element.style.setProperty("--number-width", `${String(String(lineCount).length)}ch`)
     this.element.dataset["layout"] = this.#layout
+    this.#body.replaceChildren(this.#createChunks())
+    this.#head.replaceChildren(
+      createSideLabel(this.#left.label, "removed"),
+      createSideLabel(this.#right.label, "added"),
+    )
+    this.#toolbar.showChoices(this.#layout, this.#text)
+    this.#toolbar.showCounts(countChanges(compared.diff.runs))
+    this.#showNote(compared)
+    this.#showStatus()
+  }
+
+  /**
+   * Splits the rows into chunks, and draws those near the start.
+   *
+   * @returns The chunks.
+   */
+  #createChunks(): DocumentFragment {
+    this.#observer?.disconnect()
+    this.#chunks = []
     const chunks = document.createDocumentFragment()
     const { rows } = this.#rows
     for (let start = 0; start < rows.length; start += CHUNK_ROWS) {
@@ -366,18 +289,7 @@ export class CompareView implements Component {
       }
       chunks.appendChild(chunk.element)
     }
-    this.#body.replaceChildren(chunks)
-    this.#head.replaceChildren(
-      createSideLabel(this.#left.label, "removed"),
-      createSideLabel(this.#right.label, "added"),
-    )
-    for (const [layout, button] of this.#layoutButtons) setPressed(button, layout === this.#layout)
-    for (const [text, button] of this.#textButtons) setPressed(button, text === this.#text)
-    const { removed, added } = countChanges(compared.diff.runs)
-    this.#counts.textContent = `+${String(added)} −${String(removed)}`
-    this.#counts.title = m.linesChangedTitle({ added, removed })
-    this.#showNote(compared)
-    this.#showStatus()
+    return chunks
   }
 
   /**
@@ -404,53 +316,88 @@ export class CompareView implements Component {
    * @returns The element.
    */
   #createRow(row: Row): HTMLElement {
+    if (row.kind === "skipped") return this.#createSkipped(row.count, row.key)
     const element = createElement("div", CLASS.diffRow)
-    if (row.kind === "skipped") {
-      element.classList.add(CLASS.diffSkipped)
-      element.appendChild(
-        createButton({
-          label: m.showUnchangedLines({ count: row.count }),
-          action: "show-unchanged",
-          icon: "expandAll",
-          onClick: () => {
-            this.#expand(row.key)
-          },
-        }),
-      )
-      return element
-    }
-    const words = row.kind === "same" ? undefined : this.#wordsOf(row.left, row.right)
-    if (row.kind === "pair" || (row.kind === "same" && this.#layout === "split")) {
-      const changed = row.kind === "pair"
-      const removed = changed && row.left !== null ? "removed" : null
-      const added = changed && row.right !== null ? "added" : null
-      element.append(
-        createNumber(row.left, removed),
-        this.#createText(0, row.left, removed, words?.removed),
-        createNumber(row.right, added),
-        this.#createText(1, row.right, added, words?.added),
-      )
-      return element
-    }
-    if (row.kind === "same") {
+    if (row.kind === "same" && this.#layout === "inline") {
       element.append(
         createNumber(row.left, null),
         createNumber(row.right, null),
         createElement("span", CLASS.diffSign),
         this.#createText(0, row.left, null),
       )
-      return element
+    } else if (row.kind === "same" || row.kind === "pair") {
+      element.append(...this.#createSides(row.left, row.right, row.kind === "pair"))
+    } else {
+      element.append(...this.#createOneSide(row))
     }
-    const isAdded = row.kind === "added"
-    element.append(
-      createNumber(isAdded ? null : row.left, row.kind),
-      createNumber(isAdded ? row.right : null, row.kind),
-      createElement("span", [CLASS.diffSign, ROW_CLASSES[row.kind]], isAdded ? "+" : "−"),
-      isAdded
-        ? this.#createText(1, row.right, "added", words?.added)
-        : this.#createText(0, row.left, "removed", words?.removed),
+    return element
+  }
+
+  /**
+   * Creates the row in place of an unchanged run, with a button that shows it in full.
+   *
+   * @param count - The number of its lines.
+   * @param key - The key of the run.
+   * @returns The element.
+   */
+  #createSkipped(count: number, key: number): HTMLElement {
+    const element = createElement("div", [CLASS.diffRow, CLASS.diffSkipped])
+    element.appendChild(
+      createButton({
+        label: m.showUnchangedLines({ count }),
+        action: "show-unchanged",
+        icon: "expandAll",
+        onClick: () => {
+          this.#expand(key)
+        },
+      }),
     )
     return element
+  }
+
+  /**
+   * Creates both sides of a row side by side: a line of each file with its number.
+   *
+   * @param left - The line of the first file, or null if the row has none.
+   * @param right - The line of the second file, or null.
+   * @param changed - Whether the lines differ, which marks them and their changed words.
+   * @returns The parts of the row.
+   */
+  #createSides(left: number | null, right: number | null, changed: boolean): HTMLElement[] {
+    const words = changed ? this.#wordsOf(left, right) : undefined
+    const removed = changed && left !== null ? "removed" : null
+    const added = changed && right !== null ? "added" : null
+    return [
+      createNumber(left, removed),
+      this.#createText(0, left, removed, words?.removed),
+      createNumber(right, added),
+      this.#createText(1, right, added, words?.added),
+    ]
+  }
+
+  /**
+   * Creates an inline row of a removed or added line, with the numbers of both files, its sign
+   * and its changed words.
+   *
+   * @param row - The row.
+   * @returns The parts of the row.
+   */
+  #createOneSide(row: Extract<LineRow, { readonly kind: LineChange }>): HTMLElement[] {
+    const words = this.#wordsOf(row.left, row.right)
+    if (row.kind === "added") {
+      return [
+        createNumber(null, "added"),
+        createNumber(row.right, "added"),
+        createSign("added"),
+        this.#createText(1, row.right, "added", words?.added),
+      ]
+    }
+    return [
+      createNumber(row.left, "removed"),
+      createNumber(null, "removed"),
+      createSign("removed"),
+      this.#createText(0, row.left, "removed", words?.removed),
+    ]
   }
 
   /**
@@ -480,23 +427,9 @@ export class CompareView implements Component {
    * @param marks - The changed words.
    * @returns The element.
    */
-  #createText(
-    side: 0 | 1,
-    line: number | null,
-    change: "removed" | "added" | null,
-    marks: readonly Span[] = [],
-  ): HTMLElement {
-    const element = createElement("span", CLASS.diffText)
-    if (line === null) {
-      element.classList.add(CLASS.diffEmpty)
-      return element
-    }
-    if (change) element.classList.add(ROW_CLASSES[change])
-    const tokens = this.#comparedNow().lines[side][line] ?? []
-    const indent = writeTokens(element, tokens, marks, this.#settings, this.#settings.hideLongValues)
-    const hang = Math.min(columnsOf(indent), MAX_HANG)
-    if (hang > 0) element.style.setProperty("--hang", `${String(hang)}ch`)
-    return element
+  #createText(side: 0 | 1, line: number | null, change: LineChange | null, marks: readonly Span[] = []): HTMLElement {
+    const tokens = line === null ? null : (this.#comparedNow().lines[side][line] ?? [])
+    return createLineText(tokens, change, marks, this.#settings)
   }
 
   /**
@@ -519,15 +452,7 @@ export class CompareView implements Component {
 
   /** Shows which change was last gone to, or how many there are. */
   #showStatus(): void {
-    const count = this.#rows.changes.length
-    this.#position.textContent =
-      count === 0
-        ? m.noChanges()
-        : this.#current < 0
-          ? m.changeCount({ count })
-          : m.changePosition({ current: this.#current + 1, count })
-    this.#previous.disabled = count === 0
-    this.#next.disabled = count === 0
+    this.#toolbar.showPosition(this.#current, this.#rows.changes.length)
   }
 
   /**
@@ -545,150 +470,4 @@ export class CompareView implements Component {
     this.#note.textContent = note ?? ""
     this.#note.hidden = note === null
   }
-}
-
-/**
- * Creates a button of a switch.
- *
- * @param label - What it says.
- * @param title - Its tooltip.
- * @param action - What it does, for tests.
- * @param onClick - Called when it is clicked.
- * @returns The button.
- */
-function createChoice(label: string, title: string, action: string, onClick: () => void): HTMLButtonElement {
-  return createButton({ label, title, action, onClick })
-}
-
-/**
- * Groups buttons into a segmented control.
- *
- * @param label - What the control is called, for screen readers.
- * @param buttons - The buttons.
- * @returns The control.
- */
-function createSegmented(label: string, buttons: readonly HTMLButtonElement[]): HTMLElement {
-  const group = createElement("span", CLASS.segmented)
-  group.setAttribute("role", "group")
-  group.setAttribute("aria-label", label)
-  group.append(...buttons)
-  return group
-}
-
-/**
- * Creates the number of a line.
- *
- * @param line - The line, counted from 0, or null for none.
- * @param change - Whether the line was removed or added, or null if it is the same in both files.
- * @returns The element, which shows the line counted from 1.
- */
-function createNumber(line: number | null, change: "removed" | "added" | null): HTMLElement {
-  const number = createElement("span", CLASS.diffNumber, line === null ? "" : String(line + 1))
-  if (change) number.classList.add(ROW_CLASSES[change])
-  number.ariaHidden = "true"
-  return number
-}
-
-/**
- * Creates the name of a file above the lines it has, with the sign of its changes.
- *
- * @param label - What the file's tab is called.
- * @param change - Whether its changed lines are removed or added ones.
- * @returns The element.
- */
-function createSideLabel(label: string, change: "removed" | "added"): HTMLElement {
-  const element = createElement("span")
-  element.append(createElement("span", [CLASS.diffSign, ROW_CLASSES[change]], change === "added" ? "+" : "−"), label)
-  element.title = label
-  return element
-}
-
-/**
- * Turns one class name, several or none into a list.
- *
- * @param className - The class names.
- * @returns The list.
- */
-function classList(className: string | readonly string[] | undefined): readonly string[] {
-  if (className === undefined) return []
-  return typeof className === "string" ? [className] : className
-}
-
-/**
- * Counts the spaces and tabs a line starts with.
- *
- * @param tokens - The tokens of the line.
- * @returns How many characters its indentation has.
- */
-function indentLength(tokens: readonly Token[]): number {
-  let length = 0
-  for (const { text } of tokens) {
-    const spaces = /^[ \t]*/.exec(text)?.[0].length ?? 0
-    length += spaces
-    if (spaces < text.length) break
-  }
-  return length
-}
-
-/**
- * Measures indentation in columns, with tabs going on to the next tab stop.
- *
- * @param indent - The spaces and tabs.
- * @returns How many columns they take.
- */
-function columnsOf(indent: string): number {
-  let columns = 0
-  for (const character of indent) columns = character === "\t" ? columns + TAB_SIZE - (columns % TAB_SIZE) : columns + 1
-  return columns
-}
-
-/**
- * Writes the tokens of a line with their colours. Changed words get a mark, and long values a
- * badge in place of their rest. The indentation goes into an element of its own, after which the
- * line doesn't wrap, so a long text goes on beside it rather than on the next row.
- *
- * @param parent - Where the tokens go.
- * @param tokens - The tokens of the line.
- * @param marks - The changed words, in order, as places in the line.
- * @param longValues - Which values are shortened.
- * @param hide - Whether shortened values show none of their start.
- * @returns The indentation that was written.
- */
-function writeTokens(
-  parent: HTMLElement,
-  tokens: readonly Token[],
-  marks: readonly Span[],
-  longValues: LongValueSettings,
-  hide: boolean,
-): string {
-  const indentEnd = indentLength(tokens)
-  let indent: HTMLElement | null = null
-  let offset = 0
-  let next = 0
-  for (const { kind, text } of tokens) {
-    const className = TOKEN_CLASSES[kind]
-    const shortened = shortenValue(text, longValues, hide)
-    const shown = shortened?.shown ?? text
-    for (let at = 0; at < shown.length;) {
-      const position = offset + at
-      while ((marks[next]?.[1] ?? Infinity) <= position) next++
-      const mark = marks[next]
-      const isMarked = mark !== undefined && mark[0] <= position
-      const isIndent = position < indentEnd
-      const until = Math.min(
-        mark === undefined ? Infinity : isMarked ? mark[1] : mark[0],
-        isIndent ? indentEnd : Infinity,
-      )
-      const end = Math.min(shown.length, until - offset)
-      const part = shown.slice(at, end)
-      const target = isIndent ? (indent ??= appendSpan(parent, "", CLASS.diffIndent)) : parent
-      if (isMarked) appendSpan(target, part, [CLASS.diffWord, ...classList(className)])
-      else if (className) appendSpan(target, part, className)
-      else target.append(part)
-      at = end
-    }
-    if (shortened) appendMoreBadge(parent, shortened, className)
-    offset += text.length
-  }
-  return indent?.textContent ?? ""
 }

@@ -1,40 +1,43 @@
 import { describe, expect, test } from "bun:test"
+import { changeComparison, openComparison } from "../../../../src/workspace/state/comparisons.ts"
+import {
+  addToGroup,
+  closeGroup,
+  createGroup,
+  moveGroup,
+  nextGroupNumber,
+  removeFromGroup,
+  renameGroup,
+  setGroupCollapsed,
+  setGroupColor,
+  setGroupPinned,
+  ungroup,
+} from "../../../../src/workspace/state/groups.ts"
+import { tabLabels } from "../../../../src/workspace/state/labels.ts"
+import { repairWorkspace } from "../../../../src/workspace/state/rules.ts"
 import {
   activateTab,
-  addToGroup,
-  changeComparison,
-  closeGroup,
   closeOtherTabs,
   closeTab,
   closeTabsToTheRight,
-  createGroup,
+  moveTab,
+  openTab,
+  renameTab,
+  replaceFile,
+  setPinned,
+} from "../../../../src/workspace/state/tabs.ts"
+import {
   EMPTY_WORKSPACE,
   GROUP_COLORS,
   groupById,
   isHidden,
-  moveGroup,
-  moveTab,
-  nextGroupNumber,
-  openComparison,
-  openTab,
-  removeFromGroup,
-  renameGroup,
-  renameTab,
-  repairWorkspace,
-  replaceFile,
-  setGroupCollapsed,
-  setGroupColor,
-  setGroupPinned,
-  setPinned,
   type Tab,
   tabById,
   type TabGroup,
-  tabLabels,
   tabsAt,
   tabsOfGroup,
-  ungroup,
   type Workspace,
-} from "../../../../src/workspace/state/state.ts"
+} from "../../../../src/workspace/state/workspace.ts"
 
 /**
  * Makes a tab of a file in `C:\data`.

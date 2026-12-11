@@ -1,15 +1,15 @@
 import { isNonEmptyString, isObject, isString, oneOf } from "../../shared/guards"
+import { repairWorkspace } from "../state/rules"
+import { activateTab } from "../state/tabs"
 import {
-  activateTab,
   EMPTY_WORKSPACE,
   GROUP_COLORS,
   isHidden,
-  repairWorkspace,
   type Tab,
   type TabGroup,
   type TabLocation,
   type Workspace,
-} from "../state/state"
+} from "../state/workspace"
 
 /** The key the workspace is stored under. */
 const STORAGE_KEY = "workspace"
