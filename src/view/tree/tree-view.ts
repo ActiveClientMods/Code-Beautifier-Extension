@@ -402,47 +402,8 @@ export class TreeView<N extends object = object> implements Component {
   #onKeyDown(event: KeyboardEvent): void {
     if (event.ctrlKey || event.metaKey || (event.altKey && event.key !== "Enter")) return
     const selected = this.selected.value
-    const current = selected ? shownBlockOf(selected) : null
-    const top = this.#topBlocks
-    let target: Block<N> | null
-    switch (event.key) {
-      case "ArrowDown":
-        target = current ? nextBlock(current, top) : this.#blockInView()
-        break
-      case "ArrowUp":
-        target = current ? previousBlock(current, top) : this.#blockInView()
-        break
-      case "ArrowRight":
-        if (isFoldable(current) && current.isFolded) {
-          this.#toggle(current, false)
-          target = current
-        } else {
-          target = (current && firstShownChild(current)) ?? current ?? this.#blockInView()
-        }
-        break
-      case "ArrowLeft":
-        if (isFoldable(current) && !current.isFolded) {
-          this.#toggle(current, false)
-          target = current
-        } else {
-          target = current?.parent ?? current ?? this.#blockInView()
-        }
-        break
-      case "Home":
-        target = top[0] ?? null
-        break
-      case "End": {
-        const last = top.at(-1)
-        target = last ? lastShownIn(last) : null
-        break
-      }
-      case "Enter":
-        if (isFoldable(current)) this.#toggle(current, event.altKey)
-        target = current
-        break
-      default:
-        return
-    }
+    const target = this.#targetOf(event.key, selected ? shownBlockOf(selected) : null, event.altKey)
+    if (target === undefined) return
     event.preventDefault()
     this.element.classList.add(CLASS.keyboard)
     // The status bar shows the hovered entry first, so the pointer would hide where the keys went
@@ -450,6 +411,67 @@ export class TreeView<N extends object = object> implements Component {
     if (!target) return
     this.selected.set(target)
     target.openingLine.scrollIntoView({ block: "nearest", behavior: "instant" })
+  }
+
+  /**
+   * Returns the entry a key selects, folding or unfolding on the way.
+   *
+   * @param key - The key.
+   * @param current - The selected entry, or null to start from the entry at the top of the window.
+   * @param deep - Whether Enter folds or unfolds everything inside the entry too, as with Alt.
+   * @returns The entry, null to select none, or undefined if the key does nothing in the tree.
+   */
+  #targetOf(key: string, current: Block<N> | null, deep: boolean): Block<N> | null | undefined {
+    const top = this.#topBlocks
+    switch (key) {
+      case "ArrowDown":
+        return current ? nextBlock(current, top) : this.#blockInView()
+      case "ArrowUp":
+        return current ? previousBlock(current, top) : this.#blockInView()
+      case "ArrowRight":
+        return this.#stepIn(current)
+      case "ArrowLeft":
+        return this.#stepOut(current)
+      case "Home":
+        return top[0] ?? null
+      case "End": {
+        const last = top.at(-1)
+        return last ? lastShownIn(last) : null
+      }
+      case "Enter":
+        if (isFoldable(current)) this.#toggle(current, deep)
+        return current
+      default:
+        return undefined
+    }
+  }
+
+  /**
+   * Unfolds a folded entry, or else goes to its first child.
+   *
+   * @param current - The selected entry, or null.
+   * @returns The entry to select.
+   */
+  #stepIn(current: Block<N> | null): Block<N> | null {
+    if (isFoldable(current) && current.isFolded) {
+      this.#toggle(current, false)
+      return current
+    }
+    return (current && firstShownChild(current)) ?? current ?? this.#blockInView()
+  }
+
+  /**
+   * Folds an unfolded entry, or else goes to its parent.
+   *
+   * @param current - The selected entry, or null.
+   * @returns The entry to select.
+   */
+  #stepOut(current: Block<N> | null): Block<N> | null {
+    if (isFoldable(current) && !current.isFolded) {
+      this.#toggle(current, false)
+      return current
+    }
+    return current?.parent ?? current ?? this.#blockInView()
   }
 
   /**
