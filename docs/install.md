@@ -15,6 +15,7 @@ This creates the `dist` folder, which is the extension the browser loads. The sa
 2. Click **Load unpacked** and choose the `dist` folder.
 3. Click **Details** on the new extension and turn on **Allow access to file URLs**. Without it, the browser doesn't run extensions on local files.
 4. Open any `.xml`, `.yaml`, `.yml` or `.json` file in the browser, by dragging it into a tab or with Ctrl+O.
+5. Click the extension's button in the browser's toolbar to open several files in [tabs](usage.md#tabs). At first it may sit in the extensions menu behind the puzzle piece: pin it there to keep it in the toolbar.
 
 After changing the code, run `bun run build` again and click **Reload** on the extensions page. The browser may show a banner about developer-mode extensions. That's expected for extensions you load yourself.
 
@@ -44,6 +45,7 @@ Firefox only keeps extensions that Mozilla has signed. Newer versions also ask b
 
 - **Files look as before:** the extension has no access to local files. Turn on **Allow access to file URLs** (Edge and Chrome) or **Access local files on your computer** (Firefox), then reload the tab.
 - **JSON looks as before in Firefox:** Firefox's own JSON viewer is on, see [Firefox](#firefox).
+- **A tab can't read its file:** turn on **Allow access to file URLs**, then **Try again** in the tab. A file that was moved or deleted can be chosen again with **Choose file…**, and with **Keep copies of files** on the tab shows its stored copy, see [Tabs](usage.md#tabs).
 - **YAML files download on Linux:** most distributions register them as `application/yaml`, a type the browser doesn't show, and an extension can't change that. Registering them as plain text for your user makes the browser show them: put the `mime-info` file from the **Show YAML files as text** step in `.github/workflows/ci.yml` into `~/.local/share/mime/packages/` and run `update-mime-database ~/.local/share/mime`. Firefox reads `~/.mime.types` first, so for Firefox add the line `text/plain yaml yml` there.
 - **A blank page in Edge:** the file starts with an XSLT stylesheet instruction, see the [XML limitations](xml.md#limitations).
 - **Updates:** an extension loaded this way never updates by itself. Pull, build and reload it.
