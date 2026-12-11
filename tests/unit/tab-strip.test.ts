@@ -500,6 +500,87 @@ describe("groups", () => {
   })
 })
 
+describe("many tabs", () => {
+  const SIX: Workspace = { tabs: ["a", "b", "c", "d", "e", "f"].map((id) => tab(id)), groups: [], activeId: "a" }
+
+  /**
+   * Returns the row of tabs.
+   *
+   * @returns The element of the tab list.
+   * @throws When the strip is not on the page.
+   */
+  function list(): HTMLElement {
+    const element = document.querySelector<HTMLElement>(`.${CLASS.tabList}`)
+    if (!element) throw new Error("No tab list")
+    return element
+  }
+
+  /**
+   * Gives the row a box and a width of its tabs, as the browser would lay them out, with tabs 100 pixels wide.
+   *
+   * @param width - How wide the row is.
+   * @param tabs - How many tabs it holds.
+   */
+  function layOut(width: number, tabs: number): void {
+    const row = list()
+    Object.defineProperty(row, "clientWidth", { value: width, configurable: true })
+    Object.defineProperty(row, "scrollWidth", { value: Math.max(width, tabs * 100), configurable: true })
+    row.getBoundingClientRect = () => new DOMRect(0, 0, width, 32)
+    SIX.tabs.forEach(({ id }, index) => {
+      tabElement(id).getBoundingClientRect = () => new DOMRect(index * 100 - row.scrollLeft, 0, 100, 32)
+    })
+  }
+
+  /**
+   * Turns the mouse wheel over the row of tabs. happy-dom drops `ctrlKey` and `shiftKey` from the init, so they are set on the event.
+   *
+   * @param init - How far and how it turns.
+   * @returns Whether the strip handled it.
+   */
+  function wheel(init: WheelEventInit): boolean {
+    const event = new WheelEvent("wheel", { bubbles: true, cancelable: true, ...init })
+    Object.defineProperty(event, "ctrlKey", { value: init.ctrlKey ?? false })
+    Object.defineProperty(event, "shiftKey", { value: init.shiftKey ?? false })
+    tabElement("b").dispatchEvent(event)
+    return event.defaultPrevented
+  }
+
+  test("the mouse wheel scrolls a row that doesn't fit sideways", () => {
+    stripOf(SIX)
+    layOut(250, 6)
+    expect(wheel({ deltaY: 100 })).toBe(true)
+    expect(list().scrollLeft).toBe(100)
+    expect(wheel({ deltaY: -60 })).toBe(true)
+    expect(list().scrollLeft).toBe(40)
+  })
+
+  test("the mouse wheel scrolls by lines and pages", () => {
+    stripOf(SIX)
+    layOut(250, 6)
+    wheel({ deltaY: 3, deltaMode: 1 })
+    expect(list().scrollLeft).toBe(120)
+    wheel({ deltaY: -1, deltaMode: 2 })
+    expect(list().scrollLeft).toBe(-130)
+  })
+
+  test("the mouse wheel is left to the browser when the row fits", () => {
+    stripOf(SIX)
+    layOut(800, 6)
+    expect(wheel({ deltaY: 100 })).toBe(false)
+    expect(list().scrollLeft).toBe(0)
+  })
+
+  test("zooming, Shift and scrolling sideways are left to the browser", () => {
+    stripOf(SIX)
+    layOut(250, 6)
+    expect(wheel({ deltaY: 100, ctrlKey: true })).toBe(false)
+    expect(wheel({ deltaY: 100, shiftKey: true })).toBe(false)
+    expect(wheel({ deltaX: 40, deltaY: 10 })).toBe(false)
+    expect(wheel({ deltaY: 0 })).toBe(false)
+    expect(list().scrollLeft).toBe(0)
+  })
+})
+
 describe("dragging", () => {
   /**
    * Gives each tab a box 100 pixels wide, side by side, as the browser would lay them out.

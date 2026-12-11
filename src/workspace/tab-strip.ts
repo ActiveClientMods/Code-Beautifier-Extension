@@ -47,6 +47,9 @@ interface Dragged {
   readonly id: string
 }
 
+/** How far one line of the mouse wheel moves the tabs, in pixels. */
+const WHEEL_LINE = 40
+
 /**
  * Returns the id of the element of a tab.
  *
@@ -143,6 +146,13 @@ export class TabStrip implements Component {
     this.#list.addEventListener("keydown", (event) => {
       this.#onKeyDown(event)
     })
+    this.#list.addEventListener(
+      "wheel",
+      (event) => {
+        this.#onWheel(event)
+      },
+      { passive: false },
+    )
     this.#listenToDrags()
   }
 
@@ -179,6 +189,21 @@ export class TabStrip implements Component {
     })
     const active = workspace.activeId === null ? undefined : this.#elements.get(workspace.activeId)
     if (hadFocus && !this.#list.contains(document.activeElement)) active?.focus()
+  }
+
+  /**
+   * Lets the mouse wheel scroll a row of tabs that doesn't fit, which the browser only scrolls up and down.
+   *
+   * @param event - The turn of the wheel.
+   */
+  #onWheel(event: WheelEvent): void {
+    const list = this.#list
+    // Zooming, scrolling sideways with Shift or a touchpad, and a row that fits are left to the browser
+    if (event.ctrlKey || event.shiftKey || event.deltaX !== 0 || event.deltaY === 0) return
+    if (list.scrollWidth <= list.clientWidth) return
+    event.preventDefault()
+    const unit = event.deltaMode === 1 ? WHEEL_LINE : event.deltaMode === 2 ? list.clientWidth : 1
+    list.scrollLeft += event.deltaY * unit
   }
 
   /**
