@@ -17,16 +17,26 @@ const STORAGE_KEY = "workspace"
 export const MAX_STORED_TABS = 500
 
 /**
- * Reads a stored location, keeping only those that can be read again.
+ * Reads a stored location, keeping only those that can be read again. A comparison with an
+ * unknown layout or text gets the default one.
  *
  * @param stored - What was stored.
  * @returns The location, or null if it is not valid or lasts only while the page is open.
  */
 function readLocation(stored: unknown): TabLocation | null {
   if (stored === null || typeof stored !== "object") return null
-  const { kind, url, key } = stored as Record<string, unknown>
+  const { kind, url, key, leftId, rightId, layout, text } = stored as Record<string, unknown>
   if (kind === "url" && typeof url === "string" && url.startsWith("file:")) return { kind, url }
   if (kind === "handle" && typeof key === "string" && key !== "") return { kind, key }
+  if (kind === "compare" && typeof leftId === "string" && typeof rightId === "string") {
+    return {
+      kind,
+      leftId,
+      rightId,
+      layout: layout === "inline" ? "inline" : "split",
+      text: text === "source" ? "source" : "formatted",
+    }
+  }
   return null
 }
 
@@ -123,7 +133,8 @@ export function readWorkspace(stored: unknown): Workspace {
 }
 
 /**
- * Returns what is stored of a workspace: the tabs whose files can be read again, and their groups.
+ * Returns what is stored of a workspace: the tabs whose files can be read again, the
+ * comparisons of those files, and their groups.
  *
  * @param workspace - The workspace.
  * @returns The workspace to store.

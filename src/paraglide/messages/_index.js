@@ -7,6 +7,8 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Allowreading1Inputs */
 /** @typedef {{}} Attachmentfilename2Inputs */
 /** @typedef {{}} Attachmentinvalid1Inputs */
+/** @typedef {{ count: NonNullable<unknown> }} Changecount1Inputs */
+/** @typedef {{ current: NonNullable<unknown>, count: NonNullable<unknown> }} Changeposition1Inputs */
 /** @typedef {{}} Choosefile1Inputs */
 /** @typedef {{}} Clearcopies1Inputs */
 /** @typedef {{}} Clearfilehistory2Inputs */
@@ -28,6 +30,18 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Colorpurple1Inputs */
 /** @typedef {{}} Colorred1Inputs */
 /** @typedef {{}} Coloryellow1Inputs */
+/** @typedef {{}} Compareformattedtitle2Inputs */
+/** @typedef {{}} Compareinline1Inputs */
+/** @typedef {{}} Compareinlinetitle2Inputs */
+/** @typedef {{}} Comparelayoutswitch2Inputs */
+/** @typedef {{}} Comparemenu1Inputs */
+/** @typedef {{}} Comparesidebyside3Inputs */
+/** @typedef {{}} Comparesidebysidetitle4Inputs */
+/** @typedef {{ name: NonNullable<unknown> }} Comparesideproblem2Inputs */
+/** @typedef {{}} Comparesourcetitle2Inputs */
+/** @typedef {{}} Comparetextswitch2Inputs */
+/** @typedef {{}} Comparewith1Inputs */
+/** @typedef {{}} Comparestwofiles2Inputs */
 /** @typedef {{ language: NonNullable<unknown> }} Conversionoff1Inputs */
 /** @typedef {{}} CopiedInputs */
 /** @typedef {{}} Copiescleared1Inputs */
@@ -54,6 +68,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Defaultsrestored1Inputs */
 /** @typedef {{}} Depthall1Inputs */
 /** @typedef {{}} Depthauto1Inputs */
+/** @typedef {{}} Difftruncated1Inputs */
 /** @typedef {{}} Dropfileshere2Inputs */
 /** @typedef {{}} Earliersearches1Inputs */
 /** @typedef {{ line: NonNullable<unknown>, column: NonNullable<unknown>, message: NonNullable<unknown> }} Errorat1Inputs */
@@ -70,6 +85,9 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{ kind: NonNullable<unknown> }} Filestatstitle2Inputs */
 /** @typedef {{}} Fileunreadablehint2Inputs */
 /** @typedef {{ name: NonNullable<unknown> }} Fileunreadabletitle2Inputs */
+/** @typedef {{}} Filesdifferinlineendings4Inputs */
+/** @typedef {{}} Filesidentical1Inputs */
+/** @typedef {{}} Filessamecontent2Inputs */
 /** @typedef {{}} Foldtodepth2Inputs */
 /** @typedef {{}} Foldtoggle1Inputs */
 /** @typedef {{ count: NonNullable<unknown>, kind: NonNullable<unknown> }} Foldedchildren1Inputs */
@@ -117,6 +135,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} LanguageInputs */
 /** @typedef {{}} Languagebrowser1Inputs */
 /** @typedef {{}} Languagedescription1Inputs */
+/** @typedef {{ added: NonNullable<unknown>, removed: NonNullable<unknown> }} Lineschangedtitle2Inputs */
 /** @typedef {{ name: NonNullable<unknown> }} Loadingfile1Inputs */
 /** @typedef {{}} Matchcase1Inputs */
 /** @typedef {{ count: NonNullable<unknown> }} Matchcount1Inputs */
@@ -126,8 +145,10 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{ size: NonNullable<unknown> }} Morekilobytes1Inputs */
 /** @typedef {{ size: NonNullable<unknown> }} Moremegabytes1Inputs */
 /** @typedef {{ number: NonNullable<unknown> }} Newgroupname2Inputs */
+/** @typedef {{}} Nextchange1Inputs */
 /** @typedef {{}} Nextmatch1Inputs */
 /** @typedef {{}} Nextmatchtitle2Inputs */
+/** @typedef {{}} Nochanges1Inputs */
 /** @typedef {{}} Nocopiesstored2Inputs */
 /** @typedef {{}} Nomatches1Inputs */
 /** @typedef {{ kind: NonNullable<unknown> }} Noowntext2Inputs */
@@ -157,6 +178,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Pinnedtags1Inputs */
 /** @typedef {{}} Pinnedtagsdescription2Inputs */
 /** @typedef {{ prefix: NonNullable<unknown> }} Prefixnotdeclared2Inputs */
+/** @typedef {{}} Previouschange1Inputs */
 /** @typedef {{}} Previousmatch1Inputs */
 /** @typedef {{}} Previousmatchtitle2Inputs */
 /** @typedef {{}} Privacynote1Inputs */
@@ -195,12 +217,15 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Showfilenow2Inputs */
 /** @typedef {{ count: NonNullable<unknown> }} Showhidden1Inputs */
 /** @typedef {{ count: NonNullable<unknown> }} Showremaining1Inputs */
+/** @typedef {{}} Showtab1Inputs */
+/** @typedef {{ count: NonNullable<unknown> }} Showunchangedlines2Inputs */
 /** @typedef {{}} Showsstoredcopy2Inputs */
 /** @typedef {{ size: NonNullable<unknown> }} Sizekilobytes1Inputs */
 /** @typedef {{ size: NonNullable<unknown> }} Sizemegabytes1Inputs */
 /** @typedef {{}} Sourcerebuilt1Inputs */
 /** @typedef {{}} Statushint1Inputs */
 /** @typedef {{}} Storedcopies1Inputs */
+/** @typedef {{}} Swapsides1Inputs */
 /** @typedef {{ label: NonNullable<unknown>, key: NonNullable<unknown> }} Switchtitle1Inputs */
 /** @typedef {{}} Tabmenu1Inputs */
 /** @typedef {{}} Tabslabel1Inputs */
@@ -311,6 +336,37 @@ const attachmentinvalid1 = /** @type {((inputs?: Attachmentinvalid1Inputs, optio
 	return __en.attachmentinvalid1(inputs)
 });
 export { attachmentinvalid1 as "attachmentInvalid" }
+/**
+* | countPlural | output |
+* | --- | --- |
+* | "one" | "1 change" |
+* | * | "{count} changes" |
+*
+* @param {Changecount1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const changecount1 = /** @type {((inputs: Changecount1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Changecount1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.changecount1(inputs)
+	return __en.changecount1(inputs)
+});
+export { changecount1 as "changeCount" }
+/**
+* | output |
+* | --- |
+* | "Change {current} of {count}" |
+*
+* @param {Changeposition1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const changeposition1 = /** @type {((inputs: Changeposition1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Changeposition1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.changeposition1(inputs)
+	return __en.changeposition1(inputs)
+});
+export { changeposition1 as "changePosition" }
 /**
 * | output |
 * | --- |
@@ -627,6 +683,186 @@ const coloryellow1 = /** @type {((inputs?: Coloryellow1Inputs, options?: { local
 	return __en.coloryellow1(inputs)
 });
 export { coloryellow1 as "colorYellow" }
+/**
+* | output |
+* | --- |
+* | "Compare the formatted text, as the files are shown" |
+*
+* @param {Compareformattedtitle2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const compareformattedtitle2 = /** @type {((inputs?: Compareformattedtitle2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Compareformattedtitle2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.compareformattedtitle2(inputs)
+	return __en.compareformattedtitle2(inputs)
+});
+export { compareformattedtitle2 as "compareFormattedTitle" }
+/**
+* | output |
+* | --- |
+* | "Inline" |
+*
+* @param {Compareinline1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const compareinline1 = /** @type {((inputs?: Compareinline1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Compareinline1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.compareinline1(inputs)
+	return __en.compareinline1(inputs)
+});
+export { compareinline1 as "compareInline" }
+/**
+* | output |
+* | --- |
+* | "Show the changes of both files in one column" |
+*
+* @param {Compareinlinetitle2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const compareinlinetitle2 = /** @type {((inputs?: Compareinlinetitle2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Compareinlinetitle2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.compareinlinetitle2(inputs)
+	return __en.compareinlinetitle2(inputs)
+});
+export { compareinlinetitle2 as "compareInlineTitle" }
+/**
+* | output |
+* | --- |
+* | "Layout of the comparison" |
+*
+* @param {Comparelayoutswitch2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const comparelayoutswitch2 = /** @type {((inputs?: Comparelayoutswitch2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Comparelayoutswitch2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.comparelayoutswitch2(inputs)
+	return __en.comparelayoutswitch2(inputs)
+});
+export { comparelayoutswitch2 as "compareLayoutSwitch" }
+/**
+* | output |
+* | --- |
+* | "Compare with" |
+*
+* @param {Comparemenu1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const comparemenu1 = /** @type {((inputs?: Comparemenu1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Comparemenu1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.comparemenu1(inputs)
+	return __en.comparemenu1(inputs)
+});
+export { comparemenu1 as "compareMenu" }
+/**
+* | output |
+* | --- |
+* | "Side by side" |
+*
+* @param {Comparesidebyside3Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const comparesidebyside3 = /** @type {((inputs?: Comparesidebyside3Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Comparesidebyside3Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.comparesidebyside3(inputs)
+	return __en.comparesidebyside3(inputs)
+});
+export { comparesidebyside3 as "compareSideBySide" }
+/**
+* | output |
+* | --- |
+* | "Show both files side by side" |
+*
+* @param {Comparesidebysidetitle4Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const comparesidebysidetitle4 = /** @type {((inputs?: Comparesidebysidetitle4Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Comparesidebysidetitle4Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.comparesidebysidetitle4(inputs)
+	return __en.comparesidebysidetitle4(inputs)
+});
+export { comparesidebysidetitle4 as "compareSideBySideTitle" }
+/**
+* | output |
+* | --- |
+* | "{name} can't be read, so the files can't be compared." |
+*
+* @param {Comparesideproblem2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const comparesideproblem2 = /** @type {((inputs: Comparesideproblem2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Comparesideproblem2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.comparesideproblem2(inputs)
+	return __en.comparesideproblem2(inputs)
+});
+export { comparesideproblem2 as "compareSideProblem" }
+/**
+* | output |
+* | --- |
+* | "Compare the source text, as it is in the files" |
+*
+* @param {Comparesourcetitle2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const comparesourcetitle2 = /** @type {((inputs?: Comparesourcetitle2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Comparesourcetitle2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.comparesourcetitle2(inputs)
+	return __en.comparesourcetitle2(inputs)
+});
+export { comparesourcetitle2 as "compareSourceTitle" }
+/**
+* | output |
+* | --- |
+* | "What is compared" |
+*
+* @param {Comparetextswitch2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const comparetextswitch2 = /** @type {((inputs?: Comparetextswitch2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Comparetextswitch2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.comparetextswitch2(inputs)
+	return __en.comparetextswitch2(inputs)
+});
+export { comparetextswitch2 as "compareTextSwitch" }
+/**
+* | output |
+* | --- |
+* | "Compare with…" |
+*
+* @param {Comparewith1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const comparewith1 = /** @type {((inputs?: Comparewith1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Comparewith1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.comparewith1(inputs)
+	return __en.comparewith1(inputs)
+});
+export { comparewith1 as "compareWith" }
+/**
+* | output |
+* | --- |
+* | "Compares the files of two tabs" |
+*
+* @param {Comparestwofiles2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const comparestwofiles2 = /** @type {((inputs?: Comparestwofiles2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Comparestwofiles2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.comparestwofiles2(inputs)
+	return __en.comparestwofiles2(inputs)
+});
+export { comparestwofiles2 as "comparesTwoFiles" }
 /**
 * | output |
 * | --- |
@@ -1030,6 +1266,21 @@ export { depthauto1 as "depthAuto" }
 /**
 * | output |
 * | --- |
+* | "The files differ too much to compare line by line. Everything between their first and last difference is shown as removed and added." |
+*
+* @param {Difftruncated1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const difftruncated1 = /** @type {((inputs?: Difftruncated1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Difftruncated1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.difftruncated1(inputs)
+	return __en.difftruncated1(inputs)
+});
+export { difftruncated1 as "diffTruncated" }
+/**
+* | output |
+* | --- |
 * | "Drop the files to open them in tabs" |
 *
 * @param {Dropfileshere2Inputs} inputs
@@ -1274,6 +1525,51 @@ const fileunreadabletitle2 = /** @type {((inputs: Fileunreadabletitle2Inputs, op
 	return __en.fileunreadabletitle2(inputs)
 });
 export { fileunreadabletitle2 as "fileUnreadableTitle" }
+/**
+* | output |
+* | --- |
+* | "The files differ only in their line endings." |
+*
+* @param {Filesdifferinlineendings4Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const filesdifferinlineendings4 = /** @type {((inputs?: Filesdifferinlineendings4Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Filesdifferinlineendings4Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.filesdifferinlineendings4(inputs)
+	return __en.filesdifferinlineendings4(inputs)
+});
+export { filesdifferinlineendings4 as "filesDifferInLineEndings" }
+/**
+* | output |
+* | --- |
+* | "The files are identical." |
+*
+* @param {Filesidentical1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const filesidentical1 = /** @type {((inputs?: Filesidentical1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Filesidentical1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.filesidentical1(inputs)
+	return __en.filesidentical1(inputs)
+});
+export { filesidentical1 as "filesIdentical" }
+/**
+* | output |
+* | --- |
+* | "The files have the same content. Only their layout differs. Switch to Source to see it." |
+*
+* @param {Filessamecontent2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const filessamecontent2 = /** @type {((inputs?: Filessamecontent2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Filessamecontent2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.filessamecontent2(inputs)
+	return __en.filessamecontent2(inputs)
+});
+export { filessamecontent2 as "filesSameContent" }
 /**
 * | output |
 * | --- |
@@ -1987,6 +2283,21 @@ export { languagedescription1 as "languageDescription" }
 /**
 * | output |
 * | --- |
+* | "Lines added: {added}, lines removed: {removed}" |
+*
+* @param {Lineschangedtitle2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const lineschangedtitle2 = /** @type {((inputs: Lineschangedtitle2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Lineschangedtitle2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.lineschangedtitle2(inputs)
+	return __en.lineschangedtitle2(inputs)
+});
+export { lineschangedtitle2 as "linesChangedTitle" }
+/**
+* | output |
+* | --- |
 * | "Reading {name}…" |
 *
 * @param {Loadingfile1Inputs} inputs
@@ -2124,6 +2435,21 @@ export { newgroupname2 as "newGroupName" }
 /**
 * | output |
 * | --- |
+* | "Next change (F7)" |
+*
+* @param {Nextchange1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const nextchange1 = /** @type {((inputs?: Nextchange1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Nextchange1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.nextchange1(inputs)
+	return __en.nextchange1(inputs)
+});
+export { nextchange1 as "nextChange" }
+/**
+* | output |
+* | --- |
 * | "Next match" |
 *
 * @param {Nextmatch1Inputs} inputs
@@ -2151,6 +2477,21 @@ const nextmatchtitle2 = /** @type {((inputs?: Nextmatchtitle2Inputs, options?: {
 	return __en.nextmatchtitle2(inputs)
 });
 export { nextmatchtitle2 as "nextMatchTitle" }
+/**
+* | output |
+* | --- |
+* | "No changes" |
+*
+* @param {Nochanges1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const nochanges1 = /** @type {((inputs?: Nochanges1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Nochanges1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.nochanges1(inputs)
+	return __en.nochanges1(inputs)
+});
+export { nochanges1 as "noChanges" }
 /**
 * | output |
 * | --- |
@@ -2588,6 +2929,21 @@ const prefixnotdeclared2 = /** @type {((inputs: Prefixnotdeclared2Inputs, option
 	return __en.prefixnotdeclared2(inputs)
 });
 export { prefixnotdeclared2 as "prefixNotDeclared" }
+/**
+* | output |
+* | --- |
+* | "Previous change (Shift+F7)" |
+*
+* @param {Previouschange1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const previouschange1 = /** @type {((inputs?: Previouschange1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Previouschange1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.previouschange1(inputs)
+	return __en.previouschange1(inputs)
+});
+export { previouschange1 as "previousChange" }
 /**
 * | output |
 * | --- |
@@ -3167,6 +3523,37 @@ export { showremaining1 as "showRemaining" }
 /**
 * | output |
 * | --- |
+* | "Show its tab" |
+*
+* @param {Showtab1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const showtab1 = /** @type {((inputs?: Showtab1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Showtab1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.showtab1(inputs)
+	return __en.showtab1(inputs)
+});
+export { showtab1 as "showTab" }
+/**
+* | countPlural | output |
+* | --- | --- |
+* | "one" | "Show 1 unchanged line" |
+* | * | "Show {count} unchanged lines" |
+*
+* @param {Showunchangedlines2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const showunchangedlines2 = /** @type {((inputs: Showunchangedlines2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Showunchangedlines2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.showunchangedlines2(inputs)
+	return __en.showunchangedlines2(inputs)
+});
+export { showunchangedlines2 as "showUnchangedLines" }
+/**
+* | output |
+* | --- |
 * | "Shows a stored copy" |
 *
 * @param {Showsstoredcopy2Inputs} inputs
@@ -3254,6 +3641,21 @@ const storedcopies1 = /** @type {((inputs?: Storedcopies1Inputs, options?: { loc
 	return __en.storedcopies1(inputs)
 });
 export { storedcopies1 as "storedCopies" }
+/**
+* | output |
+* | --- |
+* | "Swap sides" |
+*
+* @param {Swapsides1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const swapsides1 = /** @type {((inputs?: Swapsides1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Swapsides1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.swapsides1(inputs)
+	return __en.swapsides1(inputs)
+});
+export { swapsides1 as "swapSides" }
 /**
 * | output |
 * | --- |

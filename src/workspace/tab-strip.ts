@@ -4,7 +4,16 @@ import type { Component } from "../view/component"
 import type { MenuPlace } from "../view/components/menu"
 import { appendSpan, createButton, createElement } from "../view/dom"
 import { createIcon } from "../view/icons"
-import { EMPTY_WORKSPACE, groupById, type Tab, type TabGroup, tabLabels, tabsOfGroup, type Workspace } from "./state"
+import {
+  comparisonOf,
+  EMPTY_WORKSPACE,
+  groupById,
+  type Tab,
+  type TabGroup,
+  tabLabels,
+  tabsOfGroup,
+  type Workspace,
+} from "./state"
 
 /** What a tab shows about its file beyond its name. */
 export type TabMark = "loading" | "unreadable" | "needs-permission" | "stored-copy"
@@ -302,6 +311,7 @@ export class TabStrip implements Component {
     if (chipOf) element.appendChild(this.#createChip(chipOf))
     if (chipOf?.collapsed) return
     if (tab.pinned) element.appendChild(createIcon("pin"))
+    if (comparisonOf(tab)) element.appendChild(createIcon("compare"))
     appendSpan(element, label, CLASS.tabLabel)
     if (mark && mark !== "loading") element.appendChild(createElement("span", CLASS.tabMark)).ariaHidden = "true"
     element.appendChild(this.#createTabButton(m.tabMenu(), "tab-menu", "ellipsis", CLASS.tabMore))
@@ -606,7 +616,7 @@ export class TabStrip implements Component {
 }
 
 /**
- * Returns the tooltip of a tab: where its file is, its group, and why it can't be read.
+ * Returns the tooltip of a tab: where its file is or that it compares two, its group, and why its file can't be read.
  *
  * @param tab - The tab.
  * @param mark - What it shows about its file.
@@ -618,6 +628,7 @@ function tabTitle(tab: Tab, mark: TabMark | undefined, group: TabGroup | undefin
   const { location } = tab
   if (location.kind === "url") lines.push(pathOf(location.url))
   else if (location.kind === "handle") lines.push(m.fileFromComputer())
+  else if (location.kind === "compare") lines.push(m.comparesTwoFiles())
   else lines.push(m.keptForSession())
   if (tab.pinned) lines.push(m.pinnedTab())
   if (group) lines.push(m.inGroup({ group: group.name }))

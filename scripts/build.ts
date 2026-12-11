@@ -33,7 +33,7 @@ const SCRIPTS = [
 const STYLES = {
   "viewer.css": ["tokens", "base", "controls", "toolbar", "banner", "tree", "status-bar"],
   "options.css": ["tokens", "base", "controls", "options"],
-  "workspace.css": ["tokens", "base", "controls", "toolbar", "banner", "tree", "status-bar", "workspace"],
+  "workspace.css": ["tokens", "base", "controls", "toolbar", "banner", "tree", "status-bar", "workspace", "compare"],
 }
 /** The pages of the extension, copied as they are. */
 const PAGES = ["src/options/options.html", "src/workspace/workspace.html"]

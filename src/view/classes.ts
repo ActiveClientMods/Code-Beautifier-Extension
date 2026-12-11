@@ -152,6 +152,25 @@ export const CLASS = {
   workspaceEmpty: "xb-workspace-empty",
   workspaceNotice: "xb-workspace-notice",
   dropOverlay: "xb-drop-overlay",
+
+  compare: "xb-compare",
+  compareNote: "xb-compare-note",
+  compareHead: "xb-compare-head",
+  compareRows: "xb-compare-rows",
+  compareChunk: "xb-compare-chunk",
+  unwrittenChunk: "xb-unwritten-chunk",
+  changeCounts: "xb-change-counts",
+  changePosition: "xb-change-position",
+  diffRow: "xb-diff-row",
+  diffNumber: "xb-diff-number",
+  diffSign: "xb-diff-sign",
+  diffText: "xb-diff-text",
+  diffRemoved: "xb-diff-removed",
+  diffAdded: "xb-diff-added",
+  diffEmpty: "xb-diff-empty",
+  diffWord: "xb-diff-word",
+  diffSkipped: "xb-diff-skipped",
+  currentChange: "xb-current-change",
 } as const satisfies Record<string, `xb-${string}`>
 
 /** Names of the CSS highlights that mark search hits, styled with `::highlight()` in the stylesheets. */

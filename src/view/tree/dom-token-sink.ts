@@ -4,7 +4,7 @@ import { appendSpan, createElement } from "../dom"
 import { appendMoreBadge, type LongValueSettings, shortenValue } from "./long-values"
 
 /** The classes each kind of token is drawn with. */
-const TOKEN_CLASSES: Readonly<Record<TokenKind, string | readonly string[] | undefined>> = {
+export const TOKEN_CLASSES: Readonly<Record<TokenKind, string | readonly string[] | undefined>> = {
   plain: undefined,
   punctuation: CLASS.punctuation,
   tagName: CLASS.tagName,

@@ -5,6 +5,8 @@
 /** @typedef {{}} Allowreading1Inputs */
 /** @typedef {{}} Attachmentfilename2Inputs */
 /** @typedef {{}} Attachmentinvalid1Inputs */
+/** @typedef {{ count: NonNullable<unknown> }} Changecount1Inputs */
+/** @typedef {{ current: NonNullable<unknown>, count: NonNullable<unknown> }} Changeposition1Inputs */
 /** @typedef {{}} Choosefile1Inputs */
 /** @typedef {{}} Clearcopies1Inputs */
 /** @typedef {{}} Clearfilehistory2Inputs */
@@ -26,6 +28,18 @@
 /** @typedef {{}} Colorpurple1Inputs */
 /** @typedef {{}} Colorred1Inputs */
 /** @typedef {{}} Coloryellow1Inputs */
+/** @typedef {{}} Compareformattedtitle2Inputs */
+/** @typedef {{}} Compareinline1Inputs */
+/** @typedef {{}} Compareinlinetitle2Inputs */
+/** @typedef {{}} Comparelayoutswitch2Inputs */
+/** @typedef {{}} Comparemenu1Inputs */
+/** @typedef {{}} Comparesidebyside3Inputs */
+/** @typedef {{}} Comparesidebysidetitle4Inputs */
+/** @typedef {{ name: NonNullable<unknown> }} Comparesideproblem2Inputs */
+/** @typedef {{}} Comparesourcetitle2Inputs */
+/** @typedef {{}} Comparetextswitch2Inputs */
+/** @typedef {{}} Comparewith1Inputs */
+/** @typedef {{}} Comparestwofiles2Inputs */
 /** @typedef {{ language: NonNullable<unknown> }} Conversionoff1Inputs */
 /** @typedef {{}} CopiedInputs */
 /** @typedef {{}} Copiescleared1Inputs */
@@ -52,6 +66,7 @@
 /** @typedef {{}} Defaultsrestored1Inputs */
 /** @typedef {{}} Depthall1Inputs */
 /** @typedef {{}} Depthauto1Inputs */
+/** @typedef {{}} Difftruncated1Inputs */
 /** @typedef {{}} Dropfileshere2Inputs */
 /** @typedef {{}} Earliersearches1Inputs */
 /** @typedef {{ line: NonNullable<unknown>, column: NonNullable<unknown>, message: NonNullable<unknown> }} Errorat1Inputs */
@@ -68,6 +83,9 @@
 /** @typedef {{ kind: NonNullable<unknown> }} Filestatstitle2Inputs */
 /** @typedef {{}} Fileunreadablehint2Inputs */
 /** @typedef {{ name: NonNullable<unknown> }} Fileunreadabletitle2Inputs */
+/** @typedef {{}} Filesdifferinlineendings4Inputs */
+/** @typedef {{}} Filesidentical1Inputs */
+/** @typedef {{}} Filessamecontent2Inputs */
 /** @typedef {{}} Foldtodepth2Inputs */
 /** @typedef {{}} Foldtoggle1Inputs */
 /** @typedef {{ count: NonNullable<unknown>, kind: NonNullable<unknown> }} Foldedchildren1Inputs */
@@ -115,6 +133,7 @@
 /** @typedef {{}} LanguageInputs */
 /** @typedef {{}} Languagebrowser1Inputs */
 /** @typedef {{}} Languagedescription1Inputs */
+/** @typedef {{ added: NonNullable<unknown>, removed: NonNullable<unknown> }} Lineschangedtitle2Inputs */
 /** @typedef {{ name: NonNullable<unknown> }} Loadingfile1Inputs */
 /** @typedef {{}} Matchcase1Inputs */
 /** @typedef {{ count: NonNullable<unknown> }} Matchcount1Inputs */
@@ -124,8 +143,10 @@
 /** @typedef {{ size: NonNullable<unknown> }} Morekilobytes1Inputs */
 /** @typedef {{ size: NonNullable<unknown> }} Moremegabytes1Inputs */
 /** @typedef {{ number: NonNullable<unknown> }} Newgroupname2Inputs */
+/** @typedef {{}} Nextchange1Inputs */
 /** @typedef {{}} Nextmatch1Inputs */
 /** @typedef {{}} Nextmatchtitle2Inputs */
+/** @typedef {{}} Nochanges1Inputs */
 /** @typedef {{}} Nocopiesstored2Inputs */
 /** @typedef {{}} Nomatches1Inputs */
 /** @typedef {{ kind: NonNullable<unknown> }} Noowntext2Inputs */
@@ -155,6 +176,7 @@
 /** @typedef {{}} Pinnedtags1Inputs */
 /** @typedef {{}} Pinnedtagsdescription2Inputs */
 /** @typedef {{ prefix: NonNullable<unknown> }} Prefixnotdeclared2Inputs */
+/** @typedef {{}} Previouschange1Inputs */
 /** @typedef {{}} Previousmatch1Inputs */
 /** @typedef {{}} Previousmatchtitle2Inputs */
 /** @typedef {{}} Privacynote1Inputs */
@@ -193,12 +215,15 @@
 /** @typedef {{}} Showfilenow2Inputs */
 /** @typedef {{ count: NonNullable<unknown> }} Showhidden1Inputs */
 /** @typedef {{ count: NonNullable<unknown> }} Showremaining1Inputs */
+/** @typedef {{}} Showtab1Inputs */
+/** @typedef {{ count: NonNullable<unknown> }} Showunchangedlines2Inputs */
 /** @typedef {{}} Showsstoredcopy2Inputs */
 /** @typedef {{ size: NonNullable<unknown> }} Sizekilobytes1Inputs */
 /** @typedef {{ size: NonNullable<unknown> }} Sizemegabytes1Inputs */
 /** @typedef {{}} Sourcerebuilt1Inputs */
 /** @typedef {{}} Statushint1Inputs */
 /** @typedef {{}} Storedcopies1Inputs */
+/** @typedef {{}} Swapsides1Inputs */
 /** @typedef {{ label: NonNullable<unknown>, key: NonNullable<unknown> }} Switchtitle1Inputs */
 /** @typedef {{}} Tabmenu1Inputs */
 /** @typedef {{}} Tabslabel1Inputs */
@@ -253,6 +278,16 @@ export const attachmentfilename2 = /** @type {(inputs: Attachmentfilename2Inputs
 
 export const attachmentinvalid1 = /** @type {(inputs: Attachmentinvalid1Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Der Anhang ist kein gültiges Base64`)
+};
+
+export const changecount1 = /** @type {(inputs: Changecount1Inputs) => LocalizedString} */ (i) => {
+	const countPlural = __paraglideRegistry.plural("de", i?.count, {}, true);
+	if (countPlural === "one") return /** @type {LocalizedString} */ (`1 Änderung`);
+	return /** @type {LocalizedString} */ (`${__paraglideRegistry.number("de", i?.count, {}, true)} Änderungen`)
+};
+
+export const changeposition1 = /** @type {(inputs: Changeposition1Inputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Änderung ${__paraglideRegistry.number("de", i?.current, {}, true)} von ${__paraglideRegistry.number("de", i?.count, {}, true)}`)
 };
 
 export const choosefile1 = /** @type {(inputs: Choosefile1Inputs) => LocalizedString} */ () => {
@@ -339,6 +374,54 @@ export const colorred1 = /** @type {(inputs: Colorred1Inputs) => LocalizedString
 
 export const coloryellow1 = /** @type {(inputs: Coloryellow1Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Gelb`)
+};
+
+export const compareformattedtitle2 = /** @type {(inputs: Compareformattedtitle2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Den formatierten Text vergleichen, wie die Dateien gezeigt werden`)
+};
+
+export const compareinline1 = /** @type {(inputs: Compareinline1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Untereinander`)
+};
+
+export const compareinlinetitle2 = /** @type {(inputs: Compareinlinetitle2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Die Änderungen beider Dateien in einer Spalte zeigen`)
+};
+
+export const comparelayoutswitch2 = /** @type {(inputs: Comparelayoutswitch2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Anordnung des Vergleichs`)
+};
+
+export const comparemenu1 = /** @type {(inputs: Comparemenu1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Vergleichen mit`)
+};
+
+export const comparesidebyside3 = /** @type {(inputs: Comparesidebyside3Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Nebeneinander`)
+};
+
+export const comparesidebysidetitle4 = /** @type {(inputs: Comparesidebysidetitle4Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Beide Dateien nebeneinander zeigen`)
+};
+
+export const comparesideproblem2 = /** @type {(inputs: Comparesideproblem2Inputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.name} kann nicht gelesen werden, daher können die Dateien nicht verglichen werden.`)
+};
+
+export const comparesourcetitle2 = /** @type {(inputs: Comparesourcetitle2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Den Quelltext vergleichen, wie er in den Dateien steht`)
+};
+
+export const comparetextswitch2 = /** @type {(inputs: Comparetextswitch2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Was verglichen wird`)
+};
+
+export const comparewith1 = /** @type {(inputs: Comparewith1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Vergleichen mit…`)
+};
+
+export const comparestwofiles2 = /** @type {(inputs: Comparestwofiles2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Vergleicht die Dateien von zwei Tabs`)
 };
 
 export const conversionoff1 = /** @type {(inputs: Conversionoff1Inputs) => LocalizedString} */ (i) => {
@@ -458,6 +541,10 @@ export const depthauto1 = /** @type {(inputs: Depthauto1Inputs) => LocalizedStri
 	return /** @type {LocalizedString} */ (`Auto`)
 };
 
+export const difftruncated1 = /** @type {(inputs: Difftruncated1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Die Dateien unterscheiden sich zu stark für einen Vergleich Zeile für Zeile. Alles zwischen ihrem ersten und letzten Unterschied wird als entfernt und hinzugefügt gezeigt.`)
+};
+
 export const dropfileshere2 = /** @type {(inputs: Dropfileshere2Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Lass die Dateien los, um sie in Tabs zu öffnen`)
 };
@@ -528,6 +615,18 @@ export const fileunreadablehint2 = /** @type {(inputs: Fileunreadablehint2Inputs
 
 export const fileunreadabletitle2 = /** @type {(inputs: Fileunreadabletitle2Inputs) => LocalizedString} */ (i) => {
 	return /** @type {LocalizedString} */ (`${i?.name} kann nicht gelesen werden`)
+};
+
+export const filesdifferinlineendings4 = /** @type {(inputs: Filesdifferinlineendings4Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Die Dateien unterscheiden sich nur in ihren Zeilenenden.`)
+};
+
+export const filesidentical1 = /** @type {(inputs: Filesidentical1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Die Dateien sind gleich.`)
+};
+
+export const filessamecontent2 = /** @type {(inputs: Filessamecontent2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Die Dateien haben denselben Inhalt. Nur ihr Layout unterscheidet sich. Wechsle zu Quelltext, um es zu sehen.`)
 };
 
 export const foldtodepth2 = /** @type {(inputs: Foldtodepth2Inputs) => LocalizedString} */ () => {
@@ -728,6 +827,10 @@ export const languagedescription1 = /** @type {(inputs: Languagedescription1Inpu
 	return /** @type {LocalizedString} */ (`Browser verwendet die Sprache, in der der Browser angezeigt wird. Ohne Übersetzung dafür entscheiden die bevorzugten Sprachen des Browsers, dann Englisch.`)
 };
 
+export const lineschangedtitle2 = /** @type {(inputs: Lineschangedtitle2Inputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Hinzugefügte Zeilen: ${__paraglideRegistry.number("de", i?.added, {}, true)}, entfernte Zeilen: ${__paraglideRegistry.number("de", i?.removed, {}, true)}`)
+};
+
 export const loadingfile1 = /** @type {(inputs: Loadingfile1Inputs) => LocalizedString} */ (i) => {
 	return /** @type {LocalizedString} */ (`${i?.name} wird gelesen …`)
 };
@@ -768,12 +871,20 @@ export const newgroupname2 = /** @type {(inputs: Newgroupname2Inputs) => Localiz
 	return /** @type {LocalizedString} */ (`Gruppe ${i?.number}`)
 };
 
+export const nextchange1 = /** @type {(inputs: Nextchange1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Nächste Änderung (F7)`)
+};
+
 export const nextmatch1 = /** @type {(inputs: Nextmatch1Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Nächster Treffer`)
 };
 
 export const nextmatchtitle2 = /** @type {(inputs: Nextmatchtitle2Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Nächster Treffer (Enter)`)
+};
+
+export const nochanges1 = /** @type {(inputs: Nochanges1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Keine Änderungen`)
 };
 
 export const nocopiesstored2 = /** @type {(inputs: Nocopiesstored2Inputs) => LocalizedString} */ () => {
@@ -894,6 +1005,10 @@ export const pinnedtagsdescription2 = /** @type {(inputs: Pinnedtagsdescription2
 
 export const prefixnotdeclared2 = /** @type {(inputs: Prefixnotdeclared2Inputs) => LocalizedString} */ (i) => {
 	return /** @type {LocalizedString} */ (`Das Präfix ${i?.prefix} ist nicht deklariert`)
+};
+
+export const previouschange1 = /** @type {(inputs: Previouschange1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Vorige Änderung (Umschalt+F7)`)
 };
 
 export const previousmatch1 = /** @type {(inputs: Previousmatch1Inputs) => LocalizedString} */ () => {
@@ -1059,6 +1174,16 @@ export const showremaining1 = /** @type {(inputs: Showremaining1Inputs) => Local
 	return /** @type {LocalizedString} */ (`Die restlichen ${__paraglideRegistry.number("de", i?.count, {}, true)} Zeichen anzeigen`)
 };
 
+export const showtab1 = /** @type {(inputs: Showtab1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Seinen Tab zeigen`)
+};
+
+export const showunchangedlines2 = /** @type {(inputs: Showunchangedlines2Inputs) => LocalizedString} */ (i) => {
+	const countPlural = __paraglideRegistry.plural("de", i?.count, {}, true);
+	if (countPlural === "one") return /** @type {LocalizedString} */ (`1 unveränderte Zeile zeigen`);
+	return /** @type {LocalizedString} */ (`${__paraglideRegistry.number("de", i?.count, {}, true)} unveränderte Zeilen zeigen`)
+};
+
 export const showsstoredcopy2 = /** @type {(inputs: Showsstoredcopy2Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Zeigt eine gespeicherte Kopie`)
 };
@@ -1081,6 +1206,10 @@ export const statushint1 = /** @type {(inputs: Statushint1Inputs) => LocalizedSt
 
 export const storedcopies1 = /** @type {(inputs: Storedcopies1Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Gespeicherte Kopien`)
+};
+
+export const swapsides1 = /** @type {(inputs: Swapsides1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Seiten tauschen`)
 };
 
 export const switchtitle1 = /** @type {(inputs: Switchtitle1Inputs) => LocalizedString} */ (i) => {
