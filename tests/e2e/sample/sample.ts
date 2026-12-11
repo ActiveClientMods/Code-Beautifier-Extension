@@ -1,0 +1,954 @@
+/**
+ * The checks on each sample: it opens in the view, folds, searches, copies and shows its source.
+ *
+ * @packageDocumentation
+ */
+import fs from "node:fs"
+import path from "node:path"
+import { pathToFileURL } from "node:url"
+import type { Browser, Page } from "puppeteer-core"
+import { CLASS, HIGHLIGHT } from "../../../src/view/classes.ts"
+import { decode, type Description, firstDifference, type Format } from "../formats.ts"
+import { clickAction, copyToClipboard, countVisible, readClipboard, SELECTOR, sleep } from "../page.ts"
+import { OUT_DIR, SAMPLES_DIR } from "../paths.ts"
+import type { Report } from "../report.ts"
+import type { BrowserName } from "../../../scripts/browsers.ts"
+
+/** Queries tried on a file: one that selects several entries, and one with a filter that selects one. */
+interface Query {
+  readonly several: string
+  readonly count: number
+  /** Text on the line of the first entry the first query selects. */
+  readonly name: string
+  readonly one: string
+  /** Text on the line of the entry the second query selects. */
+  readonly oneText: string
+}
+
+/** The files the queries are tried on. */
+const QUERIES: Partial<Record<string, Query>> = {
+  "einvoice-ubl-simple.xml": {
+    several: "//cac:InvoiceLine",
+    count: 2,
+    name: "cac:InvoiceLine",
+    one: "//cac:InvoiceLine[cbc:ID='2']/cbc:ID",
+    oneText: "cbc:ID>2<",
+  },
+  "api-response.json": {
+    several: "$..status",
+    count: 3,
+    name: '"status"',
+    one: "$[?(@.id == 1002)].status",
+    oneText: '"shipped"',
+  },
+  "kubernetes-app.yaml": {
+    several: "$..containers[*]",
+    count: 2,
+    name: "web",
+    one: "$..containers[?(@.name == 'proxy')]",
+    oneText: "proxy",
+  },
+}
+
+/**
+ * Switches the page to light or dark mode. Motion is reduced too, so a screenshot never
+ * catches a colour transition halfway.
+ *
+ * @remarks
+ * Firefox has no media emulation over WebDriver BiDi. There motion is reduced from the start,
+ * and the colour scheme is set on the root, as the Theme setting does.
+ *
+ * @param page - The page.
+ * @param scheme - The colour scheme.
+ * @param canEmulateMedia - Whether the browser emulates media features. Firefox does not.
+ */
+async function emulateColorScheme(page: Page, scheme: "light" | "dark", canEmulateMedia: boolean): Promise<void> {
+  if (!canEmulateMedia) {
+    await page.evaluate((value) => {
+      document.documentElement.style.colorScheme = value
+    }, scheme)
+    return
+  }
+  await page.emulateMediaFeatures([
+    { name: "prefers-color-scheme", value: scheme },
+    { name: "prefers-reduced-motion", value: "reduce" },
+  ])
+}
+
+/** What every sample's test needs. */
+export interface TestContext {
+  /** The browser with the extension. */
+  browser: Browser
+  /** Which browser it is. */
+  browserName: BrowserName
+  /** How each language is read independently of the extension, by file extension. */
+  formats: Readonly<Record<string, Format>>
+  /** Where results go. */
+  report: Report
+  /** Whether the browser still supports XSLT. Chrome 158 removed it, Edge 158 still has it. */
+  hasXslt: boolean
+}
+
+/**
+ * Returns whether the browser runs content scripts on a sample.
+ *
+ * @remarks
+ * Files named `limitation-*.xml` are ones Chromium never runs content scripts on: empty
+ * files and an error before the root element. Firefox gives both to the extension as an
+ * error report. A file starting with an XSLT `<?xml-stylesheet?>` belongs there too, but only
+ * in browsers that still support XSLT, which apply the stylesheet themselves.
+ *
+ * @param file - The file name of the sample.
+ * @param browserName - Which browser it is.
+ * @param hasXslt - Whether the browser supports XSLT.
+ * @returns Whether the extension is expected to show the file.
+ */
+function isShownByExtension(file: string, browserName: BrowserName, hasXslt: boolean): boolean {
+  if (/^limitation-xslt/i.test(file)) return !hasXslt
+  return browserName === "firefox" || !/^limitation-/i.test(file)
+}
+
+/**
+ * Opens one sample and runs every check on it.
+ *
+ * @param context - The browser, the reference page and the report.
+ * @param file - The file name of the sample.
+ */
+export async function testSample(
+  { browser, browserName, formats, report, hasXslt }: TestContext,
+  file: string,
+): Promise<void> {
+  console.log(file)
+  const check = (name: string, ok: boolean, detail?: string): void => {
+    report.check(file, name, ok, detail)
+  }
+  const extension = path.extname(file).slice(1).toLowerCase()
+  const format = formats[extension]
+  if (!format) throw new Error(`No format for ${file}`)
+  const isXml = extension === "xml"
+  const describe = (text: string): Promise<Description> => format.describe(text)
+  const base = file.replace(/\.(\w+)$/, "-$1")
+  const shot = (suffix: string): string => path.join(OUT_DIR, `${base}-${suffix}.png`)
+  const raw = decode(fs.readFileSync(path.join(SAMPLES_DIR, file)))
+  const expected = await describe(raw)
+  const isLimitation = !isShownByExtension(file, browserName, hasXslt)
+  const canEmulateMedia = browserName !== "firefox"
+
+  const page = await browser.newPage()
+  await emulateColorScheme(page, "light", canEmulateMedia)
+  const errors: string[] = []
+  page.on("console", (message) => {
+    const text = message.text()
+    if (message.type() === "error" && !/Unsafe attempt to load URL|Failed to load resource/.test(text)) {
+      errors.push(text)
+    }
+  })
+  page.on("pageerror", (error) => {
+    // Firefox reports a file that is not well-formed as an error of the page
+    if (!String(error).includes("XML Parsing Error")) errors.push(String(error))
+  })
+
+  const started = Date.now()
+  // Firefox replaces the page of a file with a stylesheet, which ends the navigation without a load
+  await page
+    .goto(pathToFileURL(path.join(SAMPLES_DIR, file)).href, {
+      waitUntil: "load",
+      timeout: isLimitation ? 5000 : 60_000,
+    })
+    .catch((error: unknown) => {
+      if (!isLimitation) throw error
+    })
+  const isOurs = await page
+    .waitForSelector(`html${SELECTOR.root} ${SELECTOR.tree}`, { timeout: isLimitation ? 1500 : 15_000 })
+    .then(() => true)
+    .catch(() => false)
+  const openMs = Date.now() - started
+
+  if (isLimitation || !isOurs) {
+    if (isLimitation) check("extension does not run (known browser limitation)", !isOurs)
+    else check("view built", false)
+    check("no script errors", errors.length === 0, errors.join(" | "))
+    await page.screenshot({ path: shot("light") })
+    await page.close()
+    return
+  }
+  check("view built", true)
+
+  const info = await page.evaluate(
+    (s) => ({
+      stats: document.querySelector(s.stats)?.textContent ?? "",
+      banner: document.querySelector(s.errorBanner)?.textContent ?? null,
+      stop: document.querySelector(s.readingStopped) !== null,
+      title: document.title,
+      lines: document.querySelectorAll(`${s.tree} ${s.line}`).length,
+    }),
+    SELECTOR,
+  )
+  console.log(`    ${info.stats} · opened in ${openMs} ms · ${info.lines} lines drawn`)
+  check("tab title is the file name", info.title === file, info.title)
+
+  if (!expected.ok) {
+    check("error banner shown", info.banner !== null)
+    check(
+      "banner names the right line",
+      info.banner !== null && (expected.line === null || info.banner.includes(`Line ${expected.line},`)),
+      `expected line ${expected.line}, banner: ${info.banner}`,
+    )
+    const readable = !/Nothing before the error could be read|file is empty/i.test(info.banner ?? "")
+    if (readable && format.stopsAtError) check("'reading stopped' marker shown", info.stop)
+  } else {
+    check("no error banner", info.banner === null, info.banner ?? "")
+    const [one, many] = format.noun
+    const want = `${expected.entries.toLocaleString("en-US")} ${expected.entries === 1 ? one : many} · depth ${expected.depth}`
+    check("element count and depth", info.stats === want, `expected "${want}", got "${info.stats}"`)
+  }
+
+  await emulateColorScheme(page, "light", canEmulateMedia)
+  await page.screenshot({ path: shot("light") })
+  await emulateColorScheme(page, "dark", canEmulateMedia)
+  await page.screenshot({ path: shot("dark") })
+  await emulateColorScheme(page, "light", canEmulateMedia)
+
+  // Folding. Expand all answers at once and draws what is far off screen in the background.
+  const expandStarted = Date.now()
+  await clickAction(page, "expand-all")
+  const expandMs = Date.now() - expandStarted
+  const drawnAll = await page
+    .waitForFunction(
+      (s) => document.querySelector(`${s.tree} ${s.placeholder}`) === null,
+      { timeout: 30_000 },
+      SELECTOR,
+    )
+    .then(() => true)
+    .catch(() => false)
+  check("Expand all draws everything in the background", drawnAll)
+  const drawAllMs = Date.now() - expandStarted
+  // Elements inside an xml:space="preserve" block are drawn inline, not as blocks of their own.
+  const drawn = await page.evaluate(
+    (s) =>
+      document.querySelectorAll(`${s.tree} ${s.element}`).length +
+      document.querySelectorAll(`${s.tree} ${s.verbatim} > ${s.openingLine} > ${s.tagName}`).length -
+      document.querySelectorAll(`${s.tree} ${s.verbatim}`).length,
+    SELECTOR,
+  )
+  const folded = await page.evaluate((s) => document.querySelectorAll(`${s.tree} ${s.folded}`).length, SELECTOR)
+  // A YAML list item can hold the first key of its map on its line, so entries and blocks differ there.
+  if (expected.ok && isXml) {
+    check("Expand all draws every element", drawn === expected.entries, `${drawn} of ${expected.entries}`)
+  }
+  check("Expand all leaves nothing folded", folded === 0, `${folded} folded`)
+  if (expandMs > 300) console.log(`    Expand all took ${expandMs} ms`)
+  if (drawAllMs > 3000) console.log(`    Drawing everything after Expand all took ${drawAllMs} ms`)
+  if (expected.ok && expected.entries < 400) await page.screenshot({ path: shot("expanded"), fullPage: true })
+
+  // Long values are shortened behind a badge, embedded files get Open and Save
+  const longValues = await page.evaluate((s) => {
+    const badge = document.querySelector<HTMLElement>(`${s.tree} ${s.more}`)
+    const attachments = Array.from(document.querySelectorAll(`${s.tree} ${s.attachment}`), (box) => ({
+      open: box.querySelector('[data-action="open-attachment"]') !== null,
+      save: box.querySelector('[data-action="save-attachment"]') !== null,
+    }))
+    if (!badge) return { badges: 0, attachments, expanded: false }
+    const line = badge.closest(s.line)
+    const hidden = Number(/[\d,]+/.exec(badge.title)?.[0].replace(/,/g, ""))
+    const before = line?.textContent.length ?? 0
+    const label = badge.textContent.length
+    badge.click()
+    const after = line?.textContent.length ?? 0
+    return { badges: 1, attachments, expanded: !badge.isConnected && after === before - label + hidden }
+  }, SELECTOR)
+  if (file === "einvoice-xrechnung-ubl-large.xml") {
+    check("a long value is shortened", longValues.badges === 1)
+    check("clicking its badge shows the rest", longValues.expanded)
+    check(
+      "embedded files can be opened and saved",
+      longValues.attachments.length === 2 && longValues.attachments.every((a) => a.open && a.save),
+      JSON.stringify(longValues.attachments),
+    )
+
+    // Hide long values leaves only the badge, also in Source view, and search still finds what it hides
+    await clickAction(page, "hide-long-values")
+    const hiding = await page.evaluate((s) => {
+      const badge = document.querySelector(`${s.tree} ${s.more}`)
+      return {
+        label: badge?.textContent ?? "",
+        line: badge?.closest(s.line)?.textContent ?? "",
+        pressed: document.querySelector('[data-action="hide-long-values"]')?.getAttribute("aria-pressed") ?? "",
+      }
+    }, SELECTOR)
+    check(
+      "Hide long values shows only the badge",
+      hiding.pressed === "true" && hiding.label.endsWith("hidden") && hiding.line.startsWith("… "),
+      JSON.stringify(hiding),
+    )
+    await clickAction(page, "view-source")
+    await sleep(100)
+    const hiddenInSource = await page.evaluate(
+      (s) => document.querySelectorAll(`${s.source} ${s.more}`).length,
+      SELECTOR,
+    )
+    check("Source view hides the long line too", hiddenInSource === 1, String(hiddenInSource))
+    await clickAction(page, "view-formatted")
+    await sleep(100)
+    const deepInValue = "aPZoZW52ZXJzdGVsbGJhciAgOTg3"
+    await page.click(SELECTOR.searchInput)
+    await page.keyboard.type(deepInValue)
+    await page.keyboard.press("Enter")
+    const foundHidden = await page.evaluate((s) => document.querySelector(s.currentMatch)?.textContent ?? "", SELECTOR)
+    check("search shows a match inside a hidden value", foundHidden.includes(deepInValue))
+    await page.keyboard.press("Escape")
+    await clickAction(page, "hide-long-values")
+    const shownAgain = await page.evaluate(
+      (s) => document.querySelector(`${s.tree} ${s.more}`)?.textContent ?? "",
+      SELECTOR,
+    )
+    check("switching it off shows the start again", shownAgain.includes(" more"), shownAgain)
+  }
+
+  await clickAction(page, "collapse-all")
+  check("Collapse all folds the top level", (await countVisible(page, `${SELECTOR.tree} ${SELECTOR.children}`)) === 0)
+  await clickAction(page, "level-2")
+  const twoLevels = await page.evaluate(
+    (s) =>
+      Array.from(document.querySelectorAll(`${s.tree} ${s.element}:not(${s.leaf})`)).every((block) => {
+        let depth = 0
+        let parent = block.parentElement?.closest(s.element)
+        while (parent) {
+          depth++
+          parent = parent.parentElement?.closest(s.element)
+        }
+        return block.classList.contains(s.folded.slice(1)) === depth >= 2
+      }),
+    SELECTOR,
+  )
+  check("Levels 2 unfolds exactly two levels", twoLevels)
+
+  // Hovering an element on one line keeps its parent's tags and guide lit
+  const hoverScope = await page.evaluate((s) => {
+    const leafLine = document.querySelector<HTMLElement>(`${s.tree} ${s.children} > ${s.leaf} > ${s.openingLine}`)
+    if (!leafLine) return null
+    leafLine.dispatchEvent(new MouseEvent("mouseover", { bubbles: true }))
+    const parent = leafLine.closest(s.children)?.parentElement
+    if (!parent) return null
+    const lit = parent.classList.contains(s.hoverScope.slice(1))
+    document.querySelector(s.tree)?.dispatchEvent(new MouseEvent("mouseleave"))
+    return lit && !parent.classList.contains(s.hoverScope.slice(1))
+  }, SELECTOR)
+  if (hoverScope !== null) check("hovering a one-line child keeps its parent lit", hoverScope)
+
+  // Selection, breadcrumbs, Copy element
+  const selection = await page.evaluate((s) => {
+    const opening =
+      document.querySelector<HTMLElement>(`${s.tree} ${s.element} ${s.element} ${s.openingLine}`) ??
+      document.querySelector<HTMLElement>(`${s.tree} ${s.element} ${s.openingLine}`)
+    if (!opening) return null
+    opening.dispatchEvent(new MouseEvent("mouseover", { bubbles: true }))
+    opening.click()
+    // The first breadcrumb stands for the top-level entry the line is in.
+    let top = opening.closest(s.element)
+    while (top?.parentElement?.closest(s.element)) top = top.parentElement.closest(s.element)
+    top?.setAttribute("data-test-top", "")
+    return {
+      selected: document.querySelector(s.selected) !== null,
+      crumbs: Array.from(document.querySelectorAll(s.crumb), (crumb) => crumb.textContent),
+      copyEnabled: document.querySelector<HTMLButtonElement>('[data-action="copy-element"]')?.disabled === false,
+    }
+  }, SELECTOR)
+  if (selection) {
+    check("clicking a tag selects it", selection.selected)
+    check("breadcrumbs show its path", selection.crumbs.length >= 1, JSON.stringify(selection.crumbs))
+    check("Copy element is enabled", selection.copyEnabled)
+    const jumped = await page.evaluate((s) => {
+      document.querySelector<HTMLElement>(s.crumb)?.click()
+      return document.querySelector(s.selected) === document.querySelector(`${s.tree} > [data-test-top]`)
+    }, SELECTOR)
+    check("breadcrumb click selects that entry", jumped)
+
+    // The keys move the selection in the focused tree, and right and left unfold and fold
+    await clickAction(page, "level-1")
+    await page.focus(SELECTOR.tree)
+    const keyState = (): Promise<{
+      line: string
+      folded: boolean
+      foldable: boolean
+      top: boolean
+      first: string
+      last: string
+    }> =>
+      page.evaluate((s) => {
+        const view = document.querySelector(s.selected)
+        const shown = Array.from(document.querySelectorAll<HTMLElement>(`${s.tree} ${s.element} > ${s.openingLine}`))
+        return {
+          line: view?.querySelector(`:scope > ${s.openingLine}`)?.getAttribute("data-line") ?? "",
+          folded: view?.classList.contains(s.folded.slice(1)) ?? false,
+          foldable: view !== null && !view.classList.contains(s.leaf.slice(1)),
+          top: view?.hasAttribute("data-test-top") ?? false,
+          first: shown[0]?.getAttribute("data-line") ?? "",
+          last:
+            shown
+              .filter((line) => line.offsetParent !== null)
+              .at(-1)
+              ?.getAttribute("data-line") ?? "",
+        }
+      }, SELECTOR)
+    const start = await keyState()
+    await page.keyboard.press("ArrowDown")
+    const down = await keyState()
+    check("arrow down selects the next entry", Number(down.line) > Number(start.line), `${start.line} to ${down.line}`)
+    if (down.foldable) {
+      await page.keyboard.press("ArrowRight")
+      const right = await keyState()
+      await page.keyboard.press("ArrowLeft")
+      const left = await keyState()
+      check("arrow right unfolds and left folds again", !right.folded && left.folded, JSON.stringify([right, left]))
+    }
+    await page.keyboard.press("ArrowLeft")
+    check("arrow left goes to the parent", (await keyState()).top)
+    await page.keyboard.press("End")
+    const end = await keyState()
+    check("End selects the last entry shown", end.line === end.last, `${end.line} of ${end.last}`)
+    await page.keyboard.press("Home")
+    const home = await keyState()
+    check("Home selects the first entry", home.line === home.first, `${home.line} of ${home.first}`)
+  }
+
+  // Search for the last element's name and wrap back to the last match, which is often folded away
+  if (expected.ok) {
+    const query = expected.lastName
+    await page.click(SELECTOR.searchInput)
+    await page.keyboard.type(query)
+    await page.keyboard.press("Enter")
+    await page.keyboard.down("Shift")
+    await page.keyboard.press("Enter")
+    await page.keyboard.up("Shift")
+    const found = await page.evaluate(
+      (s, currentHit) => {
+        const line = document.querySelector<HTMLElement>(s.currentMatch)
+        return {
+          count: document.querySelector(s.searchCounter)?.textContent ?? "",
+          visible: line !== null && line.offsetParent !== null,
+          text: line?.textContent ?? "",
+          highlighted: CSS.highlights.has(currentHit),
+        }
+      },
+      SELECTOR,
+      HIGHLIGHT.currentHit,
+    )
+    const [, at, total] = /^(\d+) of (\d+)$/.exec(found.count) ?? []
+    check("search finds matches", Number(total) >= 1, found.count)
+    check("Shift+Enter wraps to the last match", at === total, found.count)
+    check("the match is unfolded and visible", found.visible)
+    check("the match line contains the query", found.text.toLowerCase().includes(query.toLowerCase()), found.text)
+    check("the match is highlighted", found.highlighted)
+    await page.screenshot({ path: shot("search") })
+
+    // The mark of the current match sits where its line is on the page, also when lines wrap
+    const placed = await page
+      .waitForFunction(
+        (s) =>
+          document.querySelector(s.searchMarkCurrent) !== null ||
+          document.querySelector<HTMLElement>(s.searchMarks)?.hidden,
+        { timeout: 3000 },
+        SELECTOR,
+      )
+      .then(() =>
+        page.evaluate((s) => {
+          const mark = document.querySelector<HTMLElement>(s.searchMarkCurrent)
+          const line = document.querySelector(s.currentMatch)
+          if (!mark || !line) return null
+          const top =
+            ((line.getBoundingClientRect().top + window.scrollY) / document.documentElement.scrollHeight) * 100
+          return { mark: parseFloat(mark.style.top), line: top }
+        }, SELECTOR),
+      )
+      .catch(() => undefined)
+    if (placed !== null) {
+      check(
+        "the current match is marked where its line is",
+        placed !== undefined && Math.abs(placed.mark - placed.line) < 0.2,
+        JSON.stringify(placed),
+      )
+    }
+
+    // The lines far down the list of products are written in the background, every one of them
+    if (file === "large-catalog.xml") {
+      const allWritten = await page
+        .waitForFunction(() => document.querySelector(".xb-tree .xb-unwritten") === null, { timeout: 10_000 })
+        .then(
+          () => true,
+          () => false,
+        )
+      const empty = await page.$$eval(".xb-opening-line", (lines) => lines.filter((line) => !line.textContent).length)
+      check("every line of a long list is written", allWritten && empty === 0, `${empty} empty`)
+    }
+
+    // Quick steps with smooth scrolling on go to each match at once, so the page stays still afterwards
+    if (file === "large-catalog.xml" && canEmulateMedia) {
+      await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "no-preference" }])
+      const steps = await page.evaluate(async (s) => {
+        const button = document.querySelector<HTMLElement>('[data-action="search-next"]')
+        for (let step = 0; step < 10; step++) {
+          button?.click()
+          await new Promise((resolve) => setTimeout(resolve, 50))
+        }
+        const box = document.querySelector(s.currentMatch)?.getBoundingClientRect()
+        const scrolledTo = window.scrollY
+        await new Promise((resolve) => setTimeout(resolve, 800))
+        return {
+          inView: box !== undefined && box.top >= 0 && box.bottom <= window.innerHeight,
+          moved: window.scrollY - scrolledTo,
+        }
+      }, SELECTOR)
+      await emulateColorScheme(page, "light", canEmulateMedia)
+      check("quick steps keep up with the current match", steps.inView, JSON.stringify(steps))
+      check("after quick steps the page stays still", steps.moved === 0, JSON.stringify(steps))
+
+      // The strip next to the scrollbar marks the matches, and a click on a mark goes to its match
+      const marks = await page.evaluate((s) => {
+        const all = [...document.querySelectorAll<HTMLElement>(s.searchMark)]
+        const target = all[Math.floor(all.length / 2)]
+        target?.click()
+        return {
+          shown: document.querySelector<HTMLElement>(s.searchMarks)?.hidden === false,
+          count: all.length,
+          current: document.querySelectorAll(s.searchMarkCurrent).length,
+          index: Number(target?.dataset["index"]),
+          title: target?.title.replace(/,/g, ""),
+          counter: document.querySelector(s.searchCounter)?.textContent ?? "",
+          line: document.querySelector<HTMLElement>(s.currentMatch)?.dataset["line"],
+        }
+      }, SELECTOR)
+      check("the matches are marked next to the scrollbar", marks.shown && marks.count > 10, JSON.stringify(marks))
+      check("one mark stands for the current match", marks.current === 1, JSON.stringify(marks))
+      check("a click on a mark goes to its match", marks.counter.startsWith(`${marks.index + 1} of `), marks.counter)
+      check("the mark says the line of its match", marks.title === `Line ${marks.line}`, JSON.stringify(marks))
+      // The marks follow the tree in the next animation frame, which can take a while on a slow machine
+      const waitFor = (test: (s: typeof SELECTOR) => boolean): Promise<boolean> =>
+        page.waitForFunction(test, { timeout: 3000 }, SELECTOR).then(
+          () => true,
+          () => false,
+        )
+      await page.bringToFront()
+      await clickAction(page, "collapse-all")
+      const hidden = await waitFor((s) => document.querySelector<HTMLElement>(s.searchMarks)?.hidden === true)
+      check("without a scrollbar there are no marks", hidden)
+      await clickAction(page, "level-1")
+      await waitFor((s) => document.querySelector(s.searchMarkCurrent) !== null)
+      const folded = await page.evaluate((s) => {
+        const mark = document.querySelector<HTMLElement>(s.searchMarkCurrent)
+        let outermost: Element | null = null
+        for (
+          let block = document.querySelector(s.currentMatch)?.closest(s.element);
+          block;
+          block = block.parentElement?.closest(s.element)
+        ) {
+          if (block.matches(s.folded)) outermost = block
+        }
+        const line = outermost?.querySelector(`:scope > ${s.openingLine}`)
+        const page = document.documentElement
+        const top = line ? ((line.getBoundingClientRect().top + window.scrollY) / page.scrollHeight) * 100 : NaN
+        return { mark: parseFloat(mark?.style.top ?? ""), line: top }
+      }, SELECTOR)
+      check(
+        "a match in a folded entry is marked at the entry's line",
+        Math.abs(folded.mark - folded.line) < 0.2,
+        JSON.stringify(folded),
+      )
+      await clickAction(page, "search-next")
+    }
+
+    // Copy XPath or Copy path of the matched entry
+    const selectedName = await page.evaluate((s) => {
+      const line = document.querySelector<HTMLElement>(`${s.currentMatch}${s.openingLine}`)
+      if (!line) return null
+      line.click()
+      if (!line.parentElement?.classList.contains(s.selected.slice(1))) line.click()
+      const opening = document.querySelector(`${s.selected} > ${s.openingLine}`)
+      const prefix = opening?.querySelector(`:scope > ${s.prefix}`)?.textContent ?? ""
+      return prefix + (opening?.querySelector(`:scope > ${s.tagName}`)?.textContent ?? "")
+    }, SELECTOR)
+    if (selectedName !== null) {
+      await clickAction(page, "copy-path")
+      await sleep(150)
+      const xpath = await readClipboard(page)
+      const target = await format.resolvePath(raw, xpath)
+      if (isXml) {
+        check("Copy XPath points at exactly one element", target.count === 1, `${xpath} matched ${target.count}`)
+        check("Copy XPath points at the selected element", target.name === selectedName, `${xpath}: ${target.name}`)
+      } else {
+        check("Copy path points at an entry", target.count >= 1, `${xpath} matched ${target.count}`)
+      }
+
+      // Paste that XPath into the search box with everything folded: Enter goes back to the element
+      await page.keyboard.press("Escape")
+      await clickAction(page, "collapse-all")
+      await page.click(SELECTOR.searchInput)
+      await page.keyboard.down("Control")
+      await page.keyboard.press("a")
+      await page.keyboard.press("v")
+      await page.keyboard.up("Control")
+      await sleep(300)
+      const beforeEnter = await page.$eval(SELECTOR.searchCounter, (counter) => counter.textContent)
+      check("a pasted path waits for Enter", beforeEnter === "", beforeEnter)
+      await page.keyboard.press("Enter")
+      const pasted = await page.evaluate(
+        (s) => ({
+          counter: document.querySelector(s.searchCounter)?.textContent ?? "",
+          visible:
+            (document.querySelector<HTMLElement>(`${s.selected} > ${s.openingLine}`)?.offsetParent ?? null) !== null,
+        }),
+        SELECTOR,
+      )
+      check("a pasted path is found", pasted.counter === "Found", pasted.counter)
+      check("a pasted path selects and shows its element", pasted.visible)
+      await clickAction(page, "copy-path")
+      await sleep(150)
+      const again = await readClipboard(page)
+      check("a pasted path selects the same element", again === xpath, `${xpath} became ${again}`)
+      await page.click(SELECTOR.searchInput)
+      await page.keyboard.down("Control")
+      await page.keyboard.press("a")
+      await page.keyboard.up("Control")
+      await page.keyboard.type(format.missingPath)
+      await page.keyboard.press("Enter")
+      const missing = await page.evaluate((s) => document.querySelector(s.searchCounter)?.textContent ?? "", SELECTOR)
+      check("a path that matches nothing says so", missing === "Not found", missing)
+    }
+
+    // The switches for case, whole words and regular expressions
+    if (file === "einvoice-ubl-simple.xml") {
+      const counterFor = async (text: string): Promise<string> => {
+        await page.$eval(
+          SELECTOR.searchInput,
+          (input, value) => {
+            ;(input as HTMLInputElement).value = value
+            input.dispatchEvent(new InputEvent("input"))
+          },
+          text,
+        )
+        await page.focus(SELECTOR.searchInput)
+        await page.keyboard.press("Enter")
+        return page.$eval(SELECTOR.searchCounter, (counter) => counter.textContent)
+      }
+      const total = (counter: string): number => Number(/of (\d+)/.exec(counter)?.[1] ?? 0)
+      const anyCase = total(await counterFor("invoice"))
+      await page.keyboard.type("x")
+      const edited = await page.$eval(SELECTOR.searchCounter, (counter) => counter.textContent)
+      check("changing the text clears the last search", edited === "", edited)
+      await clickAction(page, "search-caseSensitive")
+      const sameCase = total(await counterFor("invoice"))
+      await clickAction(page, "search-caseSensitive")
+      check("Match case finds fewer lines", sameCase > 0 && sameCase < anyCase, `${sameCase} of ${anyCase}`)
+      const partOfWords = total(await counterFor("id"))
+      await clickAction(page, "search-wholeWord")
+      const wholeWords = total(await counterFor("id"))
+      await clickAction(page, "search-wholeWord")
+      check(
+        "Match whole word finds fewer lines",
+        wholeWords > 0 && wholeWords < partOfWords,
+        `${wholeWords} of ${partOfWords}`,
+      )
+      await clickAction(page, "search-regex")
+      const dates = await counterFor(String.raw`<cbc:\w+Date>`)
+      const invalid = await counterFor("(cbc")
+      await clickAction(page, "search-regex")
+      check("a regular expression finds the four dates", dates === "1 of 4", dates)
+      check("a broken regular expression says so", invalid === "Invalid pattern", invalid)
+      await counterFor("")
+    }
+
+    // Resting the pointer on a prefix shows the namespace it stands for
+    if (file === "einvoice-ubl-simple.xml") {
+      await page.evaluate(() => {
+        window.scrollTo({ top: 0, behavior: "instant" })
+      })
+      await page.hover(`${SELECTOR.tree} ${SELECTOR.prefix}`)
+      const hint = await page.$eval(SELECTOR.tokenHint, (element) => ({
+        text: element.textContent,
+        shown: !(element as HTMLElement).hidden && element.getBoundingClientRect().height > 0,
+      }))
+      check("a prefix shows its namespace", hint.shown && /^xmlns:\w+="urn:oasis:/.test(hint.text), hint.text)
+      await page.mouse.move(5, 300)
+      const hidden = await page.$eval(SELECTOR.tokenHint, (element) => (element as HTMLElement).hidden === true)
+      check("the namespace hint hides when the pointer leaves", hidden)
+    }
+
+    // A query that selects several entries counts them, and Enter steps through them
+    const queries = QUERIES[file]
+    if (queries) {
+      await page.click(SELECTOR.searchInput)
+      await page.$eval(
+        SELECTOR.searchInput,
+        (input, value) => {
+          ;(input as HTMLInputElement).value = value
+          input.dispatchEvent(new InputEvent("input"))
+        },
+        queries.several,
+      )
+      const state = (): Promise<{ counter: string; selected: string; hits: number }> =>
+        page.evaluate(
+          (s) => ({
+            counter: document.querySelector(s.searchCounter)?.textContent ?? "",
+            selected: document.querySelector(`${s.selected} > ${s.openingLine}`)?.textContent ?? "",
+            hits: CSS.highlights.get("xb-hit")?.size ?? 0,
+          }),
+          SELECTOR,
+        )
+      const typed = await state()
+      check("a typed query waits for Enter", typed.counter === "", typed.counter)
+      await page.keyboard.press("Enter")
+      const first = await state()
+      check("Enter goes to the first entry a query finds", first.counter === `1 of ${queries.count}`, first.counter)
+      check("the first entry a query finds is selected", first.selected.includes(queries.name), first.selected)
+      check("the entries a query finds are highlighted", first.hits === queries.count, `${first.hits} highlights`)
+      await page.keyboard.press("Enter")
+      const second = await state()
+      check("Enter steps to the next entry a query finds", second.counter === `2 of ${queries.count}`, second.counter)
+      await page.keyboard.down("Control")
+      await page.keyboard.press("a")
+      await page.keyboard.up("Control")
+      await page.keyboard.type(queries.one)
+      await page.keyboard.press("Enter")
+      const one = await state()
+      check("a query with a filter finds its entry", one.counter === "Found", one.counter)
+      check("a query with a filter selects its entry", one.selected.includes(queries.oneText), one.selected)
+      await page.keyboard.press("Escape")
+      const cleared = await state()
+      check(
+        "Escape in the search box clears the search and keeps the selection",
+        cleared.counter === "" && cleared.selected.includes(queries.oneText),
+        `${cleared.counter} · ${cleared.selected}`,
+      )
+    }
+
+    await page.keyboard.press("Escape")
+    await page.evaluate(() => {
+      if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+    })
+    await page.keyboard.down("Control")
+    await page.keyboard.press("f")
+    await page.keyboard.up("Control")
+    const focused = await page.evaluate(
+      (className) => document.activeElement?.classList.contains(className) === true,
+      CLASS.searchInput,
+    )
+    check("Ctrl+F focuses the search box", focused)
+
+    // Moving the caret in the search box must not scroll the page
+    await page.keyboard.type("zqxj")
+    await page.evaluate(() => {
+      window.scrollTo({ top: document.documentElement.scrollHeight / 2, behavior: "instant" })
+    })
+    const scrolledTo = await page.evaluate(() => window.scrollY)
+    for (const key of ["ArrowLeft", "ArrowRight", "Home", "End"] as const) await page.keyboard.press(key)
+    await sleep(300)
+    const scrolledAfter = await page.evaluate(() => window.scrollY)
+    check(
+      "arrow keys in the search box leave the page where it is",
+      scrolledAfter === scrolledTo,
+      `${scrolledTo} became ${scrolledAfter}`,
+    )
+    await page.keyboard.press("Escape")
+
+    // A tag finds the elements, as the view shows them, and not escaped text that looks like it
+    if (file === "atom-feed.xml") {
+      await page.click(SELECTOR.searchInput)
+      await page.keyboard.type("<p>")
+      await page.keyboard.press("Enter")
+      const tagSearch = await page.evaluate(
+        (s, currentHit) => ({
+          count: document.querySelector(s.searchCounter)?.textContent ?? "",
+          line: document.querySelector(s.currentMatch)?.textContent ?? "",
+          hits: CSS.highlights.get(currentHit)?.size ?? 0,
+        }),
+        SELECTOR,
+        HIGHLIGHT.currentHit,
+      )
+      check("searching <p> finds the two p elements", tagSearch.count === "1 of 2", tagSearch.count)
+      check(
+        "the tag is highlighted on its line",
+        tagSearch.line.startsWith("<p>") && tagSearch.hits === 1,
+        tagSearch.line,
+      )
+      await page.keyboard.press("Escape")
+    }
+
+    // A star meant as "any text" finds nothing, and the hint offers the search that does
+    if (file === "einvoice-xrechnung-ubl-large.xml") {
+      await page.click(SELECTOR.searchInput)
+      await page.keyboard.type("Stundennachweis*2026")
+      await page.keyboard.press("Enter")
+      const hint = await page.evaluate(
+        (s) => ({
+          counter: document.querySelector(s.searchCounter)?.textContent ?? "",
+          shown: document.querySelector<HTMLElement>(s.searchHint)?.hidden === false,
+          suggestion: document.querySelector('[data-action="use-wildcard"]')?.textContent ?? "",
+          count: document.querySelector(s.searchHintCount)?.textContent ?? "",
+        }),
+        SELECTOR,
+      )
+      check("a star that finds nothing shows a hint", hint.counter === "No matches" && hint.shown, JSON.stringify(hint))
+      check("the hint reads the star as any text", hint.suggestion === "Stundennachweis.*2026", hint.suggestion)
+      await clickAction(page, "use-wildcard")
+      const used = await page.evaluate(
+        (s) => ({
+          counter: document.querySelector(s.searchCounter)?.textContent ?? "",
+          input: document.querySelector<HTMLInputElement>(s.searchInput)?.value,
+          regex: document.querySelector('[data-action="search-regex"]')?.getAttribute("aria-pressed"),
+          hidden: document.querySelector<HTMLElement>(s.searchHint)?.hidden === true,
+        }),
+        SELECTOR,
+      )
+      check(
+        "a click on the hint searches with .* on",
+        used.input === hint.suggestion && used.regex === "true" && used.hidden,
+        JSON.stringify(used),
+      )
+      check("it finds as many as the hint said", `1 of ${hint.count}` === `${used.counter} matches`, used.counter)
+      await clickAction(page, "search-regex")
+      await page.keyboard.press("Escape")
+    }
+  }
+
+  // Copy (formatted) must parse back to the same XML
+  if (expected.ok) {
+    const copied = await copyToClipboard(page)
+    const back = await describe(copied)
+    check("Copy output is well-formed", back.ok, back.ok ? "" : back.error)
+    if (back.ok) {
+      check(
+        "Copy output has the same content",
+        back.canon === expected.canon,
+        firstDifference(expected.canon, back.canon),
+      )
+    }
+    fs.writeFileSync(path.join(OUT_DIR, `${base}-copy.${extension}`), copied)
+
+    // Each line number points at the same line of the copied text
+    const numbered = await page.evaluate((s) => {
+      const labels = [s.foldToggle, s.foldedMore, s.foldedClosingTag, s.attachment, s.subLine].join(", ")
+      return Array.from(document.querySelectorAll<HTMLElement>(`${s.tree} ${s.line}[data-line]`))
+        .filter((line) => line.querySelector(s.more) === null)
+        .map((line) => {
+          const copy = line.cloneNode(true) as HTMLElement
+          for (const label of copy.querySelectorAll(labels)) label.remove()
+          return { number: Number(line.dataset["line"]), text: copy.textContent.trim() }
+        })
+    }, SELECTOR)
+    const copiedLines = copied.split("\n")
+    const wrong = numbered.filter(({ number, text }) => copiedLines[number - 1]?.trim() !== text)
+    check(
+      "line numbers match the lines of the copied text",
+      numbered.length > 0 && wrong.length === 0,
+      wrong
+        .slice(0, 2)
+        .map(({ number, text }) => `${number}: "${text}" vs "${copiedLines[number - 1]?.trim() ?? ""}"`)
+        .join(" | "),
+    )
+
+    // Each numbered line in view has a row of its own, empty ones too
+    const sharedRows = await page.evaluate((s) => {
+      window.scrollTo({ top: 0, behavior: "instant" })
+      const tops = Array.from(document.querySelectorAll<HTMLElement>(`${s.tree} [data-line]`), (line) => ({
+        number: line.dataset["line"] ?? "",
+        box: line.getBoundingClientRect(),
+      }))
+        .filter(({ box }) => box.width > 0 && box.top >= 0 && box.top < window.innerHeight)
+        .map(({ number, box }) => ({ number, top: box.top }))
+      return tops.filter((line, index) => index > 0 && line.top === tops[index - 1]?.top).map(({ number }) => number)
+    }, SELECTOR)
+    check("each numbered line has a row of its own", sharedRows.length === 0, sharedRows.slice(0, 5).join(", "))
+
+    // Copy element on the first top-level entry must give text that parses
+    await page.evaluate((s) => {
+      const root = document.querySelector(`${s.tree} > ${s.element}`)
+      const opening = root?.querySelector<HTMLElement>(s.openingLine)
+      opening?.click()
+      if (!root?.classList.contains(s.selected.slice(1))) opening?.click()
+    }, SELECTOR)
+    await clickAction(page, "copy-element")
+    await sleep(150)
+    const element = await describe(await readClipboard(page))
+    check("Copy element output is well-formed", element.ok, element.ok ? "" : element.error)
+  }
+
+  // Deep inside a long element, the opening tags around it stay pinned under the toolbar
+  if (file === "deep-nesting.xml") {
+    await clickAction(page, "expand-all")
+    await page.evaluate(() => {
+      window.scrollTo({ top: document.documentElement.scrollHeight / 2, behavior: "instant" })
+    })
+    await sleep(200)
+    const pinned = await page.evaluate(
+      (s) => Array.from(document.querySelectorAll<HTMLElement>(s.stickyLine), (line) => line.dataset["line"] ?? ""),
+      SELECTOR,
+    )
+    check("sticky headers show the enclosing elements", pinned.length === 5, JSON.stringify(pinned))
+    await page.click(SELECTOR.stickyLine)
+    await sleep(1500)
+    const target = await page.evaluate(
+      (s) => document.querySelector<HTMLElement>(`${s.selected} > ${s.openingLine}`)?.dataset["line"] ?? "",
+      SELECTOR,
+    )
+    check("clicking a sticky header goes to its element", target === pinned[0], `${pinned[0] ?? ""} vs ${target}`)
+  }
+
+  // Scrolling down past the end of nested elements takes their pinned tags away one by one,
+  // innermost first, without coming back in between
+  if (file === "invoice-schema.xml") {
+    await clickAction(page, "expand-all")
+    await sleep(200)
+    const counts = await page.evaluate(async (s) => {
+      const frames = (): Promise<unknown> =>
+        new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+      const note = Array.from(document.querySelectorAll<HTMLElement>(s.openingLine)).find((line) =>
+        line.textContent.includes('name="Note"'),
+      )
+      const top = document.querySelector(s.toolbar)?.getBoundingClientRect().bottom ?? 0
+      if (!note) return []
+      const lineHeight = note.getBoundingClientRect().height
+      window.scrollTo({ top: note.getBoundingClientRect().top + window.scrollY - top, behavior: "instant" })
+      const seen: number[] = []
+      for (let moved = 0; moved < 7 * lineHeight; moved += 4) {
+        window.scrollBy({ top: 4, behavior: "instant" })
+        await frames()
+        seen.push(document.querySelectorAll(s.stickyLine).length)
+      }
+      return seen
+    }, SELECTOR)
+    check(
+      "pinned tags go away one by one while scrolling down",
+      counts.length > 0 && counts.every((count, index) => index === 0 || count <= (counts[index - 1] ?? 0)),
+      counts.join(","),
+    )
+  }
+
+  // Source view and Wrap
+  await clickAction(page, "view-source")
+  await sleep(100)
+  const source = await page.evaluate((s) => {
+    const pre = document.querySelector<HTMLElement>(s.source)
+    return {
+      shown: pre !== null && pre.offsetParent !== null,
+      text: pre?.textContent ?? "",
+      treeHidden: document.querySelector<HTMLElement>(s.tree)?.offsetParent === null,
+    }
+  }, SELECTOR)
+  check("Source view shows the file", source.shown && source.treeHidden && source.text.length > 0 === raw.length > 0)
+  if (expected.ok) {
+    const sourceBack = await describe(source.text)
+    check("Source view text is well-formed", sourceBack.ok, sourceBack.ok ? "" : sourceBack.error)
+  }
+  await clickAction(page, "view-formatted")
+  await clickAction(page, "wrap")
+  const noWrap = await page.evaluate(
+    (view, className) => document.querySelector(view)?.classList.contains(className) === true,
+    SELECTOR.view,
+    CLASS.noWrap,
+  )
+  check("Wrap turns wrapping off", noWrap)
+  await clickAction(page, "wrap")
+
+  check("no script errors", errors.length === 0, errors.join(" | "))
+  await page.close()
+}
