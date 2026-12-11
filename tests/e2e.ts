@@ -1804,6 +1804,14 @@ async function testWorkspace(browser: Browser, report: Report): Promise<void> {
   check("the stored tab in front shows its file", (await shownFile()) === "sample.xml", await shownFile())
   check("the page is named after the tab in front", (await page.title()) === "sample.xml", await page.title())
   check("only the tab in front was read", (await page.$$(SELECTOR.view)).length === 1)
+  // Chromium gives extension pages a font of its own, which must not reach the lines of a file
+  const lineFont = await page.$eval(`${SELECTOR.view}:not([hidden]) ${SELECTOR.line}`, (line) => {
+    const { fontFamily, fontSize } = getComputedStyle(line)
+    const codeFont = getComputedStyle(document.documentElement).getPropertyValue("--font-code").trim()
+    const codeSize = getComputedStyle(document.documentElement).getPropertyValue("--text-md").trim()
+    return { ok: fontFamily === codeFont && fontSize === codeSize, font: `${fontSize} ${fontFamily}` }
+  })
+  check("the lines of the file in front use the code font", lineFont.ok, lineFont.font)
   await page.screenshot({ path: path.join(OUT_DIR, "workspace.png") })
 
   const shownFileIs = (file: string): Promise<unknown> =>
