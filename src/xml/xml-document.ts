@@ -3,7 +3,7 @@ import type { FileStats, Language, OpenedFile, ParseError } from "../language/la
 import type { Settings } from "../settings"
 import { LayoutPolicy } from "./layout"
 import { isElement, isShown } from "./nodes"
-import { PAGE_READERS, type PageContent } from "./page-reader"
+import { PAGE_READERS, type PageContent, parseXmlText } from "./page-reader"
 import { extractParseError } from "./parse-error"
 import { XmlSyntax } from "./xml-syntax"
 
@@ -18,11 +18,12 @@ export interface XmlDocumentInit extends PageContent {
 /** The `<?xml ...?>` declaration, split into its parts. */
 const DECLARATION = /^<\?xml\s+([\s\S]*?)\s*\?>$/
 
-/** XML, read from the page the browser parsed. */
+/** XML, read from the page the browser parsed or parsed from a file's text. */
 export const XML: Language = {
   name: "XML",
   extensions: ["xml"],
   open: (page, settings) => XmlDocument.fromPage(page, settings),
+  read: (text, fileName, settings) => XmlDocument.fromText(text, fileName, settings),
 }
 
 /** The opened XML file, as the browser parsed it. */
@@ -50,7 +51,8 @@ export class XmlDocument implements OpenedFile<Node> {
   #sourceText: string | undefined
 
   /**
-   * Creates a document from its parts. Use {@link XmlDocument.fromPage} in the content script.
+   * Creates a document from its parts. Use {@link XmlDocument.fromPage} in the content script,
+   * or {@link XmlDocument.fromText} for a file's text.
    *
    * @param init - The parsed nodes and what is known about the file.
    * @param settings - The limits for which elements go on one line.
@@ -78,9 +80,32 @@ export class XmlDocument implements OpenedFile<Node> {
   static fromPage(page: Document, settings: Settings): XmlDocument {
     const reader = PAGE_READERS.find((candidate) => candidate.canRead(page))
     if (!reader) throw new Error("No reader understands this page")
-    const content = reader.read(page)
-    const { nodes, error } = extractParseError(content.nodes)
     const fileName = decodeURIComponent(page.location.pathname.split("/").pop() ?? "")
+    return XmlDocument.#fromContent(reader.read(page), fileName, settings)
+  }
+
+  /**
+   * Parses the text of a file. Its error is found as in the page, and the part before it is shown.
+   *
+   * @param text - The text of the file.
+   * @param fileName - Its name.
+   * @param settings - The limits for which elements go on one line.
+   * @returns The document, which knows the exact text of the file.
+   */
+  static fromText(text: string, fileName: string, settings: Settings): XmlDocument {
+    return XmlDocument.#fromContent(parseXmlText(text), fileName, settings)
+  }
+
+  /**
+   * Creates a document from what was parsed, with the browser's error reports taken out.
+   *
+   * @param content - The parsed nodes and what is known about the file.
+   * @param fileName - The name of the file.
+   * @param settings - The limits for which elements go on one line.
+   * @returns The document.
+   */
+  static #fromContent(content: PageContent, fileName: string, settings: Settings): XmlDocument {
+    const { nodes, error } = extractParseError(content.nodes)
     return new XmlDocument({ ...content, nodes, error, fileName }, settings)
   }
 

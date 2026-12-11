@@ -22,7 +22,7 @@ export interface FileStats {
 }
 
 /**
- * A file that a {@link Language} has read from the page.
+ * A file that a {@link Language} has read from the page or from its text.
  *
  * @typeParam N - The type of the nodes of the language.
  */
@@ -71,6 +71,16 @@ export interface Language {
    * @returns The file.
    */
   open(page: Document, settings: Settings): OpenedFile<object>
+
+  /**
+   * Reads a file from its text, such as one loaded from disk.
+   *
+   * @param text - The text of the file.
+   * @param fileName - Its name.
+   * @param settings - Limits for layout.
+   * @returns The file.
+   */
+  read(text: string, fileName: string, settings: Settings): OpenedFile<object>
 }
 
 /**

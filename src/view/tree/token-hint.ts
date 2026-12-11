@@ -30,8 +30,9 @@ export class TokenHint<N extends object> implements Component {
    * Creates the hint and listens to the pointer over the tree.
    *
    * @param tree - The view whose tokens get hints.
+   * @param signal - Stops following the window when the view is closed.
    */
-  constructor(tree: TreeView<N>) {
+  constructor(tree: TreeView<N>, signal?: AbortSignal) {
     this.#tree = tree
     this.element.setAttribute("role", "tooltip")
     this.element.hidden = true
@@ -46,7 +47,7 @@ export class TokenHint<N extends object> implements Component {
       () => {
         if (this.#token) this.#place(this.#token)
       },
-      { passive: true },
+      { passive: true, signal },
     )
   }
 

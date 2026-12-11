@@ -54,6 +54,8 @@ export interface SearchBoxOptions<N extends object> {
   readonly settings: Pick<Settings, "maxSearchHighlights">
   /** Where searches run with Enter are kept, or null to keep none. */
   readonly history?: SearchHistory | null
+  /** Stops following the window when the view is closed. */
+  readonly signal?: AbortSignal
 }
 
 /**
@@ -100,6 +102,8 @@ export class SearchBox<N extends object> implements Component {
   #matches: SearchMatch<N>[] = []
   #index = -1
   #currentLine: HTMLElement | null = null
+  /** Whether the page's highlights show this box's hits, which they do while its view is in front. */
+  #ownsHighlights = true
   readonly #history: SearchHistory | null
   readonly #historyList: SearchHistoryList | null
   readonly #hint = new SearchHint((pattern) => {
@@ -113,9 +117,13 @@ export class SearchBox<N extends object> implements Component {
    */
   constructor(options: SearchBoxOptions<N>) {
     this.#options = options
-    this.marks = new SearchMarks(options.tree, (index) => {
-      this.#showMatch(index)
-    })
+    this.marks = new SearchMarks(
+      options.tree,
+      (index) => {
+        this.#showMatch(index)
+      },
+      options.signal,
+    )
     this.#history = options.history ?? null
     this.#historyList = this.#history
       ? new SearchHistoryList(this.#history, this.#input, (search) => {
@@ -203,6 +211,24 @@ export class SearchBox<N extends object> implements Component {
   refresh(): void {
     if (this.#currentLine) this.#showHiddenHits(this.#currentLine)
     this.#highlight()
+  }
+
+  /**
+   * Highlights the hits again, once the view is back in front.
+   *
+   * @remarks
+   * There is one set of highlights for the whole page, so only the view in front may use it.
+   */
+  restoreHighlights(): void {
+    this.#ownsHighlights = true
+    this.#highlight()
+  }
+
+  /** Takes the hits out of the page's highlights, when another view comes to the front. */
+  clearHighlights(): void {
+    this.#ownsHighlights = false
+    CSS.highlights.delete(HIGHLIGHT.hit)
+    CSS.highlights.delete(HIGHLIGHT.currentHit)
   }
 
   /** Moves the keyboard focus into the search box and selects its text. */
@@ -445,6 +471,7 @@ export class SearchBox<N extends object> implements Component {
    * @returns The hits on the current line.
    */
   #highlight(): Range[] {
+    if (!this.#ownsHighlights) return []
     CSS.highlights.delete(HIGHLIGHT.hit)
     CSS.highlights.delete(HIGHLIGHT.currentHit)
     if (this.#path) {
@@ -468,7 +495,7 @@ export class SearchBox<N extends object> implements Component {
    */
   #highlightWritten(views: readonly Element[]): void {
     const highlight = CSS.highlights.get(HIGHLIGHT.hit)
-    if (!highlight || !this.#query || this.#path) return
+    if (!highlight || !this.#ownsHighlights || !this.#query || this.#path) return
     const limit = this.#options.settings.maxSearchHighlights
     for (const view of views) {
       if (highlight.size >= limit) return

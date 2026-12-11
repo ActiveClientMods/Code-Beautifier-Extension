@@ -1329,7 +1329,11 @@ async function testSample({ browser, formats, report, hasXslt }: TestContext, fi
   }
   await clickAction(page, "view-formatted")
   await clickAction(page, "wrap")
-  const noWrap = await page.evaluate((className) => document.body.classList.contains(className), CLASS.noWrap)
+  const noWrap = await page.evaluate(
+    (view, className) => document.querySelector(view)?.classList.contains(className) === true,
+    SELECTOR.view,
+    CLASS.noWrap,
+  )
   check("Wrap turns wrapping off", noWrap)
   await clickAction(page, "wrap")
 
@@ -1401,7 +1405,7 @@ async function testSettings(browser: Browser, report: Report): Promise<void> {
     page.evaluate(
       (s, noWrap) => ({
         scheme: getComputedStyle(document.documentElement).colorScheme,
-        wraps: !document.body.classList.contains(noWrap),
+        wraps: document.querySelector(s.view)?.classList.contains(noWrap) === false,
         pinned: document.querySelector(s.stickyHeaders) !== null,
         hides: document.querySelector('[data-action="hide-long-values"]')?.getAttribute("aria-pressed") === "true",
       }),

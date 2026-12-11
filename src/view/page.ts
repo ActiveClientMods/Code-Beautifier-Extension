@@ -1,0 +1,26 @@
+import type { Theme } from "../settings"
+import { CLASS } from "./classes"
+import { createElement } from "./dom"
+import { applyTheme } from "./theme"
+
+/**
+ * Shows a view as the whole page, in place of the document's content, which must already be empty.
+ *
+ * @remarks
+ * The page of a local file is the browser's document of that file, often an XML document
+ * without `html`, `head` or `body`. So they are built here, with the title the tab shows.
+ *
+ * @param view - The view's element.
+ * @param title - The title of the page.
+ * @param theme - Whether the page is light or dark, or follows the system.
+ */
+export function showAsPage(view: HTMLElement, title: string, theme: Theme): void {
+  const root = createElement("html", CLASS.root)
+  applyTheme(root, theme)
+  const head = createElement("head")
+  head.appendChild(createElement("title", undefined, title))
+  const body = createElement("body")
+  body.appendChild(view)
+  root.append(head, body)
+  document.appendChild(root)
+}

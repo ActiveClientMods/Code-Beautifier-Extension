@@ -1,7 +1,7 @@
 import type { Settings } from "../../settings"
 import { CLASS } from "../classes"
 import type { Component } from "../component"
-import { createElement } from "../dom"
+import { createElement, observeResize } from "../dom"
 import { type Block, FoldableBlock } from "./block"
 import { DomTokenSink } from "./dom-token-sink"
 import { lineAt } from "./line-at"
@@ -42,17 +42,23 @@ export class StickyHeaders<N extends object> implements Component {
    * @param tree - The tree whose elements they show.
    * @param toolbar - The toolbar they hang under, which is where their element goes.
    * @param settings - How many lines there are at most.
+   * @param signal - Stops following the window and the tree when the view is closed.
    */
-  constructor(tree: TreeView<N>, toolbar: HTMLElement, settings: Pick<Settings, "stickyHeaderLines">) {
+  constructor(
+    tree: TreeView<N>,
+    toolbar: HTMLElement,
+    settings: Pick<Settings, "stickyHeaderLines">,
+    signal?: AbortSignal,
+  ) {
     this.#tree = tree
     this.#toolbar = toolbar
     this.#maxLines = settings.stickyHeaderLines
     const update = (): void => {
       this.#scheduleUpdate()
     }
-    window.addEventListener("scroll", update, { passive: true })
-    window.addEventListener("resize", update, { passive: true })
-    new ResizeObserver(update).observe(tree.element)
+    window.addEventListener("scroll", update, { passive: true, signal })
+    window.addEventListener("resize", update, { passive: true, signal })
+    observeResize(tree.element, update, signal)
     // Children unfolded off screen are drawn when their chunk comes into view
     tree.element.addEventListener("contentvisibilityautostatechange", update)
     this.element.addEventListener("click", (event) => {

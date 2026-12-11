@@ -4,11 +4,12 @@ import type { OutlineNode } from "../language/outline-node"
 import { buildOutline } from "./json-outline"
 import { JsonSyntax } from "./json-syntax"
 
-/** JSON, read from the text the browser shows. */
+/** JSON, read from the text the browser shows or from a file's text. */
 export const JSON_LANGUAGE: Language = {
   name: "JSON",
   extensions: ["json"],
   open: (page) => JsonFile.fromPage(page),
+  read: (text, fileName) => new JsonFile(text, fileName),
 }
 
 /**
