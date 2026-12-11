@@ -3,7 +3,7 @@ import { languageOf } from "../languages"
 import { m } from "../paraglide/messages"
 import { getLocale } from "../paraglide/runtime"
 import { SearchHistory } from "../search-history"
-import type { Settings } from "../settings"
+import type { ManyTabs, Settings } from "../settings"
 import { CLASS } from "../view/classes"
 import type { Component } from "../view/component"
 import { Menu, type MenuEntry, type MenuPlace } from "../view/components/menu"
@@ -210,6 +210,7 @@ export class WorkspacePage implements Component {
       this.#groupMenu.element,
       this.#compareMenu.element,
     )
+    this.#strip.setManyTabs(settings.manyTabs)
     this.#listenToDrops()
     new ResizeObserver(() => {
       document.documentElement.style.setProperty("--tab-strip-height", `${String(this.#strip.element.offsetHeight)}px`)
@@ -457,6 +458,15 @@ export class WorkspacePage implements Component {
       const content = this.#contents.get(tab.id)
       if (content?.kind === "view" && content.copy === null) void this.#keepCopy(tab, content.text)
     }
+  }
+
+  /**
+   * Sets what the tabs do when they don't fit in one row.
+   *
+   * @param mode - Shrink, scroll or wrap.
+   */
+  setManyTabs(mode: ManyTabs): void {
+    this.#strip.setManyTabs(mode)
   }
 
   /**

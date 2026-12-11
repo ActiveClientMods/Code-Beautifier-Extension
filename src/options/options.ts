@@ -13,6 +13,8 @@ import { m } from "../paraglide/messages"
 import { clearHistories, countSearches, loadHistories } from "../search-history"
 import {
   DEFAULT_SETTINGS,
+  MANY_TABS_CHOICES,
+  type ManyTabs,
   OPEN_DEPTH_CHOICES,
   OPEN_FILES_IN_CHOICES,
   type OpenDepth,
@@ -46,6 +48,12 @@ const THEME_LABELS: Readonly<Record<Theme, () => string>> = {
 const OPEN_FILES_IN_LABELS: Readonly<Record<OpenFilesIn, () => string>> = {
   "own-tab": m.openFilesInOwnTab,
   workspace: m.openFilesInWorkspace,
+}
+/** Returns what each way of fitting many tabs is called. */
+const MANY_TABS_LABELS: Readonly<Record<ManyTabs, () => string>> = {
+  shrink: m.manyTabsShrink,
+  scroll: m.manyTabsScroll,
+  wrap: m.manyTabsWrap,
 }
 /** The action names and labels of the indentations. */
 const INDENTS: Readonly<Record<string, { readonly key: string; readonly label: () => string }>> = {
@@ -307,6 +315,21 @@ class OptionsPage {
         ),
       ]),
       createGroup(m.groupTabs(), [
+        createRow(
+          m.manyTabs(),
+          m.manyTabsDescription(),
+          createChoices(
+            m.manyTabs(),
+            "many-tabs",
+            MANY_TABS_CHOICES,
+            String,
+            (choice) => MANY_TABS_LABELS[choice](),
+            settings.manyTabs,
+            (manyTabs) => {
+              this.#save({ manyTabs })
+            },
+          ),
+        ),
         createRow(
           m.keepFileCopies(),
           m.keepFileCopiesDescription(),

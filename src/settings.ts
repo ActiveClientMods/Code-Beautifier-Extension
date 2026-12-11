@@ -21,6 +21,15 @@ export const OPEN_FILES_IN_CHOICES = ["own-tab", "workspace"] as const
 /** Where a local file opens: in its own browser tab, or in the workspace's tabs. */
 export type OpenFilesIn = (typeof OPEN_FILES_IN_CHOICES)[number]
 
+/** What the tabs of the workspace do when they don't fit in one row, in the order the settings page shows them. */
+export const MANY_TABS_CHOICES = ["shrink", "scroll", "wrap"] as const
+
+/**
+ * What the tabs do when they don't fit in one row: shrink before the row scrolls, keep their
+ * width and scroll the row, or wrap into more rows.
+ */
+export type ManyTabs = (typeof MANY_TABS_CHOICES)[number]
+
 /** Numbers that tune how files are laid out and how the view behaves. */
 export interface Settings {
   /** The language of the text of the page, or `auto` for the browser's. */
@@ -62,6 +71,8 @@ export interface Settings {
    * so it can show the file and say so when the file moved, changed or is gone.
    */
   readonly keepFileCopies: boolean
+  /** What the tabs of the workspace do when they don't fit in one row. */
+  readonly manyTabs: ManyTabs
   /** At most this many opening tags of the elements around the top of the window stay pinned under the toolbar. 0 pins none. */
   readonly stickyHeaderLines: number
   /** Whether searches run with Enter are stored and offered again. */
@@ -90,6 +101,7 @@ export const DEFAULT_SETTINGS = {
   hideLongValues: false,
   openFilesIn: "own-tab",
   keepFileCopies: false,
+  manyTabs: "shrink",
   stickyHeaderLines: 5,
   rememberSearches: true,
   searchesPerFile: 20,

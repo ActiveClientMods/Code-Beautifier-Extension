@@ -122,7 +122,7 @@ Firefox works too, from the same build. [Install](docs/install.md) explains how 
 
 ## Settings
 
-Right-click the extension's button and choose **Options** to pick the language, the theme, line wrapping, pinned lines, where local files open, how far files unfold, when long values are shortened and whether they start hidden, the copy indentation, stored copies of the files in tabs and the search history. The choices are kept in the browser and apply to every file. [Settings](docs/usage.md#settings) shows the page.
+Right-click the extension's button and choose **Options** to pick the language, the theme, line wrapping, pinned lines, where local files open, how far files unfold, when long values are shortened and whether they start hidden, the copy indentation, what many tabs do, stored copies of the files in tabs and the search history. The choices are kept in the browser and apply to every file. [Settings](docs/usage.md#settings) shows the page.
 
 ## Privacy
 

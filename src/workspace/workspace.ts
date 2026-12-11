@@ -117,8 +117,9 @@ async function start(): Promise<void> {
     copies,
   )
   document.body.appendChild(page.element)
-  watchSettings(({ keepFileCopies }) => {
+  watchSettings(({ keepFileCopies, manyTabs }) => {
     void page.setKeepCopies(keepFileCopies)
+    page.setManyTabs(manyTabs)
   })
   chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     if (!isFocusRequest(message)) return undefined

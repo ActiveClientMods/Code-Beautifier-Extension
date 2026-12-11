@@ -135,6 +135,11 @@
 /** @typedef {{}} Languagedescription1Inputs */
 /** @typedef {{ added: NonNullable<unknown>, removed: NonNullable<unknown> }} Lineschangedtitle2Inputs */
 /** @typedef {{ name: NonNullable<unknown> }} Loadingfile1Inputs */
+/** @typedef {{}} Manytabs1Inputs */
+/** @typedef {{}} Manytabsdescription2Inputs */
+/** @typedef {{}} Manytabsscroll2Inputs */
+/** @typedef {{}} Manytabsshrink2Inputs */
+/** @typedef {{}} Manytabswrap2Inputs */
 /** @typedef {{}} Matchcase1Inputs */
 /** @typedef {{ count: NonNullable<unknown> }} Matchcount1Inputs */
 /** @typedef {{ position: NonNullable<unknown>, count: NonNullable<unknown> }} Matchposition1Inputs */
@@ -833,6 +838,26 @@ export const lineschangedtitle2 = /** @type {(inputs: Lineschangedtitle2Inputs) 
 
 export const loadingfile1 = /** @type {(inputs: Loadingfile1Inputs) => LocalizedString} */ (i) => {
 	return /** @type {LocalizedString} */ (`Reading ${i?.name}…`)
+};
+
+export const manytabs1 = /** @type {(inputs: Manytabs1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Many tabs`)
+};
+
+export const manytabsdescription2 = /** @type {(inputs: Manytabsdescription2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`What the tabs do when they don't fit in one row. Shrink makes them narrower, down to a few letters, and then the row scrolls. Scroll keeps their names readable and the row scrolls. Wrap goes on in another row. The mouse wheel scrolls the row.`)
+};
+
+export const manytabsscroll2 = /** @type {(inputs: Manytabsscroll2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Scroll`)
+};
+
+export const manytabsshrink2 = /** @type {(inputs: Manytabsshrink2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Shrink`)
+};
+
+export const manytabswrap2 = /** @type {(inputs: Manytabswrap2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Wrap`)
 };
 
 export const matchcase1 = /** @type {(inputs: Matchcase1Inputs) => LocalizedString} */ () => {

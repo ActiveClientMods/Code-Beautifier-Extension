@@ -69,6 +69,25 @@
     scrollbar-width: thin;
   }
 
+  /* Tabs that don't fit in one row shrink by default, and the row scrolls once they can't.
+     The setting Many tabs lets them keep their width and scroll, or go on in more rows. */
+  .xb-tab-strip[data-many-tabs="scroll"] .xb-tab {
+    flex-shrink: 0;
+  }
+
+  .xb-tab-strip[data-many-tabs="wrap"] {
+    & > .xb-tab-list {
+      flex-wrap: wrap;
+      row-gap: var(--space-1);
+      overflow-x: visible;
+    }
+
+    /* + stays next to the last row */
+    & > .xb-button {
+      align-self: end;
+    }
+  }
+
   .xb-tab {
     position: relative;
     display: flex;
@@ -96,6 +115,8 @@
     }
 
     &[aria-selected="true"] {
+      /* Room for a few letters of the name next to the buttons */
+      min-width: 120px;
       border-color: var(--border-subtle);
       background: var(--surface-chrome);
       color: var(--text);
@@ -114,10 +135,14 @@
       color: var(--text-faint);
     }
 
-    /* The buttons are for the pointer, and show on the tab under it and the one in front */
+    /* The buttons are for the pointer, and show on the tab under it and the one in front.
+       When the tabs shrink, those of the tabs behind give up their room before the name does. */
     & > .xb-button {
+      flex: 0 1000 auto;
       width: 22px;
+      min-width: 0;
       height: 22px;
+      overflow: hidden;
       border-radius: var(--radius-sm);
       opacity: 0;
 
@@ -130,6 +155,10 @@
     &:hover > .xb-button,
     &[aria-selected="true"] > .xb-button {
       opacity: 1;
+    }
+
+    &[aria-selected="true"] > .xb-button {
+      flex-shrink: 0;
     }
 
     /* A tab in a collapsed group, other than the one with the chip */
