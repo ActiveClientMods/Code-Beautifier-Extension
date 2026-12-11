@@ -27,17 +27,17 @@ Open an `.xml`, `.yaml`, `.yml` or `.json` file from your disk and the extension
 
 ## Highlights
 
-- 🎨 **Highlighting and indent guides** in light and dark mode, with line numbers that match the copied text
-- 📑 **Tabs:** move files onto one page as they open, pin, rename and group them, and find them again after a restart, with a stored copy if the file moved or changed
-- 🔀 **Compare:** see how two open files differ, side by side or inline, with the changed words marked and F7 to go from change to change
-- 🗂️ **Folding** of any entry, everything inside it, or the whole file to a depth, smooth even with tens of thousands of entries
-- 🔍 **Search** that also finds matches in folded parts, with marks next to the scrollbar and a history per file
-- 🧭 **Paths and queries:** paste an XPath or JSONPath to go there, or a query such as `//cac:InvoiceLine` to step through what it finds
-- 📋 **Copy** the file, an entry, its path or its plain text, and **Copy as JSON** or **Copy as YAML**
-- 📎 **Long values and attachments:** embedded base64 files, as in e-invoices, are shortened or hidden behind a badge, and get **Open** and **Save**
-- 🩹 **Broken files** show what could be read, with the error's line and column
-- 🌍 **English and German,** following the browser or the language chosen on the settings page
-- ⌨️ **Accessible:** works with the keyboard, meets WCAG AA contrast, respects high contrast and reduced motion
+- <img src="docs/images/icons/palette.svg" width="18" height="18" align="absmiddle" alt=""> **Highlighting and indent guides** in light and dark mode, with line numbers that match the copied text
+- <img src="docs/images/icons/app-window.svg" width="18" height="18" align="absmiddle" alt=""> **Tabs:** move files onto one page as they open, pin, rename and group them, and find them again after a restart, with a stored copy if the file moved or changed
+- <img src="docs/images/icons/git-compare-arrows.svg" width="18" height="18" align="absmiddle" alt=""> **Compare:** see how two open files differ, side by side or inline, with the changed words marked and F7 to go from change to change
+- <img src="docs/images/icons/list-tree.svg" width="18" height="18" align="absmiddle" alt=""> **Folding** of any entry, everything inside it, or the whole file to a depth, smooth even with tens of thousands of entries
+- <img src="docs/images/icons/search.svg" width="18" height="18" align="absmiddle" alt=""> **Search** that also finds matches in folded parts, with marks next to the scrollbar and a history per file
+- <img src="docs/images/icons/route.svg" width="18" height="18" align="absmiddle" alt=""> **Paths and queries:** paste an XPath or JSONPath to go there, or a query such as `//cac:InvoiceLine` to step through what it finds
+- <img src="docs/images/icons/copy.svg" width="18" height="18" align="absmiddle" alt=""> **Copy** the file, an entry, its path or its plain text, and **Copy as JSON** or **Copy as YAML**
+- <img src="docs/images/icons/paperclip.svg" width="18" height="18" align="absmiddle" alt=""> **Long values and attachments:** embedded base64 files, as in e-invoices, are shortened or hidden behind a badge, and get **Open** and **Save**
+- <img src="docs/images/icons/file-exclamation-point.svg" width="18" height="18" align="absmiddle" alt=""> **Broken files** show what could be read, with the error's line and column
+- <img src="docs/images/icons/languages.svg" width="18" height="18" align="absmiddle" alt=""> **English and German,** following the browser or the language chosen on the settings page
+- <img src="docs/images/icons/keyboard.svg" width="18" height="18" align="absmiddle" alt=""> **Accessible:** works with the keyboard, meets WCAG AA contrast, respects high contrast and reduced motion
 
 ## Three languages, one view
 
