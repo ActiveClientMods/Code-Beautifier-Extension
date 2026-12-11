@@ -5,7 +5,7 @@ import { JSON_LANGUAGE } from "../../../../src/formats/json/json-file.ts"
 import { DEFAULT_SETTINGS, type Settings } from "../../../../src/settings/settings.ts"
 import { CLASS } from "../../../../src/view/classes.ts"
 import { type ComparisonChange, CompareView } from "../../../../src/workspace/compare/compare-view.ts"
-import type { CompareText } from "../../../../src/workspace/state/state.ts"
+import type { CompareText } from "../../../../src/workspace/state/workspace.ts"
 
 /** The views a test opened, closed after it. */
 const opened: CompareView[] = []

@@ -25,41 +25,44 @@ import { type ComparisonChange, CompareView } from "../compare/compare-view"
 import { compareWithCopy, type CopyStatus, type FileCopies } from "../storage/file-copies"
 import { forgetHandles, loadHandle, saveHandle } from "../storage/handle-store"
 import { type OpenRequest, STANDALONE_HASH } from "../../shared/messages"
+import { changeComparison, openComparison } from "../state/comparisons"
 import {
-  activateTab,
   addToGroup,
-  changeComparison,
   closeGroup,
-  closeOtherTabs,
-  closeTab,
-  closeTabsToTheRight,
-  comparisonOf,
   createGroup,
-  EMPTY_WORKSPACE,
-  GROUP_COLORS,
-  type GroupColor,
-  groupById,
   moveGroup,
-  moveTab,
   nextGroupNumber,
-  openComparison,
-  openTab,
   removeFromGroup,
   renameGroup,
-  renameTab,
-  replaceFile,
   setGroupCollapsed,
   setGroupColor,
   setGroupPinned,
+  ungroup,
+} from "../state/groups"
+import { tabLabels } from "../state/labels"
+import {
+  activateTab,
+  closeOtherTabs,
+  closeTab,
+  closeTabsToTheRight,
+  moveTab,
+  openTab,
+  renameTab,
+  replaceFile,
   setPinned,
+} from "../state/tabs"
+import {
+  comparisonOf,
+  EMPTY_WORKSPACE,
+  GROUP_COLORS,
+  groupById,
+  type GroupColor,
   type Tab,
   tabById,
   type TabLocation,
-  tabLabels,
   tabsAt,
-  ungroup,
   type Workspace,
-} from "../state/state"
+} from "../state/workspace"
 import { type TabMark, tabElementId, tabPanelId, TabStrip } from "../tab-strip/tab-strip"
 
 /** Why a tab shows the stored copy of its file, and when the copy was stored. */

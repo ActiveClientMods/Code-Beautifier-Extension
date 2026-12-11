@@ -12,7 +12,7 @@ import { appendSpan, createButton, createDivider, createElement, setPressed } fr
 import { createIcon } from "../../view/icons"
 import { TOKEN_CLASSES } from "../../view/tree/dom-token-sink"
 import { appendMoreBadge, expandLongValue, type LongValueSettings, shortenValue } from "../../view/tree/long-values"
-import type { CompareText } from "../state/state"
+import type { CompareText } from "../state/workspace"
 
 /** One of the two files of a comparison. */
 export interface CompareSide {

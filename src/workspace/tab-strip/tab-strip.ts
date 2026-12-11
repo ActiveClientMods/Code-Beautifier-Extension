@@ -5,16 +5,16 @@ import type { Component } from "../../view/component"
 import type { MenuPlace } from "../../view/components/menu"
 import { appendSpan, createButton, createElement } from "../../view/dom"
 import { createIcon } from "../../view/icons"
+import { tabLabels } from "../state/labels"
 import {
   comparisonOf,
   EMPTY_WORKSPACE,
   groupById,
   type Tab,
   type TabGroup,
-  tabLabels,
   tabsOfGroup,
   type Workspace,
-} from "../state/state"
+} from "../state/workspace"
 
 /** What a tab shows about its file beyond its name. */
 export type TabMark = "loading" | "unreadable" | "needs-permission" | "stored-copy"
