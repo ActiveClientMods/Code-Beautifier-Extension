@@ -154,6 +154,27 @@ describe("drawing the tabs", () => {
     expect(tabElement("s").title).toContain("Kept until this page closes")
   })
 
+  test("shows a comparison with its icon, the names of both files, and what it does in its tooltip", () => {
+    stripOf({
+      tabs: [
+        tab("a"),
+        tab("b"),
+        {
+          id: "x",
+          name: "a.xml ↔ b.xml",
+          location: { kind: "compare", leftId: "a", rightId: "b", layout: "split", text: "formatted" },
+          pinned: false,
+        },
+      ],
+      groups: [],
+      activeId: "x",
+    })
+    expect(tabElement("x").querySelector(`.${CLASS.tabLabel}`)?.textContent).toBe("a.xml ↔ b.xml")
+    expect(tabElement("x").querySelector(`.${CLASS.icon}`)).not.toBeNull()
+    expect(tabElement("a").querySelector(`.${CLASS.tabLabel}`)?.previousElementSibling).toBeNull()
+    expect(tabElement("x").title).toBe("a.xml ↔ b.xml\nCompares the files of two tabs")
+  })
+
   test("tells tabs of files with the same name apart by their folders", () => {
     stripOf({
       tabs: [
