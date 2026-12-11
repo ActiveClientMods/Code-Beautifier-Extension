@@ -1,3 +1,4 @@
+import { isBoolean, oneOf, pickValid, type Schema, wholeNumberIn } from "../shared/guards"
 import { LANGUAGE_CHOICES } from "../shared/i18n"
 import {
   DEFAULT_SETTINGS,
@@ -7,24 +8,6 @@ import {
   type Settings,
   THEME_CHOICES,
 } from "./settings"
-
-/** The settings the settings page changes. */
-export type UserSettings = Pick<
-  Settings,
-  | "language"
-  | "theme"
-  | "wrapLines"
-  | "stickyHeaderLines"
-  | "copyIndent"
-  | "longValueLength"
-  | "hideLongValues"
-  | "openFilesIn"
-  | "keepFileCopies"
-  | "manyTabs"
-  | "openDepth"
-  | "rememberSearches"
-  | "searchesPerFile"
->
 
 /** How many opening tags can stay pinned under the toolbar. */
 export const STICKY_LINE_CHOICES: readonly number[] = [0, 3, 5, 8]
@@ -39,15 +22,27 @@ export const SEARCHES_PER_FILE_RANGE = { min: 5, max: 100 } as const
 const STORAGE_KEY = "settings"
 
 /**
- * Tells whether a stored value is a whole number within a range.
- *
- * @param value - The value.
- * @param range - The smallest and the largest number allowed.
- * @returns True if it is.
+ * The settings the settings page changes, and what each may be. A stored value that isn't
+ * allowed is left out, so its default applies.
  */
-function isWholeNumberIn(value: unknown, range: { readonly min: number; readonly max: number }): value is number {
-  return typeof value === "number" && Number.isInteger(value) && value >= range.min && value <= range.max
-}
+const USER_SETTINGS = {
+  language: oneOf(LANGUAGE_CHOICES),
+  theme: oneOf(THEME_CHOICES),
+  wrapLines: isBoolean,
+  stickyHeaderLines: oneOf(STICKY_LINE_CHOICES),
+  copyIndent: oneOf(INDENT_CHOICES),
+  longValueLength: wholeNumberIn(LONG_VALUE_RANGE),
+  hideLongValues: isBoolean,
+  openFilesIn: oneOf(OPEN_FILES_IN_CHOICES),
+  keepFileCopies: isBoolean,
+  manyTabs: oneOf(MANY_TABS_CHOICES),
+  openDepth: oneOf(OPEN_DEPTH_CHOICES),
+  rememberSearches: isBoolean,
+  searchesPerFile: wholeNumberIn(SEARCHES_PER_FILE_RANGE),
+} satisfies Partial<Schema<Settings>>
+
+/** The settings the settings page changes. */
+export type UserSettings = Pick<Settings, keyof typeof USER_SETTINGS>
 
 /**
  * Reads the settings the settings page stored, keeping only valid values.
@@ -56,44 +51,7 @@ function isWholeNumberIn(value: unknown, range: { readonly min: number; readonly
  * @returns The valid settings. The others are left out, so their defaults apply.
  */
 export function readUserSettings(stored: unknown): Partial<UserSettings> {
-  if (stored === null || typeof stored !== "object") return {}
-  const {
-    language,
-    theme,
-    wrapLines,
-    stickyHeaderLines,
-    copyIndent,
-    longValueLength,
-    hideLongValues,
-    openFilesIn,
-    keepFileCopies,
-    manyTabs,
-    openDepth,
-    rememberSearches,
-    searchesPerFile,
-  } = stored as Record<string, unknown>
-  const settings: { -readonly [K in keyof UserSettings]?: UserSettings[K] } = {}
-  const languageChoice = LANGUAGE_CHOICES.find((choice) => choice === language)
-  if (languageChoice !== undefined) settings.language = languageChoice
-  const themeChoice = THEME_CHOICES.find((choice) => choice === theme)
-  if (themeChoice !== undefined) settings.theme = themeChoice
-  if (typeof wrapLines === "boolean") settings.wrapLines = wrapLines
-  if (typeof stickyHeaderLines === "number" && STICKY_LINE_CHOICES.includes(stickyHeaderLines)) {
-    settings.stickyHeaderLines = stickyHeaderLines
-  }
-  if (typeof copyIndent === "string" && INDENT_CHOICES.includes(copyIndent)) settings.copyIndent = copyIndent
-  if (isWholeNumberIn(longValueLength, LONG_VALUE_RANGE)) settings.longValueLength = longValueLength
-  if (typeof hideLongValues === "boolean") settings.hideLongValues = hideLongValues
-  const openIn = OPEN_FILES_IN_CHOICES.find((choice) => choice === openFilesIn)
-  if (openIn !== undefined) settings.openFilesIn = openIn
-  if (typeof keepFileCopies === "boolean") settings.keepFileCopies = keepFileCopies
-  const tabs = MANY_TABS_CHOICES.find((choice) => choice === manyTabs)
-  if (tabs !== undefined) settings.manyTabs = tabs
-  const depth = OPEN_DEPTH_CHOICES.find((choice) => choice === openDepth)
-  if (depth !== undefined) settings.openDepth = depth
-  if (typeof rememberSearches === "boolean") settings.rememberSearches = rememberSearches
-  if (isWholeNumberIn(searchesPerFile, SEARCHES_PER_FILE_RANGE)) settings.searchesPerFile = searchesPerFile
-  return settings
+  return pickValid<UserSettings>(stored, USER_SETTINGS)
 }
 
 /**
