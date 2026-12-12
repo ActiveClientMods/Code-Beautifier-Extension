@@ -7,13 +7,14 @@
 import { m } from "../paraglide/messages";
 import { CLASS } from "../view/classes";
 import { createButton, createElement, setPressed } from "../view/dom";
+import { type Action, type ChoiceRow, choiceAction } from "../view/actions";
 
 /** A segmented switch: its choices, what they are called, and what choosing one does. */
 export interface Choices<T> {
   /** The name of the switch, for screen readers. */
   readonly label: string;
   /** The start of each button's action name, followed by the choice's key. */
-  readonly action: string;
+  readonly action: ChoiceRow;
   /** The choices, in the order they are shown. */
   readonly choices: readonly T[];
   /** Returns a choice's key, the same in every language, such as `on`. Defaults to the choice as text. */
@@ -35,7 +36,7 @@ export interface NumberField {
   /** How far the arrows of the field change the number. */
   readonly step: number;
   /** Names the field in its `data-action` attribute, which the tests use to find it. */
-  readonly action: string;
+  readonly action: Action;
   /** Its name, for screen readers. */
   readonly label: string;
   /** The unit shown after it. */
@@ -142,7 +143,7 @@ function createChoices<T>(options: Choices<T>): HTMLElement {
   const buttons = choices.map((choice, index) =>
     createButton({
       label: labelOf(choice),
-      action: `${action}-${keyOf(choice)}`,
+      action: choiceAction(action, keyOf(choice)),
       onClick: () => {
         select(index);
         onChoose(choice);

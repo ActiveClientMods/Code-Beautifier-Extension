@@ -9,6 +9,7 @@ import { EMPTY_WORKSPACE, groupById, type Tab, tabsOfGroup, type Workspace } fro
 import { editInPlace } from "./rename-field";
 import { TabDrags } from "./tab-drags";
 import { createTabElement, fillTab, groupIdAt, showGroup, type TabLook, type TabMark, tabIdAt } from "./tab-elements";
+import { ACTION } from "../../view/actions";
 
 /** What the tab strip asks its owner to do. */
 export interface TabStripActions {
@@ -89,7 +90,7 @@ export class TabStrip implements Component {
       this.#list,
       createButton({
         label: m.openFiles(),
-        action: "open-files",
+        action: ACTION.openFiles,
         title: m.openFilesTitle(),
         icon: "plus",
         iconOnly: true,

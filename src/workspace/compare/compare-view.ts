@@ -11,6 +11,7 @@ import type { CompareText } from "../state/workspace";
 import { CompareToolbar } from "./compare-toolbar";
 import { type Compared, compareFiles } from "./compared-lines";
 import { createLineText, createNumber, createSideLabel, createSign, type LineChange } from "./diff-line";
+import { ACTION } from "../../view/actions";
 
 /** One of the two files of a comparison. */
 export interface CompareSide {
@@ -355,7 +356,7 @@ export class CompareView implements Component {
     element.appendChild(
       createButton({
         label: m.showUnchangedLines({ count }),
-        action: "show-unchanged",
+        action: ACTION.showUnchanged,
         icon: "expandAll",
         onClick: () => {
           this.#expand(key);

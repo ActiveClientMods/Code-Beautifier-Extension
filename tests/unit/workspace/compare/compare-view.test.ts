@@ -6,6 +6,7 @@ import { DEFAULT_SETTINGS, type Settings } from "../../../../src/settings/settin
 import { CLASS } from "../../../../src/view/classes.ts";
 import { type ComparisonChange, CompareView } from "../../../../src/workspace/compare/compare-view.ts";
 import type { CompareText } from "../../../../src/workspace/state/workspace.ts";
+import { ACTION, type Action, actionSelector } from "../../../../src/view/actions.ts";
 
 /** The views a test opened, closed after it. */
 const opened: CompareView[] = [];
@@ -105,8 +106,8 @@ function indentsOf(view: CompareView, index: number): { indent: string | null; h
  * @returns The button.
  * @throws When the view has no such button.
  */
-function buttonOf(view: CompareView, action: string): HTMLButtonElement {
-  const button = view.element.querySelector(`[data-action="${action}"]`);
+function buttonOf(view: CompareView, action: Action): HTMLButtonElement {
+  const button = view.element.querySelector(actionSelector(action));
   if (!(button instanceof HTMLButtonElement)) throw new Error(`No button ${action}`);
   return button;
 }
@@ -187,16 +188,16 @@ describe("CompareView", () => {
 
   test("lists removed lines before added ones inline, and keeps the choice", () => {
     const view = compare('{"a": 1, "b": 2}', '{"a": 1, "b": 3}');
-    buttonOf(view, "compare-inline").click();
+    buttonOf(view, ACTION.compareInline).click();
     expect(rowsOf(view)).toEqual(["1|1||{", '2|2||  "a": 1,', '3||−|  "b": [2]', '|3|+|  "b": [3]', "4|4||}"]);
-    expect(buttonOf(view, "compare-inline").getAttribute("aria-pressed")).toBe("true");
-    expect(buttonOf(view, "compare-side-by-side").getAttribute("aria-pressed")).toBe("false");
+    expect(buttonOf(view, ACTION.compareInline).getAttribute("aria-pressed")).toBe("true");
+    expect(buttonOf(view, ACTION.compareSideBySide).getAttribute("aria-pressed")).toBe("false");
     expect(changes).toEqual([{ layout: "inline" }]);
   });
 
   test("compares the source text, and keeps the choice", () => {
     const view = compare('{"a": 1,\n"b": 2}', '{"a": 1,\n"b": 3}');
-    buttonOf(view, "compare-source").click();
+    buttonOf(view, ACTION.compareSource).click();
     expect(rowsOf(view)).toEqual(['1|{"a": 1,|1|{"a": 1,', '2|"b": [2]}|2|"b": [3]}']);
     expect(changes).toEqual([{ text: "source" }]);
   });
@@ -205,7 +206,7 @@ describe("CompareView", () => {
     const view = compare('{"a": 1}', '{"a": 1}');
     expect(textOf(view, CLASS.compareNote)).toBe("The files are identical.");
     expect(textOf(view, CLASS.changePosition)).toBe("No changes");
-    expect(buttonOf(view, "next-change").disabled).toBe(true);
+    expect(buttonOf(view, ACTION.nextChange).disabled).toBe(true);
     expect(pressF7()).toBe(true);
     expect(textOf(view, CLASS.changePosition)).toBe("No changes");
   });
@@ -215,7 +216,7 @@ describe("CompareView", () => {
     expect(textOf(view, CLASS.compareNote)).toBe(
       "The files have the same content. Only their layout differs. Switch to Source to see it.",
     );
-    buttonOf(view, "compare-source").click();
+    buttonOf(view, ACTION.compareSource).click();
     expect(textOf(view, CLASS.compareNote)).toBeNull();
     expect(textOf(view, CLASS.changePosition)).toBe("1 change");
   });
@@ -241,7 +242,7 @@ describe("CompareView", () => {
     expect(rowsOf(view)).toHaveLength(9);
     expect(rowsOf(view)[0]).toBe("… Show 8 unchanged lines");
     expect(rowsOf(view).at(-1)).toBe("… Show 7 unchanged lines");
-    buttonOf(view, "show-unchanged").click();
+    buttonOf(view, ACTION.showUnchanged).click();
     expect(rowsOf(view)).toHaveLength(16);
     expect(rowsOf(view)[0]).toBe("1|{|1|{");
   });
@@ -265,7 +266,7 @@ describe("CompareView", () => {
     expect(current()).toBe("5");
     pressF7(true);
     expect(current()).toBe("22");
-    buttonOf(view, "previous-change").click();
+    buttonOf(view, ACTION.previousChange).click();
     expect(textOf(view, CLASS.changePosition)).toBe("Change 1 of 2");
   });
 
@@ -285,14 +286,14 @@ describe("CompareView", () => {
     );
     pressF7();
     pressF7();
-    buttonOf(view, "compare-inline").click();
+    buttonOf(view, ACTION.compareInline).click();
     expect(textOf(view, CLASS.changePosition)).toBe("Change 2 of 2");
     expect(view.element.querySelector(`.${CLASS.currentChange}`)?.textContent).toBe('22−  "k20": 20,');
   });
 
   test("leaves the swapping of the files to its owner", () => {
     const view = compare("[1]", "[2]");
-    buttonOf(view, "swap-sides").click();
+    buttonOf(view, ACTION.swapSides).click();
     expect(changes).toEqual([{ swap: true }]);
   });
 

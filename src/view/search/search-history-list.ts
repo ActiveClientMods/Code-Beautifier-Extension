@@ -4,6 +4,7 @@ import { CLASS } from "../classes";
 import type { Component } from "../component";
 import { appendSpan, createButton, createElement } from "../dom";
 import { createIcon } from "../icons";
+import { ACTION } from "../actions";
 
 /** What the switches of a search show in the list, in the order of the search box. */
 const SWITCH_LABELS = [
@@ -154,7 +155,7 @@ export class SearchHistoryList implements Component {
       footer.appendChild(
         createButton({
           label: m.clearFileHistory(),
-          action: "clear-file-history",
+          action: ACTION.clearFileHistory,
           onClick: () => {
             void this.#history.clearOwn().then(() => {
               this.#render();
@@ -188,7 +189,7 @@ export class SearchHistoryList implements Component {
     const entry = { search, isOwn, element: row };
     const remove = createButton({
       label: isOwn ? m.removeOwnSearch() : m.removeSearchEverywhere(),
-      action: "remove-search",
+      action: ACTION.removeSearch,
       icon: "close",
       iconOnly: true,
       onClick: (event) => {

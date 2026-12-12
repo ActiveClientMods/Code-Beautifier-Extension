@@ -10,6 +10,7 @@ import type { Observable } from "../observable";
 import type { TreeView } from "../tree/tree-view";
 import type { ViewMode } from "../viewer";
 import { CopyButton } from "./copy-button";
+import { ACTION, levelAction } from "../actions";
 
 const LEVELS = [1, 2, 3, 4, 5] as const;
 
@@ -128,7 +129,7 @@ function createCopyButtons(
     const { name, getText, offBecause } = copyConverted;
     const button = new CopyButton({
       label: m.copyAs({ language: name }),
-      action: "copy-file-converted",
+      action: ACTION.copyFileConverted,
       title: offBecause ?? m.copyFileAs({ language: name }),
       feedbackMs,
       getText,
@@ -139,7 +140,7 @@ function createCopyButtons(
   group.appendChild(
     new CopyButton({
       label: m.copy(),
-      action: "copy",
+      action: ACTION.copy,
       title: m.copyTitle(),
       variant: "outline",
       feedbackMs,
@@ -158,7 +159,7 @@ function createCopyButtons(
 function createViewSwitch(mode: Observable<ViewMode>): HTMLElement {
   const formatted = createButton({
     label: m.viewFormatted(),
-    action: "view-formatted",
+    action: ACTION.viewFormatted,
     title: m.viewFormattedTitle(),
     onClick: () => {
       switchView(mode, "formatted");
@@ -166,7 +167,7 @@ function createViewSwitch(mode: Observable<ViewMode>): HTMLElement {
   });
   const source = createButton({
     label: m.viewSource(),
-    action: "view-source",
+    action: ACTION.viewSource,
     title: m.viewSourceTitle(),
     onClick: () => {
       switchView(mode, "source");
@@ -210,7 +211,7 @@ function createFoldButtons(tree: Pick<TreeView, "showLevels">): HTMLElement {
   group.appendChild(
     createButton({
       label: m.collapseAll(),
-      action: "collapse-all",
+      action: ACTION.collapseAll,
       icon: "collapseAll",
       iconOnly: true,
       onClick: () => {
@@ -222,7 +223,7 @@ function createFoldButtons(tree: Pick<TreeView, "showLevels">): HTMLElement {
     const description = m.unfoldLevels({ count: level });
     const button = createButton({
       label: String(level),
-      action: `level-${level}`,
+      action: levelAction(level),
       title: description,
       onClick: () => {
         tree.showLevels(level);
@@ -234,7 +235,7 @@ function createFoldButtons(tree: Pick<TreeView, "showLevels">): HTMLElement {
   group.appendChild(
     createButton({
       label: m.expandAll(),
-      action: "expand-all",
+      action: ACTION.expandAll,
       icon: "expandAll",
       iconOnly: true,
       onClick: () => {
@@ -254,7 +255,7 @@ function createFoldButtons(tree: Pick<TreeView, "showLevels">): HTMLElement {
 function createWrapButton(wrap: Observable<boolean>): HTMLButtonElement {
   const button = createButton({
     label: m.wrapLines(),
-    action: "wrap",
+    action: ACTION.wrap,
     title: m.wrapLinesTitle(),
     icon: "wrap",
     iconOnly: true,
@@ -277,7 +278,7 @@ function createWrapButton(wrap: Observable<boolean>): HTMLButtonElement {
 function createHideLongButton(hideLong: Observable<boolean>): HTMLButtonElement {
   const button = createButton({
     label: m.hideLongValues(),
-    action: "hide-long-values",
+    action: ACTION.hideLongValues,
     title: m.hideLongValuesTitle(),
     icon: "eyeOff",
     iconOnly: true,
@@ -300,7 +301,7 @@ function createHideLongButton(hideLong: Observable<boolean>): HTMLButtonElement 
 function createOpenInTabsButton(openInTabs: () => void): HTMLButtonElement {
   return createButton({
     label: m.openInTabs(),
-    action: "open-in-tabs",
+    action: ACTION.openInTabs,
     icon: "appWindow",
     title: m.openInTabsTitle(),
     iconOnly: true,

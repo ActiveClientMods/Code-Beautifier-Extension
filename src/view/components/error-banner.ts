@@ -3,6 +3,7 @@ import { m } from "../../paraglide/messages";
 import { CLASS } from "../classes";
 import { createButton, createElement } from "../dom";
 import { createIcon } from "../icons";
+import { ACTION } from "../actions";
 
 /**
  * Creates the banner that explains why a file could not be read completely.
@@ -36,7 +37,7 @@ export function createErrorBanner(
     banner.appendChild(
       createButton({
         label: m.jumpToError(),
-        action: "jump-to-error",
+        action: ACTION.jumpToError,
         variant: "outline",
         onClick: onJump,
       }),

@@ -2,6 +2,7 @@ import { CLASS } from "../classes";
 import type { Component } from "../component";
 import { createButton, createElement } from "../dom";
 import type { IconName } from "../icons";
+import type { Action } from "../actions";
 
 /** An item of a menu: a command, or a line between groups of commands. */
 export type MenuEntry =
@@ -9,7 +10,7 @@ export type MenuEntry =
       /** What the command shows. */
       readonly label: string;
       /** Names the command in its `data-action` attribute, which the tests use to find it. */
-      readonly action: string;
+      readonly action: Action;
       /** The icon shown before the label, if any. */
       readonly icon?: IconName;
       /** A colour shown before the label, by its name, such as `blue`. */

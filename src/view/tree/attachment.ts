@@ -2,6 +2,7 @@ import type { Attachment } from "../../formats/core/syntax";
 import { m } from "../../paraglide/messages";
 import { CLASS } from "../classes";
 import { createButton, createElement } from "../dom";
+import { ACTION } from "../actions";
 
 /** Types a new tab shows as they are. */
 const VIEWABLE_TYPES = new Set(["application/pdf", "image/png", "image/jpeg", "image/gif", "image/webp"]);
@@ -26,7 +27,7 @@ export function createAttachmentButtons(attachment: Attachment, urls: Attachment
     box.appendChild(
       createButton({
         label: m.openAttachment(),
-        action: "open-attachment",
+        action: ACTION.openAttachment,
         title: m.openAttachmentTitle(),
         icon: "externalLink",
         onClick: (event) => {
@@ -39,7 +40,7 @@ export function createAttachmentButtons(attachment: Attachment, urls: Attachment
   box.appendChild(
     createButton({
       label: m.saveAttachment(),
-      action: "save-attachment",
+      action: ACTION.saveAttachment,
       title: m.saveAttachmentTitle({ fileName }),
       icon: "download",
       onClick: (event) => {

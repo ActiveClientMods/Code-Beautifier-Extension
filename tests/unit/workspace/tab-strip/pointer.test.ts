@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { CLASS } from "../../../../src/view/classes.ts";
+import { ACTION, actionSelector } from "../../../../src/view/actions.ts";
 import { asked, stripOf, tabElement, THREE, useTabStripPage } from "../../support/tab-strip.ts";
 
 useTabStripPage();
@@ -42,7 +43,7 @@ describe("the pointer", () => {
 
   test("+ asks for files", () => {
     stripOf(THREE);
-    document.querySelector<HTMLElement>('[data-action="open-files"]')?.click();
+    document.querySelector<HTMLElement>(actionSelector(ACTION.openFiles))?.click();
     expect(asked).toEqual(["add"]);
   });
 });

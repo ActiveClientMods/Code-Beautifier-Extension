@@ -12,6 +12,7 @@ import { createButton, createElement } from "../../view/dom";
 import { createIcon, type IconName } from "../../view/icons";
 import type { ReadFailure } from "../storage/file-access";
 import type { CopyStatus } from "../storage/file-copies";
+import { ACTION, type Action } from "../../view/actions";
 
 /** Why a tab shows the stored copy of its file, and when the copy was stored. */
 export interface ShownCopy {
@@ -101,12 +102,12 @@ export function createProblem(name: string, reason: ReadFailure, actions: Proble
   const buttons = createActions(
     createButton({
       label: needsPermission ? m.allowReading() : m.tryAgain(),
-      action: needsPermission ? "allow-reading" : "try-again",
+      action: needsPermission ? ACTION.allowReading : ACTION.tryAgain,
       variant: "outline",
       onClick: actions.readAgain,
     }),
-    createButton({ label: m.chooseFile(), action: "choose-file", icon: "folderOpen", onClick: actions.chooseFile }),
-    createButton({ label: m.closeTab(), action: "close-tab", onClick: actions.close }),
+    createButton({ label: m.chooseFile(), action: ACTION.chooseFile, icon: "folderOpen", onClick: actions.chooseFile }),
+    createButton({ label: m.closeTab(), action: ACTION.closeTab, onClick: actions.close }),
   );
   const element = createElement("section", CLASS.tabMessage);
   element.append(createTitle("alert", title), createElement("p", undefined, hint), buttons);
@@ -122,8 +123,8 @@ export function createProblem(name: string, reason: ReadFailure, actions: Proble
  */
 export function createComparisonProblem(name: string, actions: ComparisonProblemActions): HTMLElement {
   const buttons = createActions(
-    createButton({ label: m.showTab(), action: "show-tab", variant: "outline", onClick: actions.showTab }),
-    createButton({ label: m.closeTab(), action: "close-tab", onClick: actions.close }),
+    createButton({ label: m.showTab(), action: ACTION.showTab, variant: "outline", onClick: actions.showTab }),
+    createButton({ label: m.closeTab(), action: ACTION.closeTab, onClick: actions.close }),
   );
   const element = createElement("section", CLASS.tabMessage);
   element.append(createTitle("alert", m.compareSideProblem({ name })), buttons);
@@ -146,25 +147,25 @@ export function createCopyNote(name: string, copy: ShownCopy, actions: CopyNoteA
     gone: { title: m.fileUnreadableTitle({ name }), hint: m.copyGoneHint({ date }) },
     locked: { title: m.fileNeedsPermissionTitle({ name }), hint: m.copyLockedHint({ date }) },
   }[copy.status];
-  const button = (label: string, action: string, onClick: () => void): HTMLButtonElement =>
+  const button = (label: string, action: Action, onClick: () => void): HTMLButtonElement =>
     createButton({ label, action, variant: "outline", onClick });
   const choices = {
     changed: [
-      button(m.showFileNow(), "show-file-now", actions.showFileNow),
-      button(m.openFileNowInNewTab(), "open-file-now-in-new-tab", actions.openFileNowInNewTab),
+      button(m.showFileNow(), ACTION.showFileNow, actions.showFileNow),
+      button(m.openFileNowInNewTab(), ACTION.openFileNowInNewTab, actions.openFileNowInNewTab),
     ],
     gone: [
-      button(m.tryAgain(), "try-again", actions.readAgain),
-      button(m.chooseFile(), "choose-file", actions.chooseFile),
+      button(m.tryAgain(), ACTION.tryAgain, actions.readAgain),
+      button(m.chooseFile(), ACTION.chooseFile, actions.chooseFile),
     ],
-    locked: [button(m.allowReading(), "allow-reading", actions.readAgain)],
+    locked: [button(m.allowReading(), ACTION.allowReading, actions.readAgain)],
   }[copy.status];
   const note = createElement("section", CLASS.copyNote);
   note.setAttribute("role", "status");
   note.append(
     createTitle("alert", texts.title),
     createElement("p", undefined, texts.hint),
-    createActions(...choices, button(m.keepStoredCopy(), "keep-stored-copy", actions.keepCopy)),
+    createActions(...choices, button(m.keepStoredCopy(), ACTION.keepStoredCopy, actions.keepCopy)),
   );
   return note;
 }
