@@ -3,7 +3,7 @@
  *
  * @packageDocumentation
  */
-import type { Browser, Page } from "puppeteer-core"
+import { type Browser, type Page, TargetType } from "puppeteer-core"
 import { clickAction, SELECTOR, waitForClose, waitForElement, waitForStored } from "../page.ts"
 import { sampleUrl } from "../paths.ts"
 import type { Check, Report } from "../report.ts"
@@ -182,21 +182,27 @@ async function checkButton(tabs: BrowserTabs, check: Check): Promise<Page | unde
 async function checkOwnTab(browser: Browser, workspace: Page, check: Check): Promise<void> {
   await workspace.click(`${SELECTOR.tab}:first-child`, { button: "right" })
   await waitForElement(workspace, OPEN_MENU)
+  // The new page is told apart from the others, as its address can change before it is reported
+  const before = new Set(browser.targets())
   await workspace.click('[data-action="open-in-own-tab"]')
-  const standalone = `${sampleUrl("sample.xml")}#standalone`
   const ownTab = await browser
-    .waitForTarget((target) => target.url() === standalone, { timeout: 5000 })
+    .waitForTarget((target) => target.type() === TargetType.PAGE && !before.has(target), { timeout: 5000 })
     .then(
       (target) => target.page(),
       () => null,
     )
-  const stays = ownTab
+  const hasTree = ownTab
     ? await waitForElement(ownTab, SELECTOR.tree, 5000).then(
         () => true,
         () => false,
       )
     : false
-  check("Open in its own browser tab shows the file there, even with files opening in tabs", stays, ownTab?.url())
+  const standalone = `${sampleUrl("sample.xml")}#standalone`
+  check(
+    "Open in its own browser tab shows the file there, even with files opening in tabs",
+    hasTree && ownTab?.url() === standalone,
+    ownTab?.url() ?? `no new tab, open: ${(await browser.pages()).map((page) => page.url()).join(", ")}`,
+  )
   check(
     "a file in its own tab offers to move to the workspace",
     (await ownTab?.$('[data-action="open-in-tabs"]')) != null,
