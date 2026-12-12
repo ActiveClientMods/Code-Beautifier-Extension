@@ -1,5 +1,6 @@
 /** A run of items that are the same in both sequences, only in the first, or only in the second. */
 export interface DiffRun {
+  /** Whether its items are in both sequences, only in the first or only in the second. */
   readonly kind: "same" | "removed" | "added"
   /** Where the run starts in the first sequence. For `added`, where its items go in. */
   readonly aStart: number

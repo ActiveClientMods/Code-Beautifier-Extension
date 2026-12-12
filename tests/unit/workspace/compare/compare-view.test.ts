@@ -15,8 +15,11 @@ const changes: ComparisonChange[] = []
 
 /** How a test view starts. */
 interface Start {
+  /** The layout, side by side unless given. */
   readonly layout?: CompareLayout
+  /** The text compared, the formatted one unless given. */
   readonly text?: CompareText
+  /** Settings that differ from the defaults. */
   readonly settings?: Partial<Settings>
 }
 

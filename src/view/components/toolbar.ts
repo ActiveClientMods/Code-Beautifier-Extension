@@ -15,7 +15,9 @@ const LEVELS = [1, 2, 3, 4, 5] as const
 
 /** What the toolbar shows and controls. */
 export interface ToolbarOptions {
+  /** The name of the file, shown as the title. */
   readonly fileName: string
+  /** How many entries the file has and how deeply they nest. */
   readonly stats: FileStats
   /** What an entry is called. */
   readonly entryKind: EntryKind

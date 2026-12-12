@@ -11,8 +11,11 @@ import type { CompareText } from "../state/workspace"
 
 /** The lines of both files in one of the texts that can be compared, and how they differ. */
 export interface Compared {
+  /** The tokens of each line, of the left file and of the right one. */
   readonly lines: readonly [left: readonly (readonly Token[])[], right: readonly (readonly Token[])[]]
+  /** The text of each line, of the left file and of the right one. */
   readonly texts: readonly [left: readonly string[], right: readonly string[]]
+  /** How the lines differ. */
   readonly diff: Diff
   /** The keys of the unchanged runs shown in full. */
   readonly expanded: Set<number>

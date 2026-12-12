@@ -64,7 +64,9 @@ declare namespace chrome.runtime {
 declare namespace chrome.tabs {
   /** A browser tab, as far as the extension sees it without the `tabs` permission. */
   interface Tab {
+    /** Tells the tab apart from the others. Missing for tabs that are no browser tabs, such as devtools. */
     readonly id?: number
+    /** The window the tab is in. */
     readonly windowId: number
     /** Its place in its window, from 0. */
     readonly index: number
@@ -140,7 +142,9 @@ declare namespace chrome.storage {
 
   /** How an item changed. */
   interface StorageChange {
+    /** The value before the change, missing if the item is new. */
     readonly oldValue?: unknown
+    /** The value after the change, missing if the item was removed. */
     readonly newValue?: unknown
   }
 

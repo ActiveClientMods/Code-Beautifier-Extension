@@ -12,6 +12,7 @@ export interface FileHandle extends FileSystemFileHandle {
 
 /** A file the user picked or dropped: its handle where the browser gives one, otherwise its content. */
 export interface PickedFile {
+  /** The name of the file, such as `invoice.xml`. */
   readonly name: string
   /** Lets the file be read again later. Only in Edge and Chrome. */
   readonly handle?: FileHandle
@@ -22,9 +23,24 @@ export interface PickedFile {
 /** Why a file could not be read. */
 export type ReadFailure = "unreadable" | "needs-permission"
 
-/** The text of a file, or why it could not be read. */
-export type ReadResult =
-  { readonly ok: true; readonly text: string } | { readonly ok: false; readonly reason: ReadFailure }
+/** The text of a file that could be read. */
+export interface ReadText {
+  /** Tells this result apart from a failure: the file could be read. */
+  readonly ok: true
+  /** The text of the file. */
+  readonly text: string
+}
+
+/** Why a file could not be read. */
+export interface ReadFailed {
+  /** Tells this result apart from a success: the file could not be read. */
+  readonly ok: false
+  /** Why not. */
+  readonly reason: ReadFailure
+}
+
+/** The text of a file, or why it could not be read. Checking `ok` narrows the type to one of them. */
+export type ReadResult = ReadText | ReadFailed
 
 /** The window of Edge and Chrome, which can pick files and keep their handles. */
 interface PickerWindow {

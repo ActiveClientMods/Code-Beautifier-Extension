@@ -16,7 +16,9 @@ type OpenFile = (file: string) => Promise<Page>
 
 /** What the empty search box offers: the earlier searches, and the heading above them. */
 interface Offered {
+  /** The texts of the earlier searches, in the order offered. */
   readonly texts: string[]
+  /** The heading above them. */
   readonly heading: string
 }
 

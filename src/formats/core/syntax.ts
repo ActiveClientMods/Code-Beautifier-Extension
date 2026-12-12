@@ -7,11 +7,22 @@ import type { TokenKind, TokenSink } from "./token-sink"
  */
 export type Shape<N> =
   /** A line that is not an entry of its own, such as a comment. It cannot be selected. */
-  | { readonly kind: "line" }
+  | {
+      /** Tells this shape apart from the others: a line that is no entry. */
+      readonly kind: "line"
+    }
   /** An entry on one line, such as `<a>text</a>` or `key: value`. */
-  | { readonly kind: "leaf" }
+  | {
+      /** Tells this shape apart from the others: an entry on one line. */
+      readonly kind: "leaf"
+    }
   /** An entry whose children go on lines of their own, so it can be folded. */
-  | { readonly kind: "block"; readonly children: readonly N[] }
+  | {
+      /** Tells this shape apart from the others: an entry that can be folded. */
+      readonly kind: "block"
+      /** The children, each on lines of its own. */
+      readonly children: readonly N[]
+    }
 
 /** A file embedded in another one, such as a PDF stored as base64 in an e-invoice. */
 export interface Attachment {

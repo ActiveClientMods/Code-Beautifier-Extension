@@ -15,14 +15,28 @@ const NUMBER = /^[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?$/i
 /** What one step of a path selects among the entries under each entry it starts from. */
 type Selector =
   /** The entry with a key, or the item at an index. Negative indexes count from the end. */
-  | { readonly kind: "key"; readonly key: string | number }
+  | {
+      /** Tells this selector apart from the others: it selects by key or index. */
+      readonly kind: "key"
+      /** The key, or the index of the item. */
+      readonly key: string | number
+    }
   /** Every entry: `*` or `[*]`. */
-  | { readonly kind: "any" }
+  | {
+      /** Tells this selector apart from the others: it selects every entry. */
+      readonly kind: "any"
+    }
   /** The entries a filter accepts: `[?(@.name == 'web')]`. */
-  | { readonly kind: "filter"; readonly accepts: (node: OutlineNode) => boolean }
+  | {
+      /** Tells this selector apart from the others: it selects what a filter accepts. */
+      readonly kind: "filter"
+      /** Tells whether the filter accepts an entry. */
+      readonly accepts: (node: OutlineNode) => boolean
+    }
 
 /** One step of a path. */
 interface Step {
+  /** What it selects under each entry it starts from. */
   readonly selector: Selector
   /** Whether the step starts with `..`, so it selects at any depth below. */
   readonly deep: boolean
@@ -30,7 +44,9 @@ interface Step {
 
 /** A value a filter compares with. */
 interface Literal {
+  /** The value without its quotes. */
   readonly text: string
+  /** Whether it is compared as a number. */
   readonly isNumber: boolean
   /** Whether it is `true`, `false` or `null`, which YAML also writes in other cases. */
   readonly isKeyword: boolean

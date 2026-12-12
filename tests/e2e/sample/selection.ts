@@ -11,7 +11,9 @@ import type { OpenedSample } from "./opened-sample.ts"
 interface KeyState {
   /** The line of the selected entry. */
   readonly line: string
+  /** Whether the selected entry is folded. */
   readonly folded: boolean
+  /** Whether the selected entry can be folded. */
   readonly foldable: boolean
   /** Whether the selected entry is the top-level entry the first selection was in. */
   readonly top: boolean

@@ -3,6 +3,7 @@ import { FIREFOX_ERROR_NAMESPACE, isElement, XHTML_NAMESPACE } from "./nodes"
 
 /** The nodes of a file once the browser's error reports are taken out, and the first report. */
 export interface ExtractedError {
+  /** The nodes of the file, without the error reports. */
   readonly nodes: Node[]
   /** Why reading stopped, or null if the file is well-formed. */
   readonly error: ParseError | null

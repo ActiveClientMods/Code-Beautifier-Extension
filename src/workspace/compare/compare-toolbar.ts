@@ -15,7 +15,9 @@ import type { CompareText } from "../state/workspace"
 export interface CompareToolbarActions {
   /** Goes to the next change, or with -1 the previous one. */
   readonly step: (direction: 1 | -1) => void
+  /** Shows the files side by side or in one column. */
   readonly setLayout: (layout: CompareLayout) => void
+  /** Compares the formatted text of the files or their source text. */
   readonly setText: (text: CompareText) => void
   /** Swaps the files, so the second one is shown on the left. */
   readonly swap: () => void

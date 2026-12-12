@@ -49,13 +49,21 @@ export function taxCategory(tag: string, { id, percent }: TaxCategory, withReaso
 
 /** A seller or a buyer. */
 export interface Party {
+  /** The e-mail address the e-invoice is sent to or from. */
   readonly endpoint: string
+  /** The name it trades under. */
   readonly name: string
+  /** The street and house number. */
   readonly street: string
+  /** The city. */
   readonly city: string
+  /** The postcode. */
   readonly postalZone: string
+  /** The VAT identification number. */
   readonly vatId: string
+  /** The name it is registered under. */
   readonly legalName: string
+  /** The person to contact, with their telephone number and e-mail address. */
   readonly contact: readonly [name: string, telephone: string, email: string]
 }
 

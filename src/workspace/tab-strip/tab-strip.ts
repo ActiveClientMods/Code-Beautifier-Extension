@@ -12,17 +12,23 @@ import { createTabElement, fillTab, groupIdAt, showGroup, type TabLook, type Tab
 
 /** What the tab strip asks its owner to do. */
 export interface TabStripActions {
+  /** Brings a tab to the front. */
   readonly activate: (id: string) => void
+  /** Closes a tab. */
   readonly close: (id: string) => void
   /** Moves a tab to a new place among all tabs, as `moveTab` takes it. */
   readonly move: (id: string, index: number) => void
+  /** Gives a tab the name the user typed. */
   readonly rename: (id: string, label: string) => void
+  /** Opens the menu of a tab, under its button or where the pointer was. */
   readonly openMenu: (id: string, place: MenuPlace) => void
   /** Opens files in new tabs, after a click on +. */
   readonly add: () => void
   /** Collapses a group to its chip, or opens it again. */
   readonly toggleGroup: (groupId: string) => void
+  /** Gives a group the name the user typed. */
   readonly renameGroup: (groupId: string, name: string) => void
+  /** Opens the menu of a group, where the pointer was or under its chip. */
   readonly openGroupMenu: (groupId: string, place: MenuPlace) => void
   /** Adds a tab to a group, after it was dropped on the group's chip. */
   readonly addToGroup: (tabId: string, groupId: string) => void

@@ -8,10 +8,13 @@ import type { OpenedSample } from "./opened-sample.ts"
 
 /** Queries tried on a file: one that selects several entries, and one with a filter that selects one. */
 export interface Query {
+  /** A query that selects several entries. */
   readonly several: string
+  /** How many entries it selects. */
   readonly count: number
   /** Text on the line of the first entry the first query selects. */
   readonly name: string
+  /** A query with a filter that selects one entry. */
   readonly one: string
   /** Text on the line of the entry the second query selects. */
   readonly oneText: string

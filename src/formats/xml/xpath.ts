@@ -26,7 +26,15 @@ export function xpathOf(element: Element, topLevel: ReadonlySet<Node>): string {
 }
 
 /** A filter of a path step: a position counted from 1, or the namespace the element must be in. */
-type StepFilter = { readonly position: number } | { readonly namespace: string }
+type StepFilter =
+  | {
+      /** The element's place among the elements the step matches under its parent, from 1, as in `[3]`. */
+      readonly position: number
+    }
+  | {
+      /** The namespace URI the element must be in, as in `[namespace-uri()='…']`. */
+      readonly namespace: string
+    }
 
 /** One step of an absolute path. */
 interface PathStep {

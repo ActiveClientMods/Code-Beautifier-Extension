@@ -7,8 +7,11 @@ import { OUT_DIR } from "./paths.ts"
 
 /** The outcome of one check. */
 interface CheckResult {
+  /** The sample or the suite the check ran on. */
   file: string
+  /** What the check checks. */
   name: string
+  /** Whether it passed. */
   ok: boolean
 }
 

@@ -4,6 +4,7 @@ import type { ReadFailure, ReadResult } from "./file-access"
 
 /** A stored copy of the text of a tab's file, and when it was stored. */
 export interface StoredCopy {
+  /** The text of the file when it was stored. */
   readonly text: string
   /** When it was stored, in milliseconds since 1970. */
   readonly savedAt: number

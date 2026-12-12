@@ -8,6 +8,7 @@ interface ReviverContext {
 
 /** `JSON.rawJSON`, which Edge and Chrome have since version 114 but TypeScript does not list yet. */
 interface JsonWithRawJson {
+  /** Returns a value that `JSON.stringify` writes as the given text, such as a number with all its digits. */
   readonly rawJSON: (text: string) => unknown
 }
 

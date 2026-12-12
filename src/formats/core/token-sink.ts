@@ -179,7 +179,9 @@ export class TextSink implements TokenSink {
 
 /** A piece of text on one line, with its kind. */
 export interface Token {
+  /** What the text is, which gives it its colour, such as a key or a string. */
   readonly kind: TokenKind
+  /** The text. */
   readonly text: string
 }
 

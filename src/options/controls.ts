@@ -18,6 +18,7 @@ export interface Choices<T> {
   readonly choices: readonly T[]
   /** Returns a choice's key, the same in every language, such as `on`. Defaults to the choice as text. */
   readonly keyOf?: (choice: T) => string
+  /** Returns what a choice's button shows, in the language of the page. */
   readonly labelOf: (choice: T) => string
   /** The choice in use. */
   readonly current: T

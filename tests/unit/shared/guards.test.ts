@@ -61,8 +61,11 @@ describe("wholeNumberIn", () => {
 describe("pickValid", () => {
   /** What the checked objects look like. */
   interface Point {
+    /** A number. */
     readonly x: number
+    /** A text. */
     readonly label: string
+    /** A switch. */
     readonly shown: boolean
   }
   const POINT: Schema<Point> = { x: isFiniteNumber, label: isString, shown: isBoolean }

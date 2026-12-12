@@ -13,29 +13,66 @@ import type { ReadFailure } from "../storage/file-access"
 import { type TabMark, tabElementId, tabPanelId } from "../tab-strip/tab-elements"
 import { createEmptyState, type ShownCopy } from "./tab-messages"
 
+/** A tab that shows its file, or the file's stored copy. */
+export interface ViewContent {
+  /** Tells this kind of content apart from the others: the tab shows a file. */
+  readonly kind: "view"
+  /** The view of the file. */
+  readonly viewer: Viewer
+  /** The file, as its language read it. */
+  readonly file: OpenedFile<object>
+  /** The text the file was read from. */
+  readonly text: string
+  /** Why the text is the file's stored copy, or null if it is the file as it is. */
+  readonly copy: ShownCopy | null
+}
+
+/** A tab that shows how the files of two other tabs differ. */
+export interface CompareContent {
+  /** Tells this kind of content apart from the others: the tab shows a comparison. */
+  readonly kind: "compare"
+  /** The view of the comparison. */
+  readonly viewer: CompareView
+  /** The file of the left tab, as it was when compared. */
+  readonly left: OpenedFile<object>
+  /** The file of the right tab, as it was when compared. */
+  readonly right: OpenedFile<object>
+  /** The names of the tabs of both files, when they were compared. */
+  readonly names: string
+}
+
+/** A tab whose file is being read. */
+export interface LoadingContent {
+  /** Tells this kind of content apart from the others: the tab's file is being read. */
+  readonly kind: "loading"
+  /** The note that says so. */
+  readonly element: HTMLElement
+}
+
+/** A tab whose file can't be read. */
+export interface ProblemContent {
+  /** Tells this kind of content apart from the others: the tab's file can't be read. */
+  readonly kind: "problem"
+  /** The note that says why, with what can be done about it. */
+  readonly element: HTMLElement
+  /** Why the file can't be read. */
+  readonly reason: ReadFailure
+}
+
+/** A comparison that can't show its files, as one of them can't be read. */
+export interface MessageContent {
+  /** Tells this kind of content apart from the others: the tab shows a note in place of a comparison. */
+  readonly kind: "message"
+  /** The note. */
+  readonly element: HTMLElement
+}
+
 /**
  * What a tab shows: its file or the file's stored copy, how two files differ, a note that the
- * file is being read, why it can't be read, or why two files can't be compared.
+ * file is being read, why it can't be read, or why two files can't be compared. Its `kind`
+ * tells which of these it is, and checking it narrows the type to that one.
  */
-export type TabContent =
-  | {
-      readonly kind: "view"
-      readonly viewer: Viewer
-      readonly file: OpenedFile<object>
-      readonly text: string
-      readonly copy: ShownCopy | null
-    }
-  | {
-      readonly kind: "compare"
-      readonly viewer: CompareView
-      readonly left: OpenedFile<object>
-      readonly right: OpenedFile<object>
-      /** The names of the tabs of both files, when they were compared. */
-      readonly names: string
-    }
-  | { readonly kind: "loading"; readonly element: HTMLElement }
-  | { readonly kind: "problem"; readonly element: HTMLElement; readonly reason: ReadFailure }
-  | { readonly kind: "message"; readonly element: HTMLElement }
+export type TabContent = ViewContent | CompareContent | LoadingContent | ProblemContent | MessageContent
 
 /**
  * The panels of the tabs: the content of each tab that was shown, labelled by its tab, with

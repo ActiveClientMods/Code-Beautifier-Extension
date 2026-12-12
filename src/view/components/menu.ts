@@ -6,21 +6,32 @@ import type { IconName } from "../icons"
 /** An item of a menu: a command, or a line between groups of commands. */
 export type MenuEntry =
   | {
+      /** What the command shows. */
       readonly label: string
       /** Names the command in its `data-action` attribute, which the tests use to find it. */
       readonly action: string
+      /** The icon shown before the label, if any. */
       readonly icon?: IconName
       /** A colour shown before the label, by its name, such as `blue`. */
       readonly swatch?: string
       /** Whether the command is the chosen one of a set, such as the colour of a group. Leave it out for other commands. */
       readonly checked?: boolean
+      /** Whether the command is shown but can't be chosen. */
       readonly disabled?: boolean
+      /** Runs the command, after the menu closed. */
       readonly onSelect: () => void
     }
   | "separator"
 
 /** Where a menu opens: under an element, or at a point such as where the pointer was. */
-export type MenuPlace = Element | { readonly x: number; readonly y: number }
+export type MenuPlace =
+  | Element
+  | {
+      /** The distance from the left edge of the window, in CSS pixels. */
+      readonly x: number
+      /** The distance from the top edge of the window, in CSS pixels. */
+      readonly y: number
+    }
 
 /** The gap between a menu and the edges of the window. */
 const EDGE_GAP = 8

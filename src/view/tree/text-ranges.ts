@@ -13,6 +13,7 @@ const LINE_SEPARATOR = "\0"
 interface JoinedText {
   /** The text, with {@link LINE_SEPARATOR} before each line. */
   readonly text: string
+  /** The text nodes, in the order of the page. */
   readonly nodes: readonly Text[]
   /** Where each text node starts in the joined text. */
   readonly starts: readonly number[]

@@ -21,7 +21,9 @@ export type ViewMode = "formatted" | "source"
 
 /** Where a page was scrolled to, in pixels. */
 interface ScrollPosition {
+  /** How far the page is scrolled to the right. */
   readonly left: number
+  /** How far the page is scrolled down. */
   readonly top: number
 }
 
