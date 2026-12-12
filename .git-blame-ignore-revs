@@ -1,0 +1,5 @@
+# Commits that only reformat the code, skipped by git blame and by the blame view on GitHub.
+# Locally: git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# End statements with semicolons
+6f368f7bded82d3332b408b7193e3ae57a54fc8a
