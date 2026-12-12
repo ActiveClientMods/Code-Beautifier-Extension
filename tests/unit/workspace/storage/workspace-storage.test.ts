@@ -21,12 +21,8 @@ async function withStorage(
   run: (items: () => Record<string, unknown>) => Promise<void>,
 ): Promise<void> {
   let items = { ...stored }
-  const later = <T>(value: () => T): Promise<T> =>
-    new Promise((resolve) =>
-      setTimeout(() => {
-        resolve(value())
-      }, 5),
-    )
+  // Each call answers in a later microtask, so quick calls overlap as they do in the browser
+  const later = <T>(value: () => T): Promise<T> => Promise.resolve().then(value)
   const local = {
     get: () => later(() => ({ ...items })),
     set: (changes: Record<string, unknown>) =>

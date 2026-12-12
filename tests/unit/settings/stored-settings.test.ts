@@ -56,12 +56,8 @@ describe("stored settings", () => {
 
   test("keep every change of quick saves in a row", async () => {
     let stored: Record<string, unknown> = {}
-    const later = <T>(value: () => T): Promise<T> =>
-      new Promise((resolve) =>
-        setTimeout(() => {
-          resolve(value())
-        }, 5),
-      )
+    // Each call answers in a later microtask, so quick calls overlap as they do in the browser
+    const later = <T>(value: () => T): Promise<T> => Promise.resolve().then(value)
     const local = {
       get: () => later(() => ({ ...stored })),
       set: (items: Record<string, unknown>) =>
