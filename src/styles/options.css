@@ -155,10 +155,13 @@
   .xb-saved-note {
     display: inline-flex;
     color: var(--success-text);
-    animation: xb-fade-in var(--duration) var(--ease-out);
 
     &:empty {
       display: none;
+    }
+
+    > span {
+      animation: xb-fade-in var(--duration) var(--ease-out);
     }
   }
 }
