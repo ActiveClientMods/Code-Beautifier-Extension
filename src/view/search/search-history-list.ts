@@ -73,6 +73,19 @@ export class SearchHistoryList implements Component {
   }
 
   /**
+   * Reads the stored searches. The list is busy until they are read, and opens then if the
+   * empty input has the focus, as it would have when it got the focus.
+   *
+   * @returns A promise that settles once the searches are read.
+   */
+  async load(): Promise<void> {
+    this.element.setAttribute("aria-busy", "true")
+    await this.#history.load()
+    this.element.setAttribute("aria-busy", "false")
+    if (document.activeElement === this.#input && this.#input.value === "") this.open("")
+  }
+
+  /**
    * Shows the earlier searches that contain a text. The list stays hidden if there are none.
    *
    * @param filter - The text, or an empty string for all of them.
