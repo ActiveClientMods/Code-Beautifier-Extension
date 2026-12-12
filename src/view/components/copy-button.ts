@@ -4,9 +4,11 @@ import { createButton, setButtonContent } from "../dom"
 
 /** What a copy button shows and copies. */
 export interface CopyButtonOptions {
+  /** What the button shows. */
   readonly label: string
   /** Names the button's action in its `data-action` attribute. */
   readonly action: string
+  /** The tooltip, which says what is copied. */
   readonly title: string
   /** `outline` gives the button a border, for the main action of a group. */
   readonly variant?: "ghost" | "outline"

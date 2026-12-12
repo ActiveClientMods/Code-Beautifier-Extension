@@ -29,9 +29,13 @@ const HOVER_STEPS = 200
 
 /** Time the main thread spent so far, in seconds. */
 interface Durations {
+  /** Working out the styles of elements. */
   style: number
+  /** Working out where elements go. */
   layout: number
+  /** Running scripts. */
   script: number
+  /** All the work of the main thread, the other three included. */
   task: number
 }
 

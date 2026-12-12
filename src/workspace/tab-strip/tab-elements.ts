@@ -15,9 +15,11 @@ export type TabMark = "loading" | "unreadable" | "needs-permission" | "stored-co
 
 /** What a tab's element shows. */
 export interface TabLook {
+  /** The tab. */
   readonly tab: Tab
   /** The name it shows. */
   readonly label: string
+  /** What the tab shows about its file beyond its name, or undefined if nothing. */
   readonly mark: TabMark | undefined
   /** The tab's group, if any. */
   readonly group: TabGroup | undefined

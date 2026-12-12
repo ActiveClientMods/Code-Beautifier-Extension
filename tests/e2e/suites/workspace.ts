@@ -25,9 +25,13 @@ import {
 
 /** What a tab of the workspace shows, as the test reads it. */
 interface TabInfo {
+  /** The name the tab shows. */
   readonly label: string
+  /** Whether it is the tab in front. */
   readonly selected: boolean
+  /** Whether it is pinned. */
   readonly pinned: boolean
+  /** What it shows about its file beyond its name, such as `loading`, or empty if nothing. */
   readonly mark: string
 }
 

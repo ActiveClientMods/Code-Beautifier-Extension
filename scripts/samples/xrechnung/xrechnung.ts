@@ -48,8 +48,11 @@ const BUYER: Party = {
 interface Totals {
   /** The sum of the lines. */
   readonly lineTotal: number
+  /** The sum of the lines, less the allowance and plus the charge of the whole invoice. */
   readonly taxExclusive: number
+  /** The VAT of all categories. */
   readonly taxTotal: number
+  /** The amount with VAT. */
   readonly taxInclusive: number
   /** The amount each VAT category taxes, and its tax. */
   readonly subtotals: readonly (readonly [category: TaxCategory, taxableCents: number, taxCents: number])[]

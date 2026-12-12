@@ -8,8 +8,26 @@ import { isMap, isScalar, isSeq, parseAllDocuments } from "yaml"
 
 /** What an independent parse of a file found: its error, or a canonical description of its content. */
 export type Description =
-  | { ok: false; error: string; line: number | null }
-  | { ok: true; entries: number; depth: number; lastName: string; canon: string }
+  | {
+      /** Tells this result apart from a success: the file is broken. */
+      ok: false
+      /** The parser's message. */
+      error: string
+      /** The line of the error, or null if the message names none. */
+      line: number | null
+    }
+  | {
+      /** Tells this result apart from a failure: the file could be parsed. */
+      ok: true
+      /** How many entries the file has. */
+      entries: number
+      /** How deeply its entries nest, where the top level is 1. */
+      depth: number
+      /** The name of the last entry, which the search looks for. */
+      lastName: string
+      /** The content written in one canonical way, to compare with what Copy gives. */
+      canon: string
+    }
 
 /** What a copied path points at, by an independent parse of the file. */
 interface PathTarget {

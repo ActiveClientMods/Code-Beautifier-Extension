@@ -12,15 +12,23 @@ import { amount, taxCategory } from "./ubl"
 
 /** One line of the e-invoice, with its amounts in cents. */
 export interface InvoiceLine {
+  /** The line's number, from 1. */
   readonly number: number
+  /** The VAT category of the line. */
   readonly category: TaxCategory
+  /** What is sold. */
   readonly article: Article
   /** The quantity in tenths, because hours can be 2.5 or 7.5. */
   readonly quantityTenths: number
+  /** The quantity times the price. */
   readonly grossCents: number
+  /** The discount, 10 % from 10 units on. */
   readonly allowanceCents: number
+  /** The amount after the discount. */
   readonly netCents: number
+  /** The line of the buyer's order it refers to. */
   readonly orderLine: number
+  /** The buyer's cost centre it is booked to. */
   readonly costCentre: string
 }
 

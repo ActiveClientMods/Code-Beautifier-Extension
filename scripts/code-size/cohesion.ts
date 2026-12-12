@@ -20,7 +20,9 @@ export interface Cohesion {
   readonly groups: readonly (readonly string[])[]
   /** The methods that use no field and call no method that does. */
   readonly stateless: readonly string[]
+  /** How many methods, getters and setters the class has. */
   readonly methods: number
+  /** How many fields the class has, including parameter properties. */
   readonly fields: number
 }
 

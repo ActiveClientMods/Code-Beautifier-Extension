@@ -21,9 +21,13 @@ import { openPage, openSample } from "./extension-pages.ts"
 
 /** What the settings change in a file's view, as the test reads it. */
 interface FileLook {
+  /** The colour scheme of the page, `light` or `dark`. */
   readonly scheme: string
+  /** Whether long lines wrap. */
   readonly wraps: boolean
+  /** Whether the tags of the entries above stay pinned at the top. */
   readonly pinned: boolean
+  /** Whether long values are hidden. */
   readonly hides: boolean
 }
 

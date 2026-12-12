@@ -12,7 +12,9 @@ const TAB_DRAG_TYPE = "application/x-xb-tab"
 
 /** What is being dragged: a tab, or a group with its tabs. */
 interface Dragged {
+  /** Whether a tab or a group is dragged. */
   readonly kind: "tab" | "group"
+  /** The id of the tab or the group. */
   readonly id: string
 }
 
@@ -20,6 +22,7 @@ interface Dragged {
 interface DropPlace {
   /** The place among the tabs, from 0 to their number. */
   readonly index: number
+  /** The tab with the line and on which side, or null if the place is after the last tab. */
   readonly line: { readonly id: string; readonly side: "before" | "after" } | null
 }
 
@@ -35,6 +38,7 @@ export interface DragHost {
   readonly move: (id: string, index: number) => void
   /** Moves a group to a new place among all tabs, as `moveGroup` takes it. */
   readonly moveGroup: (groupId: string, index: number) => void
+  /** Adds a tab to a group, after it was dropped on the group's chip. */
   readonly addToGroup: (tabId: string, groupId: string) => void
 }
 

@@ -154,6 +154,7 @@ export const PAGE_READERS: readonly PageReader[] = [
 
 /** The part of a Firefox content script's global object that makes requests as the page. */
 interface FirefoxContentScope {
+  /** The page's own global object, whose requests count as the page's. Only in Firefox. */
   readonly content?: { readonly XMLHttpRequest: typeof XMLHttpRequest }
 }
 

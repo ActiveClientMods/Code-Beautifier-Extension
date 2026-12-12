@@ -65,10 +65,15 @@ const CORRECTIONS: readonly (readonly [from: string, to: string])[] = [
 
 /** A tab as the page of tabs stores it. */
 interface StoredTab {
+  /** Tells the tab apart from the others. */
   readonly id: string
+  /** The name of its file. */
   readonly name: string
+  /** Where its file is read from, such as `{ kind: "url", url }`. */
   readonly location: Readonly<Record<string, string>>
+  /** Whether it is pinned. */
   readonly pinned: boolean
+  /** The group it is in, if any. */
   readonly groupId?: string
 }
 

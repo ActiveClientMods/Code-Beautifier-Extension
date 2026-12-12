@@ -34,12 +34,15 @@ import {
 export interface MenuActions {
   /** Changes the tabs, given how they are when the entry is chosen. */
   readonly change: (next: (workspace: Workspace) => Workspace) => void
+  /** Lets the user rename a tab in place. */
   readonly rename: (id: string) => void
+  /** Lets the user rename a group in place. */
   readonly renameGroup: (groupId: string) => void
   /** Reads a tab's file again from disk. */
   readonly reload: (id: string) => void
   /** Opens the menu of the files a tab can be compared with. */
   readonly openCompareMenu: (tab: Tab) => void
+  /** Opens the menu of a group. */
   readonly openGroupMenu: (groupId: string) => void
   /** Opens a file in a browser tab of its own. */
   readonly openInOwnTab: (url: string) => void

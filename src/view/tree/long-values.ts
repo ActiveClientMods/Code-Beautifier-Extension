@@ -10,6 +10,7 @@ export type LongValueSettings = Pick<Settings, "longValueLength" | "longValuePre
 export interface ShortenedValue {
   /** The start, which is empty while long values are hidden. */
   readonly shown: string
+  /** The rest, which the badge stands for. */
   readonly hidden: string
 }
 

@@ -199,6 +199,8 @@ async function launchFirefox(viewport: Viewport): Promise<Browser> {
 
 /** The size of the browser window. */
 interface Viewport {
+  /** The width, in CSS pixels. */
   readonly width: number
+  /** The height, in CSS pixels. */
   readonly height: number
 }

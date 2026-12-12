@@ -27,6 +27,7 @@ export const STANDALONE_HASH = "#standalone"
 
 /** Asks to open a local file in the workspace. The content script sends it, the background script keeps it. */
 export interface OpenRequest {
+  /** Tells this message apart from the others the background script gets. */
   readonly type: typeof OPEN_IN_WORKSPACE
   /** The file's address, without a hash, such as `file:///C:/data/invoice.xml`. */
   readonly url: string

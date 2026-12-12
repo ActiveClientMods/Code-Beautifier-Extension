@@ -11,6 +11,7 @@ import { codeLinesIn, codeLinesOf, countCommentLines, lineOf, nameOf, parse } fr
 
 /** The size of a file. */
 export interface FileSize {
+  /** The path of the file, from the root of the project. */
   readonly file: string
   /** All its lines. */
   readonly lines: number
@@ -24,9 +25,11 @@ export interface FileSize {
 interface Measured {
   /** Its name, with its class or the function it is in for a function, such as `SearchBox.#run`. */
   readonly name: string
+  /** The path of its file, from the root of the project. */
   readonly file: string
   /** The line it starts on, counted from 1. */
   readonly line: number
+  /** The lines with code on them. */
   readonly code: number
 }
 
@@ -38,8 +41,11 @@ export type FunctionSize = Measured & Shape & { readonly parameters: number }
 
 /** Everything measured. */
 export interface Sizes {
+  /** Every file. */
   readonly files: FileSize[]
+  /** Every class. */
   readonly classes: ClassSize[]
+  /** Every function and method, also the ones inside other functions. */
   readonly functions: FunctionSize[]
 }
 

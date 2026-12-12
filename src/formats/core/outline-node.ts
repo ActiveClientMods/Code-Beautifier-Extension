@@ -2,8 +2,18 @@ import type { BreakIndent, TokenKind, TokenSink } from "./token-sink"
 
 /** A piece of a line: a token, or a break that starts a new line inside it. */
 export type LinePiece =
-  | { readonly kind: TokenKind; readonly text: string; readonly breaks?: BreakIndent }
-  | { readonly lineBreak: "same" | "deeper" }
+  | {
+      /** What the text is, which gives it its colour. */
+      readonly kind: TokenKind
+      /** The text. */
+      readonly text: string
+      /** How the lines after a line break in the text are indented. The default is `same`. */
+      readonly breaks?: BreakIndent
+    }
+  | {
+      /** Whether the new line keeps the indentation of the line or goes one level deeper. */
+      readonly lineBreak: "same" | "deeper"
+    }
 
 /**
  * What a node of the outline stands for.

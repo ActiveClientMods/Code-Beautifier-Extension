@@ -17,8 +17,11 @@ let listCount = 0
 
 /** A search shown in the list, and whether it is one of the open file's own. */
 interface Entry {
+  /** The search. */
   readonly search: SavedSearch
+  /** Whether it was run in the open file, not in another one. */
   readonly isOwn: boolean
+  /** Its item in the list. */
   readonly element: HTMLElement
 }
 

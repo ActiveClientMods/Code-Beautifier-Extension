@@ -25,6 +25,7 @@ export type SearchDirection = 1 | -1
 
 /** A switch of the search box that changes how the text is matched. */
 interface OptionSwitch {
+  /** The search option it switches on and off. */
   readonly option: keyof SearchOptions
   /** What the button shows. */
   readonly text: string
@@ -51,6 +52,7 @@ export interface SearchBoxOptions<N extends object> {
   readonly tree: TreeView<N>
   /** The top-level nodes of the file. */
   readonly nodes: readonly N[]
+  /** How many matches are highlighted at most. */
   readonly settings: Pick<Settings, "maxSearchHighlights">
   /** Where searches run with Enter are kept, or null to keep none. */
   readonly history?: SearchHistory | null

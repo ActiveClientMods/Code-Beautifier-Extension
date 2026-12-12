@@ -6,17 +6,25 @@
 
 /** A VAT category: its code and its rate in percent. */
 export interface TaxCategory {
+  /** The code: `S` for the standard rate, `E` for exempt from tax. */
   readonly id: "S" | "E"
+  /** The rate, in percent. */
   readonly percent: number
 }
 
 /** Something the seller sells. */
 export interface Article {
+  /** The seller's article number. */
   readonly sku: string
+  /** What it is called. */
   readonly name: string
+  /** The UN/ECE unit code. */
   readonly unit: string
+  /** The net price per unit, in cents. */
   readonly priceCents: number
+  /** The GTIN, if the article has one. */
   readonly gtin: string | null
+  /** The UNSPSC commodity code. */
   readonly unspsc: string
 }
 

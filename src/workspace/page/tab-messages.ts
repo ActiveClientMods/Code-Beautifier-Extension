@@ -15,7 +15,9 @@ import type { CopyStatus } from "../storage/file-copies"
 
 /** Why a tab shows the stored copy of its file, and when the copy was stored. */
 export interface ShownCopy {
+  /** Why the copy is shown: the file has other text now, can't be read, or needs permission again. */
   readonly status: Extract<CopyStatus, "changed" | "gone" | "locked">
+  /** When the copy was stored, in milliseconds since 1970. */
   readonly savedAt: number
 }
 
@@ -23,17 +25,21 @@ export interface ShownCopy {
 export interface ProblemActions {
   /** Reads the file again, which may ask for permission. */
   readonly readAgain: () => void
+  /** Lets the user pick the file again, such as after it moved. */
   readonly chooseFile: () => void
+  /** Closes the tab. */
   readonly close: () => void
 }
 
 /** What the buttons of the note over a stored copy do. */
 export interface CopyNoteActions {
+  /** Reads the file again, which may ask for permission. */
   readonly readAgain: () => void
   /** Shows the file as it is now, in place of the copy. */
   readonly showFileNow: () => void
   /** Opens the file as it is now in a new tab, next to the copy. */
   readonly openFileNowInNewTab: () => void
+  /** Lets the user pick the file again, such as after it moved. */
   readonly chooseFile: () => void
   /** Keeps showing the copy, without the note. */
   readonly keepCopy: () => void
@@ -43,6 +49,7 @@ export interface CopyNoteActions {
 export interface ComparisonProblemActions {
   /** Brings the tab whose file can't be read to the front. */
   readonly showTab: () => void
+  /** Closes the comparison's tab. */
   readonly close: () => void
 }
 

@@ -3,7 +3,9 @@ import { isBoolean, isNonEmptyString, isObject, pickValid, type Schema } from ".
 
 /** A search that was run with Enter: its text and the switches it was run with. */
 export interface SavedSearch {
+  /** What was searched for. */
   readonly text: string
+  /** The switches it was run with, such as case and whole words. */
   readonly options: SearchOptions
 }
 
@@ -11,6 +13,7 @@ export interface SavedSearch {
 interface FileHistory {
   /** Milliseconds since 1970, used to drop the files searched longest ago. */
   readonly used: number
+  /** The searches, newest first. */
   readonly searches: readonly SavedSearch[]
 }
 

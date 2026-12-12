@@ -14,6 +14,7 @@ import { createLineText, createNumber, createSideLabel, createSign, type LineCha
 
 /** One of the two files of a comparison. */
 export interface CompareSide {
+  /** The file, as its language read it. */
   readonly file: OpenedFile<object>
   /** What the file's tab is called. */
   readonly label: string
@@ -21,8 +22,11 @@ export interface CompareSide {
 
 /** What the user changed about a comparison. */
 export interface ComparisonChange {
+  /** The new layout, if it changed. */
   readonly layout?: CompareLayout
+  /** The new text to compare, if it changed. */
   readonly text?: CompareText
+  /** Whether the files swap sides. */
   readonly swap?: boolean
 }
 
@@ -32,7 +36,9 @@ export interface CompareViewOptions {
   readonly left: CompareSide
   /** The file shown on the right, or as added lines. */
   readonly right: CompareSide
+  /** Whether the files are shown side by side or in one column, at the start. */
   readonly layout: CompareLayout
+  /** Whether the formatted text or the source text is compared, at the start. */
   readonly text: CompareText
   /** The indentation of the formatted text and how long values are shortened. */
   readonly settings: Settings
@@ -45,9 +51,13 @@ export interface CompareViewOptions {
 
 /** A run of rows drawn together. Rows far off screen are drawn once they come near it. */
 interface Chunk {
+  /** The element that holds the rows. */
   readonly element: HTMLElement
+  /** The first row, as an index into the rows. */
   readonly start: number
+  /** The row after the last one, as an index into the rows. */
   readonly end: number
+  /** Whether its rows are drawn yet. */
   written: boolean
 }
 

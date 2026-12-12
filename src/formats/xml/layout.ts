@@ -4,11 +4,13 @@ import { preservesWhitespace } from "./whitespace"
 
 /** An element without children, drawn as `<a/>`. */
 export interface EmptyLayout {
+  /** Tells this layout apart from the others: the element has no children. */
   readonly kind: "empty"
 }
 
 /** An element with short text only, drawn on one line as `<a>text</a>`. */
 export interface InlineLayout {
+  /** Tells this layout apart from the others: the element and its text go on one line. */
   readonly kind: "inline"
   /** The text between the tags. It is trimmed unless whitespace is preserved. */
   readonly text: string
@@ -20,6 +22,7 @@ export interface InlineLayout {
 
 /** An element whose children are drawn on their own, indented lines. */
 export interface BlockLayout {
+  /** Tells this layout apart from the others: the children go on lines of their own. */
   readonly kind: "block"
   /** The children that are shown, without whitespace-only text. */
   readonly children: readonly Node[]
@@ -27,6 +30,7 @@ export interface BlockLayout {
 
 /** An element inside `xml:space="preserve"`, drawn exactly as it is in the file. */
 export interface VerbatimLayout {
+  /** Tells this layout apart from the others: the element is drawn as it is in the file. */
   readonly kind: "verbatim"
 }
 

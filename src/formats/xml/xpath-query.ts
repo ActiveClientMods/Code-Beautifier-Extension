@@ -1,8 +1,10 @@
 /** A token of an XPath expression, with what it turned out to be. */
 interface Token {
+  /** The token as written. */
   readonly text: string
   /** Where it starts in the expression, after the spaces before it. */
   readonly start: number
+  /** Whether it is a name, a quoted string or number, or a symbol such as `/` or `[`. */
   readonly kind: "name" | "literal" | "symbol"
   /** What the token does, worked out from the token before it and after it. */
   role: "operator" | "nameTest" | "function" | "axis" | "other"

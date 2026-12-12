@@ -90,7 +90,9 @@ export function arriveAt(line: HTMLElement, color: string, focus?: Range): void 
 
 /** Where the page is scrolled to, in CSS pixels from its top left corner. */
 interface ScrollPosition {
+  /** How far the page is scrolled down. */
   readonly top: number
+  /** How far the page is scrolled to the right. */
   readonly left: number
 }
 

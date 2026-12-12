@@ -3,12 +3,15 @@ import type { Syntax } from "./syntax"
 
 /** A place in a file. Lines and columns are counted from 1. */
 export interface TextPosition {
+  /** The line, from 1. */
   readonly line: number
+  /** The column in the line, from 1. */
   readonly column: number
 }
 
 /** Where and why a file could not be read completely. */
 export interface ParseError {
+  /** What went wrong, as the parser says it. */
   readonly message: string
   /** Missing when the parser's message has no position. */
   readonly position?: TextPosition
@@ -16,6 +19,7 @@ export interface ParseError {
 
 /** How many entries a file has and how deeply they nest. */
 export interface FileStats {
+  /** How many entries the file has: elements in XML, keys and items in YAML and JSON. */
   readonly entries: number
   /** The deepest level of nesting, where the top level is level 1. */
   readonly depth: number

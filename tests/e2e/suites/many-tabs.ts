@@ -12,16 +12,23 @@ import { forgetStored, openPage, openWorkspace, restoreWorkspace } from "./exten
 
 /** How the row of tabs looks, as `testManyTabs` checks it. */
 interface StripLook {
+  /** What the strip does with many tabs, as it says: `shrink`, `scroll` or `wrap`. */
   readonly mode: string
+  /** How many rows the tabs are in. */
   readonly rows: number
+  /** How far the row of tabs is scrolled sideways, in pixels. */
   readonly scrollLeft: number
+  /** Whether the tabs are wider than the row, so it scrolls. */
   readonly overflows: boolean
+  /** Whether the tab in front is wholly in view. */
   readonly frontInView: boolean
   /** The width of the narrowest name of a tab behind, in pixels. */
   readonly narrowestName: number
   /** How many names of tabs behind are cut short. */
   readonly cutNames: number
+  /** Where the toolbar of the file sticks, as its `top` style, such as `40px`. */
   readonly toolbarTop: string
+  /** The height of the strip, in pixels. */
   readonly stripHeight: number
 }
 

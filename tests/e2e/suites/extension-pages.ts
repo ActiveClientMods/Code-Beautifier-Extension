@@ -12,7 +12,9 @@ import { OUT_DIR, sampleUrl } from "../paths.ts"
 
 /** A page of the extension that a suite works on, and the script errors raised on it. */
 export interface ExtensionPage {
+  /** The page. */
   readonly page: Page
+  /** The script errors raised on it so far. */
   readonly errors: string[]
 }
 

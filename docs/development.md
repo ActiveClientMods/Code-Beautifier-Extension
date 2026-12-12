@@ -140,7 +140,7 @@ Classes are used where something holds state or configuration together with beha
 | `bun run watch` | Rebuilds on every change, and compiles the messages again when they change |
 | `bun run i18n` | Compiles `messages/` into `src/paraglide/`, on Node.js. The output is committed, so the build only bundles it, and CI checks that it is up to date |
 | `bun run typecheck` | Checks types (strict mode) of the extension, the scripts and the tests |
-| `bun run lint` | Type check, ESLint (including deprecated APIs and TSDoc on every function) and formatting check |
+| `bun run lint` | Type check, ESLint (including deprecated APIs, and TSDoc on every function and on every field of a named type) and formatting check |
 | `bun run format` | Formats the code with Prettier and fixes what ESLint can |
 | `bun run test:unit` | Runs the unit tests |
 | `bun run test:e2e` | Builds, then runs the end-to-end test |
