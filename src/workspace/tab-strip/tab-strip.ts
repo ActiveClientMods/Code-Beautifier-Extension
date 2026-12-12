@@ -5,7 +5,7 @@ import type { Component } from "../../view/component"
 import type { MenuPlace } from "../../view/components/menu"
 import { createButton, createElement } from "../../view/dom"
 import { tabLabels } from "../state/labels"
-import { EMPTY_WORKSPACE, groupById, tabsOfGroup, type Workspace } from "../state/workspace"
+import { EMPTY_WORKSPACE, groupById, type Tab, tabsOfGroup, type Workspace } from "../state/workspace"
 import { editInPlace } from "./rename-field"
 import { TabDrags } from "./tab-drags"
 import { createTabElement, fillTab, groupIdAt, showGroup, type TabLook, type TabMark, tabIdAt } from "./tab-elements"
@@ -116,7 +116,19 @@ export class TabStrip implements Component {
     const hadFocus = this.#list.contains(document.activeElement)
     this.#workspace = workspace
     this.#marks = marks
+    this.#removeClosed()
     const labels = tabLabels(workspace.tabs)
+    workspace.tabs.forEach((tab, index) => {
+      this.#renderTab(tab, index, labels.get(tab.id) ?? tab.name)
+    })
+    const active = workspace.activeId === null ? undefined : this.#elements.get(workspace.activeId)
+    if (hadFocus && !this.#list.contains(document.activeElement)) active?.focus()
+    if (workspace.activeId !== this.#revealedId) this.#reveal()
+  }
+
+  /** Removes the elements of the tabs that closed, and stops renaming a tab or group that is gone. */
+  #removeClosed(): void {
+    const workspace = this.#workspace
     const ids = new Set(workspace.tabs.map(({ id }) => id))
     for (const [id, element] of this.#elements) {
       if (ids.has(id)) continue
@@ -125,29 +137,30 @@ export class TabStrip implements Component {
     }
     if (this.#renaming !== null && !ids.has(this.#renaming)) this.#renaming = null
     if (this.#renamingGroup !== null && !groupById(workspace, this.#renamingGroup)) this.#renamingGroup = null
-    workspace.tabs.forEach((tab, index) => {
-      const element = this.#elements.get(tab.id) ?? this.#createTab(tab.id)
-      const group = tab.groupId === undefined ? undefined : groupById(workspace, tab.groupId)
-      const isHeader = group !== undefined && workspace.tabs[index - 1]?.groupId !== group.id
-      const look: TabLook = {
-        tab,
-        label: labels.get(tab.id) ?? tab.name,
-        mark: marks.get(tab.id),
-        group,
-        isHeader,
-        groupSize: group ? tabsOfGroup(workspace, group.id).length : 0,
-      }
-      const isEditing = tab.id === this.#renaming || (isHeader && group.id === this.#renamingGroup)
-      if (!isEditing) fillTab(element, look)
-      showGroup(element, look)
-      const isActive = tab.id === workspace.activeId
-      element.setAttribute("aria-selected", String(isActive))
-      element.tabIndex = isActive ? 0 : -1
-      if (this.#list.children[index] !== element) this.#list.insertBefore(element, this.#list.children[index] ?? null)
-    })
-    const active = workspace.activeId === null ? undefined : this.#elements.get(workspace.activeId)
-    if (hadFocus && !this.#list.contains(document.activeElement)) active?.focus()
-    if (workspace.activeId !== this.#revealedId) this.#reveal()
+  }
+
+  /**
+   * Shows a tab in its place, with its group and whether it is in front. A tab or group being
+   * renamed keeps its text field.
+   *
+   * @param tab - The tab.
+   * @param index - Its place among all tabs.
+   * @param label - What it is called in the strip.
+   */
+  #renderTab(tab: Tab, index: number, label: string): void {
+    const workspace = this.#workspace
+    const element = this.#elements.get(tab.id) ?? this.#createTab(tab.id)
+    const group = tab.groupId === undefined ? undefined : groupById(workspace, tab.groupId)
+    const isHeader = group !== undefined && workspace.tabs[index - 1]?.groupId !== group.id
+    const groupSize = group ? tabsOfGroup(workspace, group.id).length : 0
+    const look: TabLook = { tab, label, mark: this.#marks.get(tab.id), group, isHeader, groupSize }
+    const isEditing = tab.id === this.#renaming || (isHeader && group.id === this.#renamingGroup)
+    if (!isEditing) fillTab(element, look)
+    showGroup(element, look)
+    const isActive = tab.id === workspace.activeId
+    element.setAttribute("aria-selected", String(isActive))
+    element.tabIndex = isActive ? 0 : -1
+    if (this.#list.children[index] !== element) this.#list.insertBefore(element, this.#list.children[index] ?? null)
   }
 
   /**
