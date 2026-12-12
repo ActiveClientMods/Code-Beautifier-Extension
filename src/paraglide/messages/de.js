@@ -139,6 +139,8 @@
 /** @typedef {{ added: NonNullable<unknown>, removed: NonNullable<unknown> }} Lineschangedtitle2Inputs */
 /** @typedef {{ name: NonNullable<unknown> }} Loadingfile1Inputs */
 /** @typedef {{}} Logcleared1Inputs */
+/** @typedef {{}} Logfulladdresses2Inputs */
+/** @typedef {{}} Logfulladdressesdescription3Inputs */
 /** @typedef {{}} Loglevel1Inputs */
 /** @typedef {{}} Logleveldebug2Inputs */
 /** @typedef {{}} Logleveldescription2Inputs */
@@ -871,6 +873,14 @@ export const logcleared1 = /** @type {(inputs: Logcleared1Inputs) => LocalizedSt
 	return /** @type {LocalizedString} */ (`Protokoll gelöscht`)
 };
 
+export const logfulladdresses2 = /** @type {(inputs: Logfulladdresses2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Vollständige Dateiadressen`)
+};
+
+export const logfulladdressesdescription3 = /** @type {(inputs: Logfulladdressesdescription3Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Aus schreibt nur den Namen einer Datei ins Protokoll, etwa invoice.xml, damit ein geteiltes Protokoll deine Ordner und deinen Benutzernamen nicht zeigt.`)
+};
+
 export const loglevel1 = /** @type {(inputs: Loglevel1Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Protokollstufe`)
 };
@@ -880,7 +890,7 @@ export const logleveldebug2 = /** @type {(inputs: Logleveldebug2Inputs) => Local
 };
 
 export const logleveldescription2 = /** @type {(inputs: Logleveldescription2Inputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Wie viel die Erweiterung in ihr Protokoll schreibt, um Fehlern auf die Spur zu kommen. Jede Stufe behält auch die schwereren: Debug fügt jeden Klick hinzu, Trace jede Taste und jeden Schritt. Das Protokoll bleibt auf diesem Gerät und behält die letzten 7 Tage, höchstens 20.000 Einträge. Es enthält Namen und Adressen von Dateien, nie ihren Inhalt oder was du eingibst.`)
+	return /** @type {LocalizedString} */ (`Wie viel die Erweiterung in ihr Protokoll schreibt, um Fehlern auf die Spur zu kommen. Jede Stufe behält auch die schwereren: Debug fügt jeden Klick hinzu, Trace jede Taste und jeden Schritt. Das Protokoll bleibt auf diesem Gerät und behält die letzten 7 Tage, höchstens 20.000 Einträge. Es enthält die Namen von Dateien, ihre ganzen Adressen nur mit „Vollständige Dateiadressen“ an, und nie ihren Inhalt oder was du eingibst.`)
 };
 
 export const loglevelerror2 = /** @type {(inputs: Loglevelerror2Inputs) => LocalizedString} */ () => {

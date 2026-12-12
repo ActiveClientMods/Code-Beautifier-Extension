@@ -119,7 +119,7 @@ async function takeOpenRequests(page: WorkspacePage): Promise<void> {
 /** Shows the workspace, or the note that it runs elsewhere. */
 async function start(): Promise<void> {
   const settings = await loadSettings();
-  startLogging({ script: SCRIPT.workspace, level: settings.logLevel, keeping: "store" });
+  startLogging({ script: SCRIPT.workspace, settings, keeping: "store" });
   useLanguage(settings.language);
   applyTheme(document.documentElement, settings.theme);
   document.title = m.workspaceTitle();

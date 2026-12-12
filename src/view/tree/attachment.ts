@@ -32,7 +32,7 @@ export function createAttachmentButtons(attachment: Attachment, urls: Attachment
         icon: "externalLink",
         onClick: (event) => {
           const url = urlOrDisable(urls, attachment, tabType, event);
-          if (url) window.open(url, "_blank");
+          if (url) window.open(url, "_blank", "noopener");
         },
       }),
     );

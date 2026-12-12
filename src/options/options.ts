@@ -314,7 +314,8 @@ class OptionsPage {
   }
 
   /**
-   * Creates the group of settings for the log: how much is logged, and the stored log.
+   * Creates the group of settings for the log: how much is logged, whether the whole addresses
+   * of files are, and the stored log.
    *
    * @param settings - The settings in use.
    * @returns The group.
@@ -328,6 +329,14 @@ class OptionsPage {
         current: settings.logLevel,
         onChoose: (logLevel) => {
           this.#save({ logLevel });
+        },
+      }),
+      createChoiceRow(m.logFullAddresses(), m.logFullAddressesDescription(), {
+        ...ON_OFF,
+        action: CHOICE_ROW.logFullAddresses,
+        current: settings.logFullAddresses,
+        onChoose: (logFullAddresses) => {
+          this.#save({ logFullAddresses });
         },
       }),
       this.#createLogRow(),
@@ -494,6 +503,6 @@ class OptionsPage {
 const page = new OptionsPage();
 document.body.append(page.element);
 void loadSettings().then((settings) => {
-  startLogging({ script: SCRIPT.options, level: settings.logLevel, keeping: "store" });
+  startLogging({ script: SCRIPT.options, settings, keeping: "store" });
   page.show(settings);
 });

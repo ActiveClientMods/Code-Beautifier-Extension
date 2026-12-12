@@ -1,15 +1,16 @@
 import { describe, expect, spyOn, test } from "bun:test";
-import { BATCH_SIZE, EntryBatch, FLUSH_DELAY_MS } from "../../../src/log/batch.ts";
+import { BATCH_SIZE, EntryBatch, FLUSH_DELAY_MS, MAX_ENTRIES_PER_MINUTE } from "../../../src/log/batch.ts";
 import type { LogEntry } from "../../../src/log/entry.ts";
 
 /**
  * Makes an entry.
  *
  * @param message - Its message.
+ * @param time - When it was written, in milliseconds since 1970.
  * @returns The entry.
  */
-function entry(message: string): LogEntry {
-  return { time: 0, level: "debug", script: "options", session: "00000000", category: "ui", message, properties: {} };
+function entry(message: string, time = 0): LogEntry {
+  return { time, level: "debug", script: "options", session: "00000000", category: "ui", message, properties: {} };
 }
 
 describe("batches of log entries", () => {
@@ -58,6 +59,23 @@ describe("batches of log entries", () => {
     } finally {
       warn.mockRestore();
     }
+  });
+
+  test("take at most so many entries a minute, and count the dropped ones in a warning", async () => {
+    const delivered: LogEntry[] = [];
+    const batch = new EntryBatch((entries) => {
+      delivered.push(...entries);
+      return Promise.resolve();
+    });
+    for (let i = 0; i < MAX_ENTRIES_PER_MINUTE + 5; i++) batch.add(entry(String(i), 1000));
+    await batch.flush();
+    expect(delivered).toHaveLength(MAX_ENTRIES_PER_MINUTE);
+    batch.add(entry("next minute", 61_000));
+    await batch.flush();
+    const [warning, next] = delivered.slice(MAX_ENTRIES_PER_MINUTE);
+    expect(warning).toMatchObject({ level: "warning", category: "log", properties: { count: 5 } });
+    expect(warning?.message).toStartWith("Dropped 5 entries");
+    expect(next?.message).toBe("next minute");
   });
 
   test("hand on nothing when empty", async () => {

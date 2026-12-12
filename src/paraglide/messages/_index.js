@@ -141,6 +141,8 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{ added: NonNullable<unknown>, removed: NonNullable<unknown> }} Lineschangedtitle2Inputs */
 /** @typedef {{ name: NonNullable<unknown> }} Loadingfile1Inputs */
 /** @typedef {{}} Logcleared1Inputs */
+/** @typedef {{}} Logfulladdresses2Inputs */
+/** @typedef {{}} Logfulladdressesdescription3Inputs */
 /** @typedef {{}} Loglevel1Inputs */
 /** @typedef {{}} Logleveldebug2Inputs */
 /** @typedef {{}} Logleveldescription2Inputs */
@@ -2390,6 +2392,36 @@ const logcleared1 = /** @type {((inputs?: Logcleared1Inputs, options?: { locale?
 	return __en.logcleared1(inputs)
 });
 export { logcleared1 as "logCleared" }
+/**
+* | output |
+* | --- |
+* | "Full file addresses" |
+*
+* @param {Logfulladdresses2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const logfulladdresses2 = /** @type {((inputs?: Logfulladdresses2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Logfulladdresses2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.logfulladdresses2(inputs)
+	return __en.logfulladdresses2(inputs)
+});
+export { logfulladdresses2 as "logFullAddresses" }
+/**
+* | output |
+* | --- |
+* | "Off writes only the name of a file to the log, such as invoice.xml, so a log you share doesn't show your folders or your user name." |
+*
+* @param {Logfulladdressesdescription3Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const logfulladdressesdescription3 = /** @type {((inputs?: Logfulladdressesdescription3Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Logfulladdressesdescription3Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.logfulladdressesdescription3(inputs)
+	return __en.logfulladdressesdescription3(inputs)
+});
+export { logfulladdressesdescription3 as "logFullAddressesDescription" }
 /**
 * | output |
 * | --- |

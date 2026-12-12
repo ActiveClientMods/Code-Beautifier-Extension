@@ -29,6 +29,7 @@ describe("stored settings", () => {
       expect(readUserSettings({ manyTabs })).toEqual({ manyTabs });
     for (const logLevel of ["off", "error", "warning", "info", "debug", "trace"] as const)
       expect(readUserSettings({ logLevel })).toEqual({ logLevel });
+    expect(readUserSettings({ logFullAddresses: true })).toEqual({ logFullAddresses: true });
   });
 
   test("leave out values that are not valid, so their defaults apply", () => {
@@ -50,6 +51,7 @@ describe("stored settings", () => {
     expect(readUserSettings({ manyTabs: null })).toEqual({});
     expect(readUserSettings({ logLevel: "fatal" })).toEqual({});
     expect(readUserSettings({ logLevel: "DEBUG" })).toEqual({});
+    expect(readUserSettings({ logFullAddresses: "yes" })).toEqual({});
     expect(readUserSettings("settings")).toEqual({});
     expect(readUserSettings(undefined)).toEqual({});
   });

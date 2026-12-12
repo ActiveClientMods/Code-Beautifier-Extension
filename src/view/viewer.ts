@@ -15,6 +15,11 @@ import { Observable } from "./observable";
 import { StickyHeaders } from "./tree/sticky-headers";
 import { TokenHint } from "./tree/token-hint";
 import { TreeView } from "./tree/tree-view";
+import { getLog } from "../log/logging";
+import { timed } from "../log/timing";
+
+/** The logger of the view of a file. */
+const log = getLog("view");
 
 /** Which view of the file is shown: the beautified tree or the unformatted source. */
 export type ViewMode = "formatted" | "source";
@@ -68,21 +73,38 @@ export class Viewer implements Component {
     history: SearchHistory | null = null,
     openInTabs: (() => void) | null = null,
   ) {
+    const started = performance.now();
     const { nodes, syntax } = file;
     const { signal } = this.#lifetime;
     const formatter = new Formatter(syntax, settings.copyIndent);
     this.#wrap = new Observable(settings.wrapLines);
     this.#hideLong = new Observable(settings.hideLongValues);
-    this.#tree = new TreeView(nodes, {
-      syntax,
-      longValues: settings,
-      hideLongValues: settings.hideLongValues,
-      lineNumbers: formatter.lineNumbers(nodes),
-      signal,
-    });
-    unfoldOnOpen(this.#tree, settings);
+    const lineNumbers = timed(log, "Numbered the lines", () => formatter.lineNumbers(nodes), { name: file.fileName });
+    this.#tree = timed(
+      log,
+      "Drew the tree",
+      () =>
+        new TreeView(nodes, {
+          syntax,
+          longValues: settings,
+          hideLongValues: settings.hideLongValues,
+          lineNumbers,
+          signal,
+        }),
+      { name: file.fileName, entries: file.stats.entries },
+    );
+    timed(
+      log,
+      "Unfolded the file",
+      () => {
+        unfoldOnOpen(this.#tree, settings);
+      },
+      { name: file.fileName, openDepth: settings.openDepth },
+    );
     this.#search = new SearchBox({ tree: this.#tree, nodes, settings, history, signal });
-    const sourceView = new SourceView(file, settings);
+    const sourceView = timed(log, "Prepared the source view", () => new SourceView(file, settings), {
+      name: file.fileName,
+    });
     const statusBar = new StatusBar({
       tree: this.#tree,
       formatter,
@@ -100,6 +122,11 @@ export class Viewer implements Component {
       new TokenHint(this.#tree, signal).element,
     );
     this.#connect(sourceView);
+    log.debug("Built the view of {name}", {
+      name: file.fileName,
+      entries: file.stats.entries,
+      ms: Math.round(performance.now() - started),
+    });
     document.addEventListener(
       "keydown",
       (event) => {

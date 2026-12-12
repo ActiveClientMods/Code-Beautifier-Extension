@@ -1,6 +1,7 @@
 import type { OpenedFile } from "../../formats/core/language";
 import { languageOf } from "../../formats/languages";
 import { getLog } from "../../log/logging";
+import { timed } from "../../log/timing";
 import { m } from "../../paraglide/messages";
 import type { ManyTabs, Settings } from "../../settings/settings";
 import type { OpenRequest } from "../../shared/messages";
@@ -464,7 +465,11 @@ export class WorkspacePage implements Component {
       tab.location.kind === "url" && settings.rememberSearches
         ? new SearchHistory(tab.location.url, settings.searchesPerFile)
         : null;
-    const file = language.read(text, tab.name, settings);
+    const file = timed(log, "Read the file", () => language.read(text, tab.name, settings), {
+      language: language.name,
+      name: tab.name,
+      characters: text.length,
+    });
     const viewer = new Viewer(file, settings, history);
     if (copy) viewer.setNotice(this.#createCopyNote(tab, copy, viewer));
     return { kind: "view", viewer, file, text, copy };

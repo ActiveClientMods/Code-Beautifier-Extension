@@ -14,7 +14,7 @@
 [![English and German](https://img.shields.io/badge/UI-English%20%C2%B7%20Deutsch-6E7781)](docs/usage.md#settings)
 [![MIT license](https://img.shields.io/badge/license-MIT-2DA44E)](LICENSE)
 
-[Install](docs/install.md) · [Using it](docs/usage.md) · [XML](docs/xml.md) · [YAML](docs/yaml.md) · [JSON](docs/json.md) · [Privacy](docs/privacy.md) · [Development](docs/development.md)
+[Install](docs/install.md) · [Using it](docs/usage.md) · [XML](docs/xml.md) · [YAML](docs/yaml.md) · [JSON](docs/json.md) · [Privacy](docs/privacy.md) · [Logging](docs/logging.md) · [Development](docs/development.md)
 
 </div>
 
@@ -38,6 +38,7 @@ Open an `.xml`, `.yaml`, `.yml` or `.json` file from your disk and the extension
 - <img src="docs/images/icons/file-exclamation-point.svg" width="18" height="18" align="absmiddle" alt=""> **Broken files** show what could be read, with the error's line and column
 - <img src="docs/images/icons/languages.svg" width="18" height="18" align="absmiddle" alt=""> **English and German,** following the browser or the language chosen on the settings page
 - <img src="docs/images/icons/keyboard.svg" width="18" height="18" align="absmiddle" alt=""> **Accessible:** works with the keyboard, meets WCAG AA contrast, respects high contrast and reduced motion
+- <img src="docs/images/icons/scroll-text.svg" width="18" height="18" align="absmiddle" alt=""> **Log:** levels from errors only to every click and step, with timings, kept on this device and downloaded as a file when something goes wrong
 
 ## Three languages, one view
 
@@ -122,11 +123,11 @@ Firefox works too, from the same build. [Install](docs/install.md) explains how 
 
 ## Settings
 
-Right-click the extension's button and choose **Options** to pick the language, the theme, line wrapping, pinned lines, where local files open, how far files unfold, when long values are shortened and whether they start hidden, the copy indentation, what many tabs do, stored copies of the files in tabs and the search history. The choices are kept in the browser and apply to every file. [Settings](docs/usage.md#settings) shows the page.
+Right-click the extension's button and choose **Options** to pick the language, the theme, line wrapping, pinned lines, where local files open, how far files unfold, when long values are shortened and whether they start hidden, the copy indentation, what many tabs do, stored copies of the files in tabs, the search history, and how much is logged. The page also downloads and clears the log. The choices are kept in the browser and apply to every file. [Settings](docs/usage.md#settings) shows the page.
 
 ## Privacy
 
-The extension only runs on local `.xml`, `.yaml`, `.yml` and `.json` files and on its own page of tabs. It makes no network requests and doesn't store the contents of your files, unless you switch on stored copies for tabs. Its one permission, `storage`, keeps the settings, your searches and your tabs on this device, and private windows keep no searches at all. [Privacy](docs/privacy.md) has the details.
+The extension only runs on local `.xml`, `.yaml`, `.yml` and `.json` files and on its own page of tabs. It makes no network requests and doesn't store the contents of your files, unless you switch on stored copies for tabs. Its one permission, `storage`, keeps the settings, your searches and your tabs on this device, and private windows keep no searches at all. The log stays on this device too, names files without their folders unless you choose otherwise, and never holds their contents or what you type. [Privacy](docs/privacy.md) has the details.
 
 ## Documentation
 
@@ -135,13 +136,14 @@ The extension only runs on local `.xml`, `.yaml`, `.yml` and `.json` files and o
 | [Install](docs/install.md) | Building, loading it in Edge, Chrome and Firefox, browser support, troubleshooting |
 | [Using it](docs/usage.md) | Every feature, mouse and keyboard, tabs, comparing files, the settings page |
 | [XML](docs/xml.md), [YAML](docs/yaml.md), [JSON](docs/json.md) | What each language adds, its paths and queries, limitations and samples |
-| [Privacy](docs/privacy.md) | Permissions, the search history, the tabs, stored copies and what the code does |
+| [Privacy](docs/privacy.md) | Permissions, the search history, the tabs, stored copies, the log and what the code does |
+| [Logging](docs/logging.md) | The log levels, what is logged and never logged, the format, timings, and logging from new code |
 | [Development](docs/development.md) | Project layout, commands, customising and translations, CI and tests |
 | [Adding a language](docs/adding-a-language.md) | What a new file language needs, with YAML as the example |
 
 ## Credits
 
-Icons are from [Lucide](https://lucide.dev) (ISC license). Translations are compiled by [Paraglide JS](https://inlang.com/m/gerre34r/library-inlang-paraglideJs).
+Icons are from [Lucide](https://lucide.dev) (ISC license). Translations are compiled by [Paraglide JS](https://inlang.com/m/gerre34r/library-inlang-paraglideJs). YAML is read with [yaml](https://eemeli.org/yaml/) (ISC license), and the log is built on [LogTape](https://logtape.org) (MIT license).
 
 ## License
 

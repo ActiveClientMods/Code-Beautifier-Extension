@@ -13,6 +13,11 @@ import { expandLongValue } from "./long-values";
 import { firstShownChild, lastShownIn, nextBlock, previousBlock, shownBlockOf } from "./navigation";
 import type { Fold } from "./shown-lines";
 import { type RenderOptions, TreeRenderer } from "./tree-renderer";
+import { getLog } from "../../log/logging";
+import { timed } from "../../log/timing";
+
+/** The logger of folding. */
+const log = getLog("view", "tree");
 
 /**
  * The beautified, foldable view of a file.
@@ -118,8 +123,15 @@ export class TreeView<N extends object = object> implements Component {
    * @param level - How many levels are shown. 0 folds everything, `Infinity` unfolds everything.
    */
   showLevels(level: number): void {
-    for (const block of this.#foldableTopBlocks) block.unfoldLevels(level);
-    this.#renderer.renewChunks(this.element);
+    timed(
+      log,
+      "Showed levels",
+      () => {
+        for (const block of this.#foldableTopBlocks) block.unfoldLevels(level);
+        this.#renderer.renewChunks(this.element);
+      },
+      { level: Number.isFinite(level) ? level : "all" },
+    );
   }
 
   /**
@@ -384,9 +396,16 @@ export class TreeView<N extends object = object> implements Component {
    */
   #toggle(block: FoldableBlock<N>, deep: boolean): void {
     const unfolding = block.isFolded;
-    if (unfolding && deep) block.unfoldLevels(Infinity);
-    else block.setFolded(!unfolding, deep);
-    if (deep) this.#renderer.renewChunks(block.view);
+    timed(
+      log,
+      unfolding ? "Unfolded an entry" : "Folded an entry",
+      () => {
+        if (unfolding && deep) block.unfoldLevels(Infinity);
+        else block.setFolded(!unfolding, deep);
+        if (deep) this.#renderer.renewChunks(block.view);
+      },
+      { deep, children: block.childNodes.length },
+    );
     if (unfolding) revealIn(...(block.closingLine ? [block.childBox, block.closingLine] : [block.childBox]));
   }
 

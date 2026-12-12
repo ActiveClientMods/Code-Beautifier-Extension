@@ -139,6 +139,8 @@
 /** @typedef {{ added: NonNullable<unknown>, removed: NonNullable<unknown> }} Lineschangedtitle2Inputs */
 /** @typedef {{ name: NonNullable<unknown> }} Loadingfile1Inputs */
 /** @typedef {{}} Logcleared1Inputs */
+/** @typedef {{}} Logfulladdresses2Inputs */
+/** @typedef {{}} Logfulladdressesdescription3Inputs */
 /** @typedef {{}} Loglevel1Inputs */
 /** @typedef {{}} Logleveldebug2Inputs */
 /** @typedef {{}} Logleveldescription2Inputs */
@@ -871,6 +873,14 @@ export const logcleared1 = /** @type {(inputs: Logcleared1Inputs) => LocalizedSt
 	return /** @type {LocalizedString} */ (`Log cleared`)
 };
 
+export const logfulladdresses2 = /** @type {(inputs: Logfulladdresses2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Full file addresses`)
+};
+
+export const logfulladdressesdescription3 = /** @type {(inputs: Logfulladdressesdescription3Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Off writes only the name of a file to the log, such as invoice.xml, so a log you share doesn't show your folders or your user name.`)
+};
+
 export const loglevel1 = /** @type {(inputs: Loglevel1Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Log level`)
 };
@@ -880,7 +890,7 @@ export const logleveldebug2 = /** @type {(inputs: Logleveldebug2Inputs) => Local
 };
 
 export const logleveldescription2 = /** @type {(inputs: Logleveldescription2Inputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`How much the extension writes to its log, to find out what went wrong. Each level also keeps the more severe ones: Debug adds every click, Trace every key and step. The log stays on this device and keeps the last 7 days, at most 20,000 entries. It holds the names and addresses of files, never their contents or what you type.`)
+	return /** @type {LocalizedString} */ (`How much the extension writes to its log, to find out what went wrong. Each level also keeps the more severe ones: Debug adds every click, Trace every key and step. The log stays on this device and keeps the last 7 days, at most 20,000 entries. It holds the names of files, their whole addresses only with Full file addresses on, and never their contents or what you type.`)
 };
 
 export const loglevelerror2 = /** @type {(inputs: Loglevelerror2Inputs) => LocalizedString} */ () => {
