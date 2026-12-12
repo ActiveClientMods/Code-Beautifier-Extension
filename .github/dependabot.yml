@@ -10,7 +10,7 @@ updates:
       interval: monthly
     open-pull-requests-limit: 5
     groups:
-      # yaml is the one library that ships in the extension, so it gets a pull request of its own
+      # yaml and LogTape are the libraries that ship in the extension, so they get a pull request of their own
       runtime:
         dependency-type: production
       tooling:
