@@ -45,5 +45,8 @@
   "dependencies": {
     "@logtape/logtape": "2.4.3",
     "yaml": "^2.9.1"
+  },
+  "overrides": {
+    "minimatch": "^11.0.10"
   }
 }
