@@ -17,20 +17,20 @@
  *
  * @packageDocumentation
  */
-import fs from "node:fs"
-import { compileProject, writeOutput } from "@inlang/paraglide-js"
-import messageFormat from "@inlang/plugin-message-format"
-import { type InlangPlugin, loadProjectFromDirectory } from "@inlang/sdk"
+import fs from "node:fs";
+import { compileProject, writeOutput } from "@inlang/paraglide-js";
+import messageFormat from "@inlang/plugin-message-format";
+import { type InlangPlugin, loadProjectFromDirectory } from "@inlang/sdk";
 
-const PROJECT_DIR = "./project.inlang"
-const OUT_DIR = "src/paraglide"
+const PROJECT_DIR = "./project.inlang";
+const OUT_DIR = "src/paraglide";
 
 // The plugin is typed with its own settings, which the list of plugins does not know about
-const plugins = [messageFormat as InlangPlugin]
-const project = await loadProjectFromDirectory({ path: PROJECT_DIR, fs, providePlugins: plugins })
+const plugins = [messageFormat as InlangPlugin];
+const project = await loadProjectFromDirectory({ path: PROJECT_DIR, fs, providePlugins: plugins });
 try {
-  const errors = await project.errors.get()
-  if (errors.length > 0) throw new AggregateError(errors, "The messages could not be read.")
+  const errors = await project.errors.get();
+  if (errors.length > 0) throw new AggregateError(errors, "The messages could not be read.");
   const output = await compileProject({
     project,
     compilerOptions: {
@@ -41,11 +41,11 @@ try {
       emitPrettierIgnore: false,
       emitReadme: false,
     },
-  })
-  fs.rmSync(OUT_DIR, { recursive: true, force: true })
-  await writeOutput({ directory: OUT_DIR, output, fs: fs.promises })
-  console.log(`Compiled the messages into ${OUT_DIR}/`)
+  });
+  fs.rmSync(OUT_DIR, { recursive: true, force: true });
+  await writeOutput({ directory: OUT_DIR, output, fs: fs.promises });
+  console.log(`Compiled the messages into ${OUT_DIR}/`);
 } finally {
   // A worker that already stopped would hide the error that stopped it
-  await project.close().catch(() => undefined)
+  await project.close().catch(() => undefined);
 }

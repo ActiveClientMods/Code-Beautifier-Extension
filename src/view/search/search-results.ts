@@ -1,14 +1,14 @@
-import { findMatches, type SearchMatch } from "../../formats/core/find"
-import { type SearchOptions, TextQuery, wildcardPattern } from "../../formats/core/query"
-import type { Syntax } from "../../formats/core/syntax"
-import { m } from "../../paraglide/messages"
+import { findMatches, type SearchMatch } from "../../formats/core/find";
+import { type SearchOptions, TextQuery, wildcardPattern } from "../../formats/core/query";
+import type { Syntax } from "../../formats/core/syntax";
+import { m } from "../../paraglide/messages";
 
 /** A search with `*` read as any text, offered when the search as typed found nothing. */
 export interface WildcardSuggestion {
   /** The regular expression with `*` read as any text. */
-  readonly pattern: string
+  readonly pattern: string;
   /** How many lines it finds. */
-  readonly count: number
+  readonly count: number;
 }
 
 /**
@@ -22,18 +22,18 @@ export interface WildcardSuggestion {
  * @typeParam N - The type of the nodes.
  */
 export class SearchResults<N extends object> {
-  readonly #nodes: readonly N[]
-  readonly #syntax: Syntax<N>
+  readonly #nodes: readonly N[];
+  readonly #syntax: Syntax<N>;
   /** The text searched for, or an empty string for a path. */
-  #text = ""
+  #text = "";
   /** The path looked up, or an empty string for a search. */
-  #path = ""
-  #query: TextQuery | null = null
+  #path = "";
+  #query: TextQuery | null = null;
   /** Whether the text is not a valid regular expression, or the path cannot be read. */
-  #isInvalid = false
+  #isInvalid = false;
   /** The lines with a hit, or the entries the path selects. */
-  #matches: SearchMatch<N>[] = []
-  #index = -1
+  #matches: SearchMatch<N>[] = [];
+  #index = -1;
 
   /**
    * Creates the results of no search.
@@ -42,8 +42,8 @@ export class SearchResults<N extends object> {
    * @param syntax - How the file's lines are written and its paths are read.
    */
   constructor(nodes: readonly N[], syntax: Syntax<N>) {
-    this.#nodes = nodes
-    this.#syntax = syntax
+    this.#nodes = nodes;
+    this.#syntax = syntax;
   }
 
   /**
@@ -52,7 +52,7 @@ export class SearchResults<N extends object> {
    * @returns The text, or an empty string if a path was looked up or nothing was run.
    */
   get text(): string {
-    return this.#text
+    return this.#text;
   }
 
   /**
@@ -61,7 +61,7 @@ export class SearchResults<N extends object> {
    * @returns The path, or an empty string if text was searched for or nothing was run.
    */
   get path(): string {
-    return this.#path
+    return this.#path;
   }
 
   /**
@@ -70,7 +70,7 @@ export class SearchResults<N extends object> {
    * @returns The query, or null for a path or a search that is not valid.
    */
   get query(): TextQuery | null {
-    return this.#query
+    return this.#query;
   }
 
   /**
@@ -79,7 +79,7 @@ export class SearchResults<N extends object> {
    * @returns The lines with a hit, or the entries the path selects.
    */
   get matches(): readonly SearchMatch<N>[] {
-    return this.#matches
+    return this.#matches;
   }
 
   /**
@@ -88,7 +88,7 @@ export class SearchResults<N extends object> {
    * @returns Its place in the list of matches, or -1 before the first is visited.
    */
   get index(): number {
-    return this.#index
+    return this.#index;
   }
 
   /**
@@ -97,7 +97,7 @@ export class SearchResults<N extends object> {
    * @returns The match, or undefined before the first is visited.
    */
   get current(): SearchMatch<N> | undefined {
-    return this.#matches[this.#index]
+    return this.#matches[this.#index];
   }
 
   /**
@@ -106,7 +106,7 @@ export class SearchResults<N extends object> {
    * @returns True after a run with text, until it runs again with none.
    */
   get hasRun(): boolean {
-    return this.#text !== "" || this.#path !== ""
+    return this.#text !== "" || this.#path !== "";
   }
 
   /**
@@ -116,7 +116,7 @@ export class SearchResults<N extends object> {
    * @returns True if it is the same apart from surrounding spaces.
    */
   ranWith(value: string): boolean {
-    return value.trim() === (this.#path || this.#text)
+    return value.trim() === (this.#path || this.#text);
   }
 
   /**
@@ -126,24 +126,24 @@ export class SearchResults<N extends object> {
    * @param options - How the text is matched.
    */
   run(value: string, options: SearchOptions): void {
-    const text = value.trim()
-    const path = !options.regex && this.#syntax.paths.isPath(value) ? text : ""
-    this.#path = path
-    this.#text = path ? "" : text
-    this.#query = null
-    this.#isInvalid = false
-    this.#matches = []
-    this.#index = -1
+    const text = value.trim();
+    const path = !options.regex && this.#syntax.paths.isPath(value) ? text : "";
+    this.#path = path;
+    this.#text = path ? "" : text;
+    this.#query = null;
+    this.#isInvalid = false;
+    this.#matches = [];
+    this.#index = -1;
     if (path) {
-      const found = this.#syntax.paths.findAll(path)
-      this.#isInvalid = found === null
-      this.#matches = (found ?? []).map((node) => ({ node, isClosingLine: false }))
+      const found = this.#syntax.paths.findAll(path);
+      this.#isInvalid = found === null;
+      this.#matches = (found ?? []).map((node) => ({ node, isClosingLine: false }));
     } else if (this.#text) {
       try {
-        this.#query = new TextQuery(this.#text, options)
-        this.#matches = findMatches(this.#nodes, this.#query, this.#syntax)
+        this.#query = new TextQuery(this.#text, options);
+        this.#matches = findMatches(this.#nodes, this.#query, this.#syntax);
       } catch {
-        this.#isInvalid = true
+        this.#isInvalid = true;
       }
     }
   }
@@ -154,7 +154,7 @@ export class SearchResults<N extends object> {
    * @param index - Its place in the list of matches.
    */
   moveTo(index: number): void {
-    this.#index = index
+    this.#index = index;
   }
 
   /**
@@ -164,8 +164,8 @@ export class SearchResults<N extends object> {
    * @returns Its place in the list of matches, or null if there are none.
    */
   next(direction: 1 | -1): number | null {
-    const count = this.#matches.length
-    return count > 0 ? (this.#index + direction + count) % count : null
+    const count = this.#matches.length;
+    return count > 0 ? (this.#index + direction + count) % count : null;
   }
 
   /**
@@ -174,8 +174,8 @@ export class SearchResults<N extends object> {
    * @returns The text or path, or null if nothing valid was run.
    */
   remembered(): string | null {
-    const text = this.#path || this.#text
-    return text && !this.#isInvalid ? text : null
+    const text = this.#path || this.#text;
+    return text && !this.#isInvalid ? text : null;
   }
 
   /**
@@ -186,15 +186,15 @@ export class SearchResults<N extends object> {
    * @returns The search and how many lines it finds, or null if there is none to offer.
    */
   wildcardSuggestion(options: SearchOptions): WildcardSuggestion | null {
-    if (!this.#text || this.#matches.length > 0) return null
-    const pattern = wildcardPattern(this.#text, options)
-    if (!pattern) return null
+    if (!this.#text || this.#matches.length > 0) return null;
+    const pattern = wildcardPattern(this.#text, options);
+    if (!pattern) return null;
     try {
-      const count = findMatches(this.#nodes, new TextQuery(pattern, { ...options, regex: true }), this.#syntax).length
-      return count > 0 ? { pattern, count } : null
+      const count = findMatches(this.#nodes, new TextQuery(pattern, { ...options, regex: true }), this.#syntax).length;
+      return count > 0 ? { pattern, count } : null;
     } catch {
       // Still not a valid regular expression, such as `(a*`
-      return null
+      return null;
     }
   }
 
@@ -205,16 +205,16 @@ export class SearchResults<N extends object> {
    *   without a query.
    */
   counterText(): string {
-    const count = this.#matches.length
-    if (this.#isInvalid) return this.#path ? m.invalidPath() : m.invalidPattern()
-    const position = m.matchPosition({ position: this.#index + 1, count })
+    const count = this.#matches.length;
+    if (this.#isInvalid) return this.#path ? m.invalidPath() : m.invalidPattern();
+    const position = m.matchPosition({ position: this.#index + 1, count });
     if (this.#path) {
-      if (count === 0) return m.notFound()
-      if (count === 1) return m.found()
-      return this.#index < 0 ? m.foundCount({ count }) : position
+      if (count === 0) return m.notFound();
+      if (count === 1) return m.found();
+      return this.#index < 0 ? m.foundCount({ count }) : position;
     }
-    if (!this.#query) return ""
-    if (count === 0) return m.noMatches()
-    return position
+    if (!this.#query) return "";
+    if (count === 0) return m.noMatches();
+    return position;
   }
 }

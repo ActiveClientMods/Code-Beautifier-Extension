@@ -18,16 +18,16 @@ import {
   readOpenRequest,
   WORKSPACE_PAGE,
   WORKSPACE_STARTED,
-} from "../shared/messages"
+} from "../shared/messages";
 
 /** How long a workspace that was just opened may take to answer, in milliseconds, before another one is opened. */
-const STARTING_MS = 10_000
+const STARTING_MS = 10_000;
 
 /**
  * Until when the workspace opened last may still be starting, so requests wait for it instead of
  * opening another. It ends as soon as the workspace tells it has started.
  */
-let startingUntil = 0
+let startingUntil = 0;
 
 /**
  * Asks an open workspace to come to the front.
@@ -35,7 +35,7 @@ let startingUntil = 0
  * @returns Whether a workspace answered.
  */
 async function focusWorkspace(): Promise<boolean> {
-  return (await chrome.runtime.sendMessage(FOCUS_WORKSPACE).catch(() => false)) === true
+  return (await chrome.runtime.sendMessage(FOCUS_WORKSPACE).catch(() => false)) === true;
 }
 
 /**
@@ -45,7 +45,7 @@ async function focusWorkspace(): Promise<boolean> {
  * @returns Whether they may.
  */
 async function canReadFiles(): Promise<boolean> {
-  return (await chrome.extension?.isAllowedFileSchemeAccess?.().catch(() => false)) === true
+  return (await chrome.extension?.isAllowedFileSchemeAccess?.().catch(() => false)) === true;
 }
 
 /**
@@ -55,9 +55,9 @@ async function canReadFiles(): Promise<boolean> {
  * @returns A promise that settles once the tab is open.
  */
 async function openWorkspace(place?: { readonly windowId: number; readonly index: number }): Promise<void> {
-  if (Date.now() < startingUntil) return
-  startingUntil = Date.now() + STARTING_MS
-  await chrome.tabs.create({ url: chrome.runtime.getURL(WORKSPACE_PAGE), ...place })
+  if (Date.now() < startingUntil) return;
+  startingUntil = Date.now() + STARTING_MS;
+  await chrome.tabs.create({ url: chrome.runtime.getURL(WORKSPACE_PAGE), ...place });
 }
 
 /**
@@ -69,9 +69,9 @@ async function openWorkspace(place?: { readonly windowId: number; readonly index
  * @returns A promise that settles once the workspace has the request or is opening.
  */
 async function moveToWorkspace(request: OpenRequest, tab: chrome.tabs.Tab): Promise<void> {
-  const key = `${OPEN_REQUEST_PREFIX}${String(Date.now())}:${crypto.randomUUID()}`
-  await chrome.storage.session.set({ [key]: request })
-  if (!(await focusWorkspace())) await openWorkspace({ windowId: tab.windowId, index: tab.index + 1 })
+  const key = `${OPEN_REQUEST_PREFIX}${String(Date.now())}:${crypto.randomUUID()}`;
+  await chrome.storage.session.set({ [key]: request });
+  if (!(await focusWorkspace())) await openWorkspace({ windowId: tab.windowId, index: tab.index + 1 });
 }
 
 /**
@@ -82,32 +82,32 @@ async function moveToWorkspace(request: OpenRequest, tab: chrome.tabs.Tab): Prom
  * @returns True once the workspace has the file, or {@link NEEDS_TEXT} if it needs the file's text first.
  */
 async function answerOpenRequest(request: OpenRequest, tab: chrome.tabs.Tab): Promise<true | typeof NEEDS_TEXT> {
-  if (request.text === undefined && !(await canReadFiles())) return NEEDS_TEXT
-  await moveToWorkspace(request, tab)
-  return true
+  if (request.text === undefined && !(await canReadFiles())) return NEEDS_TEXT;
+  await moveToWorkspace(request, tab);
+  return true;
 }
 
 chrome.action.onClicked.addListener(() => {
-  void focusWorkspace().then((isOpen) => (isOpen ? undefined : openWorkspace()))
-})
+  void focusWorkspace().then((isOpen) => (isOpen ? undefined : openWorkspace()));
+});
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (isMessageLike(message, WORKSPACE_STARTED)) {
-    startingUntil = 0
-    return undefined
+    startingUntil = 0;
+    return undefined;
   }
-  const request = readOpenRequest(message)
-  const tab = sender.tab
-  if (!request || tab?.id === undefined || tab.incognito) return undefined
-  const tabId = tab.id
+  const request = readOpenRequest(message);
+  const tab = sender.tab;
+  if (!request || tab?.id === undefined || tab.incognito) return undefined;
+  const tabId = tab.id;
   answerOpenRequest(request, tab).then(
     (answer) => {
-      sendResponse(answer)
-      if (answer === true) void chrome.tabs.remove(tabId)
+      sendResponse(answer);
+      if (answer === true) void chrome.tabs.remove(tabId);
     },
     () => {
-      sendResponse(false)
+      sendResponse(false);
     },
-  )
-  return true
-})
+  );
+  return true;
+});

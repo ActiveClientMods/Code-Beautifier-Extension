@@ -3,7 +3,7 @@
  *
  * @typeParam T - The type of the value.
  */
-export type Listener<T> = (value: T, previous: T) => void
+export type Listener<T> = (value: T, previous: T) => void;
 
 /**
  * A value that tells its subscribers when it changes.
@@ -16,8 +16,8 @@ export type Listener<T> = (value: T, previous: T) => void
  * @typeParam T - The type of the value.
  */
 export class Observable<T> {
-  #value: T
-  readonly #listeners = new Set<Listener<T>>()
+  #value: T;
+  readonly #listeners = new Set<Listener<T>>();
 
   /**
    * Creates an observable value.
@@ -25,7 +25,7 @@ export class Observable<T> {
    * @param initial - The value it starts with.
    */
   constructor(initial: T) {
-    this.#value = initial
+    this.#value = initial;
   }
 
   /**
@@ -34,7 +34,7 @@ export class Observable<T> {
    * @returns The value.
    */
   get value(): T {
-    return this.#value
+    return this.#value;
   }
 
   /**
@@ -43,10 +43,10 @@ export class Observable<T> {
    * @param value - The new value.
    */
   set(value: T): void {
-    if (Object.is(value, this.#value)) return
-    const previous = this.#value
-    this.#value = value
-    for (const listener of this.#listeners) listener(value, previous)
+    if (Object.is(value, this.#value)) return;
+    const previous = this.#value;
+    this.#value = value;
+    for (const listener of this.#listeners) listener(value, previous);
   }
 
   /**
@@ -56,8 +56,8 @@ export class Observable<T> {
    * @returns A function that stops the calls.
    */
   subscribe(listener: Listener<T>): () => void {
-    this.#listeners.add(listener)
-    listener(this.#value, this.#value)
-    return () => this.#listeners.delete(listener)
+    this.#listeners.add(listener);
+    listener(this.#value, this.#value);
+    return () => this.#listeners.delete(listener);
   }
 }

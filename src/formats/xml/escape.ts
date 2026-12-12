@@ -1,11 +1,11 @@
-const TEXT_ESCAPES: Readonly<Record<string, string>> = { "&": "&amp;", "<": "&lt;", ">": "&gt;" }
+const TEXT_ESCAPES: Readonly<Record<string, string>> = { "&": "&amp;", "<": "&lt;", ">": "&gt;" };
 
 const VERBATIM_ESCAPES: Readonly<Record<string, string>> = {
   "&": "&amp;",
   "<": "&lt;",
   "]]>": "]]&gt;",
   "\r": "&#13;",
-}
+};
 
 const ATTRIBUTE_ESCAPES: Readonly<Record<string, string>> = {
   "&": "&amp;",
@@ -14,7 +14,7 @@ const ATTRIBUTE_ESCAPES: Readonly<Record<string, string>> = {
   "\n": "&#10;",
   "\r": "&#13;",
   "\t": "&#9;",
-}
+};
 
 /**
  * Escapes text content, so `&`, `<` and `>` are written as entity references.
@@ -23,7 +23,7 @@ const ATTRIBUTE_ESCAPES: Readonly<Record<string, string>> = {
  * @returns The text as it is written in XML.
  */
 export function escapeText(text: string): string {
-  return replaceEach(text, /[&<>]/g, TEXT_ESCAPES)
+  return replaceEach(text, /[&<>]/g, TEXT_ESCAPES);
 }
 
 /**
@@ -38,7 +38,7 @@ export function escapeText(text: string): string {
  * @returns The text as it is written in XML.
  */
 export function escapeVerbatimText(text: string): string {
-  return replaceEach(text, /&|<|\]\]>|\r/g, VERBATIM_ESCAPES)
+  return replaceEach(text, /&|<|\]\]>|\r/g, VERBATIM_ESCAPES);
 }
 
 /**
@@ -52,7 +52,7 @@ export function escapeVerbatimText(text: string): string {
  * @returns The value as it is written between the quotes.
  */
 export function escapeAttribute(value: string): string {
-  return replaceEach(value, /[&<"\n\r\t]/g, ATTRIBUTE_ESCAPES)
+  return replaceEach(value, /[&<"\n\r\t]/g, ATTRIBUTE_ESCAPES);
 }
 
 /**
@@ -64,5 +64,5 @@ export function escapeAttribute(value: string): string {
  * @returns The text with the replacements made.
  */
 function replaceEach(text: string, pattern: RegExp, replacements: Readonly<Record<string, string>>): string {
-  return text.replace(pattern, (match) => replacements[match] ?? match)
+  return text.replace(pattern, (match) => replacements[match] ?? match);
 }

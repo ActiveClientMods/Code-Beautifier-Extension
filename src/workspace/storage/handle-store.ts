@@ -1,5 +1,5 @@
-import { inStore, STORE } from "./database"
-import type { FileHandle } from "./file-access"
+import { inStore, STORE } from "./database";
+import type { FileHandle } from "./file-access";
 
 /**
  * Keeps the handle of a file, so it can be read again when the workspace opens next time.
@@ -9,7 +9,7 @@ import type { FileHandle } from "./file-access"
  * @returns A promise that settles once it is kept, and rejects if the browser cannot keep handles.
  */
 export async function saveHandle(key: string, handle: FileHandle): Promise<void> {
-  await inStore(STORE.handles, "readwrite", (store) => store.put(handle, key))
+  await inStore(STORE.handles, "readwrite", (store) => store.put(handle, key));
 }
 
 /**
@@ -20,10 +20,10 @@ export async function saveHandle(key: string, handle: FileHandle): Promise<void>
  */
 export async function loadHandle(key: string): Promise<FileHandle | undefined> {
   try {
-    const handle: unknown = await inStore(STORE.handles, "readonly", (store) => store.get(key))
-    return handle instanceof Object && "getFile" in handle ? (handle as FileHandle) : undefined
+    const handle: unknown = await inStore(STORE.handles, "readonly", (store) => store.get(key));
+    return handle instanceof Object && "getFile" in handle ? (handle as FileHandle) : undefined;
   } catch {
-    return undefined
+    return undefined;
   }
 }
 
@@ -35,13 +35,13 @@ export async function loadHandle(key: string): Promise<FileHandle | undefined> {
  */
 export async function forgetHandles(keep: (key: string) => boolean): Promise<void> {
   try {
-    const keys = await inStore(STORE.handles, "readonly", (store) => store.getAllKeys())
-    const unused = keys.filter((key): key is string => typeof key === "string" && !keep(key))
-    if (unused.length === 0) return
+    const keys = await inStore(STORE.handles, "readonly", (store) => store.getAllKeys());
+    const unused = keys.filter((key): key is string => typeof key === "string" && !keep(key));
+    if (unused.length === 0) return;
     await inStore(STORE.handles, "readwrite", (store) => {
-      for (const key of unused.slice(1)) store.delete(key)
-      return store.delete(unused[0] ?? "")
-    })
+      for (const key of unused.slice(1)) store.delete(key);
+      return store.delete(unused[0] ?? "");
+    });
   } catch {
     // Handles that stay behind are only a few bytes each, and go with the next clean-up
   }

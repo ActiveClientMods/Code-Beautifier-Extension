@@ -3,21 +3,21 @@
  *
  * @packageDocumentation
  */
-import { SELECTOR } from "../page.ts"
-import type { OpenedSample } from "./opened-sample.ts"
+import { SELECTOR } from "../page.ts";
+import type { OpenedSample } from "./opened-sample.ts";
 
 /** Queries tried on a file: one that selects several entries, and one with a filter that selects one. */
 export interface Query {
   /** A query that selects several entries. */
-  readonly several: string
+  readonly several: string;
   /** How many entries it selects. */
-  readonly count: number
+  readonly count: number;
   /** Text on the line of the first entry the first query selects. */
-  readonly name: string
+  readonly name: string;
   /** A query with a filter that selects one entry. */
-  readonly one: string
+  readonly one: string;
   /** Text on the line of the entry the second query selects. */
-  readonly oneText: string
+  readonly oneText: string;
 }
 
 /** The files the queries are tried on. */
@@ -43,7 +43,7 @@ export const QUERIES: Partial<Record<string, Query>> = {
     one: "$..containers[?(@.name == 'proxy')]",
     oneText: "proxy",
   },
-}
+};
 
 /**
  * Checks that a query that selects several entries counts them and Enter steps through them, and
@@ -53,16 +53,16 @@ export const QUERIES: Partial<Record<string, Query>> = {
  * @param queries - The queries tried on the file.
  */
 export async function checkQueries(sample: OpenedSample, queries: Query): Promise<void> {
-  const { page, check } = sample
-  await page.click(SELECTOR.searchInput)
+  const { page, check } = sample;
+  await page.click(SELECTOR.searchInput);
   await page.$eval(
     SELECTOR.searchInput,
     (input, value) => {
-      ;(input as HTMLInputElement).value = value
-      input.dispatchEvent(new InputEvent("input"))
+      (input as HTMLInputElement).value = value;
+      input.dispatchEvent(new InputEvent("input"));
     },
     queries.several,
-  )
+  );
   const state = (): Promise<{ counter: string; selected: string; hits: number }> =>
     page.evaluate(
       (s) => ({
@@ -71,30 +71,30 @@ export async function checkQueries(sample: OpenedSample, queries: Query): Promis
         hits: CSS.highlights.get("xb-hit")?.size ?? 0,
       }),
       SELECTOR,
-    )
-  const typed = await state()
-  check("a typed query waits for Enter", typed.counter === "", typed.counter)
-  await page.keyboard.press("Enter")
-  const first = await state()
-  check("Enter goes to the first entry a query finds", first.counter === `1 of ${queries.count}`, first.counter)
-  check("the first entry a query finds is selected", first.selected.includes(queries.name), first.selected)
-  check("the entries a query finds are highlighted", first.hits === queries.count, `${first.hits} highlights`)
-  await page.keyboard.press("Enter")
-  const second = await state()
-  check("Enter steps to the next entry a query finds", second.counter === `2 of ${queries.count}`, second.counter)
-  await page.keyboard.down("Control")
-  await page.keyboard.press("a")
-  await page.keyboard.up("Control")
-  await page.keyboard.type(queries.one)
-  await page.keyboard.press("Enter")
-  const one = await state()
-  check("a query with a filter finds its entry", one.counter === "Found", one.counter)
-  check("a query with a filter selects its entry", one.selected.includes(queries.oneText), one.selected)
-  await page.keyboard.press("Escape")
-  const cleared = await state()
+    );
+  const typed = await state();
+  check("a typed query waits for Enter", typed.counter === "", typed.counter);
+  await page.keyboard.press("Enter");
+  const first = await state();
+  check("Enter goes to the first entry a query finds", first.counter === `1 of ${queries.count}`, first.counter);
+  check("the first entry a query finds is selected", first.selected.includes(queries.name), first.selected);
+  check("the entries a query finds are highlighted", first.hits === queries.count, `${first.hits} highlights`);
+  await page.keyboard.press("Enter");
+  const second = await state();
+  check("Enter steps to the next entry a query finds", second.counter === `2 of ${queries.count}`, second.counter);
+  await page.keyboard.down("Control");
+  await page.keyboard.press("a");
+  await page.keyboard.up("Control");
+  await page.keyboard.type(queries.one);
+  await page.keyboard.press("Enter");
+  const one = await state();
+  check("a query with a filter finds its entry", one.counter === "Found", one.counter);
+  check("a query with a filter selects its entry", one.selected.includes(queries.oneText), one.selected);
+  await page.keyboard.press("Escape");
+  const cleared = await state();
   check(
     "Escape in the search box clears the search and keeps the selection",
     cleared.counter === "" && cleared.selected.includes(queries.oneText),
     `${cleared.counter} · ${cleared.selected}`,
-  )
+  );
 }

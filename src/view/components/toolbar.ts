@@ -1,54 +1,54 @@
-import type { FileStats } from "../../formats/core/language"
-import type { EntryKind } from "../../formats/core/syntax"
-import { m } from "../../paraglide/messages"
-import { CLASS } from "../classes"
-import type { Component } from "../component"
-import { createButton, createDivider, createElement, setPressed } from "../dom"
-import { createIcon } from "../icons"
-import { withViewTransition } from "../motion"
-import type { Observable } from "../observable"
-import type { TreeView } from "../tree/tree-view"
-import type { ViewMode } from "../viewer"
-import { CopyButton } from "./copy-button"
+import type { FileStats } from "../../formats/core/language";
+import type { EntryKind } from "../../formats/core/syntax";
+import { m } from "../../paraglide/messages";
+import { CLASS } from "../classes";
+import type { Component } from "../component";
+import { createButton, createDivider, createElement, setPressed } from "../dom";
+import { createIcon } from "../icons";
+import { withViewTransition } from "../motion";
+import type { Observable } from "../observable";
+import type { TreeView } from "../tree/tree-view";
+import type { ViewMode } from "../viewer";
+import { CopyButton } from "./copy-button";
 
-const LEVELS = [1, 2, 3, 4, 5] as const
+const LEVELS = [1, 2, 3, 4, 5] as const;
 
 /** What the toolbar shows and controls. */
 export interface ToolbarOptions {
   /** The name of the file, shown as the title. */
-  readonly fileName: string
+  readonly fileName: string;
   /** How many entries the file has and how deeply they nest. */
-  readonly stats: FileStats
+  readonly stats: FileStats;
   /** What an entry is called. */
-  readonly entryKind: EntryKind
+  readonly entryKind: EntryKind;
   /** The search box, shown between the title and the controls. */
-  readonly search: Component
+  readonly search: Component;
   /** The view the fold buttons act on. */
-  readonly tree: Pick<TreeView, "showLevels">
+  readonly tree: Pick<TreeView, "showLevels">;
   /** Whether the formatted view or the source is shown. */
-  readonly mode: Observable<ViewMode>
+  readonly mode: Observable<ViewMode>;
   /** Whether long lines wrap. */
-  readonly wrap: Observable<boolean>
+  readonly wrap: Observable<boolean>;
   /** Whether long values show only their badge. */
-  readonly hideLong: Observable<boolean>
+  readonly hideLong: Observable<boolean>;
   /** Returns the text the Copy button copies. */
-  readonly copyText: () => string
+  readonly copyText: () => string;
   /** How long the Copy button shows the outcome, in milliseconds. */
-  readonly copyFeedbackMs: number
+  readonly copyFeedbackMs: number;
   /** Copies the whole file in another language, or null in languages that have none. */
-  readonly copyConverted: ConvertedCopy | null
+  readonly copyConverted: ConvertedCopy | null;
   /** Moves the file to the workspace, or null where the toolbar has no button for it. */
-  readonly openInTabs: (() => void) | null
+  readonly openInTabs: (() => void) | null;
 }
 
 /** Copies the whole file in another language. */
 export interface ConvertedCopy {
   /** The name of the other language, such as JSON. */
-  readonly name: string
+  readonly name: string;
   /** Returns the file in the other language. */
-  readonly getText: () => string
+  readonly getText: () => string;
   /** Why the file can't be converted, shown on the button while it is off, or null if it can. */
-  readonly offBecause: string | null
+  readonly offBecause: string | null;
 }
 
 /**
@@ -62,7 +62,7 @@ export interface ConvertedCopy {
  * buttons move to a second row together, below the title and search.
  */
 export class Toolbar implements Component {
-  readonly element = createElement("div", CLASS.toolbar)
+  readonly element = createElement("div", CLASS.toolbar);
 
   /**
    * Creates the toolbar.
@@ -83,15 +83,15 @@ export class Toolbar implements Component {
     copyConverted,
     openInTabs,
   }: ToolbarOptions) {
-    const title = createElement("div", CLASS.toolbarTitle)
-    const statsText = m.fileStats({ count: stats.entries, depth: stats.depth, kind: entryKind })
-    const name = createElement("span", CLASS.fileName, fileName)
-    name.title = fileName
-    const statsElement = createElement("span", CLASS.stats, statsText)
-    statsElement.title = m.fileStatsTitle({ kind: entryKind })
-    title.append(createIcon("file"), name, statsElement)
+    const title = createElement("div", CLASS.toolbarTitle);
+    const statsText = m.fileStats({ count: stats.entries, depth: stats.depth, kind: entryKind });
+    const name = createElement("span", CLASS.fileName, fileName);
+    name.title = fileName;
+    const statsElement = createElement("span", CLASS.stats, statsText);
+    statsElement.title = m.fileStatsTitle({ kind: entryKind });
+    title.append(createIcon("file"), name, statsElement);
 
-    const controls = createElement("div", CLASS.toolbarControls)
+    const controls = createElement("div", CLASS.toolbarControls);
     controls.append(
       createViewSwitch(mode),
       createDivider(CLASS.formattedOnly),
@@ -101,11 +101,11 @@ export class Toolbar implements Component {
       createHideLongButton(hideLong),
       ...(openInTabs ? [createOpenInTabsButton(openInTabs)] : []),
       createCopyButtons(copyText, copyConverted, copyFeedbackMs),
-    )
-    this.element.append(title, search.element, controls)
+    );
+    this.element.append(title, search.element, controls);
     mode.subscribe((current) => {
-      this.element.classList.toggle(CLASS.toolbarInSource, current === "source")
-    })
+      this.element.classList.toggle(CLASS.toolbarInSource, current === "source");
+    });
   }
 }
 
@@ -123,18 +123,18 @@ function createCopyButtons(
   copyConverted: ConvertedCopy | null,
   feedbackMs: number,
 ): HTMLElement {
-  const group = createElement("span", CLASS.copyGroup)
+  const group = createElement("span", CLASS.copyGroup);
   if (copyConverted) {
-    const { name, getText, offBecause } = copyConverted
+    const { name, getText, offBecause } = copyConverted;
     const button = new CopyButton({
       label: m.copyAs({ language: name }),
       action: "copy-file-converted",
       title: offBecause ?? m.copyFileAs({ language: name }),
       feedbackMs,
       getText,
-    })
-    button.disabled = offBecause !== null
-    group.appendChild(button.element)
+    });
+    button.disabled = offBecause !== null;
+    group.appendChild(button.element);
   }
   group.appendChild(
     new CopyButton({
@@ -145,8 +145,8 @@ function createCopyButtons(
       feedbackMs,
       getText: copyText,
     }).element,
-  )
-  return group
+  );
+  return group;
 }
 
 /**
@@ -161,26 +161,26 @@ function createViewSwitch(mode: Observable<ViewMode>): HTMLElement {
     action: "view-formatted",
     title: m.viewFormattedTitle(),
     onClick: () => {
-      switchView(mode, "formatted")
+      switchView(mode, "formatted");
     },
-  })
+  });
   const source = createButton({
     label: m.viewSource(),
     action: "view-source",
     title: m.viewSourceTitle(),
     onClick: () => {
-      switchView(mode, "source")
+      switchView(mode, "source");
     },
-  })
+  });
   mode.subscribe((current) => {
-    setPressed(formatted, current === "formatted")
-    setPressed(source, current === "source")
-  })
-  const group = createElement("span", CLASS.segmented)
-  group.setAttribute("role", "group")
-  group.setAttribute("aria-label", m.viewSwitch())
-  group.append(formatted, source)
-  return group
+    setPressed(formatted, current === "formatted");
+    setPressed(source, current === "source");
+  });
+  const group = createElement("span", CLASS.segmented);
+  group.setAttribute("role", "group");
+  group.setAttribute("aria-label", m.viewSwitch());
+  group.append(formatted, source);
+  return group;
 }
 
 /**
@@ -190,10 +190,10 @@ function createViewSwitch(mode: Observable<ViewMode>): HTMLElement {
  * @param next - The view to show.
  */
 function switchView(mode: Observable<ViewMode>, next: ViewMode): void {
-  if (mode.value === next) return
+  if (mode.value === next) return;
   withViewTransition(() => {
-    mode.set(next)
-  })
+    mode.set(next);
+  });
 }
 
 /**
@@ -204,9 +204,9 @@ function switchView(mode: Observable<ViewMode>, next: ViewMode): void {
  * @returns The button group.
  */
 function createFoldButtons(tree: Pick<TreeView, "showLevels">): HTMLElement {
-  const group = createElement("span", [CLASS.buttonGroup, CLASS.formattedOnly])
-  group.setAttribute("role", "group")
-  group.setAttribute("aria-label", m.foldToDepth())
+  const group = createElement("span", [CLASS.buttonGroup, CLASS.formattedOnly]);
+  group.setAttribute("role", "group");
+  group.setAttribute("aria-label", m.foldToDepth());
   group.appendChild(
     createButton({
       label: m.collapseAll(),
@@ -214,22 +214,22 @@ function createFoldButtons(tree: Pick<TreeView, "showLevels">): HTMLElement {
       icon: "collapseAll",
       iconOnly: true,
       onClick: () => {
-        tree.showLevels(0)
+        tree.showLevels(0);
       },
     }),
-  )
+  );
   for (const level of LEVELS) {
-    const description = m.unfoldLevels({ count: level })
+    const description = m.unfoldLevels({ count: level });
     const button = createButton({
       label: String(level),
       action: `level-${level}`,
       title: description,
       onClick: () => {
-        tree.showLevels(level)
+        tree.showLevels(level);
       },
-    })
-    button.setAttribute("aria-label", description)
-    group.appendChild(button)
+    });
+    button.setAttribute("aria-label", description);
+    group.appendChild(button);
   }
   group.appendChild(
     createButton({
@@ -238,11 +238,11 @@ function createFoldButtons(tree: Pick<TreeView, "showLevels">): HTMLElement {
       icon: "expandAll",
       iconOnly: true,
       onClick: () => {
-        tree.showLevels(Infinity)
+        tree.showLevels(Infinity);
       },
     }),
-  )
-  return group
+  );
+  return group;
 }
 
 /**
@@ -259,13 +259,13 @@ function createWrapButton(wrap: Observable<boolean>): HTMLButtonElement {
     icon: "wrap",
     iconOnly: true,
     onClick: () => {
-      wrap.set(!wrap.value)
+      wrap.set(!wrap.value);
     },
-  })
+  });
   wrap.subscribe((wrapping) => {
-    setPressed(button, wrapping)
-  })
-  return button
+    setPressed(button, wrapping);
+  });
+  return button;
 }
 
 /**
@@ -282,13 +282,13 @@ function createHideLongButton(hideLong: Observable<boolean>): HTMLButtonElement 
     icon: "eyeOff",
     iconOnly: true,
     onClick: () => {
-      hideLong.set(!hideLong.value)
+      hideLong.set(!hideLong.value);
     },
-  })
+  });
   hideLong.subscribe((hiding) => {
-    setPressed(button, hiding)
-  })
-  return button
+    setPressed(button, hiding);
+  });
+  return button;
 }
 
 /**
@@ -305,5 +305,5 @@ function createOpenInTabsButton(openInTabs: () => void): HTMLButtonElement {
     title: m.openInTabsTitle(),
     iconOnly: true,
     onClick: openInTabs,
-  })
+  });
 }

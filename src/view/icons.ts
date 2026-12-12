@@ -7,12 +7,12 @@
  *
  * @packageDocumentation
  */
-import { CLASS } from "./classes"
+import { CLASS } from "./classes";
 
-const SVG_NAMESPACE = "http://www.w3.org/2000/svg"
+const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
 
 /** One shape of an icon: an SVG tag name and its attributes. */
-type Shape = readonly [tag: "path" | "circle" | "rect", attributes: Readonly<Record<string, string>>]
+type Shape = readonly [tag: "path" | "circle" | "rect", attributes: Readonly<Record<string, string>>];
 
 /** The shapes of every icon, by name. */
 const ICONS = {
@@ -127,10 +127,10 @@ const ICONS = {
     ["path", { d: "m16 21 4-4-4-4" }],
     ["path", { d: "M20 17H4" }],
   ],
-} as const satisfies Record<string, readonly Shape[]>
+} as const satisfies Record<string, readonly Shape[]>;
 
 /** The name of an icon. */
-export type IconName = keyof typeof ICONS
+export type IconName = keyof typeof ICONS;
 
 /**
  * Creates an icon. It is hidden from screen readers, so the control it sits in needs a label.
@@ -139,7 +139,7 @@ export type IconName = keyof typeof ICONS
  * @returns The `svg` element.
  */
 export function createIcon(name: IconName): SVGSVGElement {
-  const svg = document.createElementNS(SVG_NAMESPACE, "svg")
+  const svg = document.createElementNS(SVG_NAMESPACE, "svg");
   for (const [attribute, value] of Object.entries({
     class: CLASS.icon,
     viewBox: "0 0 24 24",
@@ -150,12 +150,12 @@ export function createIcon(name: IconName): SVGSVGElement {
     "stroke-linejoin": "round",
     "aria-hidden": "true",
   })) {
-    svg.setAttribute(attribute, value)
+    svg.setAttribute(attribute, value);
   }
-  const shapes: readonly Shape[] = ICONS[name]
+  const shapes: readonly Shape[] = ICONS[name];
   for (const [tag, attributes] of shapes) {
-    const shape = svg.appendChild(document.createElementNS(SVG_NAMESPACE, tag))
-    for (const [attribute, value] of Object.entries(attributes)) shape.setAttribute(attribute, value)
+    const shape = svg.appendChild(document.createElementNS(SVG_NAMESPACE, tag));
+    for (const [attribute, value] of Object.entries(attributes)) shape.setAttribute(attribute, value);
   }
-  return svg
+  return svg;
 }

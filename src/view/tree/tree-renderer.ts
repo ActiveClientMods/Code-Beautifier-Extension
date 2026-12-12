@@ -1,25 +1,25 @@
-import type { LineNumbers } from "../../formats/core/formatter"
-import type { Shape, Syntax } from "../../formats/core/syntax"
-import { CLASS } from "../classes"
-import { appendSpan, createElement } from "../dom"
-import { m } from "../../paraglide/messages"
-import { AttachmentUrls, createAttachmentButtons } from "./attachment"
-import { type Block, type BlockParts, type ChildRenderer, FoldableBlock, LeafBlock } from "./block"
-import { DomTokenSink } from "./dom-token-sink"
-import { LazyDrawing } from "./lazy-drawing"
-import type { LongValueSettings } from "./long-values"
+import type { LineNumbers } from "../../formats/core/formatter";
+import type { Shape, Syntax } from "../../formats/core/syntax";
+import { CLASS } from "../classes";
+import { appendSpan, createElement } from "../dom";
+import { m } from "../../paraglide/messages";
+import { AttachmentUrls, createAttachmentButtons } from "./attachment";
+import { type Block, type BlockParts, type ChildRenderer, FoldableBlock, LeafBlock } from "./block";
+import { DomTokenSink } from "./dom-token-sink";
+import { LazyDrawing } from "./lazy-drawing";
+import type { LongValueSettings } from "./long-values";
 
 /**
  * How many siblings are grouped into one chunk. The browser skips laying out, painting and
  * hit testing the chunks that are off screen.
  */
-const CHUNK_SIZE = 50
+const CHUNK_SIZE = 50;
 
 /**
  * How many views of a long list of siblings are written at once, a few screens' worth. The
  * lines of the rest get their text once they come near the screen.
  */
-const WRITTEN_AT_ONCE = 2 * CHUNK_SIZE
+const WRITTEN_AT_ONCE = 2 * CHUNK_SIZE;
 
 /**
  * What decides how the tree is drawn.
@@ -28,15 +28,15 @@ const WRITTEN_AT_ONCE = 2 * CHUNK_SIZE
  */
 export interface RenderOptions<N extends object> {
   /** How the nodes are laid out and written. */
-  readonly syntax: Syntax<N>
+  readonly syntax: Syntax<N>;
   /** Which values and texts are shortened. */
-  readonly longValues: LongValueSettings
+  readonly longValues: LongValueSettings;
   /** Whether shortened values show only their badge at first. */
-  readonly hideLongValues?: boolean
+  readonly hideLongValues?: boolean;
   /** The number each line shows, the same as in the text the Copy button gives. */
-  readonly lineNumbers: LineNumbers<N>
+  readonly lineNumbers: LineNumbers<N>;
   /** Stops drawing what waits and listening to the window, once the view is closed. */
-  readonly signal?: AbortSignal
+  readonly signal?: AbortSignal;
 }
 
 /**
@@ -49,19 +49,19 @@ export interface RenderOptions<N extends object> {
  * @typeParam N - The type of the nodes.
  */
 export class TreeRenderer<N extends object> implements ChildRenderer<N> {
-  readonly #syntax: Syntax<N>
-  readonly #longValues: LongValueSettings
-  readonly #lineNumbers: LineNumbers<N>
-  readonly #blockOfView = new WeakMap<Element, Block<N>>()
-  readonly #viewOfNode = new WeakMap<N, HTMLElement>()
-  readonly #lazy: LazyDrawing<N>
-  #hideLongValues: boolean
+  readonly #syntax: Syntax<N>;
+  readonly #longValues: LongValueSettings;
+  readonly #lineNumbers: LineNumbers<N>;
+  readonly #blockOfView = new WeakMap<Element, Block<N>>();
+  readonly #viewOfNode = new WeakMap<N, HTMLElement>();
+  readonly #lazy: LazyDrawing<N>;
+  #hideLongValues: boolean;
   /** Writes the lines of each view that holds a shortened value again, by the view. */
-  readonly #shortenedViews = new Map<HTMLElement, () => void>()
+  readonly #shortenedViews = new Map<HTMLElement, () => void>();
   /** How many values were shortened so far, which tells whether writing a view shortened any. */
-  #shortenedCount = 0
+  #shortenedCount = 0;
   /** The object URLs of the attachments, released with the view. */
-  readonly #attachmentUrls: AttachmentUrls
+  readonly #attachmentUrls: AttachmentUrls;
 
   /**
    * Creates a renderer.
@@ -73,12 +73,12 @@ export class TreeRenderer<N extends object> implements ChildRenderer<N> {
     { syntax, longValues, hideLongValues = false, lineNumbers, signal }: RenderOptions<N>,
     tree: HTMLElement,
   ) {
-    this.#syntax = syntax
-    this.#longValues = longValues
-    this.#hideLongValues = hideLongValues
-    this.#lineNumbers = lineNumbers
-    this.#lazy = new LazyDrawing(tree, signal)
-    this.#attachmentUrls = new AttachmentUrls(signal)
+    this.#syntax = syntax;
+    this.#longValues = longValues;
+    this.#hideLongValues = hideLongValues;
+    this.#lineNumbers = lineNumbers;
+    this.#lazy = new LazyDrawing(tree, signal);
+    this.#attachmentUrls = new AttachmentUrls(signal);
   }
 
   /**
@@ -92,9 +92,9 @@ export class TreeRenderer<N extends object> implements ChildRenderer<N> {
    * @param hide - Whether shortened values show only their badge.
    */
   setHideLongValues(hide: boolean): void {
-    if (hide === this.#hideLongValues) return
-    this.#hideLongValues = hide
-    for (const rewrite of [...this.#shortenedViews.values()]) rewrite()
+    if (hide === this.#hideLongValues) return;
+    this.#hideLongValues = hide;
+    for (const rewrite of [...this.#shortenedViews.values()]) rewrite();
   }
 
   /**
@@ -106,31 +106,31 @@ export class TreeRenderer<N extends object> implements ChildRenderer<N> {
    * @returns The blocks of the entries among the nodes.
    */
   drawNodes(nodes: readonly N[], container: Element, parent: FoldableBlock<N> | null): Block<N>[] {
-    const views: HTMLElement[] = []
-    const blocks: Block<N>[] = []
-    const isLong = nodes.length > WRITTEN_AT_ONCE
+    const views: HTMLElement[] = [];
+    const blocks: Block<N>[] = [];
+    const isLong = nodes.length > WRITTEN_AT_ONCE;
     for (const node of nodes) {
       const write: WriteLines = (view, lines, writeLines) => {
         const tracked = (): void => {
-          this.#writeTracked(view, lines, writeLines)
-        }
-        if (isLong && views.length >= WRITTEN_AT_ONCE) this.#lazy.writeLater(view, tracked)
-        else tracked()
-      }
-      const shape = this.#syntax.shapeOf(node)
+          this.#writeTracked(view, lines, writeLines);
+        };
+        if (isLong && views.length >= WRITTEN_AT_ONCE) this.#lazy.writeLater(view, tracked);
+        else tracked();
+      };
+      const shape = this.#syntax.shapeOf(node);
       if (shape.kind === "line") {
-        const line = this.#drawLine(node, write)
-        this.#viewOfNode.set(node, line)
-        views.push(line)
-        continue
+        const line = this.#drawLine(node, write);
+        this.#viewOfNode.set(node, line);
+        views.push(line);
+        continue;
       }
-      const block = this.#drawEntry(node, shape, parent, write)
-      this.#viewOfNode.set(node, block.view)
-      views.push(block.view)
-      blocks.push(block)
+      const block = this.#drawEntry(node, shape, parent, write);
+      this.#viewOfNode.set(node, block.view);
+      views.push(block.view);
+      blocks.push(block);
     }
-    container.appendChild(chunked(views))
-    return blocks
+    container.appendChild(chunked(views));
+    return blocks;
   }
 
   /**
@@ -140,7 +140,7 @@ export class TreeRenderer<N extends object> implements ChildRenderer<N> {
    * @returns The blocks of the child entries.
    */
   drawChildren(block: FoldableBlock<N>): Block<N>[] {
-    return this.drawNodes(block.childNodes, block.childBox, block)
+    return this.drawNodes(block.childNodes, block.childBox, block);
   }
 
   /**
@@ -150,7 +150,7 @@ export class TreeRenderer<N extends object> implements ChildRenderer<N> {
    * @returns False if the block is in a part of the page the browser skips for being far off screen.
    */
   isNearScreen(block: FoldableBlock<N>): boolean {
-    return this.#lazy.isNearScreen(block)
+    return this.#lazy.isNearScreen(block);
   }
 
   /**
@@ -160,7 +160,7 @@ export class TreeRenderer<N extends object> implements ChildRenderer<N> {
    * @param levels - How many levels are unfolded, counting the block's own.
    */
   drawLater(block: FoldableBlock<N>, levels: number): void {
-    this.#lazy.hold(block, this.#linesOf(block.childNodes, levels - 1))
+    this.#lazy.hold(block, this.#linesOf(block.childNodes, levels - 1));
   }
 
   /**
@@ -176,15 +176,15 @@ export class TreeRenderer<N extends object> implements ChildRenderer<N> {
    */
   renewChunks(root: Element): void {
     for (const old of root.querySelectorAll(`.${CLASS.chunk}`)) {
-      const chunk = createElement("div", CLASS.chunk)
+      const chunk = createElement("div", CLASS.chunk);
       const waiting = Array.from(old.querySelectorAll<HTMLElement>(SHOWN_PLACEHOLDERS), (placeholder) =>
         Number(placeholder.style.getPropertyValue("--lines")),
-      )
-      const lines = old.querySelectorAll(SHOWN_LINES).length + waiting.reduce((sum, count) => sum + count, 0)
-      chunk.style.setProperty("--chunk-lines", String(lines))
-      chunk.append(...old.childNodes)
-      old.replaceWith(chunk)
-      this.#lazy.replace(old, chunk)
+      );
+      const lines = old.querySelectorAll(SHOWN_LINES).length + waiting.reduce((sum, count) => sum + count, 0);
+      chunk.style.setProperty("--chunk-lines", String(lines));
+      chunk.append(...old.childNodes);
+      old.replaceWith(chunk);
+      this.#lazy.replace(old, chunk);
     }
   }
 
@@ -195,8 +195,8 @@ export class TreeRenderer<N extends object> implements ChildRenderer<N> {
    * @returns The block, if the element is the view of one.
    */
   blockOfView(view: Element): Block<N> | undefined {
-    this.#lazy.writeNow(view)
-    return this.#blockOfView.get(view)
+    this.#lazy.writeNow(view);
+    return this.#blockOfView.get(view);
   }
 
   /**
@@ -206,9 +206,9 @@ export class TreeRenderer<N extends object> implements ChildRenderer<N> {
    * @returns The block's `div` or the line, if the node is drawn.
    */
   viewOfNode(node: N): HTMLElement | undefined {
-    const view = this.#viewOfNode.get(node)
-    if (view) this.#lazy.writeNow(view)
-    return view
+    const view = this.#viewOfNode.get(node);
+    if (view) this.#lazy.writeNow(view);
+    return view;
   }
 
   /**
@@ -220,16 +220,16 @@ export class TreeRenderer<N extends object> implements ChildRenderer<N> {
    * @returns The line.
    */
   #drawLine(node: N, write: WriteLines): HTMLElement {
-    const line = createElement("div", CLASS.line)
-    const number = this.#lineNumbers.start.get(node)
-    setLineNumber(line, number)
+    const line = createElement("div", CLASS.line);
+    const number = this.#lineNumbers.start.get(node);
+    setLineNumber(line, number);
     write(line, [line], () => {
-      this.#syntax.writeLine(node, this.#sink(line))
-      const attachment = this.#syntax.attachmentOf?.(node)
-      if (attachment) line.appendChild(createAttachmentButtons(attachment, this.#attachmentUrls))
-      setLineNumber(line, number)
-    })
-    return line
+      this.#syntax.writeLine(node, this.#sink(line));
+      const attachment = this.#syntax.attachmentOf?.(node);
+      if (attachment) line.appendChild(createAttachmentButtons(attachment, this.#attachmentUrls));
+      setLineNumber(line, number);
+    });
+    return line;
   }
 
   /**
@@ -247,29 +247,29 @@ export class TreeRenderer<N extends object> implements ChildRenderer<N> {
     parent: FoldableBlock<N> | null,
     write: WriteLines,
   ): Block<N> {
-    const view = createElement("div", CLASS.element)
-    const openingLine = view.appendChild(createElement("div", [CLASS.line, CLASS.openingLine]))
-    const number = this.#lineNumbers.start.get(node)
-    setLineNumber(openingLine, number)
-    const parts = { node, parent, view, openingLine }
-    let block: Block<N>
+    const view = createElement("div", CLASS.element);
+    const openingLine = view.appendChild(createElement("div", [CLASS.line, CLASS.openingLine]));
+    const number = this.#lineNumbers.start.get(node);
+    setLineNumber(openingLine, number);
+    const parts = { node, parent, view, openingLine };
+    let block: Block<N>;
     if (shape.kind === "block") {
-      block = this.#drawFoldable(parts, shape.children, write)
+      block = this.#drawFoldable(parts, shape.children, write);
     } else {
-      view.classList.add(CLASS.leaf)
+      view.classList.add(CLASS.leaf);
       write(view, [openingLine], () => {
-        const reason = this.#syntax.verbatimReason?.(node)
+        const reason = this.#syntax.verbatimReason?.(node);
         if (reason) {
-          view.classList.add(CLASS.verbatim)
-          openingLine.title = reason
+          view.classList.add(CLASS.verbatim);
+          openingLine.title = reason;
         }
-        this.#syntax.writeLine(node, this.#sink(openingLine))
-        setLineNumber(openingLine, number)
-      })
-      block = new LeafBlock(parts)
+        this.#syntax.writeLine(node, this.#sink(openingLine));
+        setLineNumber(openingLine, number);
+      });
+      block = new LeafBlock(parts);
     }
-    this.#blockOfView.set(view, block)
-    return block
+    this.#blockOfView.set(view, block);
+    return block;
   }
 
   /**
@@ -282,30 +282,30 @@ export class TreeRenderer<N extends object> implements ChildRenderer<N> {
    * @returns The block.
    */
   #drawFoldable(parts: BlockParts<N>, children: readonly N[], write: WriteLines): FoldableBlock<N> {
-    const { node, view, openingLine } = parts
-    const syntax = this.#syntax
-    view.classList.add(CLASS.folded)
-    const childBox = view.appendChild(createElement("div", CLASS.children))
+    const { node, view, openingLine } = parts;
+    const syntax = this.#syntax;
+    view.classList.add(CLASS.folded);
+    const childBox = view.appendChild(createElement("div", CLASS.children));
     const closingLine = syntax.writeClosingLine
       ? view.appendChild(createElement("div", [CLASS.line, CLASS.closingLine]))
-      : null
-    const closingNumber = this.#lineNumbers.closingLine.get(node)
-    if (closingLine) setLineNumber(closingLine, closingNumber)
+      : null;
+    const closingNumber = this.#lineNumbers.closingLine.get(node);
+    if (closingLine) setLineNumber(closingLine, closingNumber);
     write(view, [openingLine, closingLine], () => {
-      openingLine.appendChild(createElement("span", CLASS.foldToggle)).title = m.foldToggle()
-      syntax.writeLine(node, this.#sink(openingLine))
-      appendSpan(openingLine, "…", CLASS.foldedMore).title = foldedSummary(children, syntax)
-      setLineNumber(openingLine, this.#lineNumbers.start.get(node))
+      openingLine.appendChild(createElement("span", CLASS.foldToggle)).title = m.foldToggle();
+      syntax.writeLine(node, this.#sink(openingLine));
+      appendSpan(openingLine, "…", CLASS.foldedMore).title = foldedSummary(children, syntax);
+      setLineNumber(openingLine, this.#lineNumbers.start.get(node));
       if (closingLine && syntax.writeClosingLine) {
-        const foldedClosing = openingLine.appendChild(createElement("span", CLASS.foldedClosingTag))
-        syntax.writeClosingLine(node, new DomTokenSink(foldedClosing))
-        syntax.writeClosingLine(node, new DomTokenSink(closingLine))
-        setLineNumber(closingLine, closingNumber)
+        const foldedClosing = openingLine.appendChild(createElement("span", CLASS.foldedClosingTag));
+        syntax.writeClosingLine(node, new DomTokenSink(foldedClosing));
+        syntax.writeClosingLine(node, new DomTokenSink(closingLine));
+        setLineNumber(closingLine, closingNumber);
       }
-    })
-    const block = new FoldableBlock({ ...parts, childBox, closingLine, childNodes: children, renderer: this })
-    childBox.style.setProperty("--depth", String(block.depth + 1))
-    return block
+    });
+    const block = new FoldableBlock({ ...parts, childBox, closingLine, childNodes: children, renderer: this });
+    childBox.style.setProperty("--depth", String(block.depth + 1));
+    return block;
   }
 
   /**
@@ -316,15 +316,15 @@ export class TreeRenderer<N extends object> implements ChildRenderer<N> {
    * @returns The number of lines.
    */
   #linesOf(nodes: readonly N[], levels: number): number {
-    let lines = 0
+    let lines = 0;
     for (const node of nodes) {
-      const shape = this.#syntax.shapeOf(node)
-      lines += 1
+      const shape = this.#syntax.shapeOf(node);
+      lines += 1;
       if (shape.kind === "block" && levels > 0) {
-        lines += this.#linesOf(shape.children, levels - 1) + (this.#syntax.writeClosingLine ? 1 : 0)
+        lines += this.#linesOf(shape.children, levels - 1) + (this.#syntax.writeClosingLine ? 1 : 0);
       }
     }
-    return lines
+    return lines;
   }
 
   /**
@@ -336,13 +336,13 @@ export class TreeRenderer<N extends object> implements ChildRenderer<N> {
    * @param writeLines - Writes the text of the lines.
    */
   #writeTracked(view: HTMLElement, lines: readonly (HTMLElement | null)[], writeLines: () => void): void {
-    const before = this.#shortenedCount
-    writeLines()
-    if (this.#shortenedCount === before) return
+    const before = this.#shortenedCount;
+    writeLines();
+    if (this.#shortenedCount === before) return;
     this.#shortenedViews.set(view, () => {
-      for (const line of lines) line?.replaceChildren()
-      this.#writeTracked(view, lines, writeLines)
-    })
+      for (const line of lines) line?.replaceChildren();
+      this.#writeTracked(view, lines, writeLines);
+    });
   }
 
   /**
@@ -356,9 +356,9 @@ export class TreeRenderer<N extends object> implements ChildRenderer<N> {
       longValues: this.#longValues,
       hideLongValues: this.#hideLongValues,
       onShorten: () => {
-        this.#shortenedCount++
+        this.#shortenedCount++;
       },
-    })
+    });
   }
 }
 
@@ -369,7 +369,7 @@ export class TreeRenderer<N extends object> implements ChildRenderer<N> {
  * @param lines - The lines the text goes into.
  * @param writeLines - Writes the text.
  */
-type WriteLines = (view: HTMLElement, lines: readonly (HTMLElement | null)[], writeLines: () => void) => void
+type WriteLines = (view: HTMLElement, lines: readonly (HTMLElement | null)[], writeLines: () => void) => void;
 
 /**
  * Returns the tooltip of the `…` shown in place of folded children.
@@ -379,12 +379,12 @@ type WriteLines = (view: HTMLElement, lines: readonly (HTMLElement | null)[], wr
  * @returns For example "3 child elements (click to unfold)".
  */
 function foldedSummary<N extends object>(children: readonly N[], syntax: Syntax<N>): string {
-  const entries = children.filter((child) => syntax.shapeOf(child).kind !== "line").length
-  const others = children.length - entries
-  const childText = m.foldedChildren({ count: entries, kind: syntax.entryKind })
+  const entries = children.filter((child) => syntax.shapeOf(child).kind !== "line").length;
+  const others = children.length - entries;
+  const childText = m.foldedChildren({ count: entries, kind: syntax.entryKind });
   return others
     ? m.foldedSummaryWithOthers({ children: childText, others: m.foldedOtherLines({ count: others }) })
-    : m.foldedSummary({ children: childText })
+    : m.foldedSummary({ children: childText });
 }
 
 /**
@@ -399,28 +399,28 @@ function foldedSummary<N extends object>(children: readonly N[], syntax: Syntax<
  * @returns The fragment.
  */
 function chunked(views: readonly HTMLElement[]): DocumentFragment {
-  const fragment = document.createDocumentFragment()
+  const fragment = document.createDocumentFragment();
   if (views.length <= CHUNK_SIZE) {
-    fragment.append(...views)
-    return fragment
+    fragment.append(...views);
+    return fragment;
   }
   for (let start = 0; start < views.length; start += CHUNK_SIZE) {
-    const part = views.slice(start, start + CHUNK_SIZE)
-    const chunk = fragment.appendChild(createElement("div", CLASS.chunk))
-    chunk.style.setProperty("--chunk-lines", String(part.length))
-    chunk.append(...part)
+    const part = views.slice(start, start + CHUNK_SIZE);
+    const chunk = fragment.appendChild(createElement("div", CLASS.chunk));
+    chunk.style.setProperty("--chunk-lines", String(part.length));
+    chunk.append(...part);
   }
-  return fragment
+  return fragment;
 }
 
 /** Hidden by folding: the children and closing line of a folded block, and all inside them. */
-const NOT_FOLDED_AWAY = `:not(.${CLASS.folded} > :is(.${CLASS.children}, .${CLASS.closingLine}), .${CLASS.folded} > .${CLASS.children} *)`
+const NOT_FOLDED_AWAY = `:not(.${CLASS.folded} > :is(.${CLASS.children}, .${CLASS.closingLine}), .${CLASS.folded} > .${CLASS.children} *)`;
 
 /** The lines and sub-lines that folding does not hide. */
-const SHOWN_LINES = `:is(.${CLASS.line}, .${CLASS.subLine})${NOT_FOLDED_AWAY}`
+const SHOWN_LINES = `:is(.${CLASS.line}, .${CLASS.subLine})${NOT_FOLDED_AWAY}`;
 
 /** The placeholders of children not drawn yet that folding does not hide. */
-const SHOWN_PLACEHOLDERS = `.${CLASS.placeholder}${NOT_FOLDED_AWAY}`
+const SHOWN_PLACEHOLDERS = `.${CLASS.placeholder}${NOT_FOLDED_AWAY}`;
 
 /**
  * Gives a line and its sub-lines the numbers shown next to them.
@@ -429,11 +429,11 @@ const SHOWN_PLACEHOLDERS = `.${CLASS.placeholder}${NOT_FOLDED_AWAY}`
  * @param number - The number of its first line, if it has one.
  */
 function setLineNumber(line: HTMLElement, number: number | undefined): void {
-  if (number === undefined) return
-  line.dataset["line"] = String(number)
-  let next = number
+  if (number === undefined) return;
+  line.dataset["line"] = String(number);
+  let next = number;
   for (const subLine of line.querySelectorAll<HTMLElement>(`:scope > .${CLASS.subLine}`)) {
-    next += 1
-    subLine.dataset["line"] = String(next)
+    next += 1;
+    subLine.dataset["line"] = String(next);
   }
 }

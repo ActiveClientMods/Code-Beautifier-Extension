@@ -1,18 +1,18 @@
-import type { LineNumbers } from "../../formats/core/formatter"
-import type { ParseError } from "../../formats/core/language"
-import type { Syntax } from "../../formats/core/syntax"
-import { m } from "../../paraglide/messages"
-import { CLASS } from "../classes"
-import type { Component } from "../component"
-import { createElement } from "../dom"
-import { arriveAt, revealIn } from "../motion"
-import { Observable } from "../observable"
-import { type Block, FoldableBlock, isFoldable } from "./block"
-import { lineAt } from "./line-at"
-import { expandLongValue } from "./long-values"
-import { firstShownChild, lastShownIn, nextBlock, previousBlock, shownBlockOf } from "./navigation"
-import type { Fold } from "./shown-lines"
-import { type RenderOptions, TreeRenderer } from "./tree-renderer"
+import type { LineNumbers } from "../../formats/core/formatter";
+import type { ParseError } from "../../formats/core/language";
+import type { Syntax } from "../../formats/core/syntax";
+import { m } from "../../paraglide/messages";
+import { CLASS } from "../classes";
+import type { Component } from "../component";
+import { createElement } from "../dom";
+import { arriveAt, revealIn } from "../motion";
+import { Observable } from "../observable";
+import { type Block, FoldableBlock, isFoldable } from "./block";
+import { lineAt } from "./line-at";
+import { expandLongValue } from "./long-values";
+import { firstShownChild, lastShownIn, nextBlock, previousBlock, shownBlockOf } from "./navigation";
+import type { Fold } from "./shown-lines";
+import { type RenderOptions, TreeRenderer } from "./tree-renderer";
 
 /**
  * The beautified, foldable view of a file.
@@ -31,18 +31,18 @@ import { type RenderOptions, TreeRenderer } from "./tree-renderer"
  * @typeParam N - The type of the nodes.
  */
 export class TreeView<N extends object = object> implements Component {
-  readonly element: HTMLElement = createElement("div", CLASS.tree)
+  readonly element: HTMLElement = createElement("div", CLASS.tree);
   /** The block under the mouse pointer. */
-  readonly hovered = new Observable<Block<N> | null>(null)
+  readonly hovered = new Observable<Block<N> | null>(null);
   /** The block that was clicked last. */
-  readonly selected = new Observable<Block<N> | null>(null)
+  readonly selected = new Observable<Block<N> | null>(null);
   /** How the nodes are laid out and written. */
-  readonly syntax: Syntax<N>
+  readonly syntax: Syntax<N>;
   /** Where each entry is in the formatted file, as the line numbers show it. */
-  readonly lineNumbers: LineNumbers<N>
+  readonly lineNumbers: LineNumbers<N>;
 
-  readonly #renderer: TreeRenderer<N>
-  readonly #topBlocks: readonly Block<N>[]
+  readonly #renderer: TreeRenderer<N>;
+  readonly #topBlocks: readonly Block<N>[];
 
   /**
    * Draws a file. Every entry starts folded.
@@ -51,44 +51,44 @@ export class TreeView<N extends object = object> implements Component {
    * @param options - The syntax, which values are shortened and how, and the line numbers.
    */
   constructor(nodes: readonly N[], options: RenderOptions<N>) {
-    this.syntax = options.syntax
-    this.lineNumbers = options.lineNumbers
-    this.#renderer = new TreeRenderer(options, this.element)
-    this.element.style.setProperty("--line-number-width", `${String(options.lineNumbers.count).length.toString()}ch`)
-    this.#topBlocks = this.#renderer.drawNodes(nodes, this.element, null)
-    this.element.tabIndex = 0
+    this.syntax = options.syntax;
+    this.lineNumbers = options.lineNumbers;
+    this.#renderer = new TreeRenderer(options, this.element);
+    this.element.style.setProperty("--line-number-width", `${String(options.lineNumbers.count).length.toString()}ch`);
+    this.#topBlocks = this.#renderer.drawNodes(nodes, this.element, null);
+    this.element.tabIndex = 0;
 
     this.element.addEventListener("click", (event) => {
-      this.#onClick(event)
-    })
+      this.#onClick(event);
+    });
     this.element.addEventListener("keydown", (event) => {
-      this.#onKeyDown(event)
-    })
+      this.#onKeyDown(event);
+    });
     this.element.addEventListener("pointerdown", () => {
-      this.element.classList.remove(CLASS.keyboard)
-    })
+      this.element.classList.remove(CLASS.keyboard);
+    });
     // Tabbing into the tree selects an entry in view, so the keys have a place to start from
     this.element.addEventListener("focus", () => {
-      if (this.selected.value || !this.element.matches(":focus-visible")) return
-      this.element.classList.add(CLASS.keyboard)
-      this.selected.set(this.#blockInView())
-    })
+      if (this.selected.value || !this.element.matches(":focus-visible")) return;
+      this.element.classList.add(CLASS.keyboard);
+      this.selected.set(this.#blockInView());
+    });
     this.element.addEventListener("mouseover", (event) => {
-      this.hovered.set(this.blockAt(event.target))
-    })
+      this.hovered.set(this.blockAt(event.target));
+    });
     this.element.addEventListener("mouseleave", () => {
-      this.hovered.set(null)
-    })
+      this.hovered.set(null);
+    });
     this.hovered.subscribe((block, previous) => {
-      previous?.view.classList.remove(CLASS.hovered)
-      hoverScopeOf(previous)?.view.classList.remove(CLASS.hoverScope)
-      block?.view.classList.add(CLASS.hovered)
-      hoverScopeOf(block)?.view.classList.add(CLASS.hoverScope)
-    })
+      previous?.view.classList.remove(CLASS.hovered);
+      hoverScopeOf(previous)?.view.classList.remove(CLASS.hoverScope);
+      block?.view.classList.add(CLASS.hovered);
+      hoverScopeOf(block)?.view.classList.add(CLASS.hoverScope);
+    });
     this.selected.subscribe((block, previous) => {
-      previous?.view.classList.remove(CLASS.selected)
-      block?.view.classList.add(CLASS.selected)
-    })
+      previous?.view.classList.remove(CLASS.selected);
+      block?.view.classList.add(CLASS.selected);
+    });
   }
 
   /**
@@ -98,9 +98,9 @@ export class TreeView<N extends object = object> implements Component {
    * @returns The innermost block around it, or null if there is none.
    */
   blockAt(target: EventTarget | null): Block<N> | null {
-    if (!(target instanceof Element)) return null
-    const view = target.closest(`.${CLASS.element}`)
-    return view ? (this.#renderer.blockOfView(view) ?? null) : null
+    if (!(target instanceof Element)) return null;
+    const view = target.closest(`.${CLASS.element}`);
+    return view ? (this.#renderer.blockOfView(view) ?? null) : null;
   }
 
   /**
@@ -109,7 +109,7 @@ export class TreeView<N extends object = object> implements Component {
    * @param hide - Whether shortened values show only their badge.
    */
   setHideLongValues(hide: boolean): void {
-    this.#renderer.setHideLongValues(hide)
+    this.#renderer.setHideLongValues(hide);
   }
 
   /**
@@ -118,8 +118,8 @@ export class TreeView<N extends object = object> implements Component {
    * @param level - How many levels are shown. 0 folds everything, `Infinity` unfolds everything.
    */
   showLevels(level: number): void {
-    for (const block of this.#foldableTopBlocks) block.unfoldLevels(level)
-    this.#renderer.renewChunks(this.element)
+    for (const block of this.#foldableTopBlocks) block.unfoldLevels(level);
+    this.#renderer.renewChunks(this.element);
   }
 
   /**
@@ -129,18 +129,18 @@ export class TreeView<N extends object = object> implements Component {
    * @param budget - About how many lines may be shown.
    */
   unfoldWithinBudget(budget: number): void {
-    let level = this.#foldableTopBlocks
-    let remaining = budget
-    let isTopLevel = true
+    let level = this.#foldableTopBlocks;
+    let remaining = budget;
+    let isTopLevel = true;
     while (level.length > 0) {
-      const lines = level.reduce((sum, block) => sum + block.childNodes.length, 0)
-      if (!isTopLevel && lines > remaining) break
-      remaining -= lines
-      isTopLevel = false
-      for (const block of level) block.setFolded(false)
-      level = level.flatMap((block) => block.foldableChildren)
+      const lines = level.reduce((sum, block) => sum + block.childNodes.length, 0);
+      if (!isTopLevel && lines > remaining) break;
+      remaining -= lines;
+      isTopLevel = false;
+      for (const block of level) block.setFolded(false);
+      level = level.flatMap((block) => block.foldableChildren);
     }
-    this.#renderer.renewChunks(this.element)
+    this.#renderer.renewChunks(this.element);
   }
 
   /**
@@ -154,19 +154,19 @@ export class TreeView<N extends object = object> implements Component {
    * @returns The line, or null if the node is not shown.
    */
   reveal(node: N): HTMLElement | null {
-    const { syntax } = this
-    const ancestors: N[] = []
-    for (let parent = syntax.parentOf(node); parent; parent = syntax.parentOf(parent)) ancestors.unshift(parent)
+    const { syntax } = this;
+    const ancestors: N[] = [];
+    for (let parent = syntax.parentOf(node); parent; parent = syntax.parentOf(parent)) ancestors.unshift(parent);
     for (const ancestor of ancestors) {
-      const block = this.#blockOf(ancestor)
-      if (!(block instanceof FoldableBlock)) break
-      block.setFolded(false)
+      const block = this.#blockOf(ancestor);
+      if (!(block instanceof FoldableBlock)) break;
+      block.setFolded(false);
     }
-    let current: N | null = node
-    while (current && !this.#renderer.viewOfNode(current)) current = syntax.parentOf(current)
-    const view = current && this.#renderer.viewOfNode(current)
-    if (!view) return null
-    return this.#renderer.blockOfView(view)?.openingLine ?? view
+    let current: N | null = node;
+    while (current && !this.#renderer.viewOfNode(current)) current = syntax.parentOf(current);
+    const view = current && this.#renderer.viewOfNode(current);
+    if (!view) return null;
+    return this.#renderer.blockOfView(view)?.openingLine ?? view;
   }
 
   /**
@@ -176,11 +176,11 @@ export class TreeView<N extends object = object> implements Component {
    * @returns The last line, or the entry's only line if it is drawn on one.
    */
   revealClosingLine(node: N): HTMLElement | null {
-    const line = this.reveal(node)
-    const block = this.#blockOf(node)
-    if (!(block instanceof FoldableBlock)) return line
-    block.setFolded(false)
-    return block.closingLine ?? line
+    const line = this.reveal(node);
+    const block = this.#blockOf(node);
+    if (!(block instanceof FoldableBlock)) return line;
+    block.setFolded(false);
+    return block.closingLine ?? line;
   }
 
   /**
@@ -190,9 +190,9 @@ export class TreeView<N extends object = object> implements Component {
    * @returns The node's line, the first line of its block, or null if it is not drawn yet.
    */
   drawnLineOf(node: N): HTMLElement | null {
-    const view = this.#renderer.viewOfNode(node)
-    if (!view) return null
-    return this.#renderer.blockOfView(view)?.openingLine ?? view
+    const view = this.#renderer.viewOfNode(node);
+    if (!view) return null;
+    return this.#renderer.blockOfView(view)?.openingLine ?? view;
   }
 
   /**
@@ -204,17 +204,17 @@ export class TreeView<N extends object = object> implements Component {
    *   Null if the line is not drawn yet.
    */
   shownLineOf(node: N, isClosingLine = false): HTMLElement | null {
-    const ancestors: N[] = []
+    const ancestors: N[] = [];
     for (let parent = this.syntax.parentOf(node); parent; parent = this.syntax.parentOf(parent))
-      ancestors.unshift(parent)
+      ancestors.unshift(parent);
     for (const ancestor of ancestors) {
-      const block = this.#blockOf(ancestor)
-      if (!block) return null
-      if (isFoldable(block) && block.isFolded) return block.openingLine
+      const block = this.#blockOf(ancestor);
+      if (!block) return null;
+      if (isFoldable(block) && block.isFolded) return block.openingLine;
     }
-    const block = this.#blockOf(node) ?? null
-    if (isClosingLine && isFoldable(block) && !block.isFolded) return block.closingLine ?? block.openingLine
-    return this.drawnLineOf(node)
+    const block = this.#blockOf(node) ?? null;
+    if (isClosingLine && isFoldable(block) && !block.isFolded) return block.closingLine ?? block.openingLine;
+    return this.drawnLineOf(node);
   }
 
   /**
@@ -228,14 +228,14 @@ export class TreeView<N extends object = object> implements Component {
    * @param node - An entry of the file.
    */
   goTo(node: N): void {
-    this.reveal(node)
-    let block: Block<N> | undefined
+    this.reveal(node);
+    let block: Block<N> | undefined;
     for (let current: N | null = node; current && !block; current = this.syntax.parentOf(current)) {
-      block = this.#blockOf(current)
+      block = this.#blockOf(current);
     }
-    if (!block) return
-    this.selected.set(block)
-    this.scrollToBlock(block)
+    if (!block) return;
+    this.selected.set(block);
+    this.scrollToBlock(block);
   }
 
   /**
@@ -245,8 +245,8 @@ export class TreeView<N extends object = object> implements Component {
    * @param block - The block.
    */
   scrollToBlock(block: Block<N>): void {
-    for (const ancestor of block.ancestors) ancestor.setFolded(false)
-    arriveAt(block.openingLine, "--glow-select")
+    for (const ancestor of block.ancestors) ancestor.setFolded(false);
+    arriveAt(block.openingLine, "--glow-select");
   }
 
   /**
@@ -259,24 +259,24 @@ export class TreeView<N extends object = object> implements Component {
    * @returns The folds, in order.
    */
   shownFolds(): Fold[] {
-    const { start, lastOpeningLine } = this.lineNumbers
-    const folds: Fold[] = []
+    const { start, lastOpeningLine } = this.lineNumbers;
+    const folds: Fold[] = [];
     const visit = (blocks: readonly Block<N>[]): void => {
       for (const block of blocks) {
-        if (!isFoldable(block)) continue
+        if (!isFoldable(block)) continue;
         if (!block.isFolded) {
-          visit(block.children)
-          continue
+          visit(block.children);
+          continue;
         }
-        const first = start.get(block.node)
-        const last = lastOpeningLine.get(block.node)
+        const first = start.get(block.node);
+        const last = lastOpeningLine.get(block.node);
         if (first !== undefined && last !== undefined) {
-          folds.push({ start: first, hiddenFrom: last + 1, hiddenTo: this.#lastLineOf(block.node) })
+          folds.push({ start: first, hiddenFrom: last + 1, hiddenTo: this.#lastLineOf(block.node) });
         }
       }
-    }
-    visit(this.#topBlocks)
-    return folds
+    };
+    visit(this.#topBlocks);
+    return folds;
   }
 
   /**
@@ -291,26 +291,26 @@ export class TreeView<N extends object = object> implements Component {
    * @returns The marker line.
    */
   markWhereReadingStopped(error: ParseError): HTMLElement {
-    let box = this.element
-    let block: Block<N> | undefined = this.#foldableTopBlocks.at(-1)
+    let box = this.element;
+    let block: Block<N> | undefined = this.#foldableTopBlocks.at(-1);
     while (block instanceof FoldableBlock) {
-      block.setFolded(false)
-      block.view.classList.add(CLASS.unsure)
-      if (block.closingLine) block.closingLine.title = m.closingMaybeMissing()
-      box = block.childBox
-      let lastView = box.lastElementChild
-      if (lastView?.classList.contains(CLASS.chunk)) lastView = lastView.lastElementChild
-      const last = lastView ? this.#renderer.blockOfView(lastView) : undefined
+      block.setFolded(false);
+      block.view.classList.add(CLASS.unsure);
+      if (block.closingLine) block.closingLine.title = m.closingMaybeMissing();
+      box = block.childBox;
+      let lastView = box.lastElementChild;
+      if (lastView?.classList.contains(CLASS.chunk)) lastView = lastView.lastElementChild;
+      const last = lastView ? this.#renderer.blockOfView(lastView) : undefined;
       if (last && !(last instanceof FoldableBlock)) {
-        last.view.classList.add(CLASS.unsure)
-        last.view.title = m.closingMaybeMissing()
+        last.view.classList.add(CLASS.unsure);
+        last.view.title = m.closingMaybeMissing();
       }
-      block = last
+      block = last;
     }
     const text = error.position
       ? m.readingStoppedAt({ line: error.position.line, column: error.position.column })
-      : m.readingStopped()
-    return box.appendChild(createElement("div", [CLASS.line, CLASS.readingStopped], text))
+      : m.readingStopped();
+    return box.appendChild(createElement("div", [CLASS.line, CLASS.readingStopped], text));
   }
 
   /**
@@ -319,7 +319,7 @@ export class TreeView<N extends object = object> implements Component {
    * @returns The blocks.
    */
   get #foldableTopBlocks(): FoldableBlock<N>[] {
-    return this.#topBlocks.filter((block) => block instanceof FoldableBlock)
+    return this.#topBlocks.filter((block) => block instanceof FoldableBlock);
   }
 
   /**
@@ -329,12 +329,12 @@ export class TreeView<N extends object = object> implements Component {
    * @returns Its closing line, or else the last line of what is inside it.
    */
   #lastLineOf(node: N): number {
-    const { closingLine, lastOpeningLine } = this.lineNumbers
-    const closing = closingLine.get(node)
-    if (closing !== undefined) return closing
-    const shape = this.syntax.shapeOf(node)
-    const last = shape.kind === "block" ? shape.children.at(-1) : undefined
-    return last ? this.#lastLineOf(last) : (lastOpeningLine.get(node) ?? 0)
+    const { closingLine, lastOpeningLine } = this.lineNumbers;
+    const closing = closingLine.get(node);
+    if (closing !== undefined) return closing;
+    const shape = this.syntax.shapeOf(node);
+    const last = shape.kind === "block" ? shape.children.at(-1) : undefined;
+    return last ? this.#lastLineOf(last) : (lastOpeningLine.get(node) ?? 0);
   }
 
   /**
@@ -344,8 +344,8 @@ export class TreeView<N extends object = object> implements Component {
    * @returns Its block, or undefined if it is not drawn.
    */
   #blockOf(node: N): Block<N> | undefined {
-    const view = this.#renderer.viewOfNode(node)
-    return view && this.#renderer.blockOfView(view)
+    const view = this.#renderer.viewOfNode(node);
+    return view && this.#renderer.blockOfView(view);
   }
 
   /**
@@ -359,20 +359,20 @@ export class TreeView<N extends object = object> implements Component {
    * @param event - The click.
    */
   #onClick(event: MouseEvent): void {
-    const { target } = event
-    const more = target instanceof Element ? target.closest(`.${CLASS.more}`) : null
+    const { target } = event;
+    const more = target instanceof Element ? target.closest(`.${CLASS.more}`) : null;
     if (more) {
-      expandLongValue(more)
-      return
+      expandLongValue(more);
+      return;
     }
-    const block = this.blockAt(target)
-    if (!block || !(target instanceof Element)) return
+    const block = this.blockAt(target);
+    if (!block || !(target instanceof Element)) return;
     if (isFoldable(block) && target.closest(`.${CLASS.foldToggle}, .${CLASS.foldedMore}`)) {
-      this.#toggle(block, event.altKey)
+      this.#toggle(block, event.altKey);
     } else if (target.closest(`.${CLASS.openingLine}, .${CLASS.closingLine}`)) {
       // A click that ends a text selection should not change the selected element.
-      if (window.getSelection()?.isCollapsed !== true) return
-      this.selected.set(this.selected.value === block ? null : block)
+      if (window.getSelection()?.isCollapsed !== true) return;
+      this.selected.set(this.selected.value === block ? null : block);
     }
   }
 
@@ -383,11 +383,11 @@ export class TreeView<N extends object = object> implements Component {
    * @param deep - Whether everything inside it is folded or unfolded too.
    */
   #toggle(block: FoldableBlock<N>, deep: boolean): void {
-    const unfolding = block.isFolded
-    if (unfolding && deep) block.unfoldLevels(Infinity)
-    else block.setFolded(!unfolding, deep)
-    if (deep) this.#renderer.renewChunks(block.view)
-    if (unfolding) revealIn(...(block.closingLine ? [block.childBox, block.closingLine] : [block.childBox]))
+    const unfolding = block.isFolded;
+    if (unfolding && deep) block.unfoldLevels(Infinity);
+    else block.setFolded(!unfolding, deep);
+    if (deep) this.#renderer.renewChunks(block.view);
+    if (unfolding) revealIn(...(block.closingLine ? [block.childBox, block.closingLine] : [block.childBox]));
   }
 
   /**
@@ -400,17 +400,17 @@ export class TreeView<N extends object = object> implements Component {
    * @param event - The key press.
    */
   #onKeyDown(event: KeyboardEvent): void {
-    if (event.ctrlKey || event.metaKey || (event.altKey && event.key !== "Enter")) return
-    const selected = this.selected.value
-    const target = this.#targetOf(event.key, selected ? shownBlockOf(selected) : null, event.altKey)
-    if (target === undefined) return
-    event.preventDefault()
-    this.element.classList.add(CLASS.keyboard)
+    if (event.ctrlKey || event.metaKey || (event.altKey && event.key !== "Enter")) return;
+    const selected = this.selected.value;
+    const target = this.#targetOf(event.key, selected ? shownBlockOf(selected) : null, event.altKey);
+    if (target === undefined) return;
+    event.preventDefault();
+    this.element.classList.add(CLASS.keyboard);
     // The status bar shows the hovered entry first, so the pointer would hide where the keys went
-    this.hovered.set(null)
-    if (!target) return
-    this.selected.set(target)
-    target.openingLine.scrollIntoView({ block: "nearest", behavior: "instant" })
+    this.hovered.set(null);
+    if (!target) return;
+    this.selected.set(target);
+    target.openingLine.scrollIntoView({ block: "nearest", behavior: "instant" });
   }
 
   /**
@@ -422,27 +422,27 @@ export class TreeView<N extends object = object> implements Component {
    * @returns The entry, null to select none, or undefined if the key does nothing in the tree.
    */
   #targetOf(key: string, current: Block<N> | null, deep: boolean): Block<N> | null | undefined {
-    const top = this.#topBlocks
+    const top = this.#topBlocks;
     switch (key) {
       case "ArrowDown":
-        return current ? nextBlock(current, top) : this.#blockInView()
+        return current ? nextBlock(current, top) : this.#blockInView();
       case "ArrowUp":
-        return current ? previousBlock(current, top) : this.#blockInView()
+        return current ? previousBlock(current, top) : this.#blockInView();
       case "ArrowRight":
-        return this.#stepIn(current)
+        return this.#stepIn(current);
       case "ArrowLeft":
-        return this.#stepOut(current)
+        return this.#stepOut(current);
       case "Home":
-        return top[0] ?? null
+        return top[0] ?? null;
       case "End": {
-        const last = top.at(-1)
-        return last ? lastShownIn(last) : null
+        const last = top.at(-1);
+        return last ? lastShownIn(last) : null;
       }
       case "Enter":
-        if (isFoldable(current)) this.#toggle(current, deep)
-        return current
+        if (isFoldable(current)) this.#toggle(current, deep);
+        return current;
       default:
-        return undefined
+        return undefined;
     }
   }
 
@@ -454,10 +454,10 @@ export class TreeView<N extends object = object> implements Component {
    */
   #stepIn(current: Block<N> | null): Block<N> | null {
     if (isFoldable(current) && current.isFolded) {
-      this.#toggle(current, false)
-      return current
+      this.#toggle(current, false);
+      return current;
     }
-    return (current && firstShownChild(current)) ?? current ?? this.#blockInView()
+    return (current && firstShownChild(current)) ?? current ?? this.#blockInView();
   }
 
   /**
@@ -468,10 +468,10 @@ export class TreeView<N extends object = object> implements Component {
    */
   #stepOut(current: Block<N> | null): Block<N> | null {
     if (isFoldable(current) && !current.isFolded) {
-      this.#toggle(current, false)
-      return current
+      this.#toggle(current, false);
+      return current;
     }
-    return current?.parent ?? current ?? this.#blockInView()
+    return current?.parent ?? current ?? this.#blockInView();
   }
 
   /**
@@ -480,8 +480,8 @@ export class TreeView<N extends object = object> implements Component {
    * @returns The entry, or the first one if none is found there.
    */
   #blockInView(): Block<N> | null {
-    const covered = parseFloat(this.element.style.getPropertyValue("--covered-top")) || 0
-    return this.blockAt(lineAt(this.element, covered + 1)) ?? this.#topBlocks[0] ?? null
+    const covered = parseFloat(this.element.style.getPropertyValue("--covered-top")) || 0;
+    return this.blockAt(lineAt(this.element, covered + 1)) ?? this.#topBlocks[0] ?? null;
   }
 }
 
@@ -496,6 +496,6 @@ export class TreeView<N extends object = object> implements Component {
  * @returns The block itself if it can fold, otherwise its parent.
  */
 function hoverScopeOf<N extends object>(block: Block<N> | null): FoldableBlock<N> | null {
-  if (!block) return null
-  return isFoldable(block) ? block : block.parent
+  if (!block) return null;
+  return isFoldable(block) ? block : block.parent;
 }

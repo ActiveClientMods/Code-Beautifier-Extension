@@ -1,11 +1,11 @@
 /** Namespace of XHTML. The view is built from XHTML elements, and Chromium reports parse errors in them. */
-export const XHTML_NAMESPACE = "http://www.w3.org/1999/xhtml"
+export const XHTML_NAMESPACE = "http://www.w3.org/1999/xhtml";
 
 /** Namespace of the report Firefox gives instead of a document that is not well-formed. */
-export const FIREFOX_ERROR_NAMESPACE = "http://www.mozilla.org/newlayout/xml/parsererror.xml"
+export const FIREFOX_ERROR_NAMESPACE = "http://www.mozilla.org/newlayout/xml/parsererror.xml";
 
 /** Namespace bound to the reserved `xml:` prefix, as in `xml:space`. */
-export const XML_NAMESPACE = "http://www.w3.org/XML/1998/namespace"
+export const XML_NAMESPACE = "http://www.w3.org/XML/1998/namespace";
 
 /**
  * Returns whether a node is an element.
@@ -14,7 +14,7 @@ export const XML_NAMESPACE = "http://www.w3.org/XML/1998/namespace"
  * @returns Whether it is an element.
  */
 export function isElement(node: Node): node is Element {
-  return node.nodeType === Node.ELEMENT_NODE
+  return node.nodeType === Node.ELEMENT_NODE;
 }
 
 /**
@@ -24,7 +24,7 @@ export function isElement(node: Node): node is Element {
  * @returns Whether it is a text node.
  */
 export function isText(node: Node): node is Text {
-  return node.nodeType === Node.TEXT_NODE
+  return node.nodeType === Node.TEXT_NODE;
 }
 
 /**
@@ -34,7 +34,7 @@ export function isText(node: Node): node is Text {
  * @returns Whether it is a CDATA section.
  */
 export function isCData(node: Node): node is CDATASection {
-  return node.nodeType === Node.CDATA_SECTION_NODE
+  return node.nodeType === Node.CDATA_SECTION_NODE;
 }
 
 /**
@@ -44,7 +44,7 @@ export function isCData(node: Node): node is CDATASection {
  * @returns Whether it is character content.
  */
 export function isTextOrCData(node: Node): node is Text {
-  return isText(node) || isCData(node)
+  return isText(node) || isCData(node);
 }
 
 /**
@@ -54,7 +54,7 @@ export function isTextOrCData(node: Node): node is Text {
  * @returns Whether it is a comment.
  */
 function isComment(node: Node): node is Comment {
-  return node.nodeType === Node.COMMENT_NODE
+  return node.nodeType === Node.COMMENT_NODE;
 }
 
 /**
@@ -64,7 +64,7 @@ function isComment(node: Node): node is Comment {
  * @returns Whether it is a processing instruction.
  */
 export function isProcessingInstruction(node: Node): node is ProcessingInstruction {
-  return node.nodeType === Node.PROCESSING_INSTRUCTION_NODE
+  return node.nodeType === Node.PROCESSING_INSTRUCTION_NODE;
 }
 
 /**
@@ -74,7 +74,7 @@ export function isProcessingInstruction(node: Node): node is ProcessingInstructi
  * @returns Whether it is a document type declaration.
  */
 function isDocumentType(node: Node): node is DocumentType {
-  return node.nodeType === Node.DOCUMENT_TYPE_NODE
+  return node.nodeType === Node.DOCUMENT_TYPE_NODE;
 }
 
 /**
@@ -84,7 +84,7 @@ function isDocumentType(node: Node): node is DocumentType {
  * @returns Whether it is a namespace declaration.
  */
 export function isNamespaceDeclaration(attribute: Attr): boolean {
-  return attribute.name === "xmlns" || attribute.name.startsWith("xmlns:")
+  return attribute.name === "xmlns" || attribute.name.startsWith("xmlns:");
 }
 
 /**
@@ -103,7 +103,7 @@ export function isShown(node: Node): boolean {
     processingInstruction: () => true,
     doctype: () => true,
     other: () => false,
-  })
+  });
 }
 
 /**
@@ -112,14 +112,14 @@ export function isShown(node: Node): boolean {
  * @typeParam R - What every handler returns.
  */
 export interface NodeVisitor<R> {
-  element(node: Element): R
-  text(node: Text): R
-  cdata(node: CDATASection): R
-  comment(node: Comment): R
-  processingInstruction(node: ProcessingInstruction): R
-  doctype(node: DocumentType): R
+  element(node: Element): R;
+  text(node: Text): R;
+  cdata(node: CDATASection): R;
+  comment(node: Comment): R;
+  processingInstruction(node: ProcessingInstruction): R;
+  doctype(node: DocumentType): R;
   /** Kinds the view never shows, such as attributes or document fragments. */
-  other(node: Node): R
+  other(node: Node): R;
 }
 
 /**
@@ -135,13 +135,13 @@ export interface NodeVisitor<R> {
  * @returns What the matching handler returned.
  */
 export function visitNode<R>(node: Node, visitor: NodeVisitor<R>): R {
-  if (isElement(node)) return visitor.element(node)
-  if (isCData(node)) return visitor.cdata(node)
-  if (isText(node)) return visitor.text(node)
-  if (isComment(node)) return visitor.comment(node)
-  if (isProcessingInstruction(node)) return visitor.processingInstruction(node)
-  if (isDocumentType(node)) return visitor.doctype(node)
-  return visitor.other(node)
+  if (isElement(node)) return visitor.element(node);
+  if (isCData(node)) return visitor.cdata(node);
+  if (isText(node)) return visitor.text(node);
+  if (isComment(node)) return visitor.comment(node);
+  if (isProcessingInstruction(node)) return visitor.processingInstruction(node);
+  if (isDocumentType(node)) return visitor.doctype(node);
+  return visitor.other(node);
 }
 
 /**
@@ -157,7 +157,7 @@ export function visitNode<R>(node: Node, visitor: NodeVisitor<R>): R {
 export function visibleChildren(element: Element): Node[] {
   return Array.from(element.childNodes).filter(
     (child) => isShown(child) && !(isText(child) && isWhitespace(child.data)),
-  )
+  );
 }
 
 /**
@@ -169,15 +169,15 @@ export function visibleChildren(element: Element): Node[] {
  * @returns The ancestors.
  */
 export function ancestorsOf(node: Node, topLevel: ReadonlySet<Node>): Element[] {
-  const ancestors: Element[] = []
-  let current = node
-  let parent = node.parentNode
+  const ancestors: Element[] = [];
+  let current = node;
+  let parent = node.parentNode;
   while (!topLevel.has(current) && parent && isElement(parent)) {
-    ancestors.unshift(parent)
-    current = parent
-    parent = parent.parentNode
+    ancestors.unshift(parent);
+    current = parent;
+    parent = parent.parentNode;
   }
-  return ancestors
+  return ancestors;
 }
 
 /**
@@ -187,5 +187,5 @@ export function ancestorsOf(node: Node, topLevel: ReadonlySet<Node>): Element[] 
  * @returns Whether it has no other characters.
  */
 function isWhitespace(text: string): boolean {
-  return !/\S/.test(text)
+  return !/\S/.test(text);
 }

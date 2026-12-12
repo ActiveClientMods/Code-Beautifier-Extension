@@ -1,19 +1,19 @@
-import type { DiffRun } from "./sequence-diff"
+import type { DiffRun } from "./sequence-diff";
 
 /** How a comparison is laid out: both files side by side, or the changes of both in one column. */
-export type CompareLayout = "split" | "inline"
+export type CompareLayout = "split" | "inline";
 
 /** How many unchanged lines are shown before and after each change. */
-const CONTEXT_LINES = 3
+const CONTEXT_LINES = 3;
 
 /** A line that is the same in both files. */
 export interface SameRow {
   /** Tells this kind of row apart from the others: the line is the same in both files. */
-  readonly kind: "same"
+  readonly kind: "same";
   /** The line in the first file, counted from 0. */
-  readonly left: number
+  readonly left: number;
   /** The line in the second file, counted from 0. */
-  readonly right: number
+  readonly right: number;
 }
 
 /**
@@ -22,59 +22,59 @@ export interface SameRow {
  */
 export interface PairRow {
   /** Tells this kind of row apart from the others: a removed and an added line side by side. */
-  readonly kind: "pair"
+  readonly kind: "pair";
   /** The removed line of the first file, counted from 0, or null if there is none. */
-  readonly left: number | null
+  readonly left: number | null;
   /** The added line of the second file, counted from 0, or null if there is none. */
-  readonly right: number | null
+  readonly right: number | null;
 }
 
 /** Inline: a removed line. */
 export interface RemovedRow {
   /** Tells this kind of row apart from the others: a removed line, in one column. */
-  readonly kind: "removed"
+  readonly kind: "removed";
   /** The removed line of the first file, counted from 0. */
-  readonly left: number
+  readonly left: number;
   /** The added line it is compared with word by word, or null if there is none. */
-  readonly right: number | null
+  readonly right: number | null;
 }
 
 /** Inline: an added line. */
 export interface AddedRow {
   /** Tells this kind of row apart from the others: an added line, in one column. */
-  readonly kind: "added"
+  readonly kind: "added";
   /** The removed line it is compared with word by word, or null if there is none. */
-  readonly left: number | null
+  readonly left: number | null;
   /** The added line of the second file, counted from 0. */
-  readonly right: number
+  readonly right: number;
 }
 
 /** A row of lines. Its `kind` tells which of these it is. */
-export type LineRow = SameRow | PairRow | RemovedRow | AddedRow
+export type LineRow = SameRow | PairRow | RemovedRow | AddedRow;
 
 /** Unchanged lines that are not shown. */
 export interface SkippedRow {
   /** Tells this kind of row apart from the others: unchanged lines that are hidden. */
-  readonly kind: "skipped"
+  readonly kind: "skipped";
   /** The first hidden line of the first file. */
-  readonly left: number
+  readonly left: number;
   /** The first hidden line of the second file. */
-  readonly right: number
+  readonly right: number;
   /** How many lines are hidden. */
-  readonly count: number
+  readonly count: number;
   /** Names the unchanged run, to expand it. */
-  readonly key: number
+  readonly key: number;
 }
 
 /** A row of a comparison. */
-export type Row = LineRow | SkippedRow
+export type Row = LineRow | SkippedRow;
 
 /** The rows of a comparison. */
 export interface Rows {
   /** The rows, from the top. */
-  readonly rows: readonly Row[]
+  readonly rows: readonly Row[];
   /** Where each change starts, as indexes into the rows. */
-  readonly changes: readonly number[]
+  readonly changes: readonly number[];
 }
 
 /**
@@ -93,25 +93,25 @@ export function layOutRows(
   expanded: ReadonlySet<number> = new Set(),
   context = CONTEXT_LINES,
 ): Rows {
-  const rows: Row[] = []
-  const changes: number[] = []
+  const rows: Row[] = [];
+  const changes: number[] = [];
   for (let index = 0; index < runs.length; index++) {
-    const run = runs[index]
-    if (run === undefined) continue
+    const run = runs[index];
+    if (run === undefined) continue;
     if (run.kind === "same") {
-      const before = index === 0 ? 0 : context
-      const after = index === runs.length - 1 ? 0 : context
-      rows.push(...unchangedRows(run, before, after, expanded.has(run.aStart)))
-      continue
+      const before = index === 0 ? 0 : context;
+      const after = index === runs.length - 1 ? 0 : context;
+      rows.push(...unchangedRows(run, before, after, expanded.has(run.aStart)));
+      continue;
     }
-    const removed = run.kind === "removed" ? run : undefined
-    const next = runs[index + 1]
-    const added = run.kind === "added" ? run : next?.kind === "added" ? next : undefined
-    if (removed !== undefined && added !== undefined) index++
-    changes.push(rows.length)
-    rows.push(...changedRows(removed, added, layout))
+    const removed = run.kind === "removed" ? run : undefined;
+    const next = runs[index + 1];
+    const added = run.kind === "added" ? run : next?.kind === "added" ? next : undefined;
+    if (removed !== undefined && added !== undefined) index++;
+    changes.push(rows.length);
+    rows.push(...changedRows(removed, added, layout));
   }
-  return { rows, changes }
+  return { rows, changes };
 }
 
 /**
@@ -124,19 +124,19 @@ export function layOutRows(
  * @returns Its rows.
  */
 function unchangedRows(run: DiffRun, before: number, after: number, expand: boolean): Row[] {
-  const hidden = run.count - before - after
+  const hidden = run.count - before - after;
   const same = (from: number, to: number): Row[] =>
     Array.from({ length: to - from }, (_, offset) => ({
       kind: "same",
       left: run.aStart + from + offset,
       right: run.bStart + from + offset,
-    }))
-  if (expand || hidden < 2) return same(0, run.count)
+    }));
+  if (expand || hidden < 2) return same(0, run.count);
   return [
     ...same(0, before),
     { kind: "skipped", left: run.aStart + before, right: run.bStart + before, count: hidden, key: run.aStart },
     ...same(run.count - after, run.count),
-  ]
+  ];
 }
 
 /**
@@ -148,18 +148,18 @@ function unchangedRows(run: DiffRun, before: number, after: number, expand: bool
  * @returns Its rows.
  */
 function changedRows(removed: DiffRun | undefined, added: DiffRun | undefined, layout: CompareLayout): LineRow[] {
-  const removedCount = removed?.count ?? 0
-  const addedCount = added?.count ?? 0
+  const removedCount = removed?.count ?? 0;
+  const addedCount = added?.count ?? 0;
   const leftAt = (offset: number): number | null =>
-    removed !== undefined && offset < removedCount ? removed.aStart + offset : null
+    removed !== undefined && offset < removedCount ? removed.aStart + offset : null;
   const rightAt = (offset: number): number | null =>
-    added !== undefined && offset < addedCount ? added.bStart + offset : null
+    added !== undefined && offset < addedCount ? added.bStart + offset : null;
   if (layout === "split") {
     return Array.from({ length: Math.max(removedCount, addedCount) }, (_, offset) => ({
       kind: "pair",
       left: leftAt(offset),
       right: rightAt(offset),
-    }))
+    }));
   }
   return [
     ...Array.from({ length: removedCount }, (_, offset): LineRow => ({
@@ -172,7 +172,7 @@ function changedRows(removed: DiffRun | undefined, added: DiffRun | undefined, l
       left: leftAt(offset),
       right: rightAt(offset) ?? 0,
     })),
-  ]
+  ];
 }
 
 /**
@@ -182,11 +182,11 @@ function changedRows(removed: DiffRun | undefined, added: DiffRun | undefined, l
  * @returns How many lines were removed and added.
  */
 export function countChanges(runs: readonly DiffRun[]): { removed: number; added: number } {
-  let removed = 0
-  let added = 0
+  let removed = 0;
+  let added = 0;
   for (const run of runs) {
-    if (run.kind === "removed") removed += run.count
-    if (run.kind === "added") added += run.count
+    if (run.kind === "removed") removed += run.count;
+    if (run.kind === "added") added += run.count;
   }
-  return { removed, added }
+  return { removed, added };
 }

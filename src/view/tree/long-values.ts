@@ -1,24 +1,24 @@
-import type { Settings } from "../../settings/settings"
-import { CLASS } from "../classes"
-import { createElement } from "../dom"
-import { m } from "../../paraglide/messages"
+import type { Settings } from "../../settings/settings";
+import { CLASS } from "../classes";
+import { createElement } from "../dom";
+import { m } from "../../paraglide/messages";
 
 /** The settings that decide which values are shortened and how much of them is shown. */
-export type LongValueSettings = Pick<Settings, "longValueLength" | "longValuePreview">
+export type LongValueSettings = Pick<Settings, "longValueLength" | "longValuePreview">;
 
 /** A long value split into the start that is shown and the rest behind a badge. */
 export interface ShortenedValue {
   /** The start, which is empty while long values are hidden. */
-  readonly shown: string
+  readonly shown: string;
   /** The rest, which the badge stands for. */
-  readonly hidden: string
+  readonly hidden: string;
 }
 
 /** What each badge stands for: the value it shortens and the classes of the rest. */
-const shortenedValues = new WeakMap<Element, { readonly value: ShortenedValue; readonly className: Classes }>()
+const shortenedValues = new WeakMap<Element, { readonly value: ShortenedValue; readonly className: Classes }>();
 
 /** One class name, several, or none. */
-type Classes = string | readonly string[] | undefined
+type Classes = string | readonly string[] | undefined;
 
 /**
  * Splits a value or a text if it is long.
@@ -36,10 +36,10 @@ type Classes = string | readonly string[] | undefined
  * @returns The two parts, or null if the text is short enough to show in full.
  */
 export function shortenValue(text: string, settings: LongValueSettings, hide = false): ShortenedValue | null {
-  if (text.length <= settings.longValueLength) return null
-  let cut = hide ? 0 : settings.longValuePreview
-  if (cut > 0 && isHighSurrogate(text.charCodeAt(cut - 1))) cut--
-  return { shown: text.slice(0, cut), hidden: text.slice(cut) }
+  if (text.length <= settings.longValueLength) return null;
+  let cut = hide ? 0 : settings.longValuePreview;
+  if (cut > 0 && isHighSurrogate(text.charCodeAt(cut - 1))) cut--;
+  return { shown: text.slice(0, cut), hidden: text.slice(cut) };
 }
 
 /**
@@ -52,14 +52,14 @@ export function shortenValue(text: string, settings: LongValueSettings, hide = f
  * @returns The badge.
  */
 export function appendMoreBadge(parent: Node, value: ShortenedValue, className: Classes): HTMLButtonElement {
-  const count = value.hidden.length
-  const isHidden = value.shown === ""
-  const label = isHidden ? hiddenSizeLabel(count) : sizeLabel(count)
-  const badge = parent.appendChild(createElement("button", CLASS.more, `… ${label}`))
-  badge.type = "button"
-  badge.title = isHidden ? m.showHidden({ count }) : m.showRemaining({ count })
-  shortenedValues.set(badge, { value, className })
-  return badge
+  const count = value.hidden.length;
+  const isHidden = value.shown === "";
+  const label = isHidden ? hiddenSizeLabel(count) : sizeLabel(count);
+  const badge = parent.appendChild(createElement("button", CLASS.more, `… ${label}`));
+  badge.type = "button";
+  badge.title = isHidden ? m.showHidden({ count }) : m.showRemaining({ count });
+  shortenedValues.set(badge, { value, className });
+  return badge;
 }
 
 /**
@@ -70,7 +70,7 @@ export function appendMoreBadge(parent: Node, value: ShortenedValue, className: 
  *   shortened value.
  */
 export function shortenedValueOf(badge: Element): ShortenedValue | undefined {
-  return shortenedValues.get(badge)?.value
+  return shortenedValues.get(badge)?.value;
 }
 
 /**
@@ -79,8 +79,8 @@ export function shortenedValueOf(badge: Element): ShortenedValue | undefined {
  * @param badge - The badge.
  */
 export function expandLongValue(badge: Element): void {
-  const shortened = shortenedValues.get(badge)
-  if (shortened) badge.replaceWith(createElement("span", shortened.className, shortened.value.hidden))
+  const shortened = shortenedValues.get(badge);
+  if (shortened) badge.replaceWith(createElement("span", shortened.className, shortened.value.hidden));
 }
 
 /**
@@ -91,7 +91,7 @@ export function expandLongValue(badge: Element): void {
  * @returns Whether it is a high surrogate.
  */
 function isHighSurrogate(code: number): boolean {
-  return code >= 0xd800 && code <= 0xdbff
+  return code >= 0xd800 && code <= 0xdbff;
 }
 
 /**
@@ -101,9 +101,9 @@ function isHighSurrogate(code: number): boolean {
  * @returns For example "3,980 more characters", "52 KB more" or "1.4 MB more".
  */
 function sizeLabel(count: number): string {
-  if (count < 10_000) return m.moreCharacters({ count })
-  if (count < 1_000_000) return m.moreKilobytes({ size: count / 1000 })
-  return m.moreMegabytes({ size: count / 1_000_000 })
+  if (count < 10_000) return m.moreCharacters({ count });
+  if (count < 1_000_000) return m.moreKilobytes({ size: count / 1000 });
+  return m.moreMegabytes({ size: count / 1_000_000 });
 }
 
 /**
@@ -113,7 +113,7 @@ function sizeLabel(count: number): string {
  * @returns For example "3,980 characters hidden", "52 KB hidden" or "1.4 MB hidden".
  */
 function hiddenSizeLabel(count: number): string {
-  if (count < 10_000) return m.hiddenCharacters({ count })
-  if (count < 1_000_000) return m.hiddenKilobytes({ size: count / 1000 })
-  return m.hiddenMegabytes({ size: count / 1_000_000 })
+  if (count < 10_000) return m.hiddenCharacters({ count });
+  if (count < 1_000_000) return m.hiddenKilobytes({ size: count / 1000 });
+  return m.hiddenMegabytes({ size: count / 1_000_000 });
 }

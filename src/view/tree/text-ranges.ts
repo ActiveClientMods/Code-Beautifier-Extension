@@ -1,22 +1,22 @@
-import type { TextQuery } from "../../formats/core/query"
-import { CLASS } from "../classes"
+import type { TextQuery } from "../../formats/core/query";
+import { CLASS } from "../classes";
 
 /**
  * Classes of elements whose text is not searched: labels and buttons of the view, and the
  * closing tag on a folded line, which search finds on the closing tag's own line.
  */
-const SKIPPED = [CLASS.foldedMore, CLASS.foldedClosingTag, CLASS.more, CLASS.attachment]
+const SKIPPED = [CLASS.foldedMore, CLASS.foldedClosingTag, CLASS.more, CLASS.attachment];
 /** Put between the text of two lines. Each line is searched on its own, so no hit spans two. */
-const LINE_SEPARATOR = "\0"
+const LINE_SEPARATOR = "\0";
 
 /** The text of the lines under a node, joined, and the text nodes it came from. */
 interface JoinedText {
   /** The text, with {@link LINE_SEPARATOR} before each line. */
-  readonly text: string
+  readonly text: string;
   /** The text nodes, in the order of the page. */
-  readonly nodes: readonly Text[]
+  readonly nodes: readonly Text[];
   /** Where each text node starts in the joined text. */
-  readonly starts: readonly number[]
+  readonly starts: readonly number[];
 }
 
 /**
@@ -29,18 +29,18 @@ interface JoinedText {
  * @returns The ranges, in document order.
  */
 export function findTextRanges(root: Node, query: TextQuery, limit: number): Range[] {
-  const joined = joinText(root)
-  const ranges: Range[] = []
-  let lineStart = 0
+  const joined = joinText(root);
+  const ranges: Range[] = [];
+  let lineStart = 0;
   for (const line of joined.text.split(LINE_SEPARATOR)) {
     for (const [start, end] of query.hits(line, limit - ranges.length)) {
-      const range = rangeOf(joined, lineStart + start, lineStart + end)
-      if (range) ranges.push(range)
+      const range = rangeOf(joined, lineStart + start, lineStart + end);
+      if (range) ranges.push(range);
     }
-    if (ranges.length >= limit) break
-    lineStart += line.length + LINE_SEPARATOR.length
+    if (ranges.length >= limit) break;
+    lineStart += line.length + LINE_SEPARATOR.length;
   }
-  return ranges
+  return ranges;
 }
 
 /**
@@ -50,24 +50,24 @@ export function findTextRanges(root: Node, query: TextQuery, limit: number): Ran
  * @returns The joined text and the text nodes it came from.
  */
 function joinText(root: Node): JoinedText {
-  const nodes: Text[] = []
-  const starts: number[] = []
-  let text = ""
+  const nodes: Text[] = [];
+  const starts: number[] = [];
+  let text = "";
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
     acceptNode: (node) => {
-      if (!(node instanceof Element)) return NodeFilter.FILTER_ACCEPT
-      if (SKIPPED.some((name) => node.classList.contains(name))) return NodeFilter.FILTER_REJECT
-      if (node.classList.contains(CLASS.line) || node.classList.contains(CLASS.subLine)) text += LINE_SEPARATOR
-      return NodeFilter.FILTER_SKIP
+      if (!(node instanceof Element)) return NodeFilter.FILTER_ACCEPT;
+      if (SKIPPED.some((name) => node.classList.contains(name))) return NodeFilter.FILTER_REJECT;
+      if (node.classList.contains(CLASS.line) || node.classList.contains(CLASS.subLine)) text += LINE_SEPARATOR;
+      return NodeFilter.FILTER_SKIP;
     },
-  })
+  });
   while (walker.nextNode()) {
-    const node = walker.currentNode as Text
-    starts.push(text.length)
-    nodes.push(node)
-    text += node.data
+    const node = walker.currentNode as Text;
+    starts.push(text.length);
+    nodes.push(node);
+    text += node.data;
   }
-  return { text, nodes, starts }
+  return { text, nodes, starts };
 }
 
 /**
@@ -80,15 +80,15 @@ function joinText(root: Node): JoinedText {
  * @returns The range, or undefined if the part lies outside the text nodes.
  */
 function rangeOf(joined: JoinedText, start: number, end: number): Range | undefined {
-  const first = textIndexAt(joined.starts, start)
-  const last = textIndexAt(joined.starts, end - 1)
-  const startText = joined.nodes[first]
-  const endText = joined.nodes[last]
-  if (!startText || !endText) return undefined
-  const range = document.createRange()
-  range.setStart(startText, start - (joined.starts[first] ?? 0))
-  range.setEnd(endText, end - (joined.starts[last] ?? 0))
-  return range
+  const first = textIndexAt(joined.starts, start);
+  const last = textIndexAt(joined.starts, end - 1);
+  const startText = joined.nodes[first];
+  const endText = joined.nodes[last];
+  if (!startText || !endText) return undefined;
+  const range = document.createRange();
+  range.setStart(startText, start - (joined.starts[first] ?? 0));
+  range.setEnd(endText, end - (joined.starts[last] ?? 0));
+  return range;
 }
 
 /**
@@ -99,14 +99,14 @@ function rangeOf(joined: JoinedText, start: number, end: number): Range | undefi
  * @returns The index of the text node.
  */
 function textIndexAt(starts: readonly number[], offset: number): number {
-  let low = 0
-  let high = starts.length - 1
+  let low = 0;
+  let high = starts.length - 1;
   while (low < high) {
-    const middle = Math.ceil((low + high) / 2)
-    if ((starts[middle] ?? 0) <= offset) low = middle
-    else high = middle - 1
+    const middle = Math.ceil((low + high) / 2);
+    if ((starts[middle] ?? 0) <= offset) low = middle;
+    else high = middle - 1;
   }
-  return low
+  return low;
 }
 
 /**
@@ -116,14 +116,14 @@ function textIndexAt(starts: readonly number[], offset: number): number {
  * @returns The range, over the whole line if it has no name.
  */
 export function nameRangeOf(line: HTMLElement): Range {
-  const range = document.createRange()
-  const name = line.querySelector(`.${CLASS.tagName}, .${CLASS.key}`)
+  const range = document.createRange();
+  const name = line.querySelector(`.${CLASS.tagName}, .${CLASS.key}`);
   if (!name) {
-    range.selectNodeContents(line)
-    return range
+    range.selectNodeContents(line);
+    return range;
   }
-  const prefix = name.previousElementSibling
-  range.setStartBefore(prefix?.classList.contains(CLASS.prefix) ? prefix : name)
-  range.setEndAfter(name)
-  return range
+  const prefix = name.previousElementSibling;
+  range.setStartBefore(prefix?.classList.contains(CLASS.prefix) ? prefix : name);
+  range.setEndAfter(name);
+  return range;
 }

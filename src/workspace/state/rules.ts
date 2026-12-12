@@ -5,7 +5,7 @@
  * @packageDocumentation
  */
 
-import { comparisonOf, isHidden, type Tab, tabById, type TabGroup, type Workspace } from "./workspace"
+import { comparisonOf, isHidden, type Tab, tabById, type TabGroup, type Workspace } from "./workspace";
 
 /**
  * Makes a workspace keep the rules of {@link Workspace}, such as one read from storage:
@@ -17,28 +17,28 @@ import { comparisonOf, isHidden, type Tab, tabById, type TabGroup, type Workspac
  * @returns The workspace that keeps the rules, unchanged if it already did.
  */
 export function repairWorkspace(input: Workspace): Workspace {
-  const files = new Set(input.tabs.filter((tab) => !comparisonOf(tab)).map((tab) => tab.id))
+  const files = new Set(input.tabs.filter((tab) => !comparisonOf(tab)).map((tab) => tab.id));
   const workspace = closeTabs(input, (tab) => {
-    const comparison = comparisonOf(tab)
-    if (!comparison) return false
-    const { leftId, rightId } = comparison
-    return leftId === rightId || !files.has(leftId) || !files.has(rightId)
-  })
-  const groups = new Map(workspace.groups.map((group) => [group.id, group]))
+    const comparison = comparisonOf(tab);
+    if (!comparison) return false;
+    const { leftId, rightId } = comparison;
+    return leftId === rightId || !files.has(leftId) || !files.has(rightId);
+  });
+  const groups = new Map(workspace.groups.map((group) => [group.id, group]));
   const fixed = workspace.tabs.map((tab) => {
-    if (tab.groupId === undefined) return tab
-    const group = groups.get(tab.groupId)
-    if (!group) return { ...tab, groupId: undefined }
-    return tab.pinned === group.pinned ? tab : { ...tab, pinned: group.pinned }
-  })
-  const sorted = [...fixed.filter((tab) => tab.pinned), ...fixed.filter((tab) => !tab.pinned)]
+    if (tab.groupId === undefined) return tab;
+    const group = groups.get(tab.groupId);
+    if (!group) return { ...tab, groupId: undefined };
+    return tab.pinned === group.pinned ? tab : { ...tab, pinned: group.pinned };
+  });
+  const sorted = [...fixed.filter((tab) => tab.pinned), ...fixed.filter((tab) => !tab.pinned)];
   const tabs = sorted.flatMap((tab, index) => {
-    if (tab.groupId === undefined) return [tab]
-    const firstIndex = sorted.findIndex((other) => other.groupId === tab.groupId)
-    return firstIndex === index ? sorted.filter((other) => other.groupId === tab.groupId) : []
-  })
-  const unchanged = tabs.every((tab, index) => tab === workspace.tabs[index])
-  return settle(unchanged ? workspace : { ...workspace, tabs })
+    if (tab.groupId === undefined) return [tab];
+    const firstIndex = sorted.findIndex((other) => other.groupId === tab.groupId);
+    return firstIndex === index ? sorted.filter((other) => other.groupId === tab.groupId) : [];
+  });
+  const unchanged = tabs.every((tab, index) => tab === workspace.tabs[index]);
+  return settle(unchanged ? workspace : { ...workspace, tabs });
 }
 
 /**
@@ -51,23 +51,23 @@ export function repairWorkspace(input: Workspace): Workspace {
  * @returns The workspace, unchanged if no tab matches.
  */
 export function closeTabs(workspace: Workspace, isClosed: (tab: Tab) => boolean): Workspace {
-  const closed = new Set(workspace.tabs.filter(isClosed).map((tab) => tab.id))
+  const closed = new Set(workspace.tabs.filter(isClosed).map((tab) => tab.id));
   const closes = (tab: Tab): boolean => {
-    const comparison = comparisonOf(tab)
+    const comparison = comparisonOf(tab);
     return (
       closed.has(tab.id) ||
       (comparison !== undefined && (closed.has(comparison.leftId) || closed.has(comparison.rightId)))
-    )
-  }
-  const tabs = workspace.tabs.filter((tab) => !closes(tab))
-  if (tabs.length === workspace.tabs.length) return workspace
-  if (tabs.some((tab) => tab.id === workspace.activeId)) return settle({ ...workspace, tabs })
-  const activeIndex = workspace.tabs.findIndex((tab) => tab.id === workspace.activeId)
-  const kept = new Set(tabs)
+    );
+  };
+  const tabs = workspace.tabs.filter((tab) => !closes(tab));
+  if (tabs.length === workspace.tabs.length) return workspace;
+  if (tabs.some((tab) => tab.id === workspace.activeId)) return settle({ ...workspace, tabs });
+  const activeIndex = workspace.tabs.findIndex((tab) => tab.id === workspace.activeId);
+  const kept = new Set(tabs);
   const next =
     nearestShown(workspace, activeIndex, (tab) => kept.has(tab)) ??
-    nearestTab(workspace.tabs, activeIndex, (tab) => kept.has(tab))
-  return settle({ ...workspace, tabs, activeId: next?.id ?? null })
+    nearestTab(workspace.tabs, activeIndex, (tab) => kept.has(tab));
+  return settle({ ...workspace, tabs, activeId: next?.id ?? null });
 }
 
 /**
@@ -80,7 +80,7 @@ export function closeTabs(workspace: Workspace, isClosed: (tab: Tab) => boolean)
  * @returns The tab, or undefined if none matches.
  */
 export function nearestShown(workspace: Workspace, index: number, matches: (tab: Tab) => boolean): Tab | undefined {
-  return nearestTab(workspace.tabs, index, (tab) => matches(tab) && !isHidden(workspace, tab))
+  return nearestTab(workspace.tabs, index, (tab) => matches(tab) && !isHidden(workspace, tab));
 }
 
 /**
@@ -92,7 +92,7 @@ export function nearestShown(workspace: Workspace, index: number, matches: (tab:
  * @returns The tab, or undefined if none matches.
  */
 function nearestTab(tabs: readonly Tab[], index: number, matches: (tab: Tab) => boolean): Tab | undefined {
-  return tabs.slice(index + 1).find(matches) ?? tabs.slice(0, Math.max(index, 0)).findLast(matches)
+  return tabs.slice(index + 1).find(matches) ?? tabs.slice(0, Math.max(index, 0)).findLast(matches);
 }
 
 /**
@@ -102,14 +102,14 @@ function nearestTab(tabs: readonly Tab[], index: number, matches: (tab: Tab) => 
  * @returns The workspace, unchanged if it needs neither.
  */
 export function settle(workspace: Workspace): Workspace {
-  const used = new Set(workspace.tabs.map((tab) => tab.groupId))
-  const activeGroup = workspace.activeId === null ? undefined : tabById(workspace, workspace.activeId)?.groupId
-  const opens = (group: TabGroup): boolean => group.id === activeGroup && group.collapsed
-  if (!workspace.groups.some((group) => !used.has(group.id) || opens(group))) return workspace
+  const used = new Set(workspace.tabs.map((tab) => tab.groupId));
+  const activeGroup = workspace.activeId === null ? undefined : tabById(workspace, workspace.activeId)?.groupId;
+  const opens = (group: TabGroup): boolean => group.id === activeGroup && group.collapsed;
+  if (!workspace.groups.some((group) => !used.has(group.id) || opens(group))) return workspace;
   const groups = workspace.groups
     .filter((group) => used.has(group.id))
-    .map((group) => (opens(group) ? { ...group, collapsed: false } : group))
-  return { ...workspace, groups }
+    .map((group) => (opens(group) ? { ...group, collapsed: false } : group));
+  return { ...workspace, groups };
 }
 
 /**
@@ -121,7 +121,7 @@ export function settle(workspace: Workspace): Workspace {
  * @returns The workspace with the changed tab.
  */
 export function replaceTab(workspace: Workspace, tab: Tab, changed: Tab): Workspace {
-  return { ...workspace, tabs: workspace.tabs.map((other) => (other === tab ? changed : other)) }
+  return { ...workspace, tabs: workspace.tabs.map((other) => (other === tab ? changed : other)) };
 }
 
 /**
@@ -132,8 +132,8 @@ export function replaceTab(workspace: Workspace, tab: Tab, changed: Tab): Worksp
  * @returns The first and the last place.
  */
 export function sectionOf(others: readonly Tab[], pinned: boolean): [number, number] {
-  const count = pinnedCount(others)
-  return pinned ? [0, count] : [count, others.length]
+  const count = pinnedCount(others);
+  return pinned ? [0, count] : [count, others.length];
 }
 
 /**
@@ -145,11 +145,11 @@ export function sectionOf(others: readonly Tab[], pinned: boolean): [number, num
  * @returns The place.
  */
 export function pastGroups(others: readonly Tab[], index: number, forward: boolean): number {
-  const groupId = others[index]?.groupId
-  if (groupId === undefined || others[index - 1]?.groupId !== groupId) return index
+  const groupId = others[index]?.groupId;
+  if (groupId === undefined || others[index - 1]?.groupId !== groupId) return index;
   return forward
     ? others.findLastIndex((tab) => tab.groupId === groupId) + 1
-    : others.findIndex((tab) => tab.groupId === groupId)
+    : others.findIndex((tab) => tab.groupId === groupId);
 }
 
 /**
@@ -159,6 +159,6 @@ export function pastGroups(others: readonly Tab[], index: number, forward: boole
  * @returns How many are pinned.
  */
 export function pinnedCount(tabs: readonly Tab[]): number {
-  const index = tabs.findIndex((tab) => !tab.pinned)
-  return index < 0 ? tabs.length : index
+  const index = tabs.findIndex((tab) => !tab.pinned);
+  return index < 0 ? tabs.length : index;
 }

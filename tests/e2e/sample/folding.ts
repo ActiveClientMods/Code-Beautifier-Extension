@@ -3,8 +3,8 @@
  *
  * @packageDocumentation
  */
-import { clickAction, countVisible, SELECTOR } from "../page.ts"
-import type { OpenedSample } from "./opened-sample.ts"
+import { clickAction, countVisible, SELECTOR } from "../page.ts";
+import type { OpenedSample } from "./opened-sample.ts";
 
 /**
  * Checks that Expand all answers at once and draws what is far off screen in the background.
@@ -12,10 +12,10 @@ import type { OpenedSample } from "./opened-sample.ts"
  * @param sample - The open sample.
  */
 export async function checkExpandAll(sample: OpenedSample): Promise<void> {
-  const { page, check, expected, isXml, out } = sample
-  const expandStarted = Date.now()
-  await clickAction(page, "expand-all")
-  const expandMs = Date.now() - expandStarted
+  const { page, check, expected, isXml, out } = sample;
+  const expandStarted = Date.now();
+  await clickAction(page, "expand-all");
+  const expandMs = Date.now() - expandStarted;
   const drawnAll = await page
     .waitForFunction(
       (s) => document.querySelector(`${s.tree} ${s.placeholder}`) === null,
@@ -23,9 +23,9 @@ export async function checkExpandAll(sample: OpenedSample): Promise<void> {
       SELECTOR,
     )
     .then(() => true)
-    .catch(() => false)
-  check("Expand all draws everything in the background", drawnAll)
-  const drawAllMs = Date.now() - expandStarted
+    .catch(() => false);
+  check("Expand all draws everything in the background", drawnAll);
+  const drawAllMs = Date.now() - expandStarted;
   // Elements inside an xml:space="preserve" block are drawn inline, not as blocks of their own.
   const drawn = await page.evaluate(
     (s) =>
@@ -33,16 +33,16 @@ export async function checkExpandAll(sample: OpenedSample): Promise<void> {
       document.querySelectorAll(`${s.tree} ${s.verbatim} > ${s.openingLine} > ${s.tagName}`).length -
       document.querySelectorAll(`${s.tree} ${s.verbatim}`).length,
     SELECTOR,
-  )
-  const folded = await page.evaluate((s) => document.querySelectorAll(`${s.tree} ${s.folded}`).length, SELECTOR)
+  );
+  const folded = await page.evaluate((s) => document.querySelectorAll(`${s.tree} ${s.folded}`).length, SELECTOR);
   // A YAML list item can hold the first key of its map on its line, so entries and blocks differ there.
   if (expected.ok && isXml) {
-    check("Expand all draws every element", drawn === expected.entries, `${drawn} of ${expected.entries}`)
+    check("Expand all draws every element", drawn === expected.entries, `${drawn} of ${expected.entries}`);
   }
-  check("Expand all leaves nothing folded", folded === 0, `${folded} folded`)
-  if (expandMs > 300) console.log(`    Expand all took ${expandMs} ms`)
-  if (drawAllMs > 3000) console.log(`    Drawing everything after Expand all took ${drawAllMs} ms`)
-  if (expected.ok && expected.entries < 400) await page.screenshot({ path: out("expanded.png"), fullPage: true })
+  check("Expand all leaves nothing folded", folded === 0, `${folded} folded`);
+  if (expandMs > 300) console.log(`    Expand all took ${expandMs} ms`);
+  if (drawAllMs > 3000) console.log(`    Drawing everything after Expand all took ${drawAllMs} ms`);
+  if (expected.ok && expected.entries < 400) await page.screenshot({ path: out("expanded.png"), fullPage: true });
 }
 
 /**
@@ -51,22 +51,22 @@ export async function checkExpandAll(sample: OpenedSample): Promise<void> {
  * @param sample - The open sample.
  */
 export async function checkLevels(sample: OpenedSample): Promise<void> {
-  const { page, check } = sample
-  await clickAction(page, "collapse-all")
-  check("Collapse all folds the top level", (await countVisible(page, `${SELECTOR.tree} ${SELECTOR.children}`)) === 0)
-  await clickAction(page, "level-2")
+  const { page, check } = sample;
+  await clickAction(page, "collapse-all");
+  check("Collapse all folds the top level", (await countVisible(page, `${SELECTOR.tree} ${SELECTOR.children}`)) === 0);
+  await clickAction(page, "level-2");
   const twoLevels = await page.evaluate(
     (s) =>
       Array.from(document.querySelectorAll(`${s.tree} ${s.element}:not(${s.leaf})`)).every((block) => {
-        let depth = 0
-        let parent = block.parentElement?.closest(s.element)
+        let depth = 0;
+        let parent = block.parentElement?.closest(s.element);
         while (parent) {
-          depth++
-          parent = parent.parentElement?.closest(s.element)
+          depth++;
+          parent = parent.parentElement?.closest(s.element);
         }
-        return block.classList.contains(s.folded.slice(1)) === depth >= 2
+        return block.classList.contains(s.folded.slice(1)) === depth >= 2;
       }),
     SELECTOR,
-  )
-  check("Levels 2 unfolds exactly two levels", twoLevels)
+  );
+  check("Levels 2 unfolds exactly two levels", twoLevels);
 }

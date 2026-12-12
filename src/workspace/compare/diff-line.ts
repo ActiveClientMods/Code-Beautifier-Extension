@@ -4,25 +4,25 @@
  *
  * @packageDocumentation
  */
-import type { Span } from "../../diff/word-diff"
-import type { Token } from "../../formats/core/token-sink"
-import type { Settings } from "../../settings/settings"
-import { CLASS } from "../../view/classes"
-import { appendSpan, createElement } from "../../view/dom"
-import { TOKEN_CLASSES } from "../../view/tree/dom-token-sink"
-import { appendMoreBadge, type LongValueSettings, shortenValue } from "../../view/tree/long-values"
+import type { Span } from "../../diff/word-diff";
+import type { Token } from "../../formats/core/token-sink";
+import type { Settings } from "../../settings/settings";
+import { CLASS } from "../../view/classes";
+import { appendSpan, createElement } from "../../view/dom";
+import { TOKEN_CLASSES } from "../../view/tree/dom-token-sink";
+import { appendMoreBadge, type LongValueSettings, shortenValue } from "../../view/tree/long-values";
 
 /** How a line differs from the other file: it was removed from the first or added in the second. */
-export type LineChange = "removed" | "added"
+export type LineChange = "removed" | "added";
 
 /** How the rows of each kind are marked. */
-const ROW_CLASSES = { removed: CLASS.diffRemoved, added: CLASS.diffAdded } as const
+const ROW_CLASSES = { removed: CLASS.diffRemoved, added: CLASS.diffAdded } as const;
 
 /** How many columns a tab takes, as `tab-size` in base.css. */
-const TAB_SIZE = 4
+const TAB_SIZE = 4;
 
 /** How far wrapped parts of a line go in at most, in columns, so a deep line keeps room for its text. */
-const MAX_HANG = 40
+const MAX_HANG = 40;
 
 /**
  * Creates the number of a line.
@@ -32,10 +32,10 @@ const MAX_HANG = 40
  * @returns The element, which shows the line counted from 1.
  */
 export function createNumber(line: number | null, change: LineChange | null): HTMLElement {
-  const number = createElement("span", CLASS.diffNumber, line === null ? "" : String(line + 1))
-  if (change) number.classList.add(ROW_CLASSES[change])
-  number.ariaHidden = "true"
-  return number
+  const number = createElement("span", CLASS.diffNumber, line === null ? "" : String(line + 1));
+  if (change) number.classList.add(ROW_CLASSES[change]);
+  number.ariaHidden = "true";
+  return number;
 }
 
 /**
@@ -45,7 +45,7 @@ export function createNumber(line: number | null, change: LineChange | null): HT
  * @returns The element.
  */
 export function createSign(change: LineChange): HTMLElement {
-  return createElement("span", [CLASS.diffSign, ROW_CLASSES[change]], change === "added" ? "+" : "−")
+  return createElement("span", [CLASS.diffSign, ROW_CLASSES[change]], change === "added" ? "+" : "−");
 }
 
 /**
@@ -56,10 +56,10 @@ export function createSign(change: LineChange): HTMLElement {
  * @returns The element.
  */
 export function createSideLabel(label: string, change: LineChange): HTMLElement {
-  const element = createElement("span")
-  element.append(createSign(change), label)
-  element.title = label
-  return element
+  const element = createElement("span");
+  element.append(createSign(change), label);
+  element.title = label;
+  return element;
 }
 
 /**
@@ -78,16 +78,16 @@ export function createLineText(
   marks: readonly Span[],
   settings: LongValueSettings & Pick<Settings, "hideLongValues">,
 ): HTMLElement {
-  const element = createElement("span", CLASS.diffText)
+  const element = createElement("span", CLASS.diffText);
   if (tokens === null) {
-    element.classList.add(CLASS.diffEmpty)
-    return element
+    element.classList.add(CLASS.diffEmpty);
+    return element;
   }
-  if (change) element.classList.add(ROW_CLASSES[change])
-  const indent = writeTokens(element, tokens, marks, settings, settings.hideLongValues)
-  const hang = Math.min(columnsOf(indent), MAX_HANG)
-  if (hang > 0) element.style.setProperty("--hang", `${String(hang)}ch`)
-  return element
+  if (change) element.classList.add(ROW_CLASSES[change]);
+  const indent = writeTokens(element, tokens, marks, settings, settings.hideLongValues);
+  const hang = Math.min(columnsOf(indent), MAX_HANG);
+  if (hang > 0) element.style.setProperty("--hang", `${String(hang)}ch`);
+  return element;
 }
 
 /**
@@ -97,8 +97,8 @@ export function createLineText(
  * @returns The list.
  */
 function classList(className: string | readonly string[] | undefined): readonly string[] {
-  if (className === undefined) return []
-  return typeof className === "string" ? [className] : className
+  if (className === undefined) return [];
+  return typeof className === "string" ? [className] : className;
 }
 
 /**
@@ -108,13 +108,13 @@ function classList(className: string | readonly string[] | undefined): readonly 
  * @returns How many characters its indentation has.
  */
 function indentLength(tokens: readonly Token[]): number {
-  let length = 0
+  let length = 0;
   for (const { text } of tokens) {
-    const spaces = /^[ \t]*/.exec(text)?.[0].length ?? 0
-    length += spaces
-    if (spaces < text.length) break
+    const spaces = /^[ \t]*/.exec(text)?.[0].length ?? 0;
+    length += spaces;
+    if (spaces < text.length) break;
   }
-  return length
+  return length;
 }
 
 /**
@@ -124,9 +124,10 @@ function indentLength(tokens: readonly Token[]): number {
  * @returns How many columns they take.
  */
 function columnsOf(indent: string): number {
-  let columns = 0
-  for (const character of indent) columns = character === "\t" ? columns + TAB_SIZE - (columns % TAB_SIZE) : columns + 1
-  return columns
+  let columns = 0;
+  for (const character of indent)
+    columns = character === "\t" ? columns + TAB_SIZE - (columns % TAB_SIZE) : columns + 1;
+  return columns;
 }
 
 /**
@@ -148,34 +149,34 @@ function writeTokens(
   longValues: LongValueSettings,
   hide: boolean,
 ): string {
-  const indentEnd = indentLength(tokens)
-  let indent: HTMLElement | null = null
-  let offset = 0
-  let next = 0
+  const indentEnd = indentLength(tokens);
+  let indent: HTMLElement | null = null;
+  let offset = 0;
+  let next = 0;
   for (const { kind, text } of tokens) {
-    const className = TOKEN_CLASSES[kind]
-    const shortened = shortenValue(text, longValues, hide)
-    const shown = shortened?.shown ?? text
+    const className = TOKEN_CLASSES[kind];
+    const shortened = shortenValue(text, longValues, hide);
+    const shown = shortened?.shown ?? text;
     for (let at = 0; at < shown.length;) {
-      const position = offset + at
-      while ((marks[next]?.[1] ?? Infinity) <= position) next++
-      const mark = marks[next]
-      const isMarked = mark !== undefined && mark[0] <= position
-      const isIndent = position < indentEnd
+      const position = offset + at;
+      while ((marks[next]?.[1] ?? Infinity) <= position) next++;
+      const mark = marks[next];
+      const isMarked = mark !== undefined && mark[0] <= position;
+      const isIndent = position < indentEnd;
       const until = Math.min(
         mark === undefined ? Infinity : isMarked ? mark[1] : mark[0],
         isIndent ? indentEnd : Infinity,
-      )
-      const end = Math.min(shown.length, until - offset)
-      const part = shown.slice(at, end)
-      const target = isIndent ? (indent ??= appendSpan(parent, "", CLASS.diffIndent)) : parent
-      if (isMarked) appendSpan(target, part, [CLASS.diffWord, ...classList(className)])
-      else if (className) appendSpan(target, part, className)
-      else target.append(part)
-      at = end
+      );
+      const end = Math.min(shown.length, until - offset);
+      const part = shown.slice(at, end);
+      const target = isIndent ? (indent ??= appendSpan(parent, "", CLASS.diffIndent)) : parent;
+      if (isMarked) appendSpan(target, part, [CLASS.diffWord, ...classList(className)]);
+      else if (className) appendSpan(target, part, className);
+      else target.append(part);
+      at = end;
     }
-    if (shortened) appendMoreBadge(parent, shortened, className)
-    offset += text.length
+    if (shortened) appendMoreBadge(parent, shortened, className);
+    offset += text.length;
   }
-  return indent?.textContent ?? ""
+  return indent?.textContent ?? "";
 }

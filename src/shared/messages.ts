@@ -1,43 +1,43 @@
-import type { OpenFilesIn } from "../settings/settings"
-import { isObject, isString } from "./guards"
+import type { OpenFilesIn } from "../settings/settings";
+import { isObject, isString } from "./guards";
 
 /** The page of the workspace, within the extension. */
-export const WORKSPACE_PAGE = "workspace.html"
+export const WORKSPACE_PAGE = "workspace.html";
 
 /** Asks an open workspace to come to the front. It answers true. */
-export const FOCUS_WORKSPACE = { type: "focus-workspace" } as const
+export const FOCUS_WORKSPACE = { type: "focus-workspace" } as const;
 
 /** Tells the background script that a workspace has started and answers {@link FOCUS_WORKSPACE} from now on. */
-export const WORKSPACE_STARTED = { type: "workspace-started" } as const
+export const WORKSPACE_STARTED = { type: "workspace-started" } as const;
 
 /** The type of the message that asks to open a local file in the workspace. */
-export const OPEN_IN_WORKSPACE = "open-in-workspace"
+export const OPEN_IN_WORKSPACE = "open-in-workspace";
 
 /** The start of the keys that requests to open a file wait under, in session storage, until the workspace takes them. */
-export const OPEN_REQUEST_PREFIX = "open-request:"
+export const OPEN_REQUEST_PREFIX = "open-request:";
 
 /**
  * The background script's answer to a request without the file's text when the workspace can't
  * read files by their address, as in Firefox. The content script then sends the text along.
  */
-export const NEEDS_TEXT = "needs-text"
+export const NEEDS_TEXT = "needs-text";
 
 /** Added to a file's address, it opens the file in its own browser tab even when files open in the workspace. */
-export const STANDALONE_HASH = "#standalone"
+export const STANDALONE_HASH = "#standalone";
 
 /** Asks to open a local file in the workspace. The content script sends it, the background script keeps it. */
 export interface OpenRequest {
   /** Tells this message apart from the others the background script gets. */
-  readonly type: typeof OPEN_IN_WORKSPACE
+  readonly type: typeof OPEN_IN_WORKSPACE;
   /** The file's address, without a hash, such as `file:///C:/data/invoice.xml`. */
-  readonly url: string
+  readonly url: string;
   /** The file's name, such as `invoice.xml`. */
-  readonly name: string
+  readonly name: string;
   /**
    * The file's text, where the content script knows it exactly. The workspace uses it when it
    * can't read the file by its address, as in Firefox.
    */
-  readonly text?: string
+  readonly text?: string;
 }
 
 /**
@@ -48,7 +48,7 @@ export interface OpenRequest {
  * @returns Whether it is.
  */
 export function isMessageLike(message: unknown, kind: { readonly type: string }): boolean {
-  return isObject(message) && message["type"] === kind.type
+  return isObject(message) && message["type"] === kind.type;
 }
 
 /**
@@ -58,7 +58,7 @@ export function isMessageLike(message: unknown, kind: { readonly type: string })
  * @returns Whether it does.
  */
 export function isFocusRequest(message: unknown): boolean {
-  return isMessageLike(message, FOCUS_WORKSPACE)
+  return isMessageLike(message, FOCUS_WORKSPACE);
 }
 
 /**
@@ -68,13 +68,13 @@ export function isFocusRequest(message: unknown): boolean {
  * @returns The request, or undefined if the message is not a well-formed request for a local file.
  */
 export function readOpenRequest(message: unknown): OpenRequest | undefined {
-  if (!isObject(message)) return undefined
-  const { type, url, name, text } = message
-  const isLocalFile = isString(url) && url.startsWith("file:") && !url.includes("#")
-  const hasName = isString(name) && name.trim() !== ""
-  if (type !== OPEN_IN_WORKSPACE || !isLocalFile || !hasName) return undefined
-  if (text === undefined) return { type, url, name }
-  return isString(text) ? { type, url, name, text } : undefined
+  if (!isObject(message)) return undefined;
+  const { type, url, name, text } = message;
+  const isLocalFile = isString(url) && url.startsWith("file:") && !url.includes("#");
+  const hasName = isString(name) && name.trim() !== "";
+  if (type !== OPEN_IN_WORKSPACE || !isLocalFile || !hasName) return undefined;
+  if (text === undefined) return { type, url, name };
+  return isString(text) ? { type, url, name, text } : undefined;
 }
 
 /**
@@ -86,5 +86,5 @@ export function readOpenRequest(message: unknown): OpenRequest | undefined {
  * @returns Whether it goes to the workspace.
  */
 export function opensInWorkspace(openFilesIn: OpenFilesIn, isPrivate: boolean, hash: string): boolean {
-  return openFilesIn === "workspace" && !isPrivate && hash !== STANDALONE_HASH
+  return openFilesIn === "workspace" && !isPrivate && hash !== STANDALONE_HASH;
 }

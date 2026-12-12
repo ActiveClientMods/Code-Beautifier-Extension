@@ -5,9 +5,9 @@
  * @packageDocumentation
  */
 
-import { removeFromGroup } from "./groups"
-import { closeTabs, pastGroups, pinnedCount, replaceTab, sectionOf, settle } from "./rules"
-import { sidesOf, type Tab, tabById, type TabLocation, type Workspace } from "./workspace"
+import { removeFromGroup } from "./groups";
+import { closeTabs, pastGroups, pinnedCount, replaceTab, sectionOf, settle } from "./rules";
+import { sidesOf, type Tab, tabById, type TabLocation, type Workspace } from "./workspace";
 
 /**
  * Adds a tab at the end of its section: after the other pinned tabs if it is pinned, after
@@ -19,11 +19,11 @@ import { sidesOf, type Tab, tabById, type TabLocation, type Workspace } from "./
  * @returns The workspace with the tab.
  */
 export function openTab(workspace: Workspace, tab: Tab, activate = true): Workspace {
-  if (tabById(workspace, tab.id)) return activate ? activateTab(workspace, tab.id) : workspace
-  const added: Tab = tab.groupId === undefined ? tab : { ...tab, groupId: undefined }
-  const index = tab.pinned ? pinnedCount(workspace.tabs) : workspace.tabs.length
-  const tabs = workspace.tabs.toSpliced(index, 0, added)
-  return { ...workspace, tabs, activeId: activate || workspace.activeId === null ? tab.id : workspace.activeId }
+  if (tabById(workspace, tab.id)) return activate ? activateTab(workspace, tab.id) : workspace;
+  const added: Tab = tab.groupId === undefined ? tab : { ...tab, groupId: undefined };
+  const index = tab.pinned ? pinnedCount(workspace.tabs) : workspace.tabs.length;
+  const tabs = workspace.tabs.toSpliced(index, 0, added);
+  return { ...workspace, tabs, activeId: activate || workspace.activeId === null ? tab.id : workspace.activeId };
 }
 
 /**
@@ -34,8 +34,8 @@ export function openTab(workspace: Workspace, tab: Tab, activate = true): Worksp
  * @returns The workspace, unchanged if there is no such tab or it is already in front.
  */
 export function activateTab(workspace: Workspace, id: string): Workspace {
-  if (workspace.activeId === id || !tabById(workspace, id)) return workspace
-  return settle({ ...workspace, activeId: id })
+  if (workspace.activeId === id || !tabById(workspace, id)) return workspace;
+  return settle({ ...workspace, activeId: id });
 }
 
 /**
@@ -46,7 +46,7 @@ export function activateTab(workspace: Workspace, id: string): Workspace {
  * @returns The workspace without the tab, unchanged if there is no such tab.
  */
 export function closeTab(workspace: Workspace, id: string): Workspace {
-  return closeTabs(workspace, (tab) => tab.id === id)
+  return closeTabs(workspace, (tab) => tab.id === id);
 }
 
 /**
@@ -58,13 +58,13 @@ export function closeTab(workspace: Workspace, id: string): Workspace {
  * @returns The workspace, unchanged if there is no such tab.
  */
 export function closeOtherTabs(workspace: Workspace, id: string): Workspace {
-  const kept = tabById(workspace, id)
-  if (!kept) return workspace
-  const sides = sidesOf(kept)
+  const kept = tabById(workspace, id);
+  if (!kept) return workspace;
+  const sides = sidesOf(kept);
   return activateTab(
     closeTabs(workspace, (tab) => tab.id !== id && !tab.pinned && !sides.has(tab.id)),
     id,
-  )
+  );
 }
 
 /**
@@ -76,13 +76,13 @@ export function closeOtherTabs(workspace: Workspace, id: string): Workspace {
  * @returns The workspace, unchanged if there is no such tab.
  */
 export function closeTabsToTheRight(workspace: Workspace, id: string): Workspace {
-  const index = workspace.tabs.findIndex((tab) => tab.id === id)
-  const kept = workspace.tabs[index]
-  if (!kept) return workspace
-  const sides = sidesOf(kept)
-  const right = new Set(workspace.tabs.slice(index + 1).filter((tab) => !tab.pinned && !sides.has(tab.id)))
-  const closed = closeTabs(workspace, (tab) => right.has(tab))
-  return closed.activeId === workspace.activeId ? closed : activateTab(closed, id)
+  const index = workspace.tabs.findIndex((tab) => tab.id === id);
+  const kept = workspace.tabs[index];
+  if (!kept) return workspace;
+  const sides = sidesOf(kept);
+  const right = new Set(workspace.tabs.slice(index + 1).filter((tab) => !tab.pinned && !sides.has(tab.id)));
+  const closed = closeTabs(workspace, (tab) => right.has(tab));
+  return closed.activeId === workspace.activeId ? closed : activateTab(closed, id);
 }
 
 /**
@@ -95,13 +95,13 @@ export function closeTabsToTheRight(workspace: Workspace, id: string): Workspace
  * @returns The workspace, unchanged if there is no such tab or it already is as asked.
  */
 export function setPinned(workspace: Workspace, id: string, pinned: boolean): Workspace {
-  const before = tabById(workspace, id)
-  if (!before || before.pinned === pinned) return workspace
-  const ungrouped = removeFromGroup(workspace, id)
-  const tab = tabById(ungrouped, id) ?? before
-  const others = ungrouped.tabs.filter((other) => other !== tab)
-  const tabs = others.toSpliced(pinnedCount(others), 0, { ...tab, pinned })
-  return { ...ungrouped, tabs }
+  const before = tabById(workspace, id);
+  if (!before || before.pinned === pinned) return workspace;
+  const ungrouped = removeFromGroup(workspace, id);
+  const tab = tabById(ungrouped, id) ?? before;
+  const others = ungrouped.tabs.filter((other) => other !== tab);
+  const tabs = others.toSpliced(pinnedCount(others), 0, { ...tab, pinned });
+  return { ...ungrouped, tabs };
 }
 
 /**
@@ -115,20 +115,20 @@ export function setPinned(workspace: Workspace, id: string, pinned: boolean): Wo
  * @returns The workspace, unchanged if there is no such tab or it stays where it is.
  */
 export function moveTab(workspace: Workspace, id: string, index: number): Workspace {
-  const from = workspace.tabs.findIndex((tab) => tab.id === id)
-  const tab = workspace.tabs[from]
-  if (!tab) return workspace
-  const others = workspace.tabs.toSpliced(from, 1)
-  const first = tab.groupId === undefined ? -1 : others.findIndex((other) => other.groupId === tab.groupId)
+  const from = workspace.tabs.findIndex((tab) => tab.id === id);
+  const tab = workspace.tabs[from];
+  if (!tab) return workspace;
+  const others = workspace.tabs.toSpliced(from, 1);
+  const first = tab.groupId === undefined ? -1 : others.findIndex((other) => other.groupId === tab.groupId);
   const [start, end] =
     first < 0
       ? sectionOf(others, tab.pinned)
-      : [first, others.findLastIndex((other) => other.groupId === tab.groupId) + 1]
-  let to = Math.min(Math.max(Math.trunc(index), start), end)
-  if (Number.isNaN(to)) return workspace
-  if (first < 0) to = pastGroups(others, to, to > from)
-  if (to === from) return workspace
-  return { ...workspace, tabs: others.toSpliced(to, 0, tab) }
+      : [first, others.findLastIndex((other) => other.groupId === tab.groupId) + 1];
+  let to = Math.min(Math.max(Math.trunc(index), start), end);
+  if (Number.isNaN(to)) return workspace;
+  if (first < 0) to = pastGroups(others, to, to > from);
+  if (to === from) return workspace;
+  return { ...workspace, tabs: others.toSpliced(to, 0, tab) };
 }
 
 /**
@@ -141,12 +141,12 @@ export function moveTab(workspace: Workspace, id: string, index: number): Worksp
  * @returns The workspace, unchanged if there is no such tab or the name stays the same.
  */
 export function renameTab(workspace: Workspace, id: string, label: string): Workspace {
-  const tab = tabById(workspace, id)
-  if (!tab) return workspace
-  const trimmed = label.trim()
-  const next = trimmed === "" || trimmed === tab.name ? undefined : trimmed
-  if (next === tab.label) return workspace
-  return replaceTab(workspace, tab, { ...tab, label: next })
+  const tab = tabById(workspace, id);
+  if (!tab) return workspace;
+  const trimmed = label.trim();
+  const next = trimmed === "" || trimmed === tab.name ? undefined : trimmed;
+  if (next === tab.label) return workspace;
+  return replaceTab(workspace, tab, { ...tab, label: next });
 }
 
 /**
@@ -159,7 +159,7 @@ export function renameTab(workspace: Workspace, id: string, label: string): Work
  * @returns The workspace, unchanged if there is no such tab.
  */
 export function replaceFile(workspace: Workspace, id: string, name: string, location: TabLocation): Workspace {
-  const tab = tabById(workspace, id)
-  if (!tab) return workspace
-  return replaceTab(workspace, tab, { ...tab, name, location })
+  const tab = tabById(workspace, id);
+  if (!tab) return workspace;
+  return replaceTab(workspace, tab, { ...tab, name, location });
 }

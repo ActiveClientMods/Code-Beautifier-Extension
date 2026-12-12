@@ -4,15 +4,15 @@
  *
  * @packageDocumentation
  */
-import { afterAll, afterEach, beforeAll } from "bun:test"
-import { useLanguage } from "../../../src/shared/i18n.ts"
-import type { Workspace } from "../../../src/workspace/state/workspace.ts"
-import type { TabMark } from "../../../src/workspace/tab-strip/tab-elements.ts"
-import { TabStrip, type TabStripActions } from "../../../src/workspace/tab-strip/tab-strip.ts"
-import { tab } from "./workspace.ts"
+import { afterAll, afterEach, beforeAll } from "bun:test";
+import { useLanguage } from "../../../src/shared/i18n.ts";
+import type { Workspace } from "../../../src/workspace/state/workspace.ts";
+import type { TabMark } from "../../../src/workspace/tab-strip/tab-elements.ts";
+import { TabStrip, type TabStripActions } from "../../../src/workspace/tab-strip/tab-strip.ts";
+import { tab } from "./workspace.ts";
 
 /** What the strip asked for, in order, such as `activate b` or `move b 0`. */
-export const asked: string[] = []
+export const asked: string[] = [];
 
 /** Records every request of the strip. */
 export const actions: TabStripActions = {
@@ -29,7 +29,7 @@ export const actions: TabStripActions = {
     asked.push(`group menu ${id} ${place instanceof Element ? "element" : `${String(place.x)},${String(place.y)}`}`),
   addToGroup: (tabId, groupId) => asked.push(`add ${tabId} to ${groupId}`),
   moveGroup: (id, index) => asked.push(`move group ${id} ${String(index)}`),
-}
+};
 
 /**
  * Draws a strip on the page.
@@ -39,10 +39,10 @@ export const actions: TabStripActions = {
  * @returns The strip.
  */
 export function stripOf(workspace: Workspace, marks: ReadonlyMap<string, TabMark> = new Map()): TabStrip {
-  const strip = new TabStrip(actions)
-  document.body.appendChild(strip.element)
-  strip.render(workspace, marks)
-  return strip
+  const strip = new TabStrip(actions);
+  document.body.appendChild(strip.element);
+  strip.render(workspace, marks);
+  return strip;
 }
 
 /**
@@ -53,9 +53,9 @@ export function stripOf(workspace: Workspace, marks: ReadonlyMap<string, TabMark
  * @throws When the strip has no such tab.
  */
 export function tabElement(id: string): HTMLElement {
-  const element = document.getElementById(`xb-tab-${id}`)
-  if (!element) throw new Error(`No tab ${id}`)
-  return element
+  const element = document.getElementById(`xb-tab-${id}`);
+  if (!element) throw new Error(`No tab ${id}`);
+  return element;
 }
 
 /**
@@ -67,28 +67,28 @@ export function tabElement(id: string): HTMLElement {
  * @returns Whether the strip handled it.
  */
 export function press(target: Element, key: string, modifiers: KeyboardEventInit = {}): boolean {
-  const event = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true, ...modifiers })
-  target.dispatchEvent(event)
-  return event.defaultPrevented
+  const event = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true, ...modifiers });
+  target.dispatchEvent(event);
+  return event.defaultPrevented;
 }
 
 /** A pinned tab and two others, the first of them in front. */
-export const THREE: Workspace = { tabs: [tab("p", { pinned: true }), tab("a"), tab("b")], groups: [], activeId: "a" }
+export const THREE: Workspace = { tabs: [tab("p", { pinned: true }), tab("a"), tab("b")], groups: [], activeId: "a" };
 
 /**
  * Runs the tests of a file in English, and clears the page and what the strip asked for after each test.
  */
 export function useTabStripPage(): void {
   beforeAll(() => {
-    useLanguage("en")
-  })
+    useLanguage("en");
+  });
 
   afterEach(() => {
-    asked.length = 0
-    document.body.replaceChildren()
-  })
+    asked.length = 0;
+    document.body.replaceChildren();
+  });
 
   afterAll(() => {
-    useLanguage("auto")
-  })
+    useLanguage("auto");
+  });
 }

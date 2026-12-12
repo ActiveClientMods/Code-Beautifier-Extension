@@ -1,13 +1,13 @@
-import type { TokenKind } from "../../formats/core/token-sink"
-import { CLASS } from "../classes"
-import type { Component } from "../component"
-import { createElement } from "../dom"
-import type { TreeView } from "./tree-view"
+import type { TokenKind } from "../../formats/core/token-sink";
+import { CLASS } from "../classes";
+import type { Component } from "../component";
+import { createElement } from "../dom";
+import type { TreeView } from "./tree-view";
 
 /** The classes of tokens that can have a hint, with the kind of token each one is. */
-const HINTED: readonly (readonly [className: string, kind: TokenKind])[] = [[CLASS.prefix, "prefix"]]
+const HINTED: readonly (readonly [className: string, kind: TokenKind])[] = [[CLASS.prefix, "prefix"]];
 /** The gap between a token and its hint, and between the hint and the edges of the window. */
-const GAP = 6
+const GAP = 6;
 
 /**
  * A small box that tells more about the token under the pointer, such as the namespace a
@@ -21,10 +21,10 @@ const GAP = 6
  * @typeParam N - The type of the nodes.
  */
 export class TokenHint<N extends object> implements Component {
-  readonly element = createElement("div", CLASS.tokenHint)
-  readonly #tree: TreeView<N>
+  readonly element = createElement("div", CLASS.tokenHint);
+  readonly #tree: TreeView<N>;
   /** The token the hint is shown for. */
-  #token: Element | null = null
+  #token: Element | null = null;
 
   /**
    * Creates the hint and listens to the pointer over the tree.
@@ -33,22 +33,22 @@ export class TokenHint<N extends object> implements Component {
    * @param signal - Stops following the window when the view is closed.
    */
   constructor(tree: TreeView<N>, signal?: AbortSignal) {
-    this.#tree = tree
-    this.element.setAttribute("role", "tooltip")
-    this.element.hidden = true
+    this.#tree = tree;
+    this.element.setAttribute("role", "tooltip");
+    this.element.hidden = true;
     tree.element.addEventListener("pointerover", (event) => {
-      this.#showFor(event.target)
-    })
+      this.#showFor(event.target);
+    });
     tree.element.addEventListener("pointerleave", () => {
-      this.#hide()
-    })
+      this.#hide();
+    });
     window.addEventListener(
       "scroll",
       () => {
-        if (this.#token) this.#place(this.#token)
+        if (this.#token) this.#place(this.#token);
       },
       { passive: true, signal },
-    )
+    );
   }
 
   /**
@@ -57,19 +57,19 @@ export class TokenHint<N extends object> implements Component {
    * @param target - The element the pointer entered.
    */
   #showFor(target: EventTarget | null): void {
-    const token = target instanceof Element ? target : null
-    if (token && token === this.#token) return
-    const kind = token && HINTED.find(([className]) => token.classList.contains(className))?.[1]
-    const block = kind && this.#tree.blockAt(token)
-    const hint = block && this.#tree.syntax.tokenHint?.(block.node, kind, token.textContent)
+    const token = target instanceof Element ? target : null;
+    if (token && token === this.#token) return;
+    const kind = token && HINTED.find(([className]) => token.classList.contains(className))?.[1];
+    const block = kind && this.#tree.blockAt(token);
+    const hint = block && this.#tree.syntax.tokenHint?.(block.node, kind, token.textContent);
     if (!token || !hint) {
-      this.#hide()
-      return
+      this.#hide();
+      return;
     }
-    this.#token = token
-    this.element.textContent = hint
-    this.element.hidden = false
-    this.#place(token)
+    this.#token = token;
+    this.element.textContent = hint;
+    this.element.hidden = false;
+    this.#place(token);
   }
 
   /**
@@ -78,17 +78,17 @@ export class TokenHint<N extends object> implements Component {
    * @param token - The token.
    */
   #place(token: Element): void {
-    const box = token.getBoundingClientRect()
-    const { offsetWidth: width, offsetHeight: height } = this.element
-    const left = Math.max(GAP, Math.min(box.left, document.documentElement.clientWidth - width - GAP))
-    const fitsBelow = box.bottom + GAP + height <= window.innerHeight - GAP
-    this.element.style.left = `${String(left)}px`
-    this.element.style.top = `${String(fitsBelow ? box.bottom + GAP : box.top - GAP - height)}px`
+    const box = token.getBoundingClientRect();
+    const { offsetWidth: width, offsetHeight: height } = this.element;
+    const left = Math.max(GAP, Math.min(box.left, document.documentElement.clientWidth - width - GAP));
+    const fitsBelow = box.bottom + GAP + height <= window.innerHeight - GAP;
+    this.element.style.left = `${String(left)}px`;
+    this.element.style.top = `${String(fitsBelow ? box.bottom + GAP : box.top - GAP - height)}px`;
   }
 
   /** Hides the hint. */
   #hide(): void {
-    this.#token = null
-    this.element.hidden = true
+    this.#token = null;
+    this.element.hidden = true;
   }
 }

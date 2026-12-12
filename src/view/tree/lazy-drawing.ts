@@ -1,9 +1,9 @@
-import { CLASS } from "../classes"
-import { createElement } from "../dom"
-import type { FoldableBlock } from "./block"
+import { CLASS } from "../classes";
+import { createElement } from "../dom";
+import type { FoldableBlock } from "./block";
 
 /** The event the tree sends when lines were written later. Its detail lists their views. */
-export const WRITTEN_EVENT = "xb-written"
+export const WRITTEN_EVENT = "xb-written";
 
 /**
  * Draws what is far off screen later: once it comes near the screen, or when the browser has
@@ -23,19 +23,19 @@ export const WRITTEN_EVENT = "xb-written"
  * @typeParam N - The type of the nodes.
  */
 export class LazyDrawing<N extends object> {
-  readonly #tree: HTMLElement
-  readonly #signal: AbortSignal | undefined
-  readonly #skipped = new WeakSet<Element>()
-  readonly #blockOfPlaceholder = new WeakMap<Element, FoldableBlock<N>>()
+  readonly #tree: HTMLElement;
+  readonly #signal: AbortSignal | undefined;
+  readonly #skipped = new WeakSet<Element>();
+  readonly #blockOfPlaceholder = new WeakMap<Element, FoldableBlock<N>>();
   /** Writes the lines of a view not written yet, in the order they were drawn. */
-  readonly #unwritten = new Map<Element, () => void>()
-  #queue: FoldableBlock<N>[] = []
-  #next = 0
-  #isScheduled = false
+  readonly #unwritten = new Map<Element, () => void>();
+  #queue: FoldableBlock<N>[] = [];
+  #next = 0;
+  #isScheduled = false;
   /** Writes the lines under the screen as it scrolls, while there are lines not written. */
   readonly #onScroll = (): void => {
-    this.#writeOnScreen()
-  }
+    this.#writeOnScreen();
+  };
 
   /**
    * Starts following the chunks of a tree.
@@ -44,22 +44,22 @@ export class LazyDrawing<N extends object> {
    * @param signal - Stops drawing and listening to the window when the tree is closed.
    */
   constructor(tree: HTMLElement, signal?: AbortSignal) {
-    this.#tree = tree
-    this.#signal = signal
+    this.#tree = tree;
+    this.#signal = signal;
     tree.addEventListener("contentvisibilityautostatechange", (event) => {
-      if (!(event instanceof ContentVisibilityAutoStateChangeEvent) || !(event.target instanceof Element)) return
-      const chunk = event.target
+      if (!(event instanceof ContentVisibilityAutoStateChangeEvent) || !(event.target instanceof Element)) return;
+      const chunk = event.target;
       if (event.skipped) {
-        this.#skipped.add(chunk)
-        return
+        this.#skipped.add(chunk);
+        return;
       }
-      this.#skipped.delete(chunk)
-      const written = Array.from(chunk.querySelectorAll(`.${CLASS.unwritten}`)).filter((view) => this.#write(view))
-      this.#announce(written)
+      this.#skipped.delete(chunk);
+      const written = Array.from(chunk.querySelectorAll(`.${CLASS.unwritten}`)).filter((view) => this.#write(view));
+      this.#announce(written);
       for (const placeholder of chunk.querySelectorAll(`.${CLASS.placeholder}`)) {
-        if (placeholder.closest(`.${CLASS.chunk}`) === chunk) this.#blockOfPlaceholder.get(placeholder)?.drawPending()
+        if (placeholder.closest(`.${CLASS.chunk}`) === chunk) this.#blockOfPlaceholder.get(placeholder)?.drawPending();
       }
-    })
+    });
   }
 
   /**
@@ -69,10 +69,10 @@ export class LazyDrawing<N extends object> {
    * @param write - Writes the text of its lines.
    */
   writeLater(view: Element, write: () => void): void {
-    view.classList.add(CLASS.unwritten)
-    if (this.#unwritten.size === 0) addEventListener("scroll", this.#onScroll, { passive: true, signal: this.#signal })
-    this.#unwritten.set(view, write)
-    this.#schedule()
+    view.classList.add(CLASS.unwritten);
+    if (this.#unwritten.size === 0) addEventListener("scroll", this.#onScroll, { passive: true, signal: this.#signal });
+    this.#unwritten.set(view, write);
+    this.#schedule();
   }
 
   /**
@@ -81,7 +81,7 @@ export class LazyDrawing<N extends object> {
    * @param view - The view.
    */
   writeNow(view: Element): void {
-    if (this.#write(view)) this.#announce([view])
+    if (this.#write(view)) this.#announce([view]);
   }
 
   /**
@@ -97,9 +97,9 @@ export class LazyDrawing<N extends object> {
       chunk;
       chunk = chunk.parentElement?.closest(`.${CLASS.chunk}`) ?? null
     ) {
-      if (this.#skipped.has(chunk)) return false
+      if (this.#skipped.has(chunk)) return false;
     }
-    return true
+    return true;
   }
 
   /**
@@ -109,11 +109,11 @@ export class LazyDrawing<N extends object> {
    * @param lines - About how many lines the children take.
    */
   hold(block: FoldableBlock<N>, lines: number): void {
-    const placeholder = block.childBox.appendChild(createElement("div", CLASS.placeholder))
-    placeholder.style.setProperty("--lines", String(lines))
-    this.#blockOfPlaceholder.set(placeholder, block)
-    this.#queue.push(block)
-    this.#schedule()
+    const placeholder = block.childBox.appendChild(createElement("div", CLASS.placeholder));
+    placeholder.style.setProperty("--lines", String(lines));
+    this.#blockOfPlaceholder.set(placeholder, block);
+    this.#queue.push(block);
+    this.#schedule();
   }
 
   /**
@@ -123,7 +123,7 @@ export class LazyDrawing<N extends object> {
    * @param chunk - The new chunk.
    */
   replace(old: Element, chunk: Element): void {
-    if (this.#skipped.has(old)) this.#skipped.add(chunk)
+    if (this.#skipped.has(old)) this.#skipped.add(chunk);
   }
 
   /**
@@ -131,25 +131,25 @@ export class LazyDrawing<N extends object> {
    * time, lines first.
    */
   #schedule(): void {
-    if (this.#isScheduled) return
-    this.#isScheduled = true
+    if (this.#isScheduled) return;
+    this.#isScheduled = true;
     requestIdleCallback((deadline) => {
-      this.#isScheduled = false
-      if (this.#signal?.aborted) return
-      const written: Element[] = []
+      this.#isScheduled = false;
+      if (this.#signal?.aborted) return;
+      const written: Element[] = [];
       for (const view of this.#unwritten.keys()) {
-        if (deadline.timeRemaining() <= 1) break
-        if (this.#write(view)) written.push(view)
+        if (deadline.timeRemaining() <= 1) break;
+        if (this.#write(view)) written.push(view);
       }
-      this.#announce(written)
-      while (this.#next < this.#queue.length && deadline.timeRemaining() > 1) this.#queue[this.#next++]?.drawPending()
+      this.#announce(written);
+      while (this.#next < this.#queue.length && deadline.timeRemaining() > 1) this.#queue[this.#next++]?.drawPending();
       if (this.#unwritten.size > 0 || this.#next < this.#queue.length) {
-        this.#schedule()
-        return
+        this.#schedule();
+        return;
       }
-      this.#queue = []
-      this.#next = 0
-    })
+      this.#queue = [];
+      this.#next = 0;
+    });
   }
 
   /**
@@ -162,14 +162,14 @@ export class LazyDrawing<N extends object> {
    * browser reports that their chunk is no longer skipped, which comes a frame or two later.
    */
   #writeOnScreen(): void {
-    const x = this.#tree.getBoundingClientRect().left + 1
-    const written: Element[] = []
+    const x = this.#tree.getBoundingClientRect().left + 1;
+    const written: Element[] = [];
     for (let share = 0.05; share < 1; share += 0.1) {
-      const chunk = document.elementFromPoint(x, share * innerHeight)?.closest(`.${CLASS.chunk}`)
-      if (!chunk) continue
-      for (const view of chunk.querySelectorAll(`.${CLASS.unwritten}`)) if (this.#write(view)) written.push(view)
+      const chunk = document.elementFromPoint(x, share * innerHeight)?.closest(`.${CLASS.chunk}`);
+      if (!chunk) continue;
+      for (const view of chunk.querySelectorAll(`.${CLASS.unwritten}`)) if (this.#write(view)) written.push(view);
     }
-    this.#announce(written)
+    this.#announce(written);
   }
 
   /**
@@ -179,13 +179,13 @@ export class LazyDrawing<N extends object> {
    * @returns Whether it wrote them.
    */
   #write(view: Element): boolean {
-    const write = this.#unwritten.get(view)
-    if (!write) return false
-    this.#unwritten.delete(view)
-    view.classList.remove(CLASS.unwritten)
-    if (this.#unwritten.size === 0) removeEventListener("scroll", this.#onScroll)
-    write()
-    return true
+    const write = this.#unwritten.get(view);
+    if (!write) return false;
+    this.#unwritten.delete(view);
+    view.classList.remove(CLASS.unwritten);
+    if (this.#unwritten.size === 0) removeEventListener("scroll", this.#onScroll);
+    write();
+    return true;
   }
 
   /**
@@ -195,6 +195,6 @@ export class LazyDrawing<N extends object> {
    * @param views - The views.
    */
   #announce(views: readonly Element[]): void {
-    if (views.length > 0) this.#tree.dispatchEvent(new CustomEvent(WRITTEN_EVENT, { detail: views }))
+    if (views.length > 0) this.#tree.dispatchEvent(new CustomEvent(WRITTEN_EVENT, { detail: views }));
   }
 }

@@ -3,23 +3,23 @@
  *
  * @packageDocumentation
  */
-import path from "node:path"
-import { pathToFileURL } from "node:url"
-import type { Browser, Page } from "puppeteer-core"
-import { openExtensionPage } from "../../tools/browser.ts"
-import { SELECTOR, waitForElement, waitUntil } from "../page.ts"
-import { OUT_DIR, sampleUrl } from "../paths.ts"
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+import type { Browser, Page } from "puppeteer-core";
+import { openExtensionPage } from "../../tools/browser.ts";
+import { SELECTOR, waitForElement, waitUntil } from "../page.ts";
+import { OUT_DIR, sampleUrl } from "../paths.ts";
 
 /** A page of the extension that a suite works on, and the script errors raised on it. */
 export interface ExtensionPage {
   /** The page. */
-  readonly page: Page
+  readonly page: Page;
   /** The script errors raised on it so far. */
-  readonly errors: string[]
+  readonly errors: string[];
 }
 
 /** The selector of the menu that is open. */
-export const OPEN_MENU = `${SELECTOR.menu}:popover-open`
+export const OPEN_MENU = `${SELECTOR.menu}:popover-open`;
 
 /**
  * Returns whether the browser is Firefox.
@@ -28,7 +28,7 @@ export const OPEN_MENU = `${SELECTOR.menu}:popover-open`
  * @returns Whether it is Firefox.
  */
 export async function isFirefox(browser: Browser): Promise<boolean> {
-  return (await browser.version()).toLowerCase().startsWith("firefox")
+  return (await browser.version()).toLowerCase().startsWith("firefox");
 }
 
 /**
@@ -40,15 +40,15 @@ export async function isFirefox(browser: Browser): Promise<boolean> {
  * @returns The page and its errors, or null if the browser does not let the test open it.
  */
 export async function openPage(browser: Browser, file: string, what: string): Promise<ExtensionPage | null> {
-  const errors: string[] = []
-  const page = await browser.newPage()
-  page.on("pageerror", (error) => errors.push(String(error)))
+  const errors: string[] = [];
+  const page = await browser.newPage();
+  page.on("pageerror", (error) => errors.push(String(error)));
   if (!(await openExtensionPage(page, file))) {
-    console.log(`    skipped: this browser does not let the test open ${what}`)
-    await page.close()
-    return null
+    console.log(`    skipped: this browser does not let the test open ${what}`);
+    await page.close();
+    return null;
   }
-  return { page, errors }
+  return { page, errors };
 }
 
 /**
@@ -60,11 +60,11 @@ export async function openPage(browser: Browser, file: string, what: string): Pr
  * @returns The page, once it shows the file.
  */
 export async function openSample(browser: Browser, errors: string[], file: string): Promise<Page> {
-  const page = await browser.newPage()
-  page.on("pageerror", (error) => errors.push(String(error)))
-  await page.goto(sampleUrl(file))
-  await waitForElement(page, SELECTOR.tree)
-  return page
+  const page = await browser.newPage();
+  page.on("pageerror", (error) => errors.push(String(error)));
+  await page.goto(sampleUrl(file));
+  await waitForElement(page, SELECTOR.tree);
+  return page;
 }
 
 /**
@@ -75,10 +75,10 @@ export async function openSample(browser: Browser, errors: string[], file: strin
  */
 export async function openWorkspace(browser: Browser): Promise<ExtensionPage | null> {
   if (await isFirefox(browser)) {
-    console.log("    skipped: Firefox does not let the workspace read files by their address")
-    return null
+    console.log("    skipped: Firefox does not let the workspace read files by their address");
+    return null;
   }
-  return openPage(browser, "workspace.html", "the workspace")
+  return openPage(browser, "workspace.html", "the workspace");
 }
 
 /**
@@ -90,7 +90,7 @@ export async function openWorkspace(browser: Browser): Promise<ExtensionPage | n
  * @returns The tab as the workspace stores it.
  */
 export function storedTab(id: string, file: string, pinned = false): object {
-  return { id, name: path.basename(file), location: { kind: "url", url: pathToFileURL(file).href }, pinned }
+  return { id, name: path.basename(file), location: { kind: "url", url: pathToFileURL(file).href }, pinned };
 }
 
 /**
@@ -101,9 +101,9 @@ export function storedTab(id: string, file: string, pinned = false): object {
  */
 export async function restoreWorkspace(page: Page, stored: Record<string, unknown>): Promise<void> {
   await page.evaluate(async (values) => {
-    await chrome.storage.local.set(values)
-  }, stored)
-  await reloadWorkspace(page)
+    await chrome.storage.local.set(values);
+  }, stored);
+  await reloadWorkspace(page);
 }
 
 /**
@@ -114,23 +114,23 @@ export async function restoreWorkspace(page: Page, stored: Record<string, unknow
  * raised. A screenshot of it is written to `tests/out/workspace-without-tree.png`.
  */
 export async function reloadWorkspace(page: Page): Promise<void> {
-  const errors: string[] = []
+  const errors: string[] = [];
   const onError = (error: unknown): void => {
-    errors.push(String(error))
-  }
-  page.on("pageerror", onError)
+    errors.push(String(error));
+  };
+  page.on("pageerror", onError);
   try {
-    await page.reload()
-    await waitForElement(page, `${SELECTOR.view}:not([hidden]) ${SELECTOR.tree}`)
+    await page.reload();
+    await waitForElement(page, `${SELECTOR.view}:not([hidden]) ${SELECTOR.tree}`);
   } catch (error) {
-    await page.screenshot({ path: path.join(OUT_DIR, "workspace-without-tree.png") }).catch(() => undefined)
-    const shown = await describeWorkspace(page)
+    await page.screenshot({ path: path.join(OUT_DIR, "workspace-without-tree.png") }).catch(() => undefined);
+    const shown = await describeWorkspace(page);
     throw new Error(
       `After a reload the workspace shows no tree: ${shown}, script errors: ${JSON.stringify(errors)}, ${String(error)}`,
       { cause: error },
-    )
+    );
   } finally {
-    page.off("pageerror", onError)
+    page.off("pageerror", onError);
   }
 }
 
@@ -145,12 +145,12 @@ export async function reloadWorkspace(page: Page): Promise<void> {
 function describeWorkspace(page: Page): Promise<string> {
   return page
     .evaluate(async (s) => {
-      const front = document.querySelector<HTMLElement>(`${s.tab}[aria-selected="true"]`)
+      const front = document.querySelector<HTMLElement>(`${s.tab}[aria-selected="true"]`);
       const message = Array.from(document.querySelectorAll(s.tabMessage)).find(
         (element) => !element.closest("[hidden]"),
-      )
-      const stored = (await chrome.storage.local.get("workspace"))["workspace"] as { tabs?: unknown[] } | undefined
-      const { held = [] } = await navigator.locks.query()
+      );
+      const stored = (await chrome.storage.local.get("workspace"))["workspace"] as { tabs?: unknown[] } | undefined;
+      const { held = [] } = await navigator.locks.query();
       return JSON.stringify({
         elsewhereNotice: document.querySelector('[data-action="go-to-workspace"]') !== null,
         tabs: document.querySelectorAll(s.tab).length,
@@ -162,9 +162,9 @@ function describeWorkspace(page: Page): Promise<string> {
         heldLocks: held.map((lock) => lock.name),
         readyState: document.readyState,
         visibility: document.visibilityState,
-      })
+      });
     }, SELECTOR)
-    .catch((error: unknown) => `it could not be read (${String(error)})`)
+    .catch((error: unknown) => `it could not be read (${String(error)})`);
 }
 
 /**
@@ -177,14 +177,14 @@ function describeWorkspace(page: Page): Promise<string> {
 export function chooseInMenu(page: Page, label: string): Promise<boolean> {
   return page.evaluate(
     (selector, label) => {
-      const entries = Array.from(document.querySelectorAll<HTMLElement>(`${selector} [role^="menuitem"]`))
-      const entry = entries.find((each) => each.textContent === label || each.dataset["action"] === label)
-      entry?.click()
-      return entry !== undefined
+      const entries = Array.from(document.querySelectorAll<HTMLElement>(`${selector} [role^="menuitem"]`));
+      const entry = entries.find((each) => each.textContent === label || each.dataset["action"] === label);
+      entry?.click();
+      return entry !== undefined;
     },
     OPEN_MENU,
     label,
-  )
+  );
 }
 
 /**
@@ -198,7 +198,7 @@ export function tabLabels(page: Page): Promise<string> {
     SELECTOR.tab,
     (tabs, labelSelector) => tabs.map((tab) => tab.querySelector(labelSelector)?.textContent ?? "").join(", "),
     SELECTOR.tabLabel,
-  )
+  );
 }
 
 /**
@@ -217,7 +217,7 @@ export function waitForTabLabels(page: Page, expected: string): Promise<boolean>
     SELECTOR.tab,
     SELECTOR.tabLabel,
     expected,
-  )
+  );
 }
 
 /**
@@ -233,7 +233,7 @@ export function waitForShownFile(page: Page, file: string): Promise<boolean> {
     (selector, expected) => document.querySelector(selector)?.textContent === expected,
     `${SELECTOR.view}:not([hidden]) ${SELECTOR.fileName}`,
     file,
-  )
+  );
 }
 
 /**
@@ -248,8 +248,8 @@ export async function tabNamed(page: Page, label: string): Promise<string> {
     SELECTOR.tab,
     (elements, labelSelector) => elements.map((tab) => tab.querySelector(labelSelector)?.textContent ?? ""),
     SELECTOR.tabLabel,
-  )
-  return `${SELECTOR.tab}:nth-child(${String(labels.indexOf(label) + 1)})`
+  );
+  return `${SELECTOR.tab}:nth-child(${String(labels.indexOf(label) + 1)})`;
 }
 
 /**
@@ -261,7 +261,7 @@ export async function tabNamed(page: Page, label: string): Promise<string> {
 export function shownFile(page: Page): Promise<string> {
   return page
     .$eval(`${SELECTOR.view}:not([hidden]) ${SELECTOR.fileName}`, (element) => element.textContent)
-    .catch(() => "")
+    .catch(() => "");
 }
 
 /**
@@ -272,6 +272,6 @@ export function shownFile(page: Page): Promise<string> {
  */
 export async function forgetStored(page: Page, keys: readonly string[]): Promise<void> {
   await page.evaluate(async (names) => {
-    await chrome.storage.local.remove(names)
-  }, keys)
+    await chrome.storage.local.remove(names);
+  }, keys);
 }

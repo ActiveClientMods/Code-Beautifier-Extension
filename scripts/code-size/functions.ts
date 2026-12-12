@@ -3,8 +3,8 @@
  *
  * @packageDocumentation
  */
-import ts from "typescript"
-import { nameOf } from "./nodes"
+import ts from "typescript";
+import { nameOf } from "./nodes";
 
 /** A function, method, constructor or accessor, or a function that a variable or field names. */
 export type FunctionLike =
@@ -13,14 +13,14 @@ export type FunctionLike =
   | ts.ConstructorDeclaration
   | ts.AccessorDeclaration
   | ts.ArrowFunction
-  | ts.FunctionExpression
+  | ts.FunctionExpression;
 
 /** How branched a function is. */
 export interface Shape {
   /** 1 plus the number of branches. */
-  readonly complexity: number
+  readonly complexity: number;
   /** How deeply its branches and loops nest. */
-  readonly nesting: number
+  readonly nesting: number;
 }
 
 /** The syntax that branches, and so adds 1 to a function's complexity. */
@@ -34,7 +34,7 @@ const BRANCHES = new Set([
   ts.SyntaxKind.WhileStatement,
   ts.SyntaxKind.DoStatement,
   ts.SyntaxKind.CatchClause,
-])
+]);
 
 /** The operators that branch. */
 const BRANCHING_OPERATORS = new Set([
@@ -44,7 +44,7 @@ const BRANCHING_OPERATORS = new Set([
   ts.SyntaxKind.AmpersandAmpersandEqualsToken,
   ts.SyntaxKind.BarBarEqualsToken,
   ts.SyntaxKind.QuestionQuestionEqualsToken,
-])
+]);
 
 /** The statements that nest one level deeper. */
 const NESTING = new Set([
@@ -56,7 +56,7 @@ const NESTING = new Set([
   ts.SyntaxKind.DoStatement,
   ts.SyntaxKind.SwitchStatement,
   ts.SyntaxKind.TryStatement,
-])
+]);
 
 /**
  * Tells whether a node declares a function with its own name: a function, a method, a
@@ -73,7 +73,7 @@ function isDeclaredFunction(
     ts.isMethodDeclaration(node) ||
     ts.isConstructorDeclaration(node) ||
     ts.isAccessor(node)
-  )
+  );
 }
 
 /**
@@ -84,9 +84,9 @@ function isDeclaredFunction(
  * @returns Whether it is.
  */
 function isNamedByParent(node: ts.ArrowFunction | ts.FunctionExpression): boolean {
-  const { parent } = node
-  const holds = ts.isVariableDeclaration(parent) || ts.isPropertyDeclaration(parent) || ts.isPropertyAssignment(parent)
-  return holds && parent.initializer === node
+  const { parent } = node;
+  const holds = ts.isVariableDeclaration(parent) || ts.isPropertyDeclaration(parent) || ts.isPropertyAssignment(parent);
+  return holds && parent.initializer === node;
 }
 
 /**
@@ -97,9 +97,9 @@ function isNamedByParent(node: ts.ArrowFunction | ts.FunctionExpression): boolea
  * @returns The function, or null if the node is not one listed on its own.
  */
 export function asListedFunction(node: ts.Node): FunctionLike | null {
-  if (isDeclaredFunction(node)) return node.body ? node : null
-  if (ts.isArrowFunction(node) || ts.isFunctionExpression(node)) return isNamedByParent(node) ? node : null
-  return null
+  if (isDeclaredFunction(node)) return node.body ? node : null;
+  if (ts.isArrowFunction(node) || ts.isFunctionExpression(node)) return isNamedByParent(node) ? node : null;
+  return null;
 }
 
 /**
@@ -110,13 +110,13 @@ export function asListedFunction(node: ts.Node): FunctionLike | null {
  * @returns The name, such as `SearchBox.#run` or `build > visit`.
  */
 export function functionName(node: FunctionLike, outer: string): string {
-  let own: string | null
-  if (ts.isConstructorDeclaration(node)) own = "constructor"
-  else if (ts.isArrowFunction(node) || ts.isFunctionExpression(node)) own = nameOf(declarationOf(node).name)
-  else own = nameOf(node.name)
-  const name = own ?? "(anonymous)"
-  if (outer === "") return name
-  return outer.endsWith(".") ? `${outer}${name}` : `${outer} > ${name}`
+  let own: string | null;
+  if (ts.isConstructorDeclaration(node)) own = "constructor";
+  else if (ts.isArrowFunction(node) || ts.isFunctionExpression(node)) own = nameOf(declarationOf(node).name);
+  else own = nameOf(node.name);
+  const name = own ?? "(anonymous)";
+  if (outer === "") return name;
+  return outer.endsWith(".") ? `${outer}${name}` : `${outer} > ${name}`;
 }
 
 /**
@@ -128,7 +128,7 @@ export function functionName(node: FunctionLike, outer: string): string {
 function declarationOf(
   node: ts.ArrowFunction | ts.FunctionExpression,
 ): ts.VariableDeclaration | ts.PropertyDeclaration | ts.PropertyAssignment {
-  return node.parent as ts.VariableDeclaration | ts.PropertyDeclaration | ts.PropertyAssignment
+  return node.parent as ts.VariableDeclaration | ts.PropertyDeclaration | ts.PropertyAssignment;
 }
 
 /**
@@ -138,14 +138,14 @@ function declarationOf(
  * @returns The functions in it.
  */
 export function innerFunctions(node: FunctionLike): FunctionLike[] {
-  const found: FunctionLike[] = []
+  const found: FunctionLike[] = [];
   const visit = (child: ts.Node): void => {
-    const inner = asListedFunction(child)
-    if (inner) found.push(inner)
-    ts.forEachChild(child, visit)
-  }
-  ts.forEachChild(node, visit)
-  return found
+    const inner = asListedFunction(child);
+    if (inner) found.push(inner);
+    ts.forEachChild(child, visit);
+  };
+  ts.forEachChild(node, visit);
+  return found;
 }
 
 /**
@@ -156,20 +156,20 @@ export function innerFunctions(node: FunctionLike): FunctionLike[] {
  * @returns How branched it is.
  */
 export function shapeOf(node: FunctionLike): Shape {
-  let complexity = 1
-  let nesting = 0
+  let complexity = 1;
+  let nesting = 0;
   const visit = (child: ts.Node, depth: number): void => {
-    if (child !== node && asListedFunction(child)) return
-    if (BRANCHES.has(child.kind)) complexity++
-    if (ts.isBinaryExpression(child) && BRANCHING_OPERATORS.has(child.operatorToken.kind)) complexity++
+    if (child !== node && asListedFunction(child)) return;
+    if (BRANCHES.has(child.kind)) complexity++;
+    if (ts.isBinaryExpression(child) && BRANCHING_OPERATORS.has(child.operatorToken.kind)) complexity++;
     // An else if goes on at the depth of its if
-    const isElseIf = ts.isIfStatement(child) && ts.isIfStatement(child.parent) && child.parent.elseStatement === child
-    const nested = NESTING.has(child.kind) && !isElseIf ? depth + 1 : depth
-    nesting = Math.max(nesting, nested)
+    const isElseIf = ts.isIfStatement(child) && ts.isIfStatement(child.parent) && child.parent.elseStatement === child;
+    const nested = NESTING.has(child.kind) && !isElseIf ? depth + 1 : depth;
+    nesting = Math.max(nesting, nested);
     ts.forEachChild(child, (grandchild) => {
-      visit(grandchild, nested)
-    })
-  }
-  visit(node, 0)
-  return { complexity, nesting }
+      visit(grandchild, nested);
+    });
+  };
+  visit(node, 0);
+  return { complexity, nesting };
 }

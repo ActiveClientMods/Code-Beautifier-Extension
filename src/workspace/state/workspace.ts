@@ -5,87 +5,87 @@
  * @packageDocumentation
  */
 
-import type { CompareLayout } from "../../diff/rows"
+import type { CompareLayout } from "../../diff/rows";
 
 /** Whether a comparison compares the formatted text of its files or their source text. */
-export type CompareText = "formatted" | "source"
+export type CompareText = "formatted" | "source";
 
 /** A tab that compares the files of two other tabs, and how it shows them. */
 export interface Comparison {
   /** Tells this kind of location apart from the others: the tab has no file, it compares two. */
-  readonly kind: "compare"
+  readonly kind: "compare";
   /** The tab whose file is shown on the left, or as removed lines. */
-  readonly leftId: string
+  readonly leftId: string;
   /** The tab whose file is shown on the right, or as added lines. */
-  readonly rightId: string
+  readonly rightId: string;
   /** Whether the files are shown side by side or in one column. */
-  readonly layout: CompareLayout
+  readonly layout: CompareLayout;
   /** Whether the formatted text of the files is compared or their source text. */
-  readonly text: CompareText
+  readonly text: CompareText;
 }
 
 /** A local file, read again by its address whenever the workspace opens. */
 export interface UrlLocation {
   /** Tells this kind of location apart from the others: the file is read by its address. */
-  readonly kind: "url"
+  readonly kind: "url";
   /** The address of the file, a `file:` URL. */
-  readonly url: string
+  readonly url: string;
 }
 
 /** A file picked or dropped in Edge or Chrome, read again through the handle the browser gave for it. */
 export interface HandleLocation {
   /** Tells this kind of location apart from the others: the file is read through its handle. */
-  readonly kind: "handle"
+  readonly kind: "handle";
   /** The key its handle is kept under in the browser (see `handle-store.ts`). */
-  readonly key: string
+  readonly key: string;
 }
 
 /** A file picked or dropped where its handle can't be kept, as in Firefox. It lasts until the page closes. */
 export interface SessionLocation {
   /** Tells this kind of location apart from the others: the file's text is kept only while the page is open. */
-  readonly kind: "session"
+  readonly kind: "session";
 }
 
 /**
  * Where the file of a tab is read from, or the two tabs it compares. Its `kind` tells which of
  * these it is, and checking it narrows the type to that one.
  */
-export type TabLocation = UrlLocation | HandleLocation | SessionLocation | Comparison
+export type TabLocation = UrlLocation | HandleLocation | SessionLocation | Comparison;
 
 /** A tab of the workspace, which shows one file or compares two. */
 export interface Tab {
   /** Tells the tab apart from the others, also when two tabs show the same file. */
-  readonly id: string
+  readonly id: string;
   /** The name of the file, such as `invoice.xml`. A comparison has the names of both files. */
-  readonly name: string
+  readonly name: string;
   /** The name the tab was given instead, if it was renamed. */
-  readonly label?: string
+  readonly label?: string;
   /** Where its file is read from, or the two tabs it compares. */
-  readonly location: TabLocation
+  readonly location: TabLocation;
   /** Whether the tab is pinned. Pinned tabs come first. */
-  readonly pinned: boolean
+  readonly pinned: boolean;
   /** The group the tab is in, if any. */
-  readonly groupId?: string
+  readonly groupId?: string;
 }
 
 /** The colours a group can have, in the order new groups take them. */
-export const GROUP_COLORS = ["blue", "red", "yellow", "green", "pink", "purple", "cyan", "grey"] as const
+export const GROUP_COLORS = ["blue", "red", "yellow", "green", "pink", "purple", "cyan", "grey"] as const;
 
 /** The colour of a group. */
-export type GroupColor = (typeof GROUP_COLORS)[number]
+export type GroupColor = (typeof GROUP_COLORS)[number];
 
 /** A named group of tabs, which stay next to each other. */
 export interface TabGroup {
   /** Tells the group apart from the others, also when two have the same name. */
-  readonly id: string
+  readonly id: string;
   /** The name its chip shows. */
-  readonly name: string
+  readonly name: string;
   /** The colour of its chip and its tabs. */
-  readonly color: GroupColor
+  readonly color: GroupColor;
   /** Whether the group is pinned, and so are its tabs. */
-  readonly pinned: boolean
+  readonly pinned: boolean;
   /** Whether only the group's chip is shown, without its tabs. */
-  readonly collapsed: boolean
+  readonly collapsed: boolean;
 }
 
 /**
@@ -99,15 +99,15 @@ export interface TabGroup {
  */
 export interface Workspace {
   /** The tabs in order, the pinned ones first. */
-  readonly tabs: readonly Tab[]
+  readonly tabs: readonly Tab[];
   /** The groups, in the order they were made. */
-  readonly groups: readonly TabGroup[]
+  readonly groups: readonly TabGroup[];
   /** The tab in front, or null if there are no tabs. */
-  readonly activeId: string | null
+  readonly activeId: string | null;
 }
 
 /** A workspace without tabs. */
-export const EMPTY_WORKSPACE: Workspace = { tabs: [], groups: [], activeId: null }
+export const EMPTY_WORKSPACE: Workspace = { tabs: [], groups: [], activeId: null };
 
 /**
  * Returns a tab by its id.
@@ -117,7 +117,7 @@ export const EMPTY_WORKSPACE: Workspace = { tabs: [], groups: [], activeId: null
  * @returns The tab, or undefined if there is none with that id.
  */
 export function tabById(workspace: Workspace, id: string): Tab | undefined {
-  return workspace.tabs.find((tab) => tab.id === id)
+  return workspace.tabs.find((tab) => tab.id === id);
 }
 
 /**
@@ -128,7 +128,7 @@ export function tabById(workspace: Workspace, id: string): Tab | undefined {
  * @returns The group, or undefined if there is none with that id.
  */
 export function groupById(workspace: Workspace, id: string): TabGroup | undefined {
-  return workspace.groups.find((group) => group.id === id)
+  return workspace.groups.find((group) => group.id === id);
 }
 
 /**
@@ -139,7 +139,7 @@ export function groupById(workspace: Workspace, id: string): TabGroup | undefine
  * @returns The tabs, in order.
  */
 export function tabsOfGroup(workspace: Workspace, id: string): Tab[] {
-  return workspace.tabs.filter((tab) => tab.groupId === id)
+  return workspace.tabs.filter((tab) => tab.groupId === id);
 }
 
 /**
@@ -150,7 +150,7 @@ export function tabsOfGroup(workspace: Workspace, id: string): Tab[] {
  * @returns The tabs, in order.
  */
 export function tabsAt(workspace: Workspace, url: string): Tab[] {
-  return workspace.tabs.filter((tab) => isAt(tab, url))
+  return workspace.tabs.filter((tab) => isAt(tab, url));
 }
 
 /**
@@ -161,7 +161,7 @@ export function tabsAt(workspace: Workspace, url: string): Tab[] {
  * @returns Whether it does.
  */
 export function isAt(tab: Tab, url: string): boolean {
-  return tab.location.kind === "url" && tab.location.url === url
+  return tab.location.kind === "url" && tab.location.url === url;
 }
 
 /**
@@ -171,7 +171,7 @@ export function isAt(tab: Tab, url: string): boolean {
  * @returns The comparison, or undefined if the tab shows a file.
  */
 export function comparisonOf(tab: Tab | undefined): Comparison | undefined {
-  return tab?.location.kind === "compare" ? tab.location : undefined
+  return tab?.location.kind === "compare" ? tab.location : undefined;
 }
 
 /**
@@ -182,7 +182,7 @@ export function comparisonOf(tab: Tab | undefined): Comparison | undefined {
  * @returns Whether it is.
  */
 export function isHidden(workspace: Workspace, tab: Tab): boolean {
-  return tab.groupId !== undefined && groupById(workspace, tab.groupId)?.collapsed === true
+  return tab.groupId !== undefined && groupById(workspace, tab.groupId)?.collapsed === true;
 }
 
 /**
@@ -192,6 +192,6 @@ export function isHidden(workspace: Workspace, tab: Tab): boolean {
  * @returns Their ids, none if the tab shows a file.
  */
 export function sidesOf(tab: Tab): Set<string> {
-  const comparison = comparisonOf(tab)
-  return new Set(comparison ? [comparison.leftId, comparison.rightId] : [])
+  const comparison = comparisonOf(tab);
+  return new Set(comparison ? [comparison.leftId, comparison.rightId] : []);
 }

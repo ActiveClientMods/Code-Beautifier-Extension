@@ -1,61 +1,61 @@
-import { decodeFile } from "../../formats/core/decode"
-import { LANGUAGES } from "../../formats/languages"
+import { decodeFile } from "../../formats/core/decode";
+import { LANGUAGES } from "../../formats/languages";
 
 /**
  * A file handle with the permission methods Edge and Chrome add, which a handle kept from an
  * earlier visit needs before it may be read again.
  */
 export interface FileHandle extends FileSystemFileHandle {
-  queryPermission?(descriptor: { readonly mode: "read" }): Promise<PermissionState>
-  requestPermission?(descriptor: { readonly mode: "read" }): Promise<PermissionState>
+  queryPermission?(descriptor: { readonly mode: "read" }): Promise<PermissionState>;
+  requestPermission?(descriptor: { readonly mode: "read" }): Promise<PermissionState>;
 }
 
 /** A file the user picked or dropped: its handle where the browser gives one, otherwise its content. */
 export interface PickedFile {
   /** The name of the file, such as `invoice.xml`. */
-  readonly name: string
+  readonly name: string;
   /** Lets the file be read again later. Only in Edge and Chrome. */
-  readonly handle?: FileHandle
+  readonly handle?: FileHandle;
   /** The content, read when the file was picked. */
-  readonly file?: File
+  readonly file?: File;
 }
 
 /** Why a file could not be read. */
-export type ReadFailure = "unreadable" | "needs-permission"
+export type ReadFailure = "unreadable" | "needs-permission";
 
 /** The text of a file that could be read. */
 export interface ReadText {
   /** Tells this result apart from a failure: the file could be read. */
-  readonly ok: true
+  readonly ok: true;
   /** The text of the file. */
-  readonly text: string
+  readonly text: string;
 }
 
 /** Why a file could not be read. */
 export interface ReadFailed {
   /** Tells this result apart from a success: the file could not be read. */
-  readonly ok: false
+  readonly ok: false;
   /** Why not. */
-  readonly reason: ReadFailure
+  readonly reason: ReadFailure;
 }
 
 /** The text of a file, or why it could not be read. Checking `ok` narrows the type to one of them. */
-export type ReadResult = ReadText | ReadFailed
+export type ReadResult = ReadText | ReadFailed;
 
 /** The window of Edge and Chrome, which can pick files and keep their handles. */
 interface PickerWindow {
   showOpenFilePicker?(options: {
-    readonly multiple: boolean
-    readonly types: readonly { readonly description: string; readonly accept: Record<string, readonly string[]> }[]
-  }): Promise<FileHandle[]>
+    readonly multiple: boolean;
+    readonly types: readonly { readonly description: string; readonly accept: Record<string, readonly string[]> }[];
+  }): Promise<FileHandle[]>;
 }
 
 /** A dropped item in Edge and Chrome, which gives a handle of the dropped file. */
 interface HandleItem {
-  getAsFileSystemHandle?(): Promise<FileSystemHandle | null>
+  getAsFileSystemHandle?(): Promise<FileSystemHandle | null>;
 }
 
-const UNREADABLE: ReadResult = { ok: false, reason: "unreadable" }
+const UNREADABLE: ReadResult = { ok: false, reason: "unreadable" };
 
 /**
  * The file extensions the languages open, with their dots, such as `.xml`.
@@ -63,7 +63,7 @@ const UNREADABLE: ReadResult = { ok: false, reason: "unreadable" }
  * @returns The extensions.
  */
 export function openableExtensions(): string[] {
-  return LANGUAGES.flatMap((language) => language.extensions.map((extension) => `.${extension}`))
+  return LANGUAGES.flatMap((language) => language.extensions.map((extension) => `.${extension}`));
 }
 
 /**
@@ -79,11 +79,11 @@ export function openableExtensions(): string[] {
  */
 export async function readUrl(url: string, fetchFile: typeof fetch = fetch): Promise<ReadResult> {
   try {
-    const response = await fetchFile(url)
-    if (!response.ok) return UNREADABLE
-    return { ok: true, text: decodeFile(new Uint8Array(await response.arrayBuffer())) }
+    const response = await fetchFile(url);
+    if (!response.ok) return UNREADABLE;
+    return { ok: true, text: decodeFile(new Uint8Array(await response.arrayBuffer())) };
   } catch {
-    return UNREADABLE
+    return UNREADABLE;
   }
 }
 
@@ -96,14 +96,14 @@ export async function readUrl(url: string, fetchFile: typeof fetch = fetch): Pro
  */
 export async function readHandle(handle: FileHandle, mayAsk: boolean): Promise<ReadResult> {
   try {
-    let permission = (await handle.queryPermission?.({ mode: "read" })) ?? "granted"
+    let permission = (await handle.queryPermission?.({ mode: "read" })) ?? "granted";
     if (permission === "prompt" && mayAsk && handle.requestPermission) {
-      permission = await handle.requestPermission({ mode: "read" })
+      permission = await handle.requestPermission({ mode: "read" });
     }
-    if (permission !== "granted") return { ok: false, reason: "needs-permission" }
-    return await readBlob(await handle.getFile())
+    if (permission !== "granted") return { ok: false, reason: "needs-permission" };
+    return await readBlob(await handle.getFile());
   } catch {
-    return UNREADABLE
+    return UNREADABLE;
   }
 }
 
@@ -115,9 +115,9 @@ export async function readHandle(handle: FileHandle, mayAsk: boolean): Promise<R
  */
 export async function readBlob(file: Blob): Promise<ReadResult> {
   try {
-    return { ok: true, text: decodeFile(new Uint8Array(await file.arrayBuffer())) }
+    return { ok: true, text: decodeFile(new Uint8Array(await file.arrayBuffer())) };
   } catch {
-    return UNREADABLE
+    return UNREADABLE;
   }
 }
 
@@ -132,30 +132,30 @@ export async function readBlob(file: Blob): Promise<ReadResult> {
  * @returns The files picked, none if the user cancelled.
  */
 export async function pickFiles(description: string): Promise<PickedFile[]> {
-  const extensions = openableExtensions()
-  const picker = window as PickerWindow
+  const extensions = openableExtensions();
+  const picker = window as PickerWindow;
   if (picker.showOpenFilePicker) {
     try {
-      const accept = { "text/plain": extensions }
-      const handles = await picker.showOpenFilePicker({ multiple: true, types: [{ description, accept }] })
-      return handles.map((handle) => ({ name: handle.name, handle }))
+      const accept = { "text/plain": extensions };
+      const handles = await picker.showOpenFilePicker({ multiple: true, types: [{ description, accept }] });
+      return handles.map((handle) => ({ name: handle.name, handle }));
     } catch {
-      return []
+      return [];
     }
   }
   return new Promise((resolve) => {
-    const input = document.createElement("input")
-    input.type = "file"
-    input.multiple = true
-    input.accept = extensions.join(",")
+    const input = document.createElement("input");
+    input.type = "file";
+    input.multiple = true;
+    input.accept = extensions.join(",");
     input.addEventListener("change", () => {
-      resolve(Array.from(input.files ?? [], (file) => ({ name: file.name, file })))
-    })
+      resolve(Array.from(input.files ?? [], (file) => ({ name: file.name, file })));
+    });
     input.addEventListener("cancel", () => {
-      resolve([])
-    })
-    input.click()
-  })
+      resolve([]);
+    });
+    input.click();
+  });
 }
 
 /**
@@ -169,16 +169,16 @@ export async function pickFiles(description: string): Promise<PickedFile[]> {
  * @returns The dropped files, with their handles in Edge and Chrome.
  */
 export async function droppedFiles(data: DataTransfer): Promise<PickedFile[]> {
-  const items = Array.from(data.items).filter((item) => item.kind === "file")
+  const items = Array.from(data.items).filter((item) => item.kind === "file");
   const pending = items.map((item) => ({
     file: item.getAsFile(),
     handle: (item as DataTransferItem & HandleItem).getAsFileSystemHandle?.().catch(() => null),
-  }))
-  const files: PickedFile[] = []
+  }));
+  const files: PickedFile[] = [];
   for (const { file, handle } of pending) {
-    const found = await handle
-    if (found?.kind === "file") files.push({ name: found.name, handle: found as FileHandle })
-    else if (file) files.push({ name: file.name, file })
+    const found = await handle;
+    if (found?.kind === "file") files.push({ name: found.name, handle: found as FileHandle });
+    else if (file) files.push({ name: file.name, file });
   }
-  return files
+  return files;
 }

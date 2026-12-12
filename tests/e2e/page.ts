@@ -4,16 +4,16 @@
  *
  * @packageDocumentation
  */
-import type { EvaluateFunc, Page } from "puppeteer-core"
-import { CLASS } from "../../src/view/classes.ts"
+import type { EvaluateFunc, Page } from "puppeteer-core";
+import { CLASS } from "../../src/view/classes.ts";
 
 /** A CSS selector for every class name of the view, such as `SELECTOR.tree` for `.xb-tree`. */
 export const SELECTOR = Object.fromEntries(Object.entries(CLASS).map(([key, name]) => [key, `.${name}`])) as {
-  [K in keyof typeof CLASS]: `.${(typeof CLASS)[K]}`
-}
+  [K in keyof typeof CLASS]: `.${(typeof CLASS)[K]}`;
+};
 
 /** How long a wait for the page gives it before the check that follows reports what it shows, in milliseconds. */
-const WAIT_MS = 5000
+const WAIT_MS = 5000;
 
 /**
  * Waits until an element matches a selector, such as the tree of a page just loaded.
@@ -34,7 +34,7 @@ export async function waitForElement(page: Page, selector: string, timeout = 30_
     (selector) => document.querySelector(selector) !== null,
     { polling: "mutation", timeout },
     selector,
-  )
+  );
 }
 
 /**
@@ -58,7 +58,7 @@ export function waitUntil<Args extends unknown[]>(
   return page.waitForFunction(condition, { polling: "mutation", timeout: WAIT_MS }, ...args).then(
     () => true,
     () => false,
-  )
+  );
 }
 
 /**
@@ -85,30 +85,30 @@ export function waitForStored(page: Page, key: string, expected: unknown): Promi
               Array.isArray(value) &&
               value.length === wanted.length &&
               wanted.every((item, i) => matches(value[i], item))
-            )
+            );
           }
           if (wanted !== null && typeof wanted === "object") {
-            if (value === null || typeof value !== "object") return false
-            const record = value as Record<string, unknown>
-            return Object.entries(wanted).every(([name, item]) => matches(record[name], item))
+            if (value === null || typeof value !== "object") return false;
+            const record = value as Record<string, unknown>;
+            return Object.entries(wanted).every(([name, item]) => matches(record[name], item));
           }
-          return value === wanted
-        }
+          return value === wanted;
+        };
         return new Promise<boolean>((resolve) => {
           const check = (value: unknown): void => {
-            if (expected === removed ? value !== undefined : !matches(value, expected)) return
-            chrome.storage.onChanged.removeListener(listener)
-            resolve(true)
-          }
+            if (expected === removed ? value !== undefined : !matches(value, expected)) return;
+            chrome.storage.onChanged.removeListener(listener);
+            resolve(true);
+          };
           const listener = (changes: Record<string, chrome.storage.StorageChange>, area: string): void => {
-            if (area === "local" && key in changes) check(changes[key]?.newValue)
-          }
+            if (area === "local" && key in changes) check(changes[key]?.newValue);
+          };
           // Listening first means no change between the read and the listener is missed
-          chrome.storage.onChanged.addListener(listener)
+          chrome.storage.onChanged.addListener(listener);
           void chrome.storage.local.get(key).then((items) => {
-            check(items[key])
-          })
-        })
+            check(items[key]);
+          });
+        });
       },
       { polling: "mutation", timeout: WAIT_MS },
       key,
@@ -118,7 +118,7 @@ export function waitForStored(page: Page, key: string, expected: unknown): Promi
     .then(
       () => true,
       () => false,
-    )
+    );
 }
 
 /**
@@ -139,7 +139,7 @@ export async function animationsDone(page: Page): Promise<void> {
         )
         .map((animation) => animation.finished.catch(() => undefined)),
     ),
-  )
+  );
 }
 
 /**
@@ -158,22 +158,22 @@ export async function listenFor(page: Page, selector: string, type: string): Pro
         document.querySelector(selector)?.addEventListener(
           type,
           () => {
-            resolve(true)
+            resolve(true);
           },
           { once: true },
-        )
+        );
       }),
     }),
     selector,
     type,
-  )
+  );
   return () =>
     page
       .waitForFunction((holder) => holder.event, { polling: "mutation", timeout: WAIT_MS }, holder)
       .then(
         () => true,
         () => false,
-      )
+      );
 }
 
 /**
@@ -183,20 +183,20 @@ export async function listenFor(page: Page, selector: string, type: string): Pro
  * @returns Whether it closed in time.
  */
 export function waitForClose(page: Page): Promise<boolean> {
-  if (page.isClosed()) return Promise.resolve(true)
-  const deadline = AbortSignal.timeout(WAIT_MS)
+  if (page.isClosed()) return Promise.resolve(true);
+  const deadline = AbortSignal.timeout(WAIT_MS);
   return new Promise((resolve) => {
     page.once("close", () => {
-      resolve(true)
-    })
+      resolve(true);
+    });
     deadline.addEventListener("abort", () => {
-      resolve(false)
-    })
-  })
+      resolve(false);
+    });
+  });
 }
 
 /** Stands for a value that is not stored, as `undefined` does not reach the page. */
-const REMOVED = "\u0000removed"
+const REMOVED = "\u0000removed";
 
 /**
  * Waits until the page has drawn two more frames, so what it does in a frame after an event,
@@ -205,7 +205,7 @@ const REMOVED = "\u0000removed"
  * @param page - The page, which must be in front, as pages behind draw no frames.
  */
 export async function afterFrames(page: Page): Promise<void> {
-  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
 }
 
 /**
@@ -217,10 +217,10 @@ export async function afterFrames(page: Page): Promise<void> {
  */
 export function clickAction(page: Page, action: string): Promise<boolean> {
   return page.evaluate((action) => {
-    const button = document.querySelector<HTMLElement>(`[data-action="${action}"]`)
-    button?.click()
-    return button !== null
-  }, action)
+    const button = document.querySelector<HTMLElement>(`[data-action="${action}"]`);
+    button?.click();
+    return button !== null;
+  }, action);
 }
 
 /**
@@ -232,13 +232,13 @@ export function clickAction(page: Page, action: string): Promise<boolean> {
  * @returns Whether it shows.
  */
 export async function switchView(page: Page, view: "formatted" | "source"): Promise<boolean> {
-  const action = `view-${view}`
-  await clickAction(page, action)
+  const action = `view-${view}`;
+  await clickAction(page, action);
   return waitUntil(
     page,
     (action) => document.querySelector(`[data-action="${action}"]`)?.getAttribute("aria-pressed") === "true",
     action,
-  )
+  );
 }
 
 /**
@@ -254,7 +254,7 @@ export function countVisible(page: Page, selector: string): Promise<number> {
       Array.from(document.querySelectorAll<HTMLElement>(selector)).filter((element) => element.offsetParent !== null)
         .length,
     selector,
-  )
+  );
 }
 
 /**
@@ -270,20 +270,20 @@ export function countVisible(page: Page, selector: string): Promise<number> {
  * @returns The copied text, or an empty string if the button is missing or off, or the copy failed.
  */
 export async function copyToClipboard(page: Page, action = "copy"): Promise<string> {
-  await page.bringToFront()
+  await page.bringToFront();
   const outcome = await page.evaluate((action) => {
-    const button = document.querySelector<HTMLButtonElement>(`button[data-action="${action}"]`)
-    if (!button || button.disabled) return Promise.resolve("")
+    const button = document.querySelector<HTMLButtonElement>(`button[data-action="${action}"]`);
+    if (!button || button.disabled) return Promise.resolve("");
     return new Promise<string>((resolve) => {
       // The reset of an earlier outcome removes the attribute, which is not this copy's outcome
       new MutationObserver((_, observer) => {
-        const feedback = button.dataset["feedback"]
-        if (feedback === undefined) return
-        observer.disconnect()
-        resolve(feedback)
-      }).observe(button, { attributeFilter: ["data-feedback"] })
-      button.click()
-    })
-  }, action)
-  return outcome === "copied" ? page.evaluate(() => navigator.clipboard.readText()) : ""
+        const feedback = button.dataset["feedback"];
+        if (feedback === undefined) return;
+        observer.disconnect();
+        resolve(feedback);
+      }).observe(button, { attributeFilter: ["data-feedback"] });
+      button.click();
+    });
+  }, action);
+  return outcome === "copied" ? page.evaluate(() => navigator.clipboard.readText()) : "";
 }

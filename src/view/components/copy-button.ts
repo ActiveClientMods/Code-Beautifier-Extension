@@ -1,33 +1,33 @@
-import { m } from "../../paraglide/messages"
-import type { Component } from "../component"
-import { createButton, setButtonContent } from "../dom"
+import { m } from "../../paraglide/messages";
+import type { Component } from "../component";
+import { createButton, setButtonContent } from "../dom";
 
 /** What a copy button shows and copies. */
 export interface CopyButtonOptions {
   /** What the button shows. */
-  readonly label: string
+  readonly label: string;
   /** Names the button's action in its `data-action` attribute. */
-  readonly action: string
+  readonly action: string;
   /** The tooltip, which says what is copied. */
-  readonly title: string
+  readonly title: string;
   /** `outline` gives the button a border, for the main action of a group. */
-  readonly variant?: "ghost" | "outline"
+  readonly variant?: "ghost" | "outline";
   /** How long the button shows the outcome of a copy, in milliseconds. */
-  readonly feedbackMs: number
+  readonly feedbackMs: number;
   /**
    * Returns the text to copy when the button is clicked, or null if there is nothing to copy.
    * If it throws, the button shows that copying failed.
    */
-  readonly getText: () => string | null
+  readonly getText: () => string | null;
 }
 
 /** A button that copies text to the clipboard and briefly shows whether that worked. */
 export class CopyButton implements Component {
-  readonly element: HTMLButtonElement
-  readonly #label: string
-  readonly #feedbackMs: number
-  readonly #getText: () => string | null
-  #resetTimer: ReturnType<typeof setTimeout> | undefined
+  readonly element: HTMLButtonElement;
+  readonly #label: string;
+  readonly #feedbackMs: number;
+  readonly #getText: () => string | null;
+  #resetTimer: ReturnType<typeof setTimeout> | undefined;
 
   /**
    * Creates the button.
@@ -35,11 +35,11 @@ export class CopyButton implements Component {
    * @param options - Its label, tooltip and the text it copies.
    */
   constructor({ label, action, title, variant, feedbackMs, getText }: CopyButtonOptions) {
-    this.#label = label
-    this.#feedbackMs = feedbackMs
-    this.#getText = getText
-    this.element = createButton({ label, action, title, variant, icon: "copy", onClick: () => void this.#copy() })
-    this.element.setAttribute("aria-live", "polite")
+    this.#label = label;
+    this.#feedbackMs = feedbackMs;
+    this.#getText = getText;
+    this.element = createButton({ label, action, title, variant, icon: "copy", onClick: () => void this.#copy() });
+    this.element.setAttribute("aria-live", "polite");
   }
 
   /**
@@ -48,7 +48,7 @@ export class CopyButton implements Component {
    * @param disabled - Whether the button is disabled.
    */
   set disabled(disabled: boolean) {
-    this.element.disabled = disabled
+    this.element.disabled = disabled;
   }
 
   /**
@@ -57,18 +57,18 @@ export class CopyButton implements Component {
    * @param title - The new tooltip.
    */
   set title(title: string) {
-    this.element.title = title
+    this.element.title = title;
   }
 
   /** Copies the text and shows the outcome on the button. */
   async #copy(): Promise<void> {
     try {
-      const text = this.#getText()
-      if (text === null) return
-      await navigator.clipboard.writeText(text)
-      this.#showFeedback(true)
+      const text = this.#getText();
+      if (text === null) return;
+      await navigator.clipboard.writeText(text);
+      this.#showFeedback(true);
     } catch {
-      this.#showFeedback(false)
+      this.#showFeedback(false);
     }
   }
 
@@ -81,12 +81,12 @@ export class CopyButton implements Component {
    * @param copied - Whether the text was copied.
    */
   #showFeedback(copied: boolean): void {
-    setButtonContent(this.element, copied ? "check" : "alert", copied ? m.copied() : m.copyFailed())
-    this.element.dataset["feedback"] = copied ? "copied" : "failed"
-    clearTimeout(this.#resetTimer)
+    setButtonContent(this.element, copied ? "check" : "alert", copied ? m.copied() : m.copyFailed());
+    this.element.dataset["feedback"] = copied ? "copied" : "failed";
+    clearTimeout(this.#resetTimer);
     this.#resetTimer = setTimeout(() => {
-      setButtonContent(this.element, "copy", this.#label)
-      delete this.element.dataset["feedback"]
-    }, this.#feedbackMs)
+      setButtonContent(this.element, "copy", this.#label);
+      delete this.element.dataset["feedback"];
+    }, this.#feedbackMs);
   }
 }

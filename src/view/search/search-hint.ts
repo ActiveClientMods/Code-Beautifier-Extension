@@ -1,7 +1,7 @@
-import { CLASS } from "../classes"
-import type { Component } from "../component"
-import { appendSpan, createButton, createElement } from "../dom"
-import { m } from "../../paraglide/messages"
+import { CLASS } from "../classes";
+import type { Component } from "../component";
+import { appendSpan, createButton, createElement } from "../dom";
+import { m } from "../../paraglide/messages";
 
 /**
  * A note under the search box when a search with `*` finds nothing. It offers the same search
@@ -12,9 +12,9 @@ import { m } from "../../paraglide/messages"
  * before it. Both are easy to mix up with the `*` of file names.
  */
 export class SearchHint implements Component {
-  readonly element = createElement("div", CLASS.searchHint)
+  readonly element = createElement("div", CLASS.searchHint);
 
-  readonly #onUse: (pattern: string) => void
+  readonly #onUse: (pattern: string) => void;
 
   /**
    * Creates the note. It is hidden until {@link SearchHint.show} is called.
@@ -22,13 +22,13 @@ export class SearchHint implements Component {
    * @param onUse - Called with the suggested regular expression when it is clicked.
    */
   constructor(onUse: (pattern: string) => void) {
-    this.#onUse = onUse
-    this.element.hidden = true
-    this.element.setAttribute("role", "status")
+    this.#onUse = onUse;
+    this.element.hidden = true;
+    this.element.setAttribute("role", "status");
     // Clicks leave the focus in the search box
     this.element.addEventListener("mousedown", (event) => {
-      event.preventDefault()
-    })
+      event.preventDefault();
+    });
   }
 
   /**
@@ -44,20 +44,20 @@ export class SearchHint implements Component {
       action: "use-wildcard",
       title: m.wildcardTitle({ pattern }),
       onClick: () => {
-        this.hide()
-        this.#onUse(pattern)
+        this.hide();
+        this.#onUse(pattern);
       },
-    })
-    this.element.replaceChildren()
-    const text = appendSpan(this.element, "")
-    text.append(createElement("code", undefined, "*"), m.wildcardNote({ wasRegex: String(wasRegex) }))
-    this.element.appendChild(button)
-    appendSpan(this.element, m.matchCount({ count }), CLASS.searchHintCount)
-    this.element.hidden = false
+    });
+    this.element.replaceChildren();
+    const text = appendSpan(this.element, "");
+    text.append(createElement("code", undefined, "*"), m.wildcardNote({ wasRegex: String(wasRegex) }));
+    this.element.appendChild(button);
+    appendSpan(this.element, m.matchCount({ count }), CLASS.searchHintCount);
+    this.element.hidden = false;
   }
 
   /** Hides the note. */
   hide(): void {
-    this.element.hidden = true
+    this.element.hidden = true;
   }
 }

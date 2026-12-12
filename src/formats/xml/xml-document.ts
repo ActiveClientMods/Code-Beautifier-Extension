@@ -1,22 +1,22 @@
-import { m } from "../../paraglide/messages"
-import type { FileStats, Language, OpenedFile, ParseError } from "../core/language"
-import type { Settings } from "../../settings/settings"
-import { LayoutPolicy } from "./layout"
-import { isElement, isShown } from "./nodes"
-import { PAGE_READERS, type PageContent, parseXmlText } from "./page-reader"
-import { extractParseError } from "./parse-error"
-import { XmlSyntax } from "./xml-syntax"
+import { m } from "../../paraglide/messages";
+import type { FileStats, Language, OpenedFile, ParseError } from "../core/language";
+import type { Settings } from "../../settings/settings";
+import { LayoutPolicy } from "./layout";
+import { isElement, isShown } from "./nodes";
+import { PAGE_READERS, type PageContent, parseXmlText } from "./page-reader";
+import { extractParseError } from "./parse-error";
+import { XmlSyntax } from "./xml-syntax";
 
 /** Everything an {@link XmlDocument} is made of. */
 export interface XmlDocumentInit extends PageContent {
   /** Why reading stopped, or null if the file is well-formed. */
-  readonly error: ParseError | null
+  readonly error: ParseError | null;
   /** The name of the file, shown in the toolbar and the tab. */
-  readonly fileName: string
+  readonly fileName: string;
 }
 
 /** The `<?xml ...?>` declaration, split into its parts. */
-const DECLARATION = /^<\?xml\s+([\s\S]*?)\s*\?>$/
+const DECLARATION = /^<\?xml\s+([\s\S]*?)\s*\?>$/;
 
 /** XML, read from the page the browser parsed or parsed from a file's text. */
 export const XML: Language = {
@@ -24,7 +24,7 @@ export const XML: Language = {
   extensions: ["xml"],
   open: (page, settings) => XmlDocument.fromPage(page, settings),
   read: (text, fileName, settings) => XmlDocument.fromText(text, fileName, settings),
-}
+};
 
 /** The opened XML file, as the browser parsed it. */
 export class XmlDocument implements OpenedFile<Node> {
@@ -32,23 +32,23 @@ export class XmlDocument implements OpenedFile<Node> {
    * The top-level nodes: the `<?xml ...?>` declaration as a processing instruction, other
    * processing instructions, comments, the doctype and the root element.
    */
-  readonly nodes: readonly Node[]
+  readonly nodes: readonly Node[];
   /** The same nodes as a set, where walks up the tree stop. */
-  readonly topLevel: ReadonlySet<Node>
+  readonly topLevel: ReadonlySet<Node>;
   /** The exact text of the file. Only known for files the browser shows as plain text. */
-  readonly rawText: string | null
+  readonly rawText: string | null;
   /** Why reading stopped, or null if the file is well-formed. */
-  readonly error: ParseError | null
+  readonly error: ParseError | null;
   /** The name of the file. */
-  readonly fileName: string
+  readonly fileName: string;
   /** Elements are entries, the layout policy decides which go on one line. */
-  readonly syntax: XmlSyntax
-  readonly errorTitle = m.errorTitleXml()
+  readonly syntax: XmlSyntax;
+  readonly errorTitle = m.errorTitleXml();
   /** The browser stops reading at the first error. */
-  readonly stopsAtError = true
+  readonly stopsAtError = true;
 
-  #stats: FileStats | undefined
-  #sourceText: string | undefined
+  #stats: FileStats | undefined;
+  #sourceText: string | undefined;
 
   /**
    * Creates a document from its parts. Use {@link XmlDocument.fromPage} in the content script,
@@ -58,15 +58,15 @@ export class XmlDocument implements OpenedFile<Node> {
    * @param settings - The limits for which elements go on one line.
    */
   constructor(init: XmlDocumentInit, settings: Settings) {
-    const declaration = DECLARATION.exec(init.declaration)?.[1]
-    const nodes = init.nodes.filter(isShown)
-    if (declaration !== undefined) nodes.unshift(document.createProcessingInstruction("xml", declaration))
-    this.nodes = nodes
-    this.topLevel = new Set(nodes)
-    this.rawText = init.rawText
-    this.error = init.error
-    this.fileName = init.fileName
-    this.syntax = new XmlSyntax(new LayoutPolicy(settings), this.topLevel)
+    const declaration = DECLARATION.exec(init.declaration)?.[1];
+    const nodes = init.nodes.filter(isShown);
+    if (declaration !== undefined) nodes.unshift(document.createProcessingInstruction("xml", declaration));
+    this.nodes = nodes;
+    this.topLevel = new Set(nodes);
+    this.rawText = init.rawText;
+    this.error = init.error;
+    this.fileName = init.fileName;
+    this.syntax = new XmlSyntax(new LayoutPolicy(settings), this.topLevel);
   }
 
   /**
@@ -78,10 +78,10 @@ export class XmlDocument implements OpenedFile<Node> {
    * @throws When no reader understands the page, which cannot happen with the readers there are.
    */
   static fromPage(page: Document, settings: Settings): XmlDocument {
-    const reader = PAGE_READERS.find((candidate) => candidate.canRead(page))
-    if (!reader) throw new Error("No reader understands this page")
-    const fileName = decodeURIComponent(page.location.pathname.split("/").pop() ?? "")
-    return XmlDocument.#fromContent(reader.read(page), fileName, settings)
+    const reader = PAGE_READERS.find((candidate) => candidate.canRead(page));
+    if (!reader) throw new Error("No reader understands this page");
+    const fileName = decodeURIComponent(page.location.pathname.split("/").pop() ?? "");
+    return XmlDocument.#fromContent(reader.read(page), fileName, settings);
   }
 
   /**
@@ -93,7 +93,7 @@ export class XmlDocument implements OpenedFile<Node> {
    * @returns The document, which knows the exact text of the file.
    */
   static fromText(text: string, fileName: string, settings: Settings): XmlDocument {
-    return XmlDocument.#fromContent(parseXmlText(text), fileName, settings)
+    return XmlDocument.#fromContent(parseXmlText(text), fileName, settings);
   }
 
   /**
@@ -105,8 +105,8 @@ export class XmlDocument implements OpenedFile<Node> {
    * @returns The document.
    */
   static #fromContent(content: PageContent, fileName: string, settings: Settings): XmlDocument {
-    const { nodes, error } = extractParseError(content.nodes)
-    return new XmlDocument({ ...content, nodes, error, fileName }, settings)
+    const { nodes, error } = extractParseError(content.nodes);
+    return new XmlDocument({ ...content, nodes, error, fileName }, settings);
   }
 
   /**
@@ -115,8 +115,8 @@ export class XmlDocument implements OpenedFile<Node> {
    * @returns The counts.
    */
   get stats(): FileStats {
-    this.#stats ??= countElements(this.nodes)
-    return this.#stats
+    this.#stats ??= countElements(this.nodes);
+    return this.#stats;
   }
 
   /**
@@ -125,7 +125,7 @@ export class XmlDocument implements OpenedFile<Node> {
    * @returns Whether it is rebuilt.
    */
   get isSourceRebuilt(): boolean {
-    return this.rawText === null
+    return this.rawText === null;
   }
 
   /**
@@ -135,12 +135,12 @@ export class XmlDocument implements OpenedFile<Node> {
    * @returns The source text.
    */
   get sourceText(): string {
-    if (this.rawText !== null) return this.rawText
+    if (this.rawText !== null) return this.rawText;
     if (this.#sourceText === undefined) {
-      const serializer = new XMLSerializer()
-      this.#sourceText = this.nodes.map((node) => serializer.serializeToString(node)).join("\n")
+      const serializer = new XMLSerializer();
+      this.#sourceText = this.nodes.map((node) => serializer.serializeToString(node)).join("\n");
     }
-    return this.#sourceText
+    return this.#sourceText;
   }
 }
 
@@ -151,13 +151,13 @@ export class XmlDocument implements OpenedFile<Node> {
  * @returns The counts.
  */
 function countElements(nodes: readonly Node[]): FileStats {
-  let entries = 0
-  let depth = 0
+  let entries = 0;
+  let depth = 0;
   const visit = (element: Element, level: number): void => {
-    entries++
-    depth = Math.max(depth, level)
-    for (const child of element.children) visit(child, level + 1)
-  }
-  for (const node of nodes) if (isElement(node)) visit(node, 1)
-  return { entries, depth }
+    entries++;
+    depth = Math.max(depth, level);
+    for (const child of element.children) visit(child, level + 1);
+  };
+  for (const node of nodes) if (isElement(node)) visit(node, 1);
+  return { entries, depth };
 }

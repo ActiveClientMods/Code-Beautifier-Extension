@@ -1,4 +1,4 @@
-import { isElement, XML_NAMESPACE } from "./nodes"
+import { isElement, XML_NAMESPACE } from "./nodes";
 
 /**
  * Returns whether the whitespace inside an element is content that must be kept.
@@ -11,14 +11,14 @@ import { isElement, XML_NAMESPACE } from "./nodes"
  * @returns Whether its whitespace is kept.
  */
 export function preservesWhitespace(element: Element): boolean {
-  let current: Node | null = element
+  let current: Node | null = element;
   while (current && isElement(current)) {
-    const space = current.getAttributeNS(XML_NAMESPACE, "space")
-    if (space === "preserve") return true
-    if (space === "default") return false
-    current = current.parentNode
+    const space = current.getAttributeNS(XML_NAMESPACE, "space");
+    if (space === "preserve") return true;
+    if (space === "default") return false;
+    current = current.parentNode;
   }
-  return false
+  return false;
 }
 
 /**
@@ -32,14 +32,14 @@ export function preservesWhitespace(element: Element): boolean {
  * @returns Its lines without the shared indentation.
  */
 export function dedentLines(text: string): string[] {
-  const normalized = text.replace(/\r\n?/g, "\n")
-  const lines = normalized.split("\n")
-  const firstLineFollowsTag = !/^[ \t]*\n/.test(normalized)
+  const normalized = text.replace(/\r\n?/g, "\n");
+  const lines = normalized.split("\n");
+  const firstLineFollowsTag = !/^[ \t]*\n/.test(normalized);
   const indents = lines
     .filter((line, i) => (i > 0 || !firstLineFollowsTag) && /\S/.test(line))
-    .map((line) => line.length - line.trimStart().length)
-  const sharedIndent = indents.length ? Math.min(...indents) : 0
-  return lines.map((line, i) => (i === 0 && firstLineFollowsTag ? line : line.slice(sharedIndent)))
+    .map((line) => line.length - line.trimStart().length);
+  const sharedIndent = indents.length ? Math.min(...indents) : 0;
+  return lines.map((line, i) => (i === 0 && firstLineFollowsTag ? line : line.slice(sharedIndent)));
 }
 
 /**
@@ -50,11 +50,11 @@ export function dedentLines(text: string): string[] {
  * @returns The lines, or an empty array if the text is only whitespace.
  */
 export function displayLines(text: string): string[] {
-  const lines = dedentLines(text).map((line) => line.trimEnd())
-  const first = lines.findIndex(Boolean)
-  if (first < 0) return []
-  const last = lines.findLastIndex(Boolean)
-  const visible = lines.slice(first, last + 1)
-  visible[0] = visible[0]?.trimStart() ?? ""
-  return visible
+  const lines = dedentLines(text).map((line) => line.trimEnd());
+  const first = lines.findIndex(Boolean);
+  if (first < 0) return [];
+  const last = lines.findLastIndex(Boolean);
+  const visible = lines.slice(first, last + 1);
+  visible[0] = visible[0]?.trimStart() ?? "";
+  return visible;
 }

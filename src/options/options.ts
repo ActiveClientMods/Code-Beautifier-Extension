@@ -8,7 +8,7 @@
  *
  * @packageDocumentation
  */
-import { m } from "../paraglide/messages"
+import { m } from "../paraglide/messages";
 import {
   DEFAULT_SETTINGS,
   MANY_TABS_CHOICES,
@@ -16,7 +16,7 @@ import {
   OPEN_FILES_IN_CHOICES,
   type Settings,
   THEME_CHOICES,
-} from "../settings/settings"
+} from "../settings/settings";
 import {
   clearUserSettings,
   INDENT_CHOICES,
@@ -26,14 +26,14 @@ import {
   SEARCHES_PER_FILE_RANGE,
   STICKY_LINE_CHOICES,
   type UserSettings,
-} from "../settings/stored-settings"
-import { LANGUAGE_CHOICES, type Language, useLanguage } from "../shared/i18n"
-import { CLASS } from "../view/classes"
-import { createButton, createElement } from "../view/dom"
-import { clearHistories, countSearches, loadHistories } from "../view/search/search-history"
-import { applyTheme } from "../view/theme"
-import { clearCopies, copyUsage } from "../workspace/storage/file-copies"
-import { createChoiceRow, createGroup, createHeader, createNumberInput, createRow, ON_OFF } from "./controls"
+} from "../settings/stored-settings";
+import { LANGUAGE_CHOICES, type Language, useLanguage } from "../shared/i18n";
+import { CLASS } from "../view/classes";
+import { createButton, createElement } from "../view/dom";
+import { clearHistories, countSearches, loadHistories } from "../view/search/search-history";
+import { applyTheme } from "../view/theme";
+import { clearCopies, copyUsage } from "../workspace/storage/file-copies";
+import { createChoiceRow, createGroup, createHeader, createNumberInput, createRow, ON_OFF } from "./controls";
 import {
   copiesText,
   INDENTS,
@@ -43,19 +43,19 @@ import {
   openDepthLabel,
   searchHistoryText,
   THEME_LABELS,
-} from "./labels"
+} from "./labels";
 
 /** The settings page: groups of settings with one row each, and a footer with a note and the reset button. */
 class OptionsPage {
-  readonly element = createElement("main", CLASS.options)
-  readonly #saved = createElement("span", CLASS.savedNote)
-  #timer: ReturnType<typeof setTimeout> | undefined
+  readonly element = createElement("main", CLASS.options);
+  readonly #saved = createElement("span", CLASS.savedNote);
+  #timer: ReturnType<typeof setTimeout> | undefined;
   /** The settings in use, with the changes made on the page. */
-  #settings: Settings = DEFAULT_SETTINGS
+  #settings: Settings = DEFAULT_SETTINGS;
 
   /** Creates the page. It stays empty until {@link OptionsPage.show} is called. */
   constructor() {
-    this.#saved.setAttribute("role", "status")
+    this.#saved.setAttribute("role", "status");
   }
 
   /**
@@ -64,11 +64,11 @@ class OptionsPage {
    * @param settings - The settings in use.
    */
   show(settings: Settings): void {
-    this.#settings = settings
-    useLanguage(settings.language)
-    document.title = m.settingsPageTitle()
-    applyTheme(document.documentElement, settings.theme)
-    this.element.replaceChildren(createHeader(), this.#createList(settings), this.#createFooter())
+    this.#settings = settings;
+    useLanguage(settings.language);
+    document.title = m.settingsPageTitle();
+    applyTheme(document.documentElement, settings.theme);
+    this.element.replaceChildren(createHeader(), this.#createList(settings), this.#createFooter());
   }
 
   /**
@@ -85,16 +85,16 @@ class OptionsPage {
       onClick: () => {
         // Stored copies are off by default, so none may stay
         void Promise.all([clearUserSettings(), clearCopies()]).then(() => {
-          this.show(DEFAULT_SETTINGS)
-          this.#confirm(m.defaultsRestored())
-        })
+          this.show(DEFAULT_SETTINGS);
+          this.#confirm(m.defaultsRestored());
+        });
       },
-    })
-    const footer = createElement("footer", CLASS.optionsFooter)
-    const actions = createElement("div")
-    actions.append(reset, this.#saved)
-    footer.append(createElement("p", undefined, m.privacyNote()), actions)
-    return footer
+    });
+    const footer = createElement("footer", CLASS.optionsFooter);
+    const actions = createElement("div");
+    actions.append(reset, this.#saved);
+    footer.append(createElement("p", undefined, m.privacyNote()), actions);
+    return footer;
   }
 
   /**
@@ -104,15 +104,15 @@ class OptionsPage {
    * @returns The groups, in one element.
    */
   #createList(settings: Settings): HTMLElement {
-    const list = createElement("div")
+    const list = createElement("div");
     list.append(
       this.#createAppearance(settings),
       this.#createOpening(settings),
       this.#createTabs(settings),
       this.#createCopying(settings),
       this.#createSearching(settings),
-    )
-    return list
+    );
+    return list;
   }
 
   /**
@@ -130,8 +130,8 @@ class OptionsPage {
         labelOf: (theme) => THEME_LABELS[theme](),
         current: settings.theme,
         onChoose: (theme) => {
-          applyTheme(document.documentElement, theme)
-          this.#save({ theme })
+          applyTheme(document.documentElement, theme);
+          this.#save({ theme });
         },
       }),
       createChoiceRow(m.wrapLines(), m.wrapDescription(), {
@@ -139,7 +139,7 @@ class OptionsPage {
         action: "wrap-lines",
         current: settings.wrapLines,
         onChoose: (wrapLines) => {
-          this.#save({ wrapLines })
+          this.#save({ wrapLines });
         },
       }),
       createChoiceRow(m.pinnedTags(), m.pinnedTagsDescription(), {
@@ -149,10 +149,10 @@ class OptionsPage {
         labelOf: (lines) => (lines === 0 ? m.off() : String(lines)),
         current: settings.stickyHeaderLines,
         onChoose: (stickyHeaderLines) => {
-          this.#save({ stickyHeaderLines })
+          this.#save({ stickyHeaderLines });
         },
       }),
-    ])
+    ]);
   }
 
   /**
@@ -169,7 +169,7 @@ class OptionsPage {
         labelOf: (place) => OPEN_FILES_IN_LABELS[place](),
         current: settings.openFilesIn,
         onChoose: (openFilesIn) => {
-          this.#save({ openFilesIn })
+          this.#save({ openFilesIn });
         },
       }),
       createChoiceRow(m.unfoldOnOpen(), m.unfoldOnOpenDescription(), {
@@ -178,7 +178,7 @@ class OptionsPage {
         labelOf: openDepthLabel,
         current: settings.openDepth,
         onChoose: (openDepth) => {
-          this.#save({ openDepth })
+          this.#save({ openDepth });
         },
       }),
       createRow(
@@ -192,7 +192,7 @@ class OptionsPage {
           label: m.shortenValuesLabel(),
           unit: m.unitCharacters(),
           onChange: (longValueLength) => {
-            this.#save({ longValueLength })
+            this.#save({ longValueLength });
           },
         }),
       ),
@@ -201,10 +201,10 @@ class OptionsPage {
         action: "hide-long-values",
         current: settings.hideLongValues,
         onChoose: (hideLongValues) => {
-          this.#save({ hideLongValues })
+          this.#save({ hideLongValues });
         },
       }),
-    ])
+    ]);
   }
 
   /**
@@ -214,7 +214,7 @@ class OptionsPage {
    * @returns The group.
    */
   #createTabs(settings: Settings): HTMLElement {
-    const copies = this.#createCopiesRow()
+    const copies = this.#createCopiesRow();
     return createGroup(m.groupTabs(), [
       createChoiceRow(m.manyTabs(), m.manyTabsDescription(), {
         action: "many-tabs",
@@ -222,7 +222,7 @@ class OptionsPage {
         labelOf: (choice) => MANY_TABS_LABELS[choice](),
         current: settings.manyTabs,
         onChoose: (manyTabs) => {
-          this.#save({ manyTabs })
+          this.#save({ manyTabs });
         },
       }),
       createChoiceRow(m.keepFileCopies(), m.keepFileCopiesDescription(), {
@@ -230,12 +230,12 @@ class OptionsPage {
         action: "keep-file-copies",
         current: settings.keepFileCopies,
         onChoose: (keepFileCopies) => {
-          this.#save({ keepFileCopies })
-          if (!keepFileCopies) void clearCopies().then(copies.refresh)
+          this.#save({ keepFileCopies });
+          if (!keepFileCopies) void clearCopies().then(copies.refresh);
         },
       }),
       copies.row,
-    ])
+    ]);
   }
 
   /**
@@ -253,10 +253,10 @@ class OptionsPage {
         labelOf: (indent) => INDENTS[indent]?.label() ?? indent,
         current: settings.copyIndent,
         onChoose: (copyIndent) => {
-          this.#save({ copyIndent })
+          this.#save({ copyIndent });
         },
       }),
-    ])
+    ]);
   }
 
   /**
@@ -275,29 +275,29 @@ class OptionsPage {
       label: m.searchesPerFile(),
       unit: m.unitSearches(),
       onChange: (searchesPerFile) => {
-        this.#save({ searchesPerFile })
+        this.#save({ searchesPerFile });
       },
-    })
+    });
     const showRemembering = (remember: boolean): void => {
-      const input = perFile.querySelector("input")
-      if (!input) return
-      input.disabled = !remember
-      input.title = remember ? "" : m.rememberSearchesOff()
-    }
-    showRemembering(settings.rememberSearches)
+      const input = perFile.querySelector("input");
+      if (!input) return;
+      input.disabled = !remember;
+      input.title = remember ? "" : m.rememberSearchesOff();
+    };
+    showRemembering(settings.rememberSearches);
     return createGroup(m.groupSearch(), [
       createChoiceRow(m.rememberSearches(), m.rememberSearchesDescription(), {
         ...ON_OFF,
         action: "remember-searches",
         current: settings.rememberSearches,
         onChoose: (rememberSearches) => {
-          showRemembering(rememberSearches)
-          this.#save({ rememberSearches })
+          showRemembering(rememberSearches);
+          this.#save({ rememberSearches });
         },
       }),
       createRow(m.searchesPerFile(), m.searchesPerFileDescription(), perFile),
       this.#createHistoryRow(),
-    ])
+    ]);
   }
 
   /**
@@ -307,23 +307,23 @@ class OptionsPage {
    * @returns The list.
    */
   #createLanguageList(current: Language): HTMLElement {
-    const select = createElement("select", [CLASS.input, CLASS.select])
-    select.dataset["action"] = "language"
-    select.setAttribute("aria-label", m.language())
+    const select = createElement("select", [CLASS.input, CLASS.select]);
+    select.dataset["action"] = "language";
+    select.setAttribute("aria-label", m.language());
     for (const language of LANGUAGE_CHOICES) {
-      const option = createElement("option", undefined, languageLabel(language))
-      option.value = language
-      option.selected = language === current
-      select.appendChild(option)
+      const option = createElement("option", undefined, languageLabel(language));
+      option.value = language;
+      option.selected = language === current;
+      select.appendChild(option);
     }
     select.addEventListener("change", () => {
-      const language = LANGUAGE_CHOICES.find((choice) => choice === select.value)
-      if (language === undefined) return
-      this.#save({ language })
-      this.show(this.#settings)
-      this.element.querySelector<HTMLElement>("[data-action='language']")?.focus()
-    })
-    return select
+      const language = LANGUAGE_CHOICES.find((choice) => choice === select.value);
+      if (language === undefined) return;
+      this.#save({ language });
+      this.show(this.#settings);
+      this.element.querySelector<HTMLElement>("[data-action='language']")?.focus();
+    });
+    return select;
   }
 
   /**
@@ -339,20 +339,20 @@ class OptionsPage {
       variant: "outline",
       onClick: () => {
         void clearHistories().then(() => {
-          void showCount()
-          this.#confirm(m.historyCleared())
-        })
+          void showCount();
+          this.#confirm(m.historyCleared());
+        });
       },
-    })
-    const row = createRow(m.searchHistory(), "", clear)
-    const description = row.querySelector(`.${CLASS.optionDescription}`)
+    });
+    const row = createRow(m.searchHistory(), "", clear);
+    const description = row.querySelector(`.${CLASS.optionDescription}`);
     const showCount = async (): Promise<void> => {
-      const { searches, files } = countSearches(await loadHistories())
-      if (description) description.textContent = searchHistoryText(searches, files)
-      clear.disabled = searches === 0
-    }
-    void showCount()
-    return row
+      const { searches, files } = countSearches(await loadHistories());
+      if (description) description.textContent = searchHistoryText(searches, files);
+      clear.disabled = searches === 0;
+    };
+    void showCount();
+    return row;
   }
 
   /**
@@ -370,19 +370,19 @@ class OptionsPage {
         void clearCopies()
           .then(refresh)
           .then(() => {
-            this.#confirm(m.copiesCleared())
-          })
+            this.#confirm(m.copiesCleared());
+          });
       },
-    })
-    const row = createRow(m.storedCopies(), "", clear)
-    const description = row.querySelector(`.${CLASS.optionDescription}`)
+    });
+    const row = createRow(m.storedCopies(), "", clear);
+    const description = row.querySelector(`.${CLASS.optionDescription}`);
     const refresh = async (): Promise<void> => {
-      const { files, bytes } = await copyUsage()
-      if (description) description.textContent = copiesText(files, bytes)
-      clear.disabled = files === 0
-    }
-    void refresh()
-    return { row, refresh }
+      const { files, bytes } = await copyUsage();
+      if (description) description.textContent = copiesText(files, bytes);
+      clear.disabled = files === 0;
+    };
+    void refresh();
+    return { row, refresh };
   }
 
   /**
@@ -391,10 +391,10 @@ class OptionsPage {
    * @param changes - The settings that changed.
    */
   #save(changes: Partial<UserSettings>): void {
-    this.#settings = { ...this.#settings, ...changes }
+    this.#settings = { ...this.#settings, ...changes };
     void saveUserSettings(changes).then(() => {
-      this.#confirm(m.saved())
-    })
+      this.#confirm(m.saved());
+    });
   }
 
   /**
@@ -403,17 +403,17 @@ class OptionsPage {
    * @param text - The note.
    */
   #confirm(text: string): void {
-    clearTimeout(this.#timer)
+    clearTimeout(this.#timer);
     // A new element fades in and is read out again, also when it says the same as the last one
-    this.#saved.replaceChildren(createElement("span", undefined, text))
+    this.#saved.replaceChildren(createElement("span", undefined, text));
     this.#timer = setTimeout(() => {
-      this.#saved.replaceChildren()
-    }, DEFAULT_SETTINGS.copyFeedbackMs * 2)
+      this.#saved.replaceChildren();
+    }, DEFAULT_SETTINGS.copyFeedbackMs * 2);
   }
 }
 
-const page = new OptionsPage()
-document.body.append(page.element)
+const page = new OptionsPage();
+document.body.append(page.element);
 void loadSettings().then((settings) => {
-  page.show(settings)
-})
+  page.show(settings);
+});

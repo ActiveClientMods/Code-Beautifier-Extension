@@ -1,12 +1,12 @@
-import type { Attachment } from "../../formats/core/syntax"
-import { m } from "../../paraglide/messages"
-import { CLASS } from "../classes"
-import { createButton, createElement } from "../dom"
+import type { Attachment } from "../../formats/core/syntax";
+import { m } from "../../paraglide/messages";
+import { CLASS } from "../classes";
+import { createButton, createElement } from "../dom";
 
 /** Types a new tab shows as they are. */
-const VIEWABLE_TYPES = new Set(["application/pdf", "image/png", "image/jpeg", "image/gif", "image/webp"])
+const VIEWABLE_TYPES = new Set(["application/pdf", "image/png", "image/jpeg", "image/gif", "image/webp"]);
 /** Types a new tab shows as plain text. */
-const TEXT_TYPES = new Set(["text/plain", "text/csv", "text/xml", "application/xml", "application/json"])
+const TEXT_TYPES = new Set(["text/plain", "text/csv", "text/xml", "application/xml", "application/json"]);
 /**
  * Creates the buttons that open and save an embedded file.
  *
@@ -19,9 +19,9 @@ const TEXT_TYPES = new Set(["text/plain", "text/csv", "text/xml", "application/x
  * @returns The buttons, in a `span`.
  */
 export function createAttachmentButtons(attachment: Attachment, urls: AttachmentUrls): HTMLElement {
-  const box = createElement("span", CLASS.attachment)
-  const fileName = attachment.fileName || m.attachmentFileName()
-  const tabType = typeInTab(attachment.mimeType)
+  const box = createElement("span", CLASS.attachment);
+  const fileName = attachment.fileName || m.attachmentFileName();
+  const tabType = typeInTab(attachment.mimeType);
   if (tabType) {
     box.appendChild(
       createButton({
@@ -30,11 +30,11 @@ export function createAttachmentButtons(attachment: Attachment, urls: Attachment
         title: m.openAttachmentTitle(),
         icon: "externalLink",
         onClick: (event) => {
-          const url = urlOrDisable(urls, attachment, tabType, event)
-          if (url) window.open(url, "_blank")
+          const url = urlOrDisable(urls, attachment, tabType, event);
+          if (url) window.open(url, "_blank");
         },
       }),
-    )
+    );
   }
   box.appendChild(
     createButton({
@@ -43,17 +43,17 @@ export function createAttachmentButtons(attachment: Attachment, urls: Attachment
       title: m.saveAttachmentTitle({ fileName }),
       icon: "download",
       onClick: (event) => {
-        const url = urlOrDisable(urls, attachment, "application/octet-stream", event)
-        if (!url) return
-        const link = box.appendChild(createElement("a"))
-        link.href = url
-        link.download = fileName
-        link.click()
-        link.remove()
+        const url = urlOrDisable(urls, attachment, "application/octet-stream", event);
+        if (!url) return;
+        const link = box.appendChild(createElement("a"));
+        link.href = url;
+        link.download = fileName;
+        link.click();
+        link.remove();
       },
     }),
-  )
-  return box
+  );
+  return box;
 }
 
 /**
@@ -63,9 +63,9 @@ export function createAttachmentButtons(attachment: Attachment, urls: Attachment
  * @returns The type to open it as, or undefined if it is not opened in a tab.
  */
 function typeInTab(mimeType: string): string | undefined {
-  if (VIEWABLE_TYPES.has(mimeType)) return mimeType
-  if (TEXT_TYPES.has(mimeType)) return "text/plain;charset=utf-8"
-  return undefined
+  if (VIEWABLE_TYPES.has(mimeType)) return mimeType;
+  if (TEXT_TYPES.has(mimeType)) return "text/plain;charset=utf-8";
+  return undefined;
 }
 
 /**
@@ -79,12 +79,12 @@ function typeInTab(mimeType: string): string | undefined {
  * @returns The URL, or null if the text could not be decoded.
  */
 function urlOrDisable(urls: AttachmentUrls, attachment: Attachment, type: string, event: MouseEvent): string | null {
-  const url = urls.get(attachment, type)
+  const url = urls.get(attachment, type);
   if (url === null && event.currentTarget instanceof HTMLButtonElement) {
-    event.currentTarget.disabled = true
-    event.currentTarget.title = m.attachmentInvalid()
+    event.currentTarget.disabled = true;
+    event.currentTarget.title = m.attachmentInvalid();
   }
-  return url
+  return url;
 }
 
 /**
@@ -96,7 +96,7 @@ function urlOrDisable(urls: AttachmentUrls, attachment: Attachment, type: string
  * view goes away.
  */
 export class AttachmentUrls {
-  readonly #urls = new Map<Attachment, Map<string, string>>()
+  readonly #urls = new Map<Attachment, Map<string, string>>();
 
   /**
    * Starts with no URLs.
@@ -105,8 +105,8 @@ export class AttachmentUrls {
    */
   constructor(signal?: AbortSignal) {
     signal?.addEventListener("abort", () => {
-      this.#releaseAll()
-    })
+      this.#releaseAll();
+    });
   }
 
   /**
@@ -117,24 +117,24 @@ export class AttachmentUrls {
    * @returns The URL, or null if the text is not valid base64.
    */
   get(attachment: Attachment, type: string): string | null {
-    const known = this.#urls.get(attachment)?.get(type)
-    if (known) return known
-    let bytes: Uint8Array<ArrayBuffer>
+    const known = this.#urls.get(attachment)?.get(type);
+    if (known) return known;
+    let bytes: Uint8Array<ArrayBuffer>;
     try {
-      bytes = Uint8Array.from(atob(attachment.base64.replace(/\s+/g, "")), (char) => char.charCodeAt(0))
+      bytes = Uint8Array.from(atob(attachment.base64.replace(/\s+/g, "")), (char) => char.charCodeAt(0));
     } catch {
-      return null
+      return null;
     }
-    const url = URL.createObjectURL(new Blob([bytes], { type }))
-    const byType = this.#urls.get(attachment) ?? new Map<string, string>()
-    byType.set(type, url)
-    this.#urls.set(attachment, byType)
-    return url
+    const url = URL.createObjectURL(new Blob([bytes], { type }));
+    const byType = this.#urls.get(attachment) ?? new Map<string, string>();
+    byType.set(type, url);
+    this.#urls.set(attachment, byType);
+    return url;
   }
 
   /** Releases every URL. */
   #releaseAll(): void {
-    for (const byType of this.#urls.values()) for (const url of byType.values()) URL.revokeObjectURL(url)
-    this.#urls.clear()
+    for (const byType of this.#urls.values()) for (const url of byType.values()) URL.revokeObjectURL(url);
+    this.#urls.clear();
   }
 }

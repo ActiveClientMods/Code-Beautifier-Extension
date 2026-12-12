@@ -4,7 +4,7 @@
  *
  * @packageDocumentation
  */
-import ts from "typescript"
+import ts from "typescript";
 
 /**
  * Parses a TypeScript file, with links from each node to its parent.
@@ -14,8 +14,8 @@ import ts from "typescript"
  * @returns The parsed file.
  */
 export function parse(path: string, text: string): ts.SourceFile {
-  const options = { languageVersion: ts.ScriptTarget.Latest, jsDocParsingMode: ts.JSDocParsingMode.ParseNone }
-  return ts.createSourceFile(path, text, options, true)
+  const options = { languageVersion: ts.ScriptTarget.Latest, jsDocParsingMode: ts.JSDocParsingMode.ParseNone };
+  return ts.createSourceFile(path, text, options, true);
 }
 
 /**
@@ -26,14 +26,14 @@ export function parse(path: string, text: string): ts.SourceFile {
  * @returns The tokens, in order.
  */
 function tokensOf(file: ts.SourceFile): ts.Node[] {
-  const tokens: ts.Node[] = []
+  const tokens: ts.Node[] = [];
   const visit = (node: ts.Node): void => {
-    const children = node.getChildren(file)
-    if (children.length === 0) tokens.push(node)
-    for (const child of children) visit(child)
-  }
-  visit(file)
-  return tokens
+    const children = node.getChildren(file);
+    if (children.length === 0) tokens.push(node);
+    for (const child of children) visit(child);
+  };
+  visit(file);
+  return tokens;
 }
 
 /**
@@ -45,8 +45,8 @@ function tokensOf(file: ts.SourceFile): ts.Node[] {
  * @param lines - The lines, counted from 0.
  */
 function addLines(file: ts.SourceFile, start: number, end: number, lines: Set<number>): void {
-  const last = file.getLineAndCharacterOfPosition(end).line
-  for (let line = file.getLineAndCharacterOfPosition(start).line; line <= last; line++) lines.add(line)
+  const last = file.getLineAndCharacterOfPosition(end).line;
+  for (let line = file.getLineAndCharacterOfPosition(start).line; line <= last; line++) lines.add(line);
 }
 
 /**
@@ -56,11 +56,11 @@ function addLines(file: ts.SourceFile, start: number, end: number, lines: Set<nu
  * @returns The lines, counted from 0.
  */
 export function codeLinesOf(file: ts.SourceFile): Set<number> {
-  const lines = new Set<number>()
+  const lines = new Set<number>();
   for (const token of tokensOf(file)) {
-    if (token.kind !== ts.SyntaxKind.EndOfFileToken) addLines(file, token.getStart(file), token.getEnd(), lines)
+    if (token.kind !== ts.SyntaxKind.EndOfFileToken) addLines(file, token.getStart(file), token.getEnd(), lines);
   }
-  return lines
+  return lines;
 }
 
 /**
@@ -71,14 +71,14 @@ export function codeLinesOf(file: ts.SourceFile): Set<number> {
  * @returns How many there are.
  */
 export function countCommentLines(file: ts.SourceFile, code: ReadonlySet<number>): number {
-  const lines = new Set<number>()
+  const lines = new Set<number>();
   // Comments are the trivia before tokens
   for (const token of tokensOf(file)) {
     for (const range of ts.getLeadingCommentRanges(file.text, token.pos) ?? []) {
-      addLines(file, range.pos, range.end, lines)
+      addLines(file, range.pos, range.end, lines);
     }
   }
-  return [...lines].filter((line) => !code.has(line)).length
+  return [...lines].filter((line) => !code.has(line)).length;
 }
 
 /**
@@ -90,9 +90,9 @@ export function countCommentLines(file: ts.SourceFile, code: ReadonlySet<number>
  * @returns The lines, counted from 0.
  */
 export function codeLinesIn(node: ts.Node, file: ts.SourceFile, code: ReadonlySet<number>): Set<number> {
-  const lines = new Set<number>()
-  addLines(file, node.getStart(file), node.getEnd(), lines)
-  return new Set([...lines].filter((line) => code.has(line)))
+  const lines = new Set<number>();
+  addLines(file, node.getStart(file), node.getEnd(), lines);
+  return new Set([...lines].filter((line) => code.has(line)));
 }
 
 /**
@@ -103,7 +103,7 @@ export function codeLinesIn(node: ts.Node, file: ts.SourceFile, code: ReadonlySe
  * @returns The line, counted from 1.
  */
 export function lineOf(node: ts.Node, file: ts.SourceFile): number {
-  return file.getLineAndCharacterOfPosition(node.getStart(file)).line + 1
+  return file.getLineAndCharacterOfPosition(node.getStart(file)).line + 1;
 }
 
 /**
@@ -113,7 +113,7 @@ export function lineOf(node: ts.Node, file: ts.SourceFile): number {
  * @returns The name, or null if it is computed or missing.
  */
 export function nameOf(name: ts.Node | undefined): string | null {
-  if (name === undefined) return null
-  if (ts.isIdentifier(name) || ts.isPrivateIdentifier(name) || ts.isStringLiteral(name)) return name.text
-  return null
+  if (name === undefined) return null;
+  if (ts.isIdentifier(name) || ts.isPrivateIdentifier(name) || ts.isStringLiteral(name)) return name.text;
+  return null;
 }

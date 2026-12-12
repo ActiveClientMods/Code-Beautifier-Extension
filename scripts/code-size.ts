@@ -23,14 +23,14 @@
  *
  * @packageDocumentation
  */
-import { execFileSync } from "node:child_process"
-import fs from "node:fs"
-import { parseArgs } from "node:util"
-import { measure, type Sizes } from "./code-size/measure"
-import { printReport } from "./code-size/print"
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import { parseArgs } from "node:util";
+import { measure, type Sizes } from "./code-size/measure";
+import { printReport } from "./code-size/print";
 
 /** Generated files, which nobody keeps small by hand. */
-const GENERATED = ["src/paraglide/"]
+const GENERATED = ["src/paraglide/"];
 
 /**
  * Lists the TypeScript files of the project that git knows of and does not ignore.
@@ -41,13 +41,13 @@ const GENERATED = ["src/paraglide/"]
 function listFiles(paths: readonly string[]): string[] {
   const output = execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard", "*.ts"], {
     encoding: "utf8",
-  })
-  const prefixes = paths.map((each) => each.replaceAll("\\", "/").replace(/^\.\//, ""))
+  });
+  const prefixes = paths.map((each) => each.replaceAll("\\", "/").replace(/^\.\//, ""));
   return output
     .split("\n")
     .filter((file) => file !== "" && !file.endsWith(".d.ts") && fs.existsSync(file))
     .filter((file) => !GENERATED.some((generated) => file.startsWith(generated)))
-    .filter((file) => prefixes.length === 0 || prefixes.some((prefix) => file.startsWith(prefix)))
+    .filter((file) => prefixes.length === 0 || prefixes.some((prefix) => file.startsWith(prefix)));
 }
 
 const { values, positionals } = parseArgs({
@@ -57,8 +57,8 @@ const { values, positionals } = parseArgs({
     sort: { type: "string", default: "size" },
     json: { type: "boolean", default: false },
   },
-})
-const sizes: Sizes = { files: [], classes: [], functions: [] }
-for (const file of listFiles(positionals)) measure(file, sizes)
-if (values.json) console.log(JSON.stringify(sizes, null, 2))
-else printReport(sizes, { top: Number(values.top), byComplexity: values.sort === "complexity" })
+});
+const sizes: Sizes = { files: [], classes: [], functions: [] };
+for (const file of listFiles(positionals)) measure(file, sizes);
+if (values.json) console.log(JSON.stringify(sizes, null, 2));
+else printReport(sizes, { top: Number(values.top), byComplexity: values.sort === "complexity" });

@@ -1,11 +1,11 @@
-import type { Settings } from "../../settings/settings"
-import { CLASS } from "../classes"
-import type { Component } from "../component"
-import { createElement, observeResize } from "../dom"
-import { type Block, FoldableBlock } from "./block"
-import { DomTokenSink } from "./dom-token-sink"
-import { lineAt } from "./line-at"
-import type { TreeView } from "./tree-view"
+import type { Settings } from "../../settings/settings";
+import { CLASS } from "../classes";
+import type { Component } from "../component";
+import { createElement, observeResize } from "../dom";
+import { type Block, FoldableBlock } from "./block";
+import { DomTokenSink } from "./dom-token-sink";
+import { lineAt } from "./line-at";
+import type { TreeView } from "./tree-view";
 
 /**
  * The first lines of the entries around the top of the window, such as XML opening tags,
@@ -24,17 +24,17 @@ import type { TreeView } from "./tree-view"
  * @typeParam N - The type of the nodes.
  */
 export class StickyHeaders<N extends object> implements Component {
-  readonly element = createElement("div", [CLASS.stickyHeaders, CLASS.formattedOnly])
+  readonly element = createElement("div", [CLASS.stickyHeaders, CLASS.formattedOnly]);
 
-  readonly #tree: TreeView<N>
-  readonly #toolbar: HTMLElement
-  readonly #maxLines: number
-  #blocks: readonly FoldableBlock<N>[] = []
+  readonly #tree: TreeView<N>;
+  readonly #toolbar: HTMLElement;
+  readonly #maxLines: number;
+  #blocks: readonly FoldableBlock<N>[] = [];
   /** The line drawn for each element shown, kept while it stays shown. */
-  #lines = new Map<FoldableBlock<N>, HTMLElement>()
+  #lines = new Map<FoldableBlock<N>, HTMLElement>();
   /** How much of the top of the window the toolbar and these lines cover, as a CSS length. */
-  #covered = ""
-  #frame = 0
+  #covered = "";
+  #frame = 0;
 
   /**
    * Creates the headers. They follow the tree from then on.
@@ -50,38 +50,38 @@ export class StickyHeaders<N extends object> implements Component {
     settings: Pick<Settings, "stickyHeaderLines">,
     signal?: AbortSignal,
   ) {
-    this.#tree = tree
-    this.#toolbar = toolbar
-    this.#maxLines = settings.stickyHeaderLines
+    this.#tree = tree;
+    this.#toolbar = toolbar;
+    this.#maxLines = settings.stickyHeaderLines;
     const update = (): void => {
-      this.#scheduleUpdate()
-    }
-    window.addEventListener("scroll", update, { passive: true, signal })
-    window.addEventListener("resize", update, { passive: true, signal })
-    observeResize(tree.element, update, signal)
+      this.#scheduleUpdate();
+    };
+    window.addEventListener("scroll", update, { passive: true, signal });
+    window.addEventListener("resize", update, { passive: true, signal });
+    observeResize(tree.element, update, signal);
     // Children unfolded off screen are drawn when their chunk comes into view
-    tree.element.addEventListener("contentvisibilityautostatechange", update)
+    tree.element.addEventListener("contentvisibilityautostatechange", update);
     this.element.addEventListener("click", (event) => {
-      const block = this.#blockAt(event.target)
-      if (!block) return
-      tree.selected.set(block)
-      tree.scrollToBlock(block)
-    })
+      const block = this.#blockAt(event.target);
+      if (!block) return;
+      tree.selected.set(block);
+      tree.scrollToBlock(block);
+    });
     this.element.addEventListener("mouseover", (event) => {
-      tree.hovered.set(this.#blockAt(event.target))
-    })
+      tree.hovered.set(this.#blockAt(event.target));
+    });
     this.element.addEventListener("mouseleave", () => {
-      tree.hovered.set(null)
-    })
+      tree.hovered.set(null);
+    });
   }
 
   /** Updates the headers in the next animation frame, once however often it is asked. */
   #scheduleUpdate(): void {
-    if (this.#frame) return
+    if (this.#frame) return;
     this.#frame = requestAnimationFrame(() => {
-      this.#frame = 0
-      this.#update()
-    })
+      this.#frame = 0;
+      this.#update();
+    });
   }
 
   /**
@@ -95,25 +95,25 @@ export class StickyHeaders<N extends object> implements Component {
    * page is scrolled, and as closing tags come up, the innermost headers go away one by one.
    */
   #update(): void {
-    const top = this.#toolbar.getBoundingClientRect().bottom
-    const lineHeight = parseFloat(getComputedStyle(this.#tree.element).lineHeight) || 20
-    const shown: FoldableBlock<N>[] = []
+    const top = this.#toolbar.getBoundingClientRect().bottom;
+    const lineHeight = parseFloat(getComputedStyle(this.#tree.element).lineHeight) || 20;
+    const shown: FoldableBlock<N>[] = [];
     while (shown.length < this.#maxLines) {
-      const place = top + shown.length * lineHeight
-      const next = this.#enclosingBlocks(place + lineHeight, place + lineHeight / 2)[shown.length]
+      const place = top + shown.length * lineHeight;
+      const next = this.#enclosingBlocks(place + lineHeight, place + lineHeight / 2)[shown.length];
       // Each place shows an element inside the one above it, not one in a document further down
-      const above = shown.at(-1)
-      if (!next || (above && next.parent !== above)) break
-      shown.push(next)
+      const above = shown.at(-1);
+      if (!next || (above && next.parent !== above)) break;
+      shown.push(next);
     }
-    const covered = `${String(Math.round(top + shown.length * lineHeight))}px`
+    const covered = `${String(Math.round(top + shown.length * lineHeight))}px`;
     if (covered !== this.#covered) {
-      this.#covered = covered
-      this.#tree.element.style.setProperty("--covered-top", covered)
+      this.#covered = covered;
+      this.#tree.element.style.setProperty("--covered-top", covered);
     }
-    if (shown.length === this.#blocks.length && shown.every((block, index) => block === this.#blocks[index])) return
-    this.#blocks = shown
-    this.#render()
+    if (shown.length === this.#blocks.length && shown.every((block, index) => block === this.#blocks[index])) return;
+    this.#blocks = shown;
+    this.#render();
   }
 
   /**
@@ -125,25 +125,25 @@ export class StickyHeaders<N extends object> implements Component {
    * @returns The elements, outermost first.
    */
   #enclosingBlocks(y: number, openedAbove: number): FoldableBlock<N>[] {
-    const block: Block<N> | null = this.#tree.blockAt(lineAt(this.#tree.element, y + 1))
-    if (!block) return []
+    const block: Block<N> | null = this.#tree.blockAt(lineAt(this.#tree.element, y + 1));
+    if (!block) return [];
     return block.path.filter(
       (candidate): candidate is FoldableBlock<N> =>
         candidate instanceof FoldableBlock && candidate.openingLine.getBoundingClientRect().top < openedAbove,
-    )
+    );
   }
 
   /** Draws one line for each element shown, keeping the lines of elements still shown. */
   #render(): void {
-    const lines = new Map(this.#blocks.map((block) => [block, this.#lines.get(block) ?? this.#createLine(block)]))
-    this.#lines = lines
-    const width = this.#tree.element.style.getPropertyValue("--line-number-width")
-    this.element.style.setProperty("--line-number-width", width)
-    const wanted = [...lines.values()]
-    const current = Array.from(this.element.children)
-    const kept = current.filter((line, index) => line === wanted[index]).length
-    for (const line of current.slice(kept)) line.remove()
-    this.element.append(...wanted.slice(kept))
+    const lines = new Map(this.#blocks.map((block) => [block, this.#lines.get(block) ?? this.#createLine(block)]));
+    this.#lines = lines;
+    const width = this.#tree.element.style.getPropertyValue("--line-number-width");
+    this.element.style.setProperty("--line-number-width", width);
+    const wanted = [...lines.values()];
+    const current = Array.from(this.element.children);
+    const kept = current.filter((line, index) => line === wanted[index]).length;
+    for (const line of current.slice(kept)) line.remove();
+    this.element.append(...wanted.slice(kept));
   }
 
   /**
@@ -153,13 +153,13 @@ export class StickyHeaders<N extends object> implements Component {
    * @returns The line.
    */
   #createLine(block: FoldableBlock<N>): HTMLElement {
-    const line = createElement("div", [CLASS.line, CLASS.stickyLine])
-    line.style.setProperty("--depth", String(block.depth))
-    const number = block.openingLine.dataset["line"]
-    if (number !== undefined) line.dataset["line"] = number
-    const tag = line.appendChild(createElement("span", CLASS.stickyTag))
-    this.#tree.syntax.writeLine(block.node, new DomTokenSink(tag, { oneLine: true }))
-    return line
+    const line = createElement("div", [CLASS.line, CLASS.stickyLine]);
+    line.style.setProperty("--depth", String(block.depth));
+    const number = block.openingLine.dataset["line"];
+    if (number !== undefined) line.dataset["line"] = number;
+    const tag = line.appendChild(createElement("span", CLASS.stickyTag));
+    this.#tree.syntax.writeLine(block.node, new DomTokenSink(tag, { oneLine: true }));
+    return line;
   }
 
   /**
@@ -169,8 +169,8 @@ export class StickyHeaders<N extends object> implements Component {
    * @returns The block, or null if the target is not in a header.
    */
   #blockAt(target: EventTarget | null): FoldableBlock<N> | null {
-    if (!(target instanceof Element)) return null
-    const line = target.closest(`.${CLASS.stickyLine}`)
-    return line ? (this.#blocks[Array.prototype.indexOf.call(this.element.children, line)] ?? null) : null
+    if (!(target instanceof Element)) return null;
+    const line = target.closest(`.${CLASS.stickyLine}`);
+    return line ? (this.#blocks[Array.prototype.indexOf.call(this.element.children, line)] ?? null) : null;
   }
 }

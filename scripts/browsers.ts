@@ -3,7 +3,7 @@
  *
  * @packageDocumentation
  */
-import fs from "node:fs"
+import fs from "node:fs";
 
 /** The browsers, with their extensions page and the usual places of their executable. */
 export const BROWSERS = {
@@ -34,10 +34,10 @@ export const BROWSERS = {
       "/usr/bin/firefox",
     ],
   },
-} as const
+} as const;
 
 /** A browser the scripts and tests can run. */
-export type BrowserName = keyof typeof BROWSERS
+export type BrowserName = keyof typeof BROWSERS;
 
 /**
  * Finds the executable of a browser.
@@ -47,9 +47,9 @@ export type BrowserName = keyof typeof BROWSERS
  * @throws When the browser is not installed in a known place and `BROWSER_PATH` is not set.
  */
 export function findBrowser(name: BrowserName): string {
-  const found = process.env["BROWSER_PATH"] ?? BROWSERS[name].paths.find((candidate) => fs.existsSync(candidate))
-  if (!found) throw new Error(`${name} not found. Set BROWSER_PATH to its executable.`)
-  return found
+  const found = process.env["BROWSER_PATH"] ?? BROWSERS[name].paths.find((candidate) => fs.existsSync(candidate));
+  if (!found) throw new Error(`${name} not found. Set BROWSER_PATH to its executable.`);
+  return found;
 }
 
 /**
@@ -60,8 +60,8 @@ export function findBrowser(name: BrowserName): string {
  */
 export function findAnyBrowser(): string {
   try {
-    return findBrowser("edge")
+    return findBrowser("edge");
   } catch {
-    return findBrowser("chrome")
+    return findBrowser("chrome");
   }
 }

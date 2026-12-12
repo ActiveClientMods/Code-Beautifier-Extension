@@ -1,4 +1,4 @@
-import type { Theme } from "../settings/settings"
+import type { Theme } from "../settings/settings";
 
 /**
  * Makes a page light or dark, or lets it follow the system.
@@ -12,5 +12,5 @@ import type { Theme } from "../settings/settings"
  * @param theme - The theme.
  */
 export function applyTheme(root: HTMLElement, theme: Theme): void {
-  root.style.colorScheme = theme === "system" ? "" : theme
+  root.style.colorScheme = theme === "system" ? "" : theme;
 }

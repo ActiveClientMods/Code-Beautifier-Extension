@@ -1,7 +1,7 @@
-import type { BreakIndent, LinePart, TokenKind, TokenSink } from "../../formats/core/token-sink"
-import { CLASS } from "../classes"
-import { appendSpan, createElement } from "../dom"
-import { appendMoreBadge, type LongValueSettings, shortenValue } from "./long-values"
+import type { BreakIndent, LinePart, TokenKind, TokenSink } from "../../formats/core/token-sink";
+import { CLASS } from "../classes";
+import { appendSpan, createElement } from "../dom";
+import { appendMoreBadge, type LongValueSettings, shortenValue } from "./long-values";
 
 /** The classes each kind of token is drawn with. */
 export const TOKEN_CLASSES: Readonly<Record<TokenKind, string | readonly string[] | undefined>> = {
@@ -22,23 +22,23 @@ export const TOKEN_CLASSES: Readonly<Record<TokenKind, string | readonly string[
   keyword: CLASS.keyword,
   anchor: CLASS.anchor,
   typeTag: CLASS.typeTag,
-}
+};
 
 /** The classes of the parts of a line that are styled as a whole. */
 const PART_CLASSES: Readonly<Record<LinePart, string>> = {
   closingTag: CLASS.closingTag,
-}
+};
 
 /** How a {@link DomTokenSink} draws. */
 export interface DomTokenSinkOptions {
   /** Which values and texts are shortened. Without it, nothing is. */
-  readonly longValues?: LongValueSettings
+  readonly longValues?: LongValueSettings;
   /** Whether shortened values show none of their start, only the badge. */
-  readonly hideLongValues?: boolean
+  readonly hideLongValues?: boolean;
   /** Called each time a value is shortened. */
-  readonly onShorten?: () => void
+  readonly onShorten?: () => void;
   /** Whether {@link DomTokenSink.lineBreak} writes a space instead, so the line stays one line. */
-  readonly oneLine?: boolean
+  readonly oneLine?: boolean;
 }
 
 /**
@@ -50,13 +50,13 @@ export interface DomTokenSinkOptions {
  * its own, which gets its own line number.
  */
 export class DomTokenSink implements TokenSink {
-  readonly #line: Element
-  readonly #longValues: LongValueSettings | undefined
-  readonly #hideLongValues: boolean
-  readonly #onShorten: (() => void) | undefined
-  readonly #oneLine: boolean
+  readonly #line: Element;
+  readonly #longValues: LongValueSettings | undefined;
+  readonly #hideLongValues: boolean;
+  readonly #onShorten: (() => void) | undefined;
+  readonly #oneLine: boolean;
   /** Where tokens go: the line, its last sub-line, or a part. */
-  #target: Element
+  #target: Element;
 
   /**
    * Creates a sink that appends to a line.
@@ -68,12 +68,12 @@ export class DomTokenSink implements TokenSink {
     line: Element,
     { longValues, hideLongValues = false, onShorten, oneLine = false }: DomTokenSinkOptions = {},
   ) {
-    this.#line = line
-    this.#target = line
-    this.#longValues = longValues
-    this.#hideLongValues = hideLongValues
-    this.#onShorten = onShorten
-    this.#oneLine = oneLine
+    this.#line = line;
+    this.#target = line;
+    this.#longValues = longValues;
+    this.#hideLongValues = hideLongValues;
+    this.#onShorten = onShorten;
+    this.#oneLine = oneLine;
   }
 
   /**
@@ -84,17 +84,17 @@ export class DomTokenSink implements TokenSink {
    * @param breaks - How the lines after a line break in it are indented.
    */
   token(kind: TokenKind, text: string, breaks: BreakIndent = "same"): void {
-    const longValues = kind === "value" || kind === "text" ? this.#longValues : undefined
-    const shortened = longValues ? shortenValue(text, longValues, this.#hideLongValues) : null
-    const className = TOKEN_CLASSES[kind]
-    const parts = (shortened?.shown ?? text).split("\n")
+    const longValues = kind === "value" || kind === "text" ? this.#longValues : undefined;
+    const shortened = longValues ? shortenValue(text, longValues, this.#hideLongValues) : null;
+    const className = TOKEN_CLASSES[kind];
+    const parts = (shortened?.shown ?? text).split("\n");
     parts.forEach((part, index) => {
-      if (index > 0) this.#startSubLine(breaks === "deeper" ? "deeper" : "same")
-      if (part) appendSpan(this.#target, part, className)
-    })
-    if (!shortened) return
-    appendMoreBadge(this.#target, shortened, className)
-    this.#onShorten?.()
+      if (index > 0) this.#startSubLine(breaks === "deeper" ? "deeper" : "same");
+      if (part) appendSpan(this.#target, part, className);
+    });
+    if (!shortened) return;
+    appendMoreBadge(this.#target, shortened, className);
+    this.#onShorten?.();
   }
 
   /**
@@ -103,8 +103,8 @@ export class DomTokenSink implements TokenSink {
    * @param indent - How the sub-line is indented.
    */
   lineBreak(indent: "same" | "deeper"): void {
-    if (this.#oneLine) appendSpan(this.#target, " ")
-    else this.#startSubLine(indent)
+    if (this.#oneLine) appendSpan(this.#target, " ");
+    else this.#startSubLine(indent);
   }
 
   /**
@@ -114,10 +114,10 @@ export class DomTokenSink implements TokenSink {
    * @param write - Writes them.
    */
   part(part: LinePart, write: () => void): void {
-    const outer = this.#target
-    this.#target = outer.appendChild(createElement("span", PART_CLASSES[part]))
-    write()
-    this.#target = outer
+    const outer = this.#target;
+    this.#target = outer.appendChild(createElement("span", PART_CLASSES[part]));
+    write();
+    this.#target = outer;
   }
 
   /**
@@ -126,7 +126,7 @@ export class DomTokenSink implements TokenSink {
    * @param indent - Whether it is indented like the line or one level deeper.
    */
   #startSubLine(indent: "same" | "deeper"): void {
-    const className = indent === "deeper" ? [CLASS.subLine, CLASS.deeperLine] : CLASS.subLine
-    this.#target = this.#line.appendChild(createElement("span", className))
+    const className = indent === "deeper" ? [CLASS.subLine, CLASS.deeperLine] : CLASS.subLine;
+    this.#target = this.#line.appendChild(createElement("span", className));
   }
 }

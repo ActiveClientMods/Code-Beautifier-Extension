@@ -10,26 +10,26 @@
  *
  * @packageDocumentation
  */
-import { useLanguage } from "../shared/i18n"
-import { m } from "../paraglide/messages"
-import { loadSettings, watchSettings } from "../settings/stored-settings"
-import { CLASS } from "../view/classes"
-import { createButton, createElement } from "../view/dom"
-import { applyTheme } from "../view/theme"
-import { FileCopies, indexedCopyStore } from "./storage/file-copies"
-import { forgetHandles } from "./storage/handle-store"
+import { useLanguage } from "../shared/i18n";
+import { m } from "../paraglide/messages";
+import { loadSettings, watchSettings } from "../settings/stored-settings";
+import { CLASS } from "../view/classes";
+import { createButton, createElement } from "../view/dom";
+import { applyTheme } from "../view/theme";
+import { FileCopies, indexedCopyStore } from "./storage/file-copies";
+import { forgetHandles } from "./storage/handle-store";
 import {
   FOCUS_WORKSPACE,
   isFocusRequest,
   OPEN_REQUEST_PREFIX,
   readOpenRequest,
   WORKSPACE_STARTED,
-} from "../shared/messages"
-import { WorkspacePage } from "./page/workspace-page"
-import { loadWorkspace, saveWorkspace } from "./storage/workspace-storage"
+} from "../shared/messages";
+import { WorkspacePage } from "./page/workspace-page";
+import { loadWorkspace, saveWorkspace } from "./storage/workspace-storage";
 
 /** The lock the running workspace holds while its page is open. */
-const LOCK = "code-language-beautifier-workspace"
+const LOCK = "code-language-beautifier-workspace";
 
 /**
  * Takes the workspace's lock and holds it while the page is open.
@@ -44,19 +44,19 @@ const LOCK = "code-language-beautifier-workspace"
 function holdLock(): Promise<boolean> {
   return new Promise((resolve) => {
     void navigator.locks.request(LOCK, { ifAvailable: true }, (lock) => {
-      resolve(lock !== null)
+      resolve(lock !== null);
       // The lock goes when the page closes
-      return lock ? new Promise<void>(() => undefined) : undefined
-    })
-  })
+      return lock ? new Promise<void>(() => undefined) : undefined;
+    });
+  });
 }
 
 /** Brings this page's browser tab and its window to the front. */
 async function focusThisTab(): Promise<void> {
-  const tab = await chrome.tabs.getCurrent()
-  if (tab?.id === undefined) return
-  await chrome.tabs.update(tab.id, { active: true })
-  await chrome.windows.update(tab.windowId, { focused: true })
+  const tab = await chrome.tabs.getCurrent();
+  if (tab?.id === undefined) return;
+  await chrome.tabs.update(tab.id, { active: true });
+  await chrome.windows.update(tab.windowId, { focused: true });
 }
 
 /**
@@ -65,7 +65,7 @@ async function focusThisTab(): Promise<void> {
  * @returns The element.
  */
 function createElsewhereNotice(): HTMLElement {
-  const element = createElement("section", CLASS.workspaceEmpty)
+  const element = createElement("section", CLASS.workspaceEmpty);
   element.append(
     createElement("h2", undefined, m.workspaceElsewhereTitle()),
     createElement("p", undefined, m.workspaceElsewhereHint()),
@@ -77,11 +77,11 @@ function createElsewhereNotice(): HTMLElement {
         void chrome.runtime
           .sendMessage(FOCUS_WORKSPACE)
           .then(() => chrome.tabs.getCurrent())
-          .then((tab) => (tab?.id === undefined ? undefined : chrome.tabs.remove(tab.id)))
+          .then((tab) => (tab?.id === undefined ? undefined : chrome.tabs.remove(tab.id)));
       },
     }),
-  )
-  return element
+  );
+  return element;
 }
 
 /**
@@ -92,60 +92,60 @@ function createElsewhereNotice(): HTMLElement {
  * @returns A promise that settles once the waiting files are taken.
  */
 async function takeOpenRequests(page: WorkspacePage): Promise<void> {
-  const taken = new Set<string>()
+  const taken = new Set<string>();
   const take = (items: Record<string, unknown>): void => {
     const keys = Object.keys(items)
       .filter((key) => key.startsWith(OPEN_REQUEST_PREFIX) && !taken.has(key) && items[key] !== undefined)
-      .sort()
-    if (keys.length === 0) return
-    for (const key of keys) taken.add(key)
-    void chrome.storage.session.remove(keys)
-    void page.openRequests(keys.flatMap((key) => readOpenRequest(items[key]) ?? []))
-  }
+      .sort();
+    if (keys.length === 0) return;
+    for (const key of keys) taken.add(key);
+    void chrome.storage.session.remove(keys);
+    void page.openRequests(keys.flatMap((key) => readOpenRequest(items[key]) ?? []));
+  };
   chrome.storage.onChanged.addListener((changes, areaName) => {
-    if (areaName !== "session") return
-    take(Object.fromEntries(Object.entries(changes).map(([key, change]) => [key, change.newValue])))
-  })
-  take(await chrome.storage.session.get(null))
+    if (areaName !== "session") return;
+    take(Object.fromEntries(Object.entries(changes).map(([key, change]) => [key, change.newValue])));
+  });
+  take(await chrome.storage.session.get(null));
 }
 
 /** Shows the workspace, or the note that it runs elsewhere. */
 async function start(): Promise<void> {
-  const settings = await loadSettings()
-  useLanguage(settings.language)
-  applyTheme(document.documentElement, settings.theme)
-  document.title = m.workspaceTitle()
+  const settings = await loadSettings();
+  useLanguage(settings.language);
+  applyTheme(document.documentElement, settings.theme);
+  document.title = m.workspaceTitle();
   if (!(await holdLock())) {
-    document.body.appendChild(createElsewhereNotice())
-    return
+    document.body.appendChild(createElsewhereNotice());
+    return;
   }
-  const copies = new FileCopies(indexedCopyStore, settings.keepFileCopies)
+  const copies = new FileCopies(indexedCopyStore, settings.keepFileCopies);
   const page = new WorkspacePage(
     settings,
     (workspace) => {
-      void saveWorkspace(workspace)
+      void saveWorkspace(workspace);
     },
     copies,
-  )
-  document.body.appendChild(page.element)
+  );
+  document.body.appendChild(page.element);
   watchSettings(({ keepFileCopies, manyTabs }) => {
-    void page.setKeepCopies(keepFileCopies)
-    page.setManyTabs(manyTabs)
-  })
+    void page.setKeepCopies(keepFileCopies);
+    page.setManyTabs(manyTabs);
+  });
   chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
-    if (!isFocusRequest(message)) return undefined
-    void focusThisTab()
-    sendResponse(true)
-    return undefined
-  })
-  const workspace = await loadWorkspace()
+    if (!isFocusRequest(message)) return undefined;
+    void focusThisTab();
+    sendResponse(true);
+    return undefined;
+  });
+  const workspace = await loadWorkspace();
   // Copies of tabs closed while no workspace was open, or all of them if copies are off
-  await copies.keepOnly(new Set(workspace.tabs.map(({ id }) => id)))
-  page.restore(workspace)
-  await takeOpenRequests(page)
-  void chrome.runtime.sendMessage(WORKSPACE_STARTED).catch(() => undefined)
-  const kept = new Set(workspace.tabs.flatMap(({ location }) => (location.kind === "handle" ? [location.key] : [])))
-  void forgetHandles((key) => kept.has(key))
+  await copies.keepOnly(new Set(workspace.tabs.map(({ id }) => id)));
+  page.restore(workspace);
+  await takeOpenRequests(page);
+  void chrome.runtime.sendMessage(WORKSPACE_STARTED).catch(() => undefined);
+  const kept = new Set(workspace.tabs.flatMap(({ location }) => (location.kind === "handle" ? [location.key] : [])));
+  void forgetHandles((key) => kept.has(key));
 }
 
-void start()
+void start();

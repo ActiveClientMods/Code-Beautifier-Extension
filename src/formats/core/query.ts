@@ -1,18 +1,18 @@
 /** How the text in the search box is matched. */
 export interface SearchOptions {
   /** Whether upper and lower case must match. */
-  readonly caseSensitive: boolean
+  readonly caseSensitive: boolean;
   /** Whether a hit must not be part of a longer word. */
-  readonly wholeWord: boolean
+  readonly wholeWord: boolean;
   /** Whether the text is a regular expression. */
-  readonly regex: boolean
+  readonly regex: boolean;
 }
 
 /** Searches ignore case and match text anywhere, as browsers do. */
-export const DEFAULT_SEARCH_OPTIONS: SearchOptions = { caseSensitive: false, wholeWord: false, regex: false }
+export const DEFAULT_SEARCH_OPTIONS: SearchOptions = { caseSensitive: false, wholeWord: false, regex: false };
 
 /** The start and end of a hit in a text, the end not included. */
-export type Hit = readonly [start: number, end: number]
+export type Hit = readonly [start: number, end: number];
 
 /**
  * A search: the text from the search box with its options, ready to find hits in lines.
@@ -23,7 +23,7 @@ export type Hit = readonly [start: number, end: number]
  * only finds the places where it matches some text.
  */
 export class TextQuery {
-  readonly #pattern: RegExp
+  readonly #pattern: RegExp;
 
   /**
    * Creates a search.
@@ -33,9 +33,9 @@ export class TextQuery {
    * @throws SyntaxError if `text` is not a valid regular expression.
    */
   constructor(text: string, options: SearchOptions) {
-    let source = options.regex ? text : text.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")
-    if (options.wholeWord) source = `(?<![\\p{L}\\p{N}_])(?:${source})(?![\\p{L}\\p{N}_])`
-    this.#pattern = new RegExp(source, options.caseSensitive ? "gu" : "giu")
+    let source = options.regex ? text : text.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
+    if (options.wholeWord) source = `(?<![\\p{L}\\p{N}_])(?:${source})(?![\\p{L}\\p{N}_])`;
+    this.#pattern = new RegExp(source, options.caseSensitive ? "gu" : "giu");
   }
 
   /**
@@ -45,7 +45,7 @@ export class TextQuery {
    * @returns Whether it has at least one hit.
    */
   test(text: string): boolean {
-    return this.hits(text, 1).length > 0
+    return this.hits(text, 1).length > 0;
   }
 
   /**
@@ -56,17 +56,17 @@ export class TextQuery {
    * @returns The hits, in order and not overlapping.
    */
   hits(text: string, limit = Infinity): Hit[] {
-    const hits: Hit[] = []
-    const pattern = this.#pattern
-    pattern.lastIndex = 0
+    const hits: Hit[] = [];
+    const pattern = this.#pattern;
+    pattern.lastIndex = 0;
     while (hits.length < limit) {
-      const match = pattern.exec(text)
-      if (!match) break
-      const end = match.index + match[0].length
-      if (end > match.index) hits.push([match.index, end])
-      else pattern.lastIndex = end + 1
+      const match = pattern.exec(text);
+      if (!match) break;
+      const end = match.index + match[0].length;
+      if (end > match.index) hits.push([match.index, end]);
+      else pattern.lastIndex = end + 1;
     }
-    return hits
+    return hits;
   }
 }
 
@@ -87,6 +87,6 @@ export class TextQuery {
 export function wildcardPattern(text: string, options: SearchOptions): string | null {
   const pattern = options.regex
     ? text.replace(/(?<![.\\)\]}*])\*+/g, ".*")
-    : text.replace(/[.+?^${}()|[\]\\/]/g, "\\$&").replace(/\*+/g, ".*")
-  return pattern === text || !pattern.includes(".*") ? null : pattern
+    : text.replace(/[.+?^${}()|[\]\\/]/g, "\\$&").replace(/\*+/g, ".*");
+  return pattern === text || !pattern.includes(".*") ? null : pattern;
 }

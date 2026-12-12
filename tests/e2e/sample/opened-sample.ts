@@ -3,35 +3,35 @@
  *
  * @packageDocumentation
  */
-import type { Page } from "puppeteer-core"
-import type { Check } from "../report.ts"
-import type { Description, Format } from "../formats.ts"
+import type { Page } from "puppeteer-core";
+import type { Check } from "../report.ts";
+import type { Description, Format } from "../formats.ts";
 
 /** What an independent parse of a file found, when the file could be read. */
-export type ExpectedContent = Extract<Description, { ok: true }>
+export type ExpectedContent = Extract<Description, { ok: true }>;
 
 /** A sample open in the browser, and what each step of its test needs. */
 export interface OpenedSample {
   /** The page that shows the sample. */
-  readonly page: Page
+  readonly page: Page;
   /** The file name of the sample. */
-  readonly file: string
+  readonly file: string;
   /** Its file extension, in lower case. */
-  readonly extension: string
+  readonly extension: string;
   /** Whether it is an XML file. */
-  readonly isXml: boolean
+  readonly isXml: boolean;
   /** Records a check of the sample. */
-  readonly check: Check
+  readonly check: Check;
   /** How its language is read independently of the extension. */
-  readonly format: Format
+  readonly format: Format;
   /** Its text, decoded the way the browser does. */
-  readonly raw: string
+  readonly raw: string;
   /** What an independent parse of it found. */
-  readonly expected: Description
+  readonly expected: Description;
   /** Whether the browser emulates media features. Firefox does not. */
-  readonly canEmulateMedia: boolean
+  readonly canEmulateMedia: boolean;
   /** Gives the path in the test output of a file about the sample, by the end of its name, such as `light.png`. */
-  readonly out: (name: string) => string
+  readonly out: (name: string) => string;
 }
 
 /**
@@ -53,12 +53,12 @@ export async function emulateColorScheme(
 ): Promise<void> {
   if (!canEmulateMedia) {
     await page.evaluate((value) => {
-      document.documentElement.style.colorScheme = value
-    }, scheme)
-    return
+      document.documentElement.style.colorScheme = value;
+    }, scheme);
+    return;
   }
   await page.emulateMediaFeatures([
     { name: "prefers-color-scheme", value: scheme },
     { name: "prefers-reduced-motion", value: "reduce" },
-  ])
+  ]);
 }

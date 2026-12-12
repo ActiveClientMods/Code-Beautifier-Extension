@@ -3,22 +3,22 @@
  *
  * @packageDocumentation
  */
-import { type Diff, diffSequences } from "../../diff/sequence-diff"
-import { Formatter } from "../../formats/core/formatter"
-import type { OpenedFile } from "../../formats/core/language"
-import type { Token } from "../../formats/core/token-sink"
-import type { CompareText } from "../state/workspace"
+import { type Diff, diffSequences } from "../../diff/sequence-diff";
+import { Formatter } from "../../formats/core/formatter";
+import type { OpenedFile } from "../../formats/core/language";
+import type { Token } from "../../formats/core/token-sink";
+import type { CompareText } from "../state/workspace";
 
 /** The lines of both files in one of the texts that can be compared, and how they differ. */
 export interface Compared {
   /** The tokens of each line, of the left file and of the right one. */
-  readonly lines: readonly [left: readonly (readonly Token[])[], right: readonly (readonly Token[])[]]
+  readonly lines: readonly [left: readonly (readonly Token[])[], right: readonly (readonly Token[])[]];
   /** The text of each line, of the left file and of the right one. */
-  readonly texts: readonly [left: readonly string[], right: readonly string[]]
+  readonly texts: readonly [left: readonly string[], right: readonly string[]];
   /** How the lines differ. */
-  readonly diff: Diff
+  readonly diff: Diff;
   /** The keys of the unchanged runs shown in full. */
-  readonly expanded: Set<number>
+  readonly expanded: Set<number>;
 }
 
 /**
@@ -36,9 +36,9 @@ export function compareFiles(
   text: CompareText,
   indent: string,
 ): Compared {
-  const lines = [linesOf(left, text, indent), linesOf(right, text, indent)] as const
-  const texts = [lines[0].map(textOf), lines[1].map(textOf)] as const
-  return { lines, texts, diff: diffSequences(texts[0], texts[1]), expanded: new Set() }
+  const lines = [linesOf(left, text, indent), linesOf(right, text, indent)] as const;
+  const texts = [lines[0].map(textOf), lines[1].map(textOf)] as const;
+  return { lines, texts, diff: diffSequences(texts[0], texts[1]), expanded: new Set() };
 }
 
 /**
@@ -50,8 +50,8 @@ export function compareFiles(
  * @returns The tokens of each line. A line of the source text is one plain token.
  */
 function linesOf(file: OpenedFile<object>, text: CompareText, indent: string): Token[][] {
-  if (text === "formatted") return new Formatter(file.syntax, indent).tokenLines(file.nodes)
-  return file.sourceText.split(/\r\n|\r|\n/).map((line) => (line === "" ? [] : [{ kind: "plain", text: line }]))
+  if (text === "formatted") return new Formatter(file.syntax, indent).tokenLines(file.nodes);
+  return file.sourceText.split(/\r\n|\r|\n/).map((line) => (line === "" ? [] : [{ kind: "plain", text: line }]));
 }
 
 /**
@@ -61,5 +61,5 @@ function linesOf(file: OpenedFile<object>, text: CompareText, indent: string): T
  * @returns Their text, joined.
  */
 function textOf(tokens: readonly Token[]): string {
-  return tokens.map((token) => token.text).join("")
+  return tokens.map((token) => token.text).join("");
 }

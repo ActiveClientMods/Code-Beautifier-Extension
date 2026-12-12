@@ -1,6 +1,6 @@
-import { XHTML_NAMESPACE } from "../formats/xml/nodes"
-import { CLASS } from "./classes"
-import { createIcon, type IconName } from "./icons"
+import { XHTML_NAMESPACE } from "../formats/xml/nodes";
+import { CLASS } from "./classes";
+import { createIcon, type IconName } from "./icons";
 
 /**
  * Creates an HTML element.
@@ -19,10 +19,10 @@ export function createElement<K extends keyof HTMLElementTagNameMap>(
   className?: string | readonly string[],
   text?: string,
 ): HTMLElementTagNameMap[K] {
-  const element = document.createElementNS(XHTML_NAMESPACE, tag) as HTMLElementTagNameMap[K]
-  if (className) element.classList.add(...(typeof className === "string" ? [className] : className))
-  if (text !== undefined) element.textContent = text
-  return element
+  const element = document.createElementNS(XHTML_NAMESPACE, tag) as HTMLElementTagNameMap[K];
+  if (className) element.classList.add(...(typeof className === "string" ? [className] : className));
+  if (text !== undefined) element.textContent = text;
+  return element;
 }
 
 /**
@@ -33,15 +33,15 @@ export function createElement<K extends keyof HTMLElementTagNameMap>(
  * @param signal - Stops following the element, or undefined to follow it as long as it lives.
  */
 export function observeResize(element: Element, onResize: () => void, signal?: AbortSignal): void {
-  const observer = new ResizeObserver(onResize)
-  observer.observe(element)
+  const observer = new ResizeObserver(onResize);
+  observer.observe(element);
   signal?.addEventListener(
     "abort",
     () => {
-      observer.disconnect()
+      observer.disconnect();
     },
     { once: true },
-  )
+  );
 }
 
 /**
@@ -53,7 +53,7 @@ export function observeResize(element: Element, onResize: () => void, signal?: A
  * @returns The span.
  */
 export function appendSpan(parent: Element, text: string, className?: string | readonly string[]): HTMLSpanElement {
-  return parent.appendChild(createElement("span", className, text))
+  return parent.appendChild(createElement("span", className, text));
 }
 
 /**
@@ -63,27 +63,27 @@ export function appendSpan(parent: Element, text: string, className?: string | r
  * @returns The divider.
  */
 export function createDivider(className?: string): HTMLSpanElement {
-  const divider = createElement("span", className ? [CLASS.divider, className] : CLASS.divider)
-  divider.setAttribute("aria-hidden", "true")
-  return divider
+  const divider = createElement("span", className ? [CLASS.divider, className] : CLASS.divider);
+  divider.setAttribute("aria-hidden", "true");
+  return divider;
 }
 
 /** What a button shows and does. */
 export interface ButtonOptions {
   /** The text on the button. For icon-only buttons, the name screen readers announce. */
-  readonly label: string
+  readonly label: string;
   /** Names the button's action in its `data-action` attribute, which the tests use to find it. */
-  readonly action: string
+  readonly action: string;
   /** Tooltip shown on hover. Icon-only buttons show their label when this is missing. */
-  readonly title?: string
+  readonly title?: string;
   /** An icon shown before the label. */
-  readonly icon?: IconName
+  readonly icon?: IconName;
   /** Shows the icon alone, as a square button. */
-  readonly iconOnly?: boolean
+  readonly iconOnly?: boolean;
   /** `outline` gives the button a border, for the main action of a group. */
-  readonly variant?: "ghost" | "outline"
+  readonly variant?: "ghost" | "outline";
   /** Called when the button is clicked. */
-  readonly onClick?: (event: MouseEvent) => void
+  readonly onClick?: (event: MouseEvent) => void;
 }
 
 /**
@@ -93,20 +93,20 @@ export interface ButtonOptions {
  * @returns The button.
  */
 export function createButton(options: ButtonOptions): HTMLButtonElement {
-  const { label, action, title, icon, iconOnly = false, variant = "ghost", onClick } = options
-  const button = createElement("button", CLASS.button)
-  button.type = "button"
-  button.dataset["action"] = action
-  if (variant === "outline") button.classList.add(CLASS.outlineButton)
+  const { label, action, title, icon, iconOnly = false, variant = "ghost", onClick } = options;
+  const button = createElement("button", CLASS.button);
+  button.type = "button";
+  button.dataset["action"] = action;
+  if (variant === "outline") button.classList.add(CLASS.outlineButton);
   if (iconOnly) {
-    button.classList.add(CLASS.iconButton)
-    button.setAttribute("aria-label", label)
+    button.classList.add(CLASS.iconButton);
+    button.setAttribute("aria-label", label);
   }
-  const tooltip = title ?? (iconOnly ? label : undefined)
-  if (tooltip) button.title = tooltip
-  setButtonContent(button, icon, iconOnly ? undefined : label)
-  if (onClick) button.addEventListener("click", onClick)
-  return button
+  const tooltip = title ?? (iconOnly ? label : undefined);
+  if (tooltip) button.title = tooltip;
+  setButtonContent(button, icon, iconOnly ? undefined : label);
+  if (onClick) button.addEventListener("click", onClick);
+  return button;
 }
 
 /**
@@ -117,9 +117,9 @@ export function createButton(options: ButtonOptions): HTMLButtonElement {
  * @param label - The visible text, if any.
  */
 export function setButtonContent(button: HTMLButtonElement, icon?: IconName, label?: string): void {
-  button.replaceChildren()
-  if (icon) button.appendChild(createIcon(icon))
-  if (label !== undefined) appendSpan(button, label, CLASS.buttonLabel)
+  button.replaceChildren();
+  if (icon) button.appendChild(createIcon(icon));
+  if (label !== undefined) appendSpan(button, label, CLASS.buttonLabel);
 }
 
 /**
@@ -129,5 +129,5 @@ export function setButtonContent(button: HTMLButtonElement, icon?: IconName, lab
  * @param pressed - Whether it is switched on.
  */
 export function setPressed(button: HTMLButtonElement, pressed: boolean): void {
-  button.setAttribute("aria-pressed", String(pressed))
+  button.setAttribute("aria-pressed", String(pressed));
 }

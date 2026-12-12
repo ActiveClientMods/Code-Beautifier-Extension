@@ -4,9 +4,9 @@
  *
  * @packageDocumentation
  */
-import { m } from "../../paraglide/messages"
-import type { MenuEntry } from "../../view/components/menu"
-import { openComparison } from "../state/comparisons"
+import { m } from "../../paraglide/messages";
+import type { MenuEntry } from "../../view/components/menu";
+import { openComparison } from "../state/comparisons";
 import {
   addToGroup,
   closeGroup,
@@ -17,9 +17,9 @@ import {
   setGroupColor,
   setGroupPinned,
   ungroup,
-} from "../state/groups"
-import { tabLabels } from "../state/labels"
-import { closeOtherTabs, closeTab, closeTabsToTheRight, setPinned } from "../state/tabs"
+} from "../state/groups";
+import { tabLabels } from "../state/labels";
+import { closeOtherTabs, closeTab, closeTabsToTheRight, setPinned } from "../state/tabs";
 import {
   comparisonOf,
   GROUP_COLORS,
@@ -28,24 +28,24 @@ import {
   type Tab,
   type TabGroup,
   type Workspace,
-} from "../state/workspace"
+} from "../state/workspace";
 
 /** What the entries of the menus ask the page to do. */
 export interface MenuActions {
   /** Changes the tabs, given how they are when the entry is chosen. */
-  readonly change: (next: (workspace: Workspace) => Workspace) => void
+  readonly change: (next: (workspace: Workspace) => Workspace) => void;
   /** Lets the user rename a tab in place. */
-  readonly rename: (id: string) => void
+  readonly rename: (id: string) => void;
   /** Lets the user rename a group in place. */
-  readonly renameGroup: (groupId: string) => void
+  readonly renameGroup: (groupId: string) => void;
   /** Reads a tab's file again from disk. */
-  readonly reload: (id: string) => void
+  readonly reload: (id: string) => void;
   /** Opens the menu of the files a tab can be compared with. */
-  readonly openCompareMenu: (tab: Tab) => void
+  readonly openCompareMenu: (tab: Tab) => void;
   /** Opens the menu of a group. */
-  readonly openGroupMenu: (groupId: string) => void
+  readonly openGroupMenu: (groupId: string) => void;
   /** Opens a file in a browser tab of its own. */
-  readonly openInOwnTab: (url: string) => void
+  readonly openInOwnTab: (url: string) => void;
 }
 
 /** Returns what each colour of a group is called. */
@@ -58,7 +58,7 @@ const COLOR_LABELS: Readonly<Record<GroupColor, () => string>> = {
   purple: m.colorPurple,
   cyan: m.colorCyan,
   grey: m.colorGrey,
-}
+};
 
 /**
  * Returns the entries of a tab's menu.
@@ -69,11 +69,11 @@ const COLOR_LABELS: Readonly<Record<GroupColor, () => string>> = {
  * @returns The entries.
  */
 export function tabMenuEntries(workspace: Workspace, tab: Tab, actions: MenuActions): MenuEntry[] {
-  const { id } = tab
-  const index = workspace.tabs.indexOf(tab)
-  const hasOthers = workspace.tabs.some((other) => other !== tab && !other.pinned)
-  const hasRight = workspace.tabs.slice(index + 1).some((other) => !other.pinned)
-  const change = changeWith(actions)
+  const { id } = tab;
+  const index = workspace.tabs.indexOf(tab);
+  const hasOthers = workspace.tabs.some((other) => other !== tab && !other.pinned);
+  const hasRight = workspace.tabs.slice(index + 1).some((other) => !other.pinned);
+  const change = changeWith(actions);
   return [
     {
       label: tab.pinned ? m.unpinTab() : m.pinTab(),
@@ -85,7 +85,7 @@ export function tabMenuEntries(workspace: Workspace, tab: Tab, actions: MenuActi
       label: m.renameTab(),
       action: "rename-tab",
       onSelect: () => {
-        actions.rename(id)
+        actions.rename(id);
       },
     },
     {
@@ -93,7 +93,7 @@ export function tabMenuEntries(workspace: Workspace, tab: Tab, actions: MenuActi
       action: "reload-tab",
       icon: "reset",
       onSelect: () => {
-        actions.reload(id)
+        actions.reload(id);
       },
     },
     ...(tab.location.kind === "url" ? [ownTabEntry(tab.location.url, actions)] : []),
@@ -114,7 +114,7 @@ export function tabMenuEntries(workspace: Workspace, tab: Tab, actions: MenuActi
       disabled: !hasRight,
       onSelect: change((current) => closeTabsToTheRight(current, id)),
     },
-  ]
+  ];
 }
 
 /**
@@ -126,13 +126,13 @@ export function tabMenuEntries(workspace: Workspace, tab: Tab, actions: MenuActi
  * @returns An entry for each other tab that shows a file.
  */
 export function compareMenuEntries(workspace: Workspace, tab: Tab, actions: MenuActions): MenuEntry[] {
-  const labels = tabLabels(workspace.tabs)
-  const change = changeWith(actions)
+  const labels = tabLabels(workspace.tabs);
+  const change = changeWith(actions);
   return comparableWith(workspace, tab).map((other) => ({
     label: labels.get(other.id) ?? other.name,
     action: "compare-with-tab",
     onSelect: change((current) => openComparison(current, crypto.randomUUID(), tab.id, other.id)),
-  }))
+  }));
 }
 
 /**
@@ -144,15 +144,15 @@ export function compareMenuEntries(workspace: Workspace, tab: Tab, actions: Menu
  * @returns The entries.
  */
 export function groupMenuEntries(workspace: Workspace, group: TabGroup, actions: MenuActions): MenuEntry[] {
-  const { id } = group
-  const change = changeWith(actions)
-  const cantCollapse = !group.collapsed && setGroupCollapsed(workspace, id, true) === workspace
+  const { id } = group;
+  const change = changeWith(actions);
+  const cantCollapse = !group.collapsed && setGroupCollapsed(workspace, id, true) === workspace;
   return [
     {
       label: m.renameGroup(),
       action: "rename-group",
       onSelect: () => {
-        actions.renameGroup(id)
+        actions.renameGroup(id);
       },
     },
     {
@@ -183,7 +183,7 @@ export function groupMenuEntries(workspace: Workspace, group: TabGroup, actions:
       icon: "close",
       onSelect: change((current) => closeGroup(current, id)),
     },
-  ]
+  ];
 }
 
 /**
@@ -201,9 +201,9 @@ function compareEntry(workspace: Workspace, tab: Tab, actions: MenuActions): Men
     icon: "compare",
     disabled: comparableWith(workspace, tab).length === 0,
     onSelect: () => {
-      actions.openCompareMenu(tab)
+      actions.openCompareMenu(tab);
     },
-  }
+  };
 }
 
 /**
@@ -215,19 +215,19 @@ function compareEntry(workspace: Workspace, tab: Tab, actions: MenuActions): Men
  * @returns The entries.
  */
 function groupEntries(workspace: Workspace, tab: Tab, actions: MenuActions): MenuEntry[] {
-  const group = tab.groupId === undefined ? undefined : groupById(workspace, tab.groupId)
-  const change = changeWith(actions)
+  const group = tab.groupId === undefined ? undefined : groupById(workspace, tab.groupId);
+  const change = changeWith(actions);
   const newGroup: MenuEntry = {
     label: m.addToNewGroup(),
     action: "add-to-new-group",
     onSelect: () => {
-      const groupId = crypto.randomUUID()
+      const groupId = crypto.randomUUID();
       actions.change((current) =>
         createGroup(current, tab.id, groupId, m.newGroupName({ number: nextGroupNumber(current) })),
-      )
-      actions.renameGroup(groupId)
+      );
+      actions.renameGroup(groupId);
     },
-  }
+  };
   const otherGroups = workspace.groups
     .filter((other) => other !== group)
     .map((other): MenuEntry => ({
@@ -235,8 +235,8 @@ function groupEntries(workspace: Workspace, tab: Tab, actions: MenuActions): Men
       action: "add-to-group",
       swatch: other.color,
       onSelect: change((current) => addToGroup(current, tab.id, other.id)),
-    }))
-  if (!group) return [newGroup, ...otherGroups]
+    }));
+  if (!group) return [newGroup, ...otherGroups];
   return [
     newGroup,
     ...otherGroups,
@@ -250,10 +250,10 @@ function groupEntries(workspace: Workspace, tab: Tab, actions: MenuActions): Men
       action: "group-menu",
       swatch: group.color,
       onSelect: () => {
-        actions.openGroupMenu(group.id)
+        actions.openGroupMenu(group.id);
       },
     },
-  ]
+  ];
 }
 
 /**
@@ -269,9 +269,9 @@ function ownTabEntry(url: string, actions: MenuActions): MenuEntry {
     action: "open-in-own-tab",
     icon: "externalLink",
     onSelect: () => {
-      actions.openInOwnTab(url)
+      actions.openInOwnTab(url);
     },
-  }
+  };
 }
 
 /**
@@ -282,7 +282,7 @@ function ownTabEntry(url: string, actions: MenuActions): MenuEntry {
  * @returns The other tabs, without comparisons.
  */
 function comparableWith(workspace: Workspace, tab: Tab): Tab[] {
-  return workspace.tabs.filter((other) => other !== tab && !comparisonOf(other))
+  return workspace.tabs.filter((other) => other !== tab && !comparisonOf(other));
 }
 
 /**
@@ -293,6 +293,6 @@ function comparableWith(workspace: Workspace, tab: Tab): Tab[] {
  */
 function changeWith(actions: MenuActions): (next: (workspace: Workspace) => Workspace) => () => void {
   return (next) => () => {
-    actions.change(next)
-  }
+    actions.change(next);
+  };
 }

@@ -1,7 +1,7 @@
-import { describe, expect, test } from "bun:test"
-import { tabLabels } from "../../../../src/workspace/state/labels.ts"
-import type { Tab } from "../../../../src/workspace/state/workspace.ts"
-import { tab } from "../../support/workspace.ts"
+import { describe, expect, test } from "bun:test";
+import { tabLabels } from "../../../../src/workspace/state/labels.ts";
+import type { Tab } from "../../../../src/workspace/state/workspace.ts";
+import { tab } from "../../support/workspace.ts";
 
 describe("tabLabels", () => {
   /**
@@ -16,25 +16,25 @@ describe("tabLabels", () => {
     name: decodeURIComponent(url.split("/").at(-1) ?? ""),
     location: { kind: "url", url },
     pinned: false,
-  })
+  });
 
   test("shows each file's name when the names differ", () => {
-    expect([...tabLabels([tab("a"), tab("b")]).values()]).toEqual(["a.xml", "b.xml"])
-  })
+    expect([...tabLabels([tab("a"), tab("b")]).values()]).toEqual(["a.xml", "b.xml"]);
+  });
 
   test("adds the folder to names that are the same", () => {
     const labels = tabLabels([
       at("1", "file:///C:/Users/me/AppData/Local/Temp/A9_1/invoice.xml"),
       at("2", "file:///C:/Users/me/AppData/Local/Temp/A9_2/invoice.xml"),
       at("3", "file:///C:/orders/other.xml"),
-    ])
-    expect([...labels.values()]).toEqual(["invoice.xml · A9_1", "invoice.xml · A9_2", "other.xml"])
-  })
+    ]);
+    expect([...labels.values()]).toEqual(["invoice.xml · A9_1", "invoice.xml · A9_2", "other.xml"]);
+  });
 
   test("decodes the folder and names a drive's root by its letter", () => {
-    const labels = tabLabels([at("1", "file:///C:/my%20files/a.xml"), at("2", "file:///D:/a.xml")])
-    expect([...labels.values()]).toEqual(["a.xml · my files", "a.xml · D:"])
-  })
+    const labels = tabLabels([at("1", "file:///C:/my%20files/a.xml"), at("2", "file:///D:/a.xml")]);
+    expect([...labels.values()]).toEqual(["a.xml · my files", "a.xml · D:"]);
+  });
 
   test("numbers tabs whose names are still the same", () => {
     const labels = tabLabels([
@@ -42,21 +42,21 @@ describe("tabLabels", () => {
       at("2", "file:///C:/Temp/invoice.xml"),
       tab("3", { name: "invoice.xml", location: { kind: "session" } }),
       tab("4", { name: "invoice.xml", location: { kind: "handle", key: "k" } }),
-    ])
+    ]);
     expect([...labels.values()]).toEqual([
       "invoice.xml · Temp",
       "invoice.xml · Temp (2)",
       "invoice.xml",
       "invoice.xml (2)",
-    ])
-  })
+    ]);
+  });
 
   test("shows the name a tab was given, numbered when two are the same", () => {
-    const labels = tabLabels([tab("a", { label: "Order" }), tab("b", { label: "Order" }), tab("c")])
-    expect([...labels.values()]).toEqual(["Order", "Order (2)", "c.xml"])
-  })
+    const labels = tabLabels([tab("a", { label: "Order" }), tab("b", { label: "Order" }), tab("c")]);
+    expect([...labels.values()]).toEqual(["Order", "Order (2)", "c.xml"]);
+  });
 
   test("returns nothing for no tabs", () => {
-    expect(tabLabels([]).size).toBe(0)
-  })
-})
+    expect(tabLabels([]).size).toBe(0);
+  });
+});
