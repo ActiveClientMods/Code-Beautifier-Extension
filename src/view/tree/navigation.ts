@@ -1,4 +1,4 @@
-import { type Block, isFoldable } from "./block"
+import { type Block, isFoldable } from "./block";
 
 /**
  * Returns the child blocks a block shows, drawing them first if they wait to be drawn.
@@ -7,9 +7,9 @@ import { type Block, isFoldable } from "./block"
  * @returns Its children, or none if it is folded or cannot fold.
  */
 function shownChildren<N extends object>(block: Block<N>): readonly Block<N>[] {
-  if (!isFoldable(block) || block.isFolded) return []
-  block.drawPending()
-  return block.children
+  if (!isFoldable(block) || block.isFolded) return [];
+  block.drawPending();
+  return block.children;
 }
 
 /**
@@ -20,7 +20,7 @@ function shownChildren<N extends object>(block: Block<N>): readonly Block<N>[] {
  * @returns Its parent's children, or the top-level blocks.
  */
 function siblingsOf<N extends object>(block: Block<N>, topBlocks: readonly Block<N>[]): readonly Block<N>[] {
-  return block.parent ? block.parent.children : topBlocks
+  return block.parent ? block.parent.children : topBlocks;
 }
 
 /**
@@ -31,7 +31,7 @@ function siblingsOf<N extends object>(block: Block<N>, topBlocks: readonly Block
  * @returns The block on screen.
  */
 export function shownBlockOf<N extends object>(block: Block<N>): Block<N> {
-  return block.ancestors.find((ancestor) => ancestor.isFolded) ?? block
+  return block.ancestors.find((ancestor) => ancestor.isFolded) ?? block;
 }
 
 /**
@@ -42,14 +42,14 @@ export function shownBlockOf<N extends object>(block: Block<N>): Block<N> {
  * @returns The next block shown, or null after the last one.
  */
 export function nextBlock<N extends object>(block: Block<N>, topBlocks: readonly Block<N>[]): Block<N> | null {
-  const first = shownChildren(block)[0]
-  if (first) return first
+  const first = shownChildren(block)[0];
+  if (first) return first;
   for (let current: Block<N> | null = block; current; current = current.parent) {
-    const siblings = siblingsOf(current, topBlocks)
-    const next = siblings[siblings.indexOf(current) + 1]
-    if (next) return next
+    const siblings = siblingsOf(current, topBlocks);
+    const next = siblings[siblings.indexOf(current) + 1];
+    if (next) return next;
   }
-  return null
+  return null;
 }
 
 /**
@@ -60,9 +60,9 @@ export function nextBlock<N extends object>(block: Block<N>, topBlocks: readonly
  * @returns The previous block shown, or null before the first one.
  */
 export function previousBlock<N extends object>(block: Block<N>, topBlocks: readonly Block<N>[]): Block<N> | null {
-  const siblings = siblingsOf(block, topBlocks)
-  const before = siblings[siblings.indexOf(block) - 1]
-  return before ? lastShownIn(before) : block.parent
+  const siblings = siblingsOf(block, topBlocks);
+  const before = siblings[siblings.indexOf(block) - 1];
+  return before ? lastShownIn(before) : block.parent;
 }
 
 /**
@@ -72,11 +72,11 @@ export function previousBlock<N extends object>(block: Block<N>, topBlocks: read
  * @returns The block on the lowest line of the block.
  */
 export function lastShownIn<N extends object>(block: Block<N>): Block<N> {
-  let last = block
+  let last = block;
   for (let children = shownChildren(last); children.length > 0; children = shownChildren(last)) {
-    last = children[children.length - 1] ?? last
+    last = children[children.length - 1] ?? last;
   }
-  return last
+  return last;
 }
 
 /**
@@ -86,5 +86,5 @@ export function lastShownIn<N extends object>(block: Block<N>): Block<N> {
  * @returns The first child, or null if it shows none.
  */
 export function firstShownChild<N extends object>(block: Block<N>): Block<N> | null {
-  return shownChildren(block)[0] ?? null
+  return shownChildren(block)[0] ?? null;
 }

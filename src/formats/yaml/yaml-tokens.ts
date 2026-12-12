@@ -4,18 +4,18 @@
  * @packageDocumentation
  */
 
-import { CST } from "yaml"
-import type { TokenKind } from "../core/token-sink"
+import { CST } from "yaml";
+import type { TokenKind } from "../core/token-sink";
 
 /** Plain scalars the core schema reads as null or a boolean. */
-const KEYWORD = /^(?:~|null|Null|NULL|true|True|TRUE|false|False|FALSE)$/
+const KEYWORD = /^(?:~|null|Null|NULL|true|True|TRUE|false|False|FALSE)$/;
 
 /** Plain scalars the core schema reads as a number. */
 const NUMBER =
-  /^(?:[-+]?(?:\d+|0o[0-7]+|0x[\dA-Fa-f]+)|[-+]?(?:\.\d+|\d+(?:\.\d*)?)(?:[eE][-+]?\d+)?|[-+]?\.(?:inf|Inf|INF)|\.(?:nan|NaN|NAN))$/
+  /^(?:[-+]?(?:\d+|0o[0-7]+|0x[\dA-Fa-f]+)|[-+]?(?:\.\d+|\d+(?:\.\d*)?)(?:[eE][-+]?\d+)?|[-+]?\.(?:inf|Inf|INF)|\.(?:nan|NaN|NAN))$/;
 
 /** A key with its value in a block map, rather than comments at its end. */
-export type Pair = Extract<CST.BlockMap["items"][number], { sep: CST.SourceToken[] }>
+export type Pair = Extract<CST.BlockMap["items"][number], { sep: CST.SourceToken[] }>;
 
 /**
  * Returns the comments among tokens.
@@ -24,7 +24,7 @@ export type Pair = Extract<CST.BlockMap["items"][number], { sep: CST.SourceToken
  * @returns The text of each comment.
  */
 export function commentsIn(tokens: readonly CST.SourceToken[]): string[] {
-  return tokens.filter((token) => token.type === "comment").map((token) => token.source)
+  return tokens.filter((token) => token.type === "comment").map((token) => token.source);
 }
 
 /**
@@ -34,7 +34,7 @@ export function commentsIn(tokens: readonly CST.SourceToken[]): string[] {
  * @returns Whether it is one.
  */
 export function isSourceToken(token: CST.Token): token is CST.SourceToken {
-  return !CST.isScalar(token) && !CST.isCollection(token) && "source" in token
+  return !CST.isScalar(token) && !CST.isCollection(token) && "source" in token;
 }
 
 /**
@@ -49,7 +49,7 @@ export function isFlowScalar(token: CST.Token): token is CST.FlowScalar {
     token.type === "single-quoted-scalar" ||
     token.type === "double-quoted-scalar" ||
     token.type === "alias"
-  )
+  );
 }
 
 /**
@@ -64,12 +64,12 @@ export function isFlowScalar(token: CST.Token): token is CST.FlowScalar {
  * @returns Whether it can.
  */
 export function isCompact(pair: Pair): boolean {
-  const { key, value } = pair
-  if (pair.explicitKey === true || !key || !isFlowScalar(key) || key.source.includes("\n")) return false
-  if ([...pair.start, ...pair.sep].some((token) => token.type === "comment")) return false
-  if (!value) return true
-  if (isFlowScalar(value)) return !value.source.includes("\n")
-  return value.type === "flow-collection" && !CST.stringify(value).includes("#")
+  const { key, value } = pair;
+  if (pair.explicitKey === true || !key || !isFlowScalar(key) || key.source.includes("\n")) return false;
+  if ([...pair.start, ...pair.sep].some((token) => token.type === "comment")) return false;
+  if (!value) return true;
+  if (isFlowScalar(value)) return !value.source.includes("\n");
+  return value.type === "flow-collection" && !CST.stringify(value).includes("#");
 }
 
 /**
@@ -79,10 +79,10 @@ export function isCompact(pair: Pair): boolean {
  * @returns Its kind.
  */
 export function scalarKind(scalar: CST.FlowScalar): TokenKind {
-  if (scalar.type === "alias") return "anchor"
-  if (scalar.type !== "scalar") return "value"
-  if (KEYWORD.test(scalar.source)) return "keyword"
-  return NUMBER.test(scalar.source) ? "number" : "value"
+  if (scalar.type === "alias") return "anchor";
+  if (scalar.type !== "scalar") return "value";
+  if (KEYWORD.test(scalar.source)) return "keyword";
+  return NUMBER.test(scalar.source) ? "number" : "value";
 }
 
 /**
@@ -93,8 +93,8 @@ export function scalarKind(scalar: CST.FlowScalar): TokenKind {
  * @returns The key.
  */
 export function keyText(key: CST.Token): string {
-  if (key.type === "alias" || !CST.isScalar(key)) return CST.stringify(key).trim()
-  return CST.resolveAsScalar(key).value
+  if (key.type === "alias" || !CST.isScalar(key)) return CST.stringify(key).trim();
+  return CST.resolveAsScalar(key).value;
 }
 
 /**
@@ -108,11 +108,11 @@ export function keyText(key: CST.Token): string {
  * @returns The scalar, with its continuation lines not indented.
  */
 export function reflow(source: string): string {
-  if (!source.includes("\n")) return source
+  if (!source.includes("\n")) return source;
   return source
     .split("\n")
     .map((line, index) => (index === 0 ? line : line.trimStart()))
-    .join("\n")
+    .join("\n");
 }
 
 /**
@@ -123,10 +123,10 @@ export function reflow(source: string): string {
  * @returns The text, dedented.
  */
 export function dedentRest(text: string): string {
-  const [first = "", ...rest] = text.split("\n")
-  const indents = rest.filter((line) => line.trim()).map((line) => line.length - line.trimStart().length)
-  const shared = indents.length > 0 ? Math.min(...indents) : 0
-  return [first, ...rest.map((line) => line.slice(shared))].join("\n")
+  const [first = "", ...rest] = text.split("\n");
+  const indents = rest.filter((line) => line.trim()).map((line) => line.length - line.trimStart().length);
+  const shared = indents.length > 0 ? Math.min(...indents) : 0;
+  return [first, ...rest.map((line) => line.slice(shared))].join("\n");
 }
 
 /**
@@ -141,12 +141,12 @@ export function dedentRest(text: string): string {
  * @returns The content's lines, joined.
  */
 export function blockScalarBody(scalar: CST.BlockScalar, header: string): string {
-  const lines = scalar.source.split("\n")
-  if (lines.at(-1) === "") lines.pop()
-  if (!header.includes("+")) while (lines.length > 0 && !lines.at(-1)?.trim()) lines.pop()
-  const firstContent = lines.find((line) => line.trim())
-  const detected = firstContent === undefined ? 0 : firstContent.length - firstContent.trimStart().length
-  const explicit = Number(/[1-9]/.exec(header)?.[0] ?? 0)
-  const indent = explicit > 0 ? Math.min(detected, scalar.indent + explicit) : detected
-  return lines.map((line) => (line.trim() ? line.slice(indent) : line.slice(Math.min(indent, line.length)))).join("\n")
+  const lines = scalar.source.split("\n");
+  if (lines.at(-1) === "") lines.pop();
+  if (!header.includes("+")) while (lines.length > 0 && !lines.at(-1)?.trim()) lines.pop();
+  const firstContent = lines.find((line) => line.trim());
+  const detected = firstContent === undefined ? 0 : firstContent.length - firstContent.trimStart().length;
+  const explicit = Number(/[1-9]/.exec(header)?.[0] ?? 0);
+  const indent = explicit > 0 ? Math.min(detected, scalar.indent + explicit) : detected;
+  return lines.map((line) => (line.trim() ? line.slice(indent) : line.slice(Math.min(indent, line.length)))).join("\n");
 }

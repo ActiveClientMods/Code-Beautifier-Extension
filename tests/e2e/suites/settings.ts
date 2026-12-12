@@ -3,9 +3,9 @@
  *
  * @packageDocumentation
  */
-import path from "node:path"
-import type { Browser, Page } from "puppeteer-core"
-import { CLASS } from "../../../src/view/classes.ts"
+import path from "node:path";
+import type { Browser, Page } from "puppeteer-core";
+import { CLASS } from "../../../src/view/classes.ts";
 import {
   clickAction,
   copyToClipboard,
@@ -14,21 +14,21 @@ import {
   waitForElement,
   waitForStored,
   waitUntil,
-} from "../page.ts"
-import { OUT_DIR } from "../paths.ts"
-import type { Check, Report } from "../report.ts"
-import { openPage, openSample } from "./extension-pages.ts"
+} from "../page.ts";
+import { OUT_DIR } from "../paths.ts";
+import type { Check, Report } from "../report.ts";
+import { openPage, openSample } from "./extension-pages.ts";
 
 /** What the settings change in a file's view, as the test reads it. */
 interface FileLook {
   /** The colour scheme of the page, `light` or `dark`. */
-  readonly scheme: string
+  readonly scheme: string;
   /** Whether long lines wrap. */
-  readonly wraps: boolean
+  readonly wraps: boolean;
   /** Whether the tags of the entries above stay pinned at the top. */
-  readonly pinned: boolean
+  readonly pinned: boolean;
   /** Whether long values are hidden. */
-  readonly hides: boolean
+  readonly hides: boolean;
 }
 
 /**
@@ -39,20 +39,20 @@ interface FileLook {
  * @param report - Where results go.
  */
 export async function testSettings(browser: Browser, report: Report): Promise<void> {
-  const name = "settings page"
-  console.log(name)
-  const opened = await openPage(browser, "options.html", "the settings page")
-  if (!opened) return
-  const { page: options, errors } = opened
-  const check = report.checksOf(name)
+  const name = "settings page";
+  console.log(name);
+  const opened = await openPage(browser, "options.html", "the settings page");
+  if (!opened) return;
+  const { page: options, errors } = opened;
+  const check = report.checksOf(name);
 
-  await changeSettings(options, check)
-  await checkChangedFile(browser, errors, check)
-  await clickAction(options, "reset-settings")
-  check("a reset removes the stored settings", await waitForStored(options, "settings", undefined))
-  await checkResetFile(browser, errors, check)
-  await options.close()
-  check("no script errors", errors.length === 0, errors.join(" | "))
+  await changeSettings(options, check);
+  await checkChangedFile(browser, errors, check);
+  await clickAction(options, "reset-settings");
+  check("a reset removes the stored settings", await waitForStored(options, "settings", undefined));
+  await checkResetFile(browser, errors, check);
+  await options.close();
+  check("no script errors", errors.length === 0, errors.join(" | "));
 }
 
 /**
@@ -63,35 +63,35 @@ export async function testSettings(browser: Browser, report: Report): Promise<vo
  * @param check - Records the checks.
  */
 async function changeSettings(options: Page, check: Check): Promise<void> {
-  await waitForElement(options, SELECTOR.option)
-  await clickAction(options, "indent-4-spaces")
-  await clickAction(options, "open-depth-1")
+  await waitForElement(options, SELECTOR.option);
+  await clickAction(options, "indent-4-spaces");
+  await clickAction(options, "open-depth-1");
   await options.$eval(`[data-action="long-value-length"]`, (input) => {
-    ;(input as HTMLInputElement).value = "5000"
-    input.dispatchEvent(new Event("change"))
-  })
-  await waitUntil(options, (selector) => document.querySelector(selector)?.textContent === "Saved", SELECTOR.savedNote)
-  const saved = await options.$eval(SELECTOR.savedNote, (note) => note.textContent)
-  check("a change is saved", saved === "Saved", saved)
-  await options.screenshot({ path: path.join(OUT_DIR, "settings-page-light.png"), fullPage: true })
-  await clickAction(options, "theme-dark")
-  await clickAction(options, "wrap-lines-off")
-  await clickAction(options, "hide-long-values-on")
-  await clickAction(options, "pinned-tags-off")
-  const pageScheme = await options.evaluate(() => getComputedStyle(document.documentElement).colorScheme)
-  check("the settings page takes the chosen theme at once", pageScheme === "dark", pageScheme)
-  await options.screenshot({ path: path.join(OUT_DIR, "settings-page-dark.png"), fullPage: true })
-  await options.select(`[data-action="language"]`, "de")
+    (input as HTMLInputElement).value = "5000";
+    input.dispatchEvent(new Event("change"));
+  });
+  await waitUntil(options, (selector) => document.querySelector(selector)?.textContent === "Saved", SELECTOR.savedNote);
+  const saved = await options.$eval(SELECTOR.savedNote, (note) => note.textContent);
+  check("a change is saved", saved === "Saved", saved);
+  await options.screenshot({ path: path.join(OUT_DIR, "settings-page-light.png"), fullPage: true });
+  await clickAction(options, "theme-dark");
+  await clickAction(options, "wrap-lines-off");
+  await clickAction(options, "hide-long-values-on");
+  await clickAction(options, "pinned-tags-off");
+  const pageScheme = await options.evaluate(() => getComputedStyle(document.documentElement).colorScheme);
+  check("the settings page takes the chosen theme at once", pageScheme === "dark", pageScheme);
+  await options.screenshot({ path: path.join(OUT_DIR, "settings-page-dark.png"), fullPage: true });
+  await options.select(`[data-action="language"]`, "de");
   const german = await options.evaluate(() => ({
     lang: document.documentElement.lang,
     heading: document.querySelector("h1")?.textContent ?? "",
     language: document.querySelector<HTMLSelectElement>(`[data-action="language"]`)?.value ?? "",
-  }))
+  }));
   check(
     "the settings page switches to the chosen language at once",
     german.lang === "de" && german.heading === "Einstellungen" && german.language === "de",
     JSON.stringify(german),
-  )
+  );
   // Files opened next read the settings, so each change must be stored by then
   const stored = await waitForStored(options, "settings", {
     copyIndent: "    ",
@@ -102,8 +102,8 @@ async function changeSettings(options: Page, check: Check): Promise<void> {
     hideLongValues: true,
     stickyHeaderLines: 0,
     language: "de",
-  })
-  check("every change is stored", stored)
+  });
+  check("every change is stored", stored);
 }
 
 /**
@@ -114,25 +114,25 @@ async function changeSettings(options: Page, check: Check): Promise<void> {
  * @param check - Records the checks.
  */
 async function checkChangedFile(browser: Browser, errors: string[], check: Check): Promise<void> {
-  const changed = await openSample(browser, errors, "json-features.json")
+  const changed = await openSample(browser, errors, "json-features.json");
   check(
     "a file opens unfolded to the chosen level",
     (await shown(changed, '"strings"')) && !(await shown(changed, '"plain"')),
-  )
+  );
   check(
     "Copy uses the chosen indentation",
     (await copyToClipboard(changed)).split("\n")[1]?.startsWith('    "strings"') === true,
-  )
-  await clickAction(changed, "expand-all")
-  check("values up to the chosen length are not shortened", (await countVisible(changed, SELECTOR.more)) === 0)
-  const changedLooks = await looks(changed)
-  check("a file takes the chosen theme", changedLooks.scheme === "dark", changedLooks.scheme)
-  check("lines do not wrap with Wrap long lines off", !changedLooks.wraps)
-  check("no tags are pinned with Pinned tags off", !changedLooks.pinned)
-  check("long values start hidden with Hide long values on", changedLooks.hides)
-  const changedSource = await changed.$eval(`[data-action="view-source"]`, (button) => button.textContent)
-  check("a file is shown in the chosen language", changedSource === "Quelltext", changedSource)
-  await changed.close()
+  );
+  await clickAction(changed, "expand-all");
+  check("values up to the chosen length are not shortened", (await countVisible(changed, SELECTOR.more)) === 0);
+  const changedLooks = await looks(changed);
+  check("a file takes the chosen theme", changedLooks.scheme === "dark", changedLooks.scheme);
+  check("lines do not wrap with Wrap long lines off", !changedLooks.wraps);
+  check("no tags are pinned with Pinned tags off", !changedLooks.pinned);
+  check("long values start hidden with Hide long values on", changedLooks.hides);
+  const changedSource = await changed.$eval(`[data-action="view-source"]`, (button) => button.textContent);
+  check("a file is shown in the chosen language", changedSource === "Quelltext", changedSource);
+  await changed.close();
 }
 
 /**
@@ -143,20 +143,20 @@ async function checkChangedFile(browser: Browser, errors: string[], check: Check
  * @param check - Records the checks.
  */
 async function checkResetFile(browser: Browser, errors: string[], check: Check): Promise<void> {
-  const reset = await openSample(browser, errors, "json-features.json")
+  const reset = await openSample(browser, errors, "json-features.json");
   check(
     "after a reset Copy indents by two spaces again",
     (await copyToClipboard(reset)).split("\n")[1]?.startsWith('  "strings"') === true,
-  )
-  await clickAction(reset, "expand-all")
-  check("after a reset long values are shortened again", (await countVisible(reset, SELECTOR.more)) === 1)
-  const resetLooks = await looks(reset)
-  check("after a reset the theme follows the system", resetLooks.scheme === "light dark", resetLooks.scheme)
-  check("after a reset lines wrap and tags are pinned", resetLooks.wraps && resetLooks.pinned)
-  check("after a reset long values show their start", !resetLooks.hides)
-  const resetSource = await reset.$eval(`[data-action="view-source"]`, (button) => button.textContent)
-  check("after a reset a file is shown in the browser's language", resetSource === "Source", resetSource)
-  await reset.close()
+  );
+  await clickAction(reset, "expand-all");
+  check("after a reset long values are shortened again", (await countVisible(reset, SELECTOR.more)) === 1);
+  const resetLooks = await looks(reset);
+  check("after a reset the theme follows the system", resetLooks.scheme === "light dark", resetLooks.scheme);
+  check("after a reset lines wrap and tags are pinned", resetLooks.wraps && resetLooks.pinned);
+  check("after a reset long values show their start", !resetLooks.hides);
+  const resetSource = await reset.$eval(`[data-action="view-source"]`, (button) => button.textContent);
+  check("after a reset a file is shown in the browser's language", resetSource === "Source", resetSource);
+  await reset.close();
 }
 
 /**
@@ -175,7 +175,7 @@ function looks(page: Page): Promise<FileLook> {
     }),
     SELECTOR,
     CLASS.noWrap,
-  )
+  );
 }
 
 /**
@@ -193,5 +193,5 @@ function shown(page: Page, text: string): Promise<boolean> {
       ),
     SELECTOR,
     text,
-  )
+  );
 }

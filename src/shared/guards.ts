@@ -6,13 +6,13 @@
  */
 
 /** Tells whether a value is of a type, and narrows it to that type. */
-export type Guard<T> = (value: unknown) => value is T
+export type Guard<T> = (value: unknown) => value is T;
 
 /**
  * A guard for each property of an object type, which is how a stored object of that type is
  * checked. Every property needs one, so a new property can't be left unchecked.
  */
-export type Schema<T> = { readonly [K in keyof T]-?: Guard<T[K]> }
+export type Schema<T> = { readonly [K in keyof T]-?: Guard<T[K]> };
 
 /**
  * Tells whether a value is an object whose properties can be read, such as a parsed JSON object.
@@ -21,7 +21,7 @@ export type Schema<T> = { readonly [K in keyof T]-?: Guard<T[K]> }
  * @returns Whether it is an object and not null.
  */
 export function isObject(value: unknown): value is Readonly<Record<string, unknown>> {
-  return typeof value === "object" && value !== null
+  return typeof value === "object" && value !== null;
 }
 
 /**
@@ -31,7 +31,7 @@ export function isObject(value: unknown): value is Readonly<Record<string, unkno
  * @returns Whether it is a boolean.
  */
 export function isBoolean(value: unknown): value is boolean {
-  return typeof value === "boolean"
+  return typeof value === "boolean";
 }
 
 /**
@@ -41,7 +41,7 @@ export function isBoolean(value: unknown): value is boolean {
  * @returns Whether it is a string.
  */
 export function isString(value: unknown): value is string {
-  return typeof value === "string"
+  return typeof value === "string";
 }
 
 /**
@@ -51,7 +51,7 @@ export function isString(value: unknown): value is string {
  * @returns Whether it is a string that isn't empty.
  */
 export function isNonEmptyString(value: unknown): value is string {
-  return typeof value === "string" && value !== ""
+  return typeof value === "string" && value !== "";
 }
 
 /**
@@ -61,7 +61,7 @@ export function isNonEmptyString(value: unknown): value is string {
  * @returns Whether it is a finite number.
  */
 export function isFiniteNumber(value: unknown): value is number {
-  return typeof value === "number" && Number.isFinite(value)
+  return typeof value === "number" && Number.isFinite(value);
 }
 
 /**
@@ -71,7 +71,7 @@ export function isFiniteNumber(value: unknown): value is number {
  * @returns A guard that accepts exactly these values.
  */
 export function oneOf<T>(choices: readonly T[]): Guard<T> {
-  return (value): value is T => (choices as readonly unknown[]).includes(value)
+  return (value): value is T => (choices as readonly unknown[]).includes(value);
 }
 
 /**
@@ -82,7 +82,7 @@ export function oneOf<T>(choices: readonly T[]): Guard<T> {
  */
 export function wholeNumberIn(range: { readonly min: number; readonly max: number }): Guard<number> {
   return (value): value is number =>
-    typeof value === "number" && Number.isInteger(value) && value >= range.min && value <= range.max
+    typeof value === "number" && Number.isInteger(value) && value >= range.min && value <= range.max;
 }
 
 /**
@@ -93,8 +93,8 @@ export function wholeNumberIn(range: { readonly min: number; readonly max: numbe
  * @returns The valid properties. None if `stored` isn't an object.
  */
 export function pickValid<T extends object>(stored: unknown, schema: Schema<T>): Partial<T> {
-  if (!isObject(stored)) return {}
-  const checks: [string, Guard<unknown>][] = Object.entries(schema)
-  const valid = checks.filter(([key, isValid]) => Object.hasOwn(stored, key) && isValid(stored[key]))
-  return Object.fromEntries(valid.map(([key]) => [key, stored[key]])) as Partial<T>
+  if (!isObject(stored)) return {};
+  const checks: [string, Guard<unknown>][] = Object.entries(schema);
+  const valid = checks.filter(([key, isValid]) => Object.hasOwn(stored, key) && isValid(stored[key]));
+  return Object.fromEntries(valid.map(([key]) => [key, stored[key]])) as Partial<T>;
 }

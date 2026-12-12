@@ -1,30 +1,30 @@
-import { m } from "../paraglide/messages"
-import { Formatter } from "../formats/core/formatter"
-import type { OpenedFile, ParseError } from "../formats/core/language"
-import type { SearchHistory } from "./search/search-history"
-import { DEFAULT_SETTINGS, type Settings } from "../settings/settings"
-import { CLASS } from "./classes"
-import { createErrorBanner } from "./components/error-banner"
-import { SearchBox } from "./search/search-box"
-import { SourceView } from "./components/source-view"
-import { StatusBar } from "./components/status-bar"
-import { Toolbar } from "./components/toolbar"
-import type { Component } from "./component"
-import { createElement } from "./dom"
-import { Observable } from "./observable"
-import { StickyHeaders } from "./tree/sticky-headers"
-import { TokenHint } from "./tree/token-hint"
-import { TreeView } from "./tree/tree-view"
+import { m } from "../paraglide/messages";
+import { Formatter } from "../formats/core/formatter";
+import type { OpenedFile, ParseError } from "../formats/core/language";
+import type { SearchHistory } from "./search/search-history";
+import { DEFAULT_SETTINGS, type Settings } from "../settings/settings";
+import { CLASS } from "./classes";
+import { createErrorBanner } from "./components/error-banner";
+import { SearchBox } from "./search/search-box";
+import { SourceView } from "./components/source-view";
+import { StatusBar } from "./components/status-bar";
+import { Toolbar } from "./components/toolbar";
+import type { Component } from "./component";
+import { createElement } from "./dom";
+import { Observable } from "./observable";
+import { StickyHeaders } from "./tree/sticky-headers";
+import { TokenHint } from "./tree/token-hint";
+import { TreeView } from "./tree/tree-view";
 
 /** Which view of the file is shown: the beautified tree or the unformatted source. */
-export type ViewMode = "formatted" | "source"
+export type ViewMode = "formatted" | "source";
 
 /** Where a page was scrolled to, in pixels. */
 interface ScrollPosition {
   /** How far the page is scrolled to the right. */
-  readonly left: number
+  readonly left: number;
   /** How far the page is scrolled down. */
-  readonly top: number
+  readonly top: number;
 }
 
 /**
@@ -41,18 +41,18 @@ interface ScrollPosition {
  * when it comes to the front. A view starts in front.
  */
 export class Viewer implements Component {
-  readonly element = createElement("div", CLASS.view)
+  readonly element = createElement("div", CLASS.view);
   /** Ends what the parts listen to outside the view, such as the window's scrolling. */
-  readonly #lifetime = new AbortController()
-  #isActive = true
-  #scroll: ScrollPosition = { left: 0, top: 0 }
-  readonly #mode = new Observable<ViewMode>("formatted")
-  readonly #wrap: Observable<boolean>
-  readonly #hideLong: Observable<boolean>
-  readonly #tree: TreeView
-  readonly #search: SearchBox<object>
-  readonly #toolbar: HTMLElement
-  #notice: HTMLElement | null = null
+  readonly #lifetime = new AbortController();
+  #isActive = true;
+  #scroll: ScrollPosition = { left: 0, top: 0 };
+  readonly #mode = new Observable<ViewMode>("formatted");
+  readonly #wrap: Observable<boolean>;
+  readonly #hideLong: Observable<boolean>;
+  readonly #tree: TreeView;
+  readonly #search: SearchBox<object>;
+  readonly #toolbar: HTMLElement;
+  #notice: HTMLElement | null = null;
 
   /**
    * Builds the view. Its owner puts its element into the page.
@@ -68,45 +68,45 @@ export class Viewer implements Component {
     history: SearchHistory | null = null,
     openInTabs: (() => void) | null = null,
   ) {
-    const { nodes, syntax } = file
-    const { signal } = this.#lifetime
-    const formatter = new Formatter(syntax, settings.copyIndent)
-    this.#wrap = new Observable(settings.wrapLines)
-    this.#hideLong = new Observable(settings.hideLongValues)
+    const { nodes, syntax } = file;
+    const { signal } = this.#lifetime;
+    const formatter = new Formatter(syntax, settings.copyIndent);
+    this.#wrap = new Observable(settings.wrapLines);
+    this.#hideLong = new Observable(settings.hideLongValues);
     this.#tree = new TreeView(nodes, {
       syntax,
       longValues: settings,
       hideLongValues: settings.hideLongValues,
       lineNumbers: formatter.lineNumbers(nodes),
       signal,
-    })
-    unfoldOnOpen(this.#tree, settings)
-    this.#search = new SearchBox({ tree: this.#tree, nodes, settings, history, signal })
-    const sourceView = new SourceView(file, settings)
+    });
+    unfoldOnOpen(this.#tree, settings);
+    this.#search = new SearchBox({ tree: this.#tree, nodes, settings, history, signal });
+    const sourceView = new SourceView(file, settings);
     const statusBar = new StatusBar({
       tree: this.#tree,
       formatter,
       copyFeedbackMs: settings.copyFeedbackMs,
       copyIndent: settings.copyIndent,
       conversionOffBecause: conversionOffReason(file),
-    })
-    this.#toolbar = this.#createToolbar(file, formatter, settings, openInTabs)
-    this.element.appendChild(this.#toolbar)
-    if (file.error) this.element.appendChild(this.#createErrorBanner(file, file.error))
+    });
+    this.#toolbar = this.#createToolbar(file, formatter, settings, openInTabs);
+    this.element.appendChild(this.#toolbar);
+    if (file.error) this.element.appendChild(this.#createErrorBanner(file, file.error));
     this.element.append(
       this.#tree.element,
       sourceView.element,
       statusBar.element,
       new TokenHint(this.#tree, signal).element,
-    )
-    this.#connect(sourceView)
+    );
+    this.#connect(sourceView);
     document.addEventListener(
       "keydown",
       (event) => {
-        if (this.#isActive) this.#onKeyDown(event)
+        if (this.#isActive) this.#onKeyDown(event);
       },
       { signal },
-    )
+    );
   }
 
   /**
@@ -115,7 +115,7 @@ export class Viewer implements Component {
    * @returns Whether it is.
    */
   get isActive(): boolean {
-    return this.#isActive
+    return this.#isActive;
   }
 
   /**
@@ -125,34 +125,34 @@ export class Viewer implements Component {
    * @param notice - The note, or null to show none.
    */
   setNotice(notice: HTMLElement | null): void {
-    this.#notice?.remove()
-    this.#notice = notice
-    if (notice) this.#toolbar.after(notice)
+    this.#notice?.remove();
+    this.#notice = notice;
+    if (notice) this.#toolbar.after(notice);
   }
 
   /** Brings the view to the front: shows it, scrolls back to where it was and highlights its hits. */
   activate(): void {
-    if (this.#isActive || this.#lifetime.signal.aborted) return
-    this.#isActive = true
-    this.element.hidden = false
-    scrollTo({ ...this.#scroll, behavior: "instant" })
-    this.#search.restoreHighlights()
+    if (this.#isActive || this.#lifetime.signal.aborted) return;
+    this.#isActive = true;
+    this.element.hidden = false;
+    scrollTo({ ...this.#scroll, behavior: "instant" });
+    this.#search.restoreHighlights();
   }
 
   /** Sends the view to the background: remembers where the page is scrolled and hides the view. */
   deactivate(): void {
-    if (!this.#isActive) return
-    this.#isActive = false
-    this.#scroll = { left: scrollX, top: scrollY }
-    this.#search.clearHighlights()
-    this.element.hidden = true
+    if (!this.#isActive) return;
+    this.#isActive = false;
+    this.#scroll = { left: scrollX, top: scrollY };
+    this.#search.clearHighlights();
+    this.element.hidden = true;
   }
 
   /** Closes the view: takes it out of the page and stops everything it listens to. */
   dispose(): void {
-    this.deactivate()
-    this.#lifetime.abort()
-    this.element.remove()
+    this.deactivate();
+    this.#lifetime.abort();
+    this.element.remove();
   }
 
   /**
@@ -170,8 +170,8 @@ export class Viewer implements Component {
     settings: Settings,
     openInTabs: (() => void) | null,
   ): HTMLElement {
-    const { nodes, syntax } = file
-    const { conversion } = syntax
+    const { nodes, syntax } = file;
+    const { conversion } = syntax;
     const toolbar = new Toolbar({
       fileName: file.fileName,
       stats: file.stats,
@@ -191,13 +191,13 @@ export class Viewer implements Component {
           }
         : null,
       openInTabs,
-    })
+    });
     if (settings.stickyHeaderLines > 0) {
-      const headers = new StickyHeaders(this.#tree, toolbar.element, settings, this.#lifetime.signal)
-      toolbar.element.appendChild(headers.element)
+      const headers = new StickyHeaders(this.#tree, toolbar.element, settings, this.#lifetime.signal);
+      toolbar.element.appendChild(headers.element);
     }
-    toolbar.element.appendChild(this.#search.marks.element)
-    return toolbar.element
+    toolbar.element.appendChild(this.#search.marks.element);
+    return toolbar.element;
   }
 
   /**
@@ -209,14 +209,14 @@ export class Viewer implements Component {
    * @returns The banner.
    */
   #createErrorBanner(file: OpenedFile<object>, error: ParseError): HTMLElement {
-    const marker = file.stopsAtError && file.nodes.length > 0 ? this.#tree.markWhereReadingStopped(error) : null
+    const marker = file.stopsAtError && file.nodes.length > 0 ? this.#tree.markWhereReadingStopped(error) : null;
     const jump = marker
       ? (): void => {
-          this.#mode.set("formatted")
-          marker.scrollIntoView({ block: "center" })
+          this.#mode.set("formatted");
+          marker.scrollIntoView({ block: "center" });
         }
-      : null
-    return createErrorBanner(file, error, jump)
+      : null;
+    return createErrorBanner(file, error, jump);
   }
 
   /**
@@ -227,18 +227,18 @@ export class Viewer implements Component {
    */
   #connect(sourceView: SourceView): void {
     this.#mode.subscribe((mode) => {
-      this.#tree.element.classList.toggle(CLASS.hidden, mode === "source")
-      sourceView.setVisible(mode === "source")
-    })
+      this.#tree.element.classList.toggle(CLASS.hidden, mode === "source");
+      sourceView.setVisible(mode === "source");
+    });
     this.#wrap.subscribe((wrap) => {
-      this.element.classList.toggle(CLASS.noWrap, !wrap)
-    })
+      this.element.classList.toggle(CLASS.noWrap, !wrap);
+    });
     this.#hideLong.subscribe((hide, previous) => {
-      if (hide === previous) return
-      this.#tree.setHideLongValues(hide)
-      sourceView.setHideLongLines(hide)
-      this.#search.refresh()
-    })
+      if (hide === previous) return;
+      this.#tree.setHideLongValues(hide);
+      sourceView.setHideLongLines(hide);
+      this.#search.refresh();
+    });
   }
 
   /**
@@ -248,14 +248,14 @@ export class Viewer implements Component {
    * @param event - The key press.
    */
   #onKeyDown(event: KeyboardEvent): void {
-    if (event.key === "Escape") this.#tree.selected.set(null)
-    if (this.#mode.value !== "formatted") return
+    if (event.key === "Escape") this.#tree.selected.set(null);
+    if (this.#mode.value !== "formatted") return;
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "f") {
-      event.preventDefault()
-      this.#search.focus()
+      event.preventDefault();
+      this.#search.focus();
     } else if (event.key === "F3") {
-      event.preventDefault()
-      this.#search.step(event.shiftKey ? -1 : 1)
+      event.preventDefault();
+      this.#search.step(event.shiftKey ? -1 : 1);
     }
   }
 }
@@ -268,9 +268,9 @@ export class Viewer implements Component {
  * @param settings - How far files unfold, and the number of lines.
  */
 function unfoldOnOpen(tree: TreeView, settings: Settings): void {
-  const { openDepth } = settings
-  if (openDepth === "auto") tree.unfoldWithinBudget(settings.initialLineBudget)
-  else tree.showLevels(openDepth === "all" ? Infinity : openDepth)
+  const { openDepth } = settings;
+  if (openDepth === "auto") tree.unfoldWithinBudget(settings.initialLineBudget);
+  else tree.showLevels(openDepth === "all" ? Infinity : openDepth);
 }
 
 /**
@@ -281,6 +281,6 @@ function unfoldOnOpen(tree: TreeView, settings: Settings): void {
  * @returns The reason, or null if the file can be converted or its language converts to none.
  */
 function conversionOffReason(file: OpenedFile<object>): string | null {
-  const { conversion } = file.syntax
-  return conversion && file.error ? m.conversionOff({ language: conversion.name }) : null
+  const { conversion } = file.syntax;
+  return conversion && file.error ? m.conversionOff({ language: conversion.name }) : null;
 }

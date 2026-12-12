@@ -10,14 +10,14 @@
  *
  * @packageDocumentation
  */
-import { mkdirSync } from "node:fs"
-import path from "node:path"
-import { largeCatalogSample } from "./samples/catalog"
-import { deepNestingSample } from "./samples/deep-nesting"
-import { latin1Sample, utf16Sample } from "./samples/encodings"
-import { xrechnungSample } from "./samples/xrechnung/xrechnung"
+import { mkdirSync } from "node:fs";
+import path from "node:path";
+import { largeCatalogSample } from "./samples/catalog";
+import { deepNestingSample } from "./samples/deep-nesting";
+import { latin1Sample, utf16Sample } from "./samples/encodings";
+import { xrechnungSample } from "./samples/xrechnung/xrechnung";
 
-const OUT_DIR = process.argv[2] ?? "samples"
+const OUT_DIR = process.argv[2] ?? "samples";
 
 const samples: Record<string, string | Uint8Array> = {
   "encoding-latin1.xml": latin1Sample(),
@@ -26,9 +26,9 @@ const samples: Record<string, string | Uint8Array> = {
   "large-catalog.xml": largeCatalogSample(),
   "einvoice-xrechnung-ubl-large.xml": xrechnungSample(),
   "limitation-empty.xml": "",
-}
-mkdirSync(OUT_DIR, { recursive: true })
+};
+mkdirSync(OUT_DIR, { recursive: true });
 for (const [name, content] of Object.entries(samples)) {
-  await Bun.write(path.join(OUT_DIR, name), content)
-  console.log(path.join(OUT_DIR, name))
+  await Bun.write(path.join(OUT_DIR, name), content);
+  console.log(path.join(OUT_DIR, name));
 }

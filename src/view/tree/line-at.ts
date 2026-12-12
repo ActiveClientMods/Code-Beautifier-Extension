@@ -1,4 +1,4 @@
-import { CLASS } from "../classes"
+import { CLASS } from "../classes";
 
 /**
  * Returns the line of the tree at a height of the window.
@@ -14,9 +14,9 @@ import { CLASS } from "../classes"
  * @returns The line, or null if there is none at that height.
  */
 export function lineAt(tree: Element, y: number): Element | null {
-  let found = childAt(tree, y)
-  while (found && !found.classList.contains(CLASS.line)) found = childAt(found, y)
-  return found
+  let found = childAt(tree, y);
+  while (found && !found.classList.contains(CLASS.line)) found = childAt(found, y);
+  return found;
 }
 
 /**
@@ -27,19 +27,19 @@ export function lineAt(tree: Element, y: number): Element | null {
  * @returns The child, or null if none is at that height.
  */
 function childAt(parent: Element, y: number): Element | null {
-  const isAt = (box: DOMRect): boolean => box.top <= y && y < box.bottom
-  let low = 0
-  let high = parent.children.length - 1
+  const isAt = (box: DOMRect): boolean => box.top <= y && y < box.bottom;
+  let low = 0;
+  let high = parent.children.length - 1;
   while (low <= high) {
-    const middle = (low + high) >> 1
-    const child = parent.children.item(middle)
-    if (!child) return null
-    const box = child.getBoundingClientRect()
+    const middle = (low + high) >> 1;
+    const child = parent.children.item(middle);
+    if (!child) return null;
+    const box = child.getBoundingClientRect();
     // A hidden child, such as the children of a folded block, has no box to compare with
-    if (box.height === 0) return [...parent.children].find((other) => isAt(other.getBoundingClientRect())) ?? null
-    if (y < box.top) high = middle - 1
-    else if (y >= box.bottom) low = middle + 1
-    else return child
+    if (box.height === 0) return [...parent.children].find((other) => isAt(other.getBoundingClientRect())) ?? null;
+    if (y < box.top) high = middle - 1;
+    else if (y >= box.bottom) low = middle + 1;
+    else return child;
   }
-  return null
+  return null;
 }

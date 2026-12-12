@@ -1,11 +1,11 @@
-import js from "@eslint/js"
-import { defineConfig } from "eslint/config"
-import jsdoc from "eslint-plugin-jsdoc"
-import tsdoc from "eslint-plugin-tsdoc"
-import tseslint from "typescript-eslint"
+import js from "@eslint/js";
+import { defineConfig } from "eslint/config";
+import jsdoc from "eslint-plugin-jsdoc";
+import tsdoc from "eslint-plugin-tsdoc";
+import tseslint from "typescript-eslint";
 
 /** TSDoc tags that eslint-plugin-jsdoc does not know by default. */
-const TSDOC_TAGS = ["remarks", "packageDocumentation", "typeParam", "defaultValue", "privateRemarks"]
+const TSDOC_TAGS = ["remarks", "packageDocumentation", "typeParam", "defaultValue", "privateRemarks"];
 
 export default defineConfig(
   { ignores: ["dist/", "release/", "tests/out/", "node_modules/", "src/paraglide/"] },
@@ -81,4 +81,4 @@ export default defineConfig(
     files: ["**/*.js"],
     extends: [js.configs.recommended],
   },
-)
+);

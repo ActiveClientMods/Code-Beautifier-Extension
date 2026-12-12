@@ -14,39 +14,39 @@
  *
  * @packageDocumentation
  */
-import fs from "node:fs"
-import path from "node:path"
-import { pathToFileURL } from "node:url"
-import { parseArgs } from "node:util"
-import type { Browser, Page } from "puppeteer-core"
-import type { BrowserName } from "../../scripts/browsers.ts"
-import { CLASS } from "../../src/view/classes.ts"
-import { afterFrames, animationsDone, waitForElement } from "../e2e/page.ts"
-import { closeBrowser, launch, openExtensionPage } from "./browser.ts"
+import fs from "node:fs";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+import { parseArgs } from "node:util";
+import type { Browser, Page } from "puppeteer-core";
+import type { BrowserName } from "../../scripts/browsers.ts";
+import { CLASS } from "../../src/view/classes.ts";
+import { afterFrames, animationsDone, waitForElement } from "../e2e/page.ts";
+import { closeBrowser, launch, openExtensionPage } from "./browser.ts";
 
-const ROOT = path.resolve(import.meta.dirname, "..", "..")
-const OUT_DIR = path.join(ROOT, "docs", "images")
-const SAMPLES_DIR = path.join(ROOT, "samples")
+const ROOT = path.resolve(import.meta.dirname, "..", "..");
+const OUT_DIR = path.join(ROOT, "docs", "images");
+const SAMPLES_DIR = path.join(ROOT, "samples");
 /** Where the two invoices of the comparison are written, in the test output that git ignores. */
-const COMPARE_DIR = path.join(ROOT, "tests", "out", "screenshots")
-const VIEWPORT = { width: 1280, height: 800 }
-const SCHEMES = ["light", "dark"] as const
+const COMPARE_DIR = path.join(ROOT, "tests", "out", "screenshots");
+const VIEWPORT = { width: 1280, height: 800 };
+const SCHEMES = ["light", "dark"] as const;
 
 /** A shot of a sample, with the query that selects something in it. */
 interface SampleShot {
   /** The start of the file names, such as `xml`. */
-  readonly name: string
+  readonly name: string;
   /** The sample, a file in `samples`. */
-  readonly sample: string
+  readonly sample: string;
   /** What is typed into the search box. */
-  readonly query: string
+  readonly query: string;
 }
 
 const SAMPLE_SHOTS: readonly SampleShot[] = [
   { name: "xml", sample: "einvoice-xrechnung-ubl-large.xml", query: "//cac:InvoiceLine[cbc:ID='3']" },
   { name: "yaml", sample: "kubernetes-app.yaml", query: "$..containers[?(@.name == 'web')]" },
   { name: "json", sample: "api-response.json", query: "$[?(@.status == 'open')]" },
-]
+];
 
 /** What changes from the simple e-invoice to its corrected copy: 10 hours instead of 8. */
 const CORRECTIONS: readonly (readonly [from: string, to: string])[] = [
@@ -61,20 +61,20 @@ const CORRECTIONS: readonly (readonly [from: string, to: string])[] = [
   ["1045.00", "1285.00"],
   ["198.55", "244.15"],
   ["1243.55", "1529.15"],
-]
+];
 
 /** A tab as the page of tabs stores it. */
 interface StoredTab {
   /** Tells the tab apart from the others. */
-  readonly id: string
+  readonly id: string;
   /** The name of its file. */
-  readonly name: string
+  readonly name: string;
   /** Where its file is read from, such as `{ kind: "url", url }`. */
-  readonly location: Readonly<Record<string, string>>
+  readonly location: Readonly<Record<string, string>>;
   /** Whether it is pinned. */
-  readonly pinned: boolean
+  readonly pinned: boolean;
   /** The group it is in, if any. */
-  readonly groupId?: string
+  readonly groupId?: string;
 }
 
 /**
@@ -92,7 +92,7 @@ function fileTab(id: string, file: string, more: Partial<StoredTab> = {}): Store
     location: { kind: "url", url: pathToFileURL(file).href },
     pinned: false,
     ...more,
-  }
+  };
 }
 
 /**
@@ -102,18 +102,18 @@ function fileTab(id: string, file: string, more: Partial<StoredTab> = {}): Store
  * @param page - The page.
  */
 async function settle(page: Page): Promise<void> {
-  await page.evaluate(() => document.fonts.ready.then(() => undefined))
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
   await page.waitForFunction(
     (unwritten) =>
       Array.from(document.querySelectorAll(`.${unwritten}`)).every((element) => {
-        const box = element.getBoundingClientRect()
-        return box.height === 0 || box.bottom < 0 || box.top > innerHeight
+        const box = element.getBoundingClientRect();
+        return box.height === 0 || box.bottom < 0 || box.top > innerHeight;
       }),
     { polling: "raf" },
     CLASS.unwritten,
-  )
-  await animationsDone(page)
-  await afterFrames(page)
+  );
+  await animationsDone(page);
+  await afterFrames(page);
 }
 
 /**
@@ -123,7 +123,7 @@ async function settle(page: Page): Promise<void> {
  * @param view - The selector of the shown view.
  */
 async function waitForSelection(page: Page, view = ""): Promise<void> {
-  await waitForElement(page, `${view} .${CLASS.selected}`.trim())
+  await waitForElement(page, `${view} .${CLASS.selected}`.trim());
 }
 
 /**
@@ -136,7 +136,7 @@ async function useScheme(page: Page, scheme: (typeof SCHEMES)[number]): Promise<
   await page.emulateMediaFeatures([
     { name: "prefers-color-scheme", value: scheme },
     { name: "prefers-reduced-motion", value: "reduce" },
-  ])
+  ]);
 }
 
 /**
@@ -147,17 +147,17 @@ async function useScheme(page: Page, scheme: (typeof SCHEMES)[number]): Promise<
 async function alignUnderPinnedTags(page: Page): Promise<void> {
   await page.evaluate(
     (pinnedClass, lineClass) => {
-      const pinned = document.querySelector(`.${pinnedClass}`)?.getBoundingClientRect()
-      if (!pinned || pinned.height === 0) return
+      const pinned = document.querySelector(`.${pinnedClass}`)?.getBoundingClientRect();
+      if (!pinned || pinned.height === 0) return;
       const line = document
         .elementsFromPoint(pinned.left + 200, pinned.bottom + 1)
-        .find((element) => element.classList.contains(lineClass))
-      if (line) window.scrollBy({ top: line.getBoundingClientRect().bottom - pinned.bottom, behavior: "instant" })
+        .find((element) => element.classList.contains(lineClass));
+      if (line) window.scrollBy({ top: line.getBoundingClientRect().bottom - pinned.bottom, behavior: "instant" });
     },
     CLASS.stickyHeaders,
     CLASS.line,
-  )
-  await settle(page)
+  );
+  await settle(page);
 }
 
 /**
@@ -167,27 +167,27 @@ async function alignUnderPinnedTags(page: Page): Promise<void> {
  * @param shot - The sample and its query.
  */
 async function shootSample(browser: Browser, shot: SampleShot): Promise<void> {
-  const page = await browser.newPage()
-  await useScheme(page, "light")
-  await page.goto(pathToFileURL(path.join(ROOT, "samples", shot.sample)).href)
-  await waitForElement(page, `.${CLASS.tree}`)
-  await page.click(`.${CLASS.searchInput}`)
-  await page.keyboard.type(shot.query)
-  await page.keyboard.press("Enter")
+  const page = await browser.newPage();
+  await useScheme(page, "light");
+  await page.goto(pathToFileURL(path.join(ROOT, "samples", shot.sample)).href);
+  await waitForElement(page, `.${CLASS.tree}`);
+  await page.click(`.${CLASS.searchInput}`);
+  await page.keyboard.type(shot.query);
+  await page.keyboard.press("Enter");
   // The pointer rests on the title, so no line is hovered, and the box shows no focus ring
-  await page.mouse.move(40, 20)
+  await page.mouse.move(40, 20);
   await page.evaluate(() => {
-    ;(document.activeElement as HTMLElement | null)?.blur()
-  })
-  await waitForSelection(page)
-  await settle(page)
-  await alignUnderPinnedTags(page)
+    (document.activeElement as HTMLElement | null)?.blur();
+  });
+  await waitForSelection(page);
+  await settle(page);
+  await alignUnderPinnedTags(page);
   for (const scheme of SCHEMES) {
-    await useScheme(page, scheme)
-    await settle(page)
-    await page.screenshot({ path: path.join(OUT_DIR, `${shot.name}-${scheme}.png`) })
+    await useScheme(page, scheme);
+    await settle(page);
+    await page.screenshot({ path: path.join(OUT_DIR, `${shot.name}-${scheme}.png`) });
   }
-  await page.close()
+  await page.close();
 }
 
 /**
@@ -199,14 +199,14 @@ async function shootSample(browser: Browser, shot: SampleShot): Promise<void> {
  * @throws When the page of tabs cannot be opened.
  */
 async function openTabs(browser: Browser, workspace: object): Promise<Page> {
-  const page = await browser.newPage()
-  await useScheme(page, "light")
-  if (!(await openExtensionPage(page, "workspace.html"))) throw new Error("The page of tabs could not be opened")
+  const page = await browser.newPage();
+  await useScheme(page, "light");
+  if (!(await openExtensionPage(page, "workspace.html"))) throw new Error("The page of tabs could not be opened");
   await page.evaluate(async (stored) => {
-    await chrome.storage.local.set({ workspace: stored })
-  }, workspace)
-  await page.reload()
-  return page
+    await chrome.storage.local.set({ workspace: stored });
+  }, workspace);
+  await page.reload();
+  return page;
 }
 
 /**
@@ -216,14 +216,14 @@ async function openTabs(browser: Browser, workspace: object): Promise<Page> {
  * @param name - The start of the file names, such as `tabs`.
  */
 async function shootBothSchemes(page: Page, name: string): Promise<void> {
-  await page.mouse.move(VIEWPORT.width - 10, VIEWPORT.height - 5)
+  await page.mouse.move(VIEWPORT.width - 10, VIEWPORT.height - 5);
   await page.evaluate(() => {
-    ;(document.activeElement as HTMLElement | null)?.blur()
-  })
+    (document.activeElement as HTMLElement | null)?.blur();
+  });
   for (const scheme of SCHEMES) {
-    await useScheme(page, scheme)
-    await settle(page)
-    await page.screenshot({ path: path.join(OUT_DIR, `${name}-${scheme}.png`) })
+    await useScheme(page, scheme);
+    await settle(page);
+    await page.screenshot({ path: path.join(OUT_DIR, `${name}-${scheme}.png`) });
   }
 }
 
@@ -234,7 +234,7 @@ async function shootBothSchemes(page: Page, name: string): Promise<void> {
  * @param browser - The browser with the extension.
  */
 async function shootTabs(browser: Browser): Promise<void> {
-  const sample = (file: string): string => path.join(SAMPLES_DIR, file)
+  const sample = (file: string): string => path.join(SAMPLES_DIR, file);
   const page = await openTabs(browser, {
     tabs: [
       fileTab("orders", sample("api-response.json"), { pinned: true }),
@@ -246,28 +246,28 @@ async function shootTabs(browser: Browser): Promise<void> {
     ],
     groups: [{ id: "invoices", name: "Invoices", color: "blue", pinned: false, collapsed: false }],
     activeId: "xrechnung",
-  })
-  const view = `.${CLASS.view}:not([hidden])`
-  await waitForElement(page, `${view} .${CLASS.tree}`)
-  await page.click(`${view} [data-action="hide-long-values"]`)
-  await page.click(`${view} .${CLASS.searchInput}`)
-  await page.keyboard.type("//cbc:EmbeddedDocumentBinaryObject[@mimeCode='application/pdf']")
-  await page.keyboard.press("Enter")
-  await waitForSelection(page, view)
-  await settle(page)
+  });
+  const view = `.${CLASS.view}:not([hidden])`;
+  await waitForElement(page, `${view} .${CLASS.tree}`);
+  await page.click(`${view} [data-action="hide-long-values"]`);
+  await page.click(`${view} .${CLASS.searchInput}`);
+  await page.keyboard.type("//cbc:EmbeddedDocumentBinaryObject[@mimeCode='application/pdf']");
+  await page.keyboard.press("Enter");
+  await waitForSelection(page, view);
+  await settle(page);
   // The PDF opens folded, so its badge shows once the element is unfolded
   await page.evaluate(
     (selected, toggle) => {
-      document.querySelector(selected)?.querySelector<HTMLElement>(toggle)?.click()
+      document.querySelector(selected)?.querySelector<HTMLElement>(toggle)?.click();
     },
     `${view} .${CLASS.selected}`,
     `.${CLASS.foldToggle}`,
-  )
-  await waitForElement(page, `${view} .${CLASS.selected} .${CLASS.attachment}`)
-  await settle(page)
-  await alignUnderPinnedTags(page)
-  await shootBothSchemes(page, "tabs")
-  await page.close()
+  );
+  await waitForElement(page, `${view} .${CLASS.selected} .${CLASS.attachment}`);
+  await settle(page);
+  await alignUnderPinnedTags(page);
+  await shootBothSchemes(page, "tabs");
+  await page.close();
 }
 
 /**
@@ -277,17 +277,17 @@ async function shootTabs(browser: Browser): Promise<void> {
  * @throws When a correction no longer matches the sample.
  */
 async function shootComparison(browser: Browser): Promise<void> {
-  const original = fs.readFileSync(path.join(SAMPLES_DIR, "einvoice-ubl-simple.xml"), "utf8")
+  const original = fs.readFileSync(path.join(SAMPLES_DIR, "einvoice-ubl-simple.xml"), "utf8");
   const corrected = CORRECTIONS.reduce((text, [from, to]) => {
-    if (!text.includes(from)) throw new Error(`The sample no longer has "${from}"`)
-    return text.replaceAll(from, to)
-  }, original)
-  fs.mkdirSync(COMPARE_DIR, { recursive: true })
-  const left = path.join(COMPARE_DIR, "RE-2026-0042.xml")
-  const right = path.join(COMPARE_DIR, "RE-2026-0043.xml")
-  fs.writeFileSync(left, original)
-  fs.writeFileSync(right, corrected)
-  const comparison = { kind: "compare", leftId: "sent", rightId: "corrected", layout: "split", text: "formatted" }
+    if (!text.includes(from)) throw new Error(`The sample no longer has "${from}"`);
+    return text.replaceAll(from, to);
+  }, original);
+  fs.mkdirSync(COMPARE_DIR, { recursive: true });
+  const left = path.join(COMPARE_DIR, "RE-2026-0042.xml");
+  const right = path.join(COMPARE_DIR, "RE-2026-0043.xml");
+  fs.writeFileSync(left, original);
+  fs.writeFileSync(right, corrected);
+  const comparison = { kind: "compare", leftId: "sent", rightId: "corrected", layout: "split", text: "formatted" };
   const page = await openTabs(browser, {
     tabs: [
       fileTab("sent", left),
@@ -295,16 +295,16 @@ async function shootComparison(browser: Browser): Promise<void> {
       { id: "comparison", name: "RE-2026-0042.xml ↔ RE-2026-0043.xml", location: comparison, pinned: false },
     ],
     activeId: "comparison",
-  })
-  await waitForElement(page, `.${CLASS.compare}:not([hidden]) .${CLASS.diffRow}`)
-  await page.keyboard.press("F7")
-  await waitForElement(page, `.${CLASS.compare}:not([hidden]) .${CLASS.currentChange}`)
-  await settle(page)
+  });
+  await waitForElement(page, `.${CLASS.compare}:not([hidden]) .${CLASS.diffRow}`);
+  await page.keyboard.press("F7");
+  await waitForElement(page, `.${CLASS.compare}:not([hidden]) .${CLASS.currentChange}`);
+  await settle(page);
   await page.evaluate(() => {
-    window.scrollTo({ top: 0, behavior: "instant" })
-  })
-  await shootBothSchemes(page, "compare")
-  await page.close()
+    window.scrollTo({ top: 0, behavior: "instant" });
+  });
+  await shootBothSchemes(page, "compare");
+  await page.close();
 }
 
 /**
@@ -313,26 +313,26 @@ async function shootComparison(browser: Browser): Promise<void> {
  * @param browser - The browser with the extension.
  */
 async function shootSettings(browser: Browser): Promise<void> {
-  const page = await browser.newPage()
-  if (!(await openExtensionPage(page, "options.html"))) throw new Error("The settings page could not be opened")
-  await waitForElement(page, `.${CLASS.option}`)
+  const page = await browser.newPage();
+  if (!(await openExtensionPage(page, "options.html"))) throw new Error("The settings page could not be opened");
+  await waitForElement(page, `.${CLASS.option}`);
   for (const scheme of SCHEMES) {
-    await useScheme(page, scheme)
-    await settle(page)
-    await page.screenshot({ path: path.join(OUT_DIR, `settings-${scheme}.png`) })
+    await useScheme(page, scheme);
+    await settle(page);
+    await page.screenshot({ path: path.join(OUT_DIR, `settings-${scheme}.png`) });
   }
-  await page.close()
+  await page.close();
 }
 
-const { values } = parseArgs({ options: { browser: { type: "string", default: "edge" } } })
-const browserName = values.browser as Exclude<BrowserName, "firefox">
-const browser = await launch(browserName, VIEWPORT)
+const { values } = parseArgs({ options: { browser: { type: "string", default: "edge" } } });
+const browserName = values.browser as Exclude<BrowserName, "firefox">;
+const browser = await launch(browserName, VIEWPORT);
 try {
-  for (const shot of SAMPLE_SHOTS) await shootSample(browser, shot)
-  await shootTabs(browser)
-  await shootComparison(browser)
-  await shootSettings(browser)
-  console.log(`Screenshots written to ${path.relative(ROOT, OUT_DIR)}`)
+  for (const shot of SAMPLE_SHOTS) await shootSample(browser, shot);
+  await shootTabs(browser);
+  await shootComparison(browser);
+  await shootSettings(browser);
+  console.log(`Screenshots written to ${path.relative(ROOT, OUT_DIR)}`);
 } finally {
-  await closeBrowser(browser)
+  await closeBrowser(browser);
 }

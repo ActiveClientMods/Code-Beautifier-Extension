@@ -1,18 +1,18 @@
-import { m } from "../../paraglide/messages"
-import type { Attachment, PathStep, PathSyntax, Shape, Syntax } from "../core/syntax"
-import type { TokenKind, TokenSink } from "../core/token-sink"
-import type { Layout, LayoutPolicy } from "./layout"
-import { isElement, isText } from "./nodes"
-import { XmlWriter } from "./xml-writer"
-import { canReadPath, findByPath, xpathOf, xpathStep } from "./xpath"
-import { evaluateXPath } from "./xpath-query"
+import { m } from "../../paraglide/messages";
+import type { Attachment, PathStep, PathSyntax, Shape, Syntax } from "../core/syntax";
+import type { TokenKind, TokenSink } from "../core/token-sink";
+import type { Layout, LayoutPolicy } from "./layout";
+import { isElement, isText } from "./nodes";
+import { XmlWriter } from "./xml-writer";
+import { canReadPath, findByPath, xpathOf, xpathStep } from "./xpath";
+import { evaluateXPath } from "./xpath-query";
 
-const LINE: Shape<Node> = { kind: "line" }
-const LEAF: Shape<Node> = { kind: "leaf" }
-const VERBATIM_REASON = 'xml:space="preserve": whitespace inside is shown exactly as in the file'
+const LINE: Shape<Node> = { kind: "line" };
+const LEAF: Shape<Node> = { kind: "leaf" };
+const VERBATIM_REASON = 'xml:space="preserve": whitespace inside is shown exactly as in the file';
 
 /** Text made of base64 characters only. */
-const BASE64 = /^[A-Za-z0-9+/=\s]+$/
+const BASE64 = /^[A-Za-z0-9+/=\s]+$/;
 
 /**
  * How XML is outlined and written: elements are entries, everything else is a line.
@@ -22,11 +22,11 @@ const BASE64 = /^[A-Za-z0-9+/=\s]+$/
  * each element, because the view, Copy, line numbers and search all ask.
  */
 export class XmlSyntax implements Syntax<Node> {
-  readonly entryKind = "element"
-  readonly paths: PathSyntax<Node>
-  readonly #policy: LayoutPolicy
-  readonly #topLevel: ReadonlySet<Node>
-  readonly #layouts = new WeakMap<Element, Layout>()
+  readonly entryKind = "element";
+  readonly paths: PathSyntax<Node>;
+  readonly #policy: LayoutPolicy;
+  readonly #topLevel: ReadonlySet<Node>;
+  readonly #layouts = new WeakMap<Element, Layout>();
 
   /**
    * Creates the syntax of one document.
@@ -35,9 +35,9 @@ export class XmlSyntax implements Syntax<Node> {
    * @param topLevel - The top-level nodes of the document, where paths start.
    */
   constructor(policy: LayoutPolicy, topLevel: ReadonlySet<Node>) {
-    this.#policy = policy
-    this.#topLevel = topLevel
-    this.paths = new XmlPaths(topLevel)
+    this.#policy = policy;
+    this.#topLevel = topLevel;
+    this.paths = new XmlPaths(topLevel);
   }
 
   /**
@@ -47,9 +47,9 @@ export class XmlSyntax implements Syntax<Node> {
    * @returns Its shape.
    */
   shapeOf(node: Node): Shape<Node> {
-    if (!isElement(node)) return LINE
-    const layout = this.#layoutOf(node)
-    return layout.kind === "block" ? { kind: "block", children: layout.children } : LEAF
+    if (!isElement(node)) return LINE;
+    const layout = this.#layoutOf(node);
+    return layout.kind === "block" ? { kind: "block", children: layout.children } : LEAF;
   }
 
   /**
@@ -59,9 +59,9 @@ export class XmlSyntax implements Syntax<Node> {
    * @returns The parent element, or null at the top level.
    */
   parentOf(node: Node): Node | null {
-    if (this.#topLevel.has(node)) return null
-    const parent = node.parentNode
-    return parent && isElement(parent) ? parent : null
+    if (this.#topLevel.has(node)) return null;
+    const parent = node.parentNode;
+    return parent && isElement(parent) ? parent : null;
   }
 
   /**
@@ -71,15 +71,15 @@ export class XmlSyntax implements Syntax<Node> {
    * @param sink - Where the tokens go.
    */
   writeLine(node: Node, sink: TokenSink): void {
-    const writer = new XmlWriter(sink)
+    const writer = new XmlWriter(sink);
     if (!isElement(node)) {
-      writer.ownLine(node)
-      return
+      writer.ownLine(node);
+      return;
     }
-    const layout = this.#layoutOf(node)
-    const wrapAttributes = this.#policy.wrapsAttributes(node)
-    if (layout.kind === "block") writer.openingTag(node, { selfClosing: false, wrapAttributes })
-    else writer.leaf(node, layout, wrapAttributes)
+    const layout = this.#layoutOf(node);
+    const wrapAttributes = this.#policy.wrapsAttributes(node);
+    if (layout.kind === "block") writer.openingTag(node, { selfClosing: false, wrapAttributes });
+    else writer.leaf(node, layout, wrapAttributes);
   }
 
   /**
@@ -89,7 +89,7 @@ export class XmlSyntax implements Syntax<Node> {
    * @param sink - Where the tokens go.
    */
   writeClosingLine(node: Node, sink: TokenSink): void {
-    if (isElement(node)) new XmlWriter(sink).closingTag(node)
+    if (isElement(node)) new XmlWriter(sink).closingTag(node);
   }
 
   /**
@@ -99,7 +99,7 @@ export class XmlSyntax implements Syntax<Node> {
    * @returns The reason, or null.
    */
   verbatimReason(node: Node): string | null {
-    return isElement(node) && this.#layoutOf(node).kind === "verbatim" ? VERBATIM_REASON : null
+    return isElement(node) && this.#layoutOf(node).kind === "verbatim" ? VERBATIM_REASON : null;
   }
 
   /**
@@ -111,10 +111,10 @@ export class XmlSyntax implements Syntax<Node> {
    * @returns For example `xmlns:cbc="urn:…"`, a note that the prefix is not declared, or null.
    */
   tokenHint(node: Node, kind: TokenKind, text: string): string | null {
-    if (kind !== "prefix" || !isElement(node)) return null
-    const prefix = text.replace(/:$/, "")
-    const uri = node.lookupNamespaceURI(prefix)
-    return uri === null ? m.prefixNotDeclared({ prefix }) : `xmlns:${prefix}="${uri}"`
+    if (kind !== "prefix" || !isElement(node)) return null;
+    const prefix = text.replace(/:$/, "");
+    const uri = node.lookupNamespaceURI(prefix);
+    return uri === null ? m.prefixNotDeclared({ prefix }) : `xmlns:${prefix}="${uri}"`;
   }
 
   /**
@@ -130,11 +130,11 @@ export class XmlSyntax implements Syntax<Node> {
    *   it, or null for an element that holds other elements.
    */
   textOf(node: Node): string | null {
-    if (!isElement(node)) return null
-    const layout = this.#layoutOf(node)
-    if (node.firstElementChild && layout.kind !== "verbatim") return null
-    const isVerbatim = layout.kind === "verbatim" || (layout.kind === "inline" && layout.isVerbatim)
-    return isVerbatim ? node.textContent : node.textContent.trim()
+    if (!isElement(node)) return null;
+    const layout = this.#layoutOf(node);
+    if (node.firstElementChild && layout.kind !== "verbatim") return null;
+    const isVerbatim = layout.kind === "verbatim" || (layout.kind === "inline" && layout.isVerbatim);
+    return isVerbatim ? node.textContent : node.textContent.trim();
   }
 
   /**
@@ -149,14 +149,14 @@ export class XmlSyntax implements Syntax<Node> {
    * @returns The file, or null.
    */
   attachmentOf(node: Node): Attachment | null {
-    const element = node.parentElement
-    if (!isText(node) || !element) return null
-    const mimeType = element.getAttribute("mimeCode")
-    const fileName = element.getAttribute("filename")
-    if (mimeType === null && fileName === null) return null
-    const base64 = element.textContent
-    if (!BASE64.test(base64)) return null
-    return { fileName: fileName?.trim() ?? "", mimeType: mimeType?.trim().toLowerCase() ?? "", base64 }
+    const element = node.parentElement;
+    if (!isText(node) || !element) return null;
+    const mimeType = element.getAttribute("mimeCode");
+    const fileName = element.getAttribute("filename");
+    if (mimeType === null && fileName === null) return null;
+    const base64 = element.textContent;
+    if (!BASE64.test(base64)) return null;
+    return { fileName: fileName?.trim() ?? "", mimeType: mimeType?.trim().toLowerCase() ?? "", base64 };
   }
 
   /**
@@ -166,22 +166,22 @@ export class XmlSyntax implements Syntax<Node> {
    * @returns Its layout.
    */
   #layoutOf(element: Element): Layout {
-    let layout = this.#layouts.get(element)
+    let layout = this.#layouts.get(element);
     if (!layout) {
-      layout = this.#policy.layoutOf(element)
-      this.#layouts.set(element, layout)
+      layout = this.#policy.layoutOf(element);
+      this.#layouts.set(element, layout);
     }
-    return layout
+    return layout;
   }
 }
 
 /** XPaths, as written by Copy XPath and by validators, and XPath queries. */
 class XmlPaths implements PathSyntax<Node> {
-  readonly kind = "xpath"
-  readonly example = "/orders/order[2]/items"
-  readonly queryExample = "//order[@status='open']"
-  readonly #topLevel: ReadonlySet<Node>
-  #root: Node | null = null
+  readonly kind = "xpath";
+  readonly example = "/orders/order[2]/items";
+  readonly queryExample = "//order[@status='open']";
+  readonly #topLevel: ReadonlySet<Node>;
+  #root: Node | null = null;
 
   /**
    * Creates the paths of one document.
@@ -189,7 +189,7 @@ class XmlPaths implements PathSyntax<Node> {
    * @param topLevel - The top-level nodes, where paths start.
    */
   constructor(topLevel: ReadonlySet<Node>) {
-    this.#topLevel = topLevel
+    this.#topLevel = topLevel;
   }
 
   /**
@@ -199,8 +199,8 @@ class XmlPaths implements PathSyntax<Node> {
    * @returns The step, such as `item[2]`.
    */
   stepOf(node: Node): PathStep {
-    if (!isElement(node)) return { text: node.nodeName, label: "" }
-    return { text: xpathStep(node), label: node.getAttribute("id") ?? node.getAttribute("name") ?? "" }
+    if (!isElement(node)) return { text: node.nodeName, label: "" };
+    return { text: xpathStep(node), label: node.getAttribute("id") ?? node.getAttribute("name") ?? "" };
   }
 
   /**
@@ -210,7 +210,7 @@ class XmlPaths implements PathSyntax<Node> {
    * @returns The XPath, such as `/orders/order[2]/items`.
    */
   pathOf(node: Node): string {
-    return isElement(node) ? xpathOf(node, this.#topLevel) : ""
+    return isElement(node) ? xpathOf(node, this.#topLevel) : "";
   }
 
   /**
@@ -220,7 +220,7 @@ class XmlPaths implements PathSyntax<Node> {
    * @returns Whether it starts with `/`.
    */
   isPath(text: string): boolean {
-    return text.trimStart().startsWith("/")
+    return text.trimStart().startsWith("/");
   }
 
   /**
@@ -235,11 +235,11 @@ class XmlPaths implements PathSyntax<Node> {
    * @returns The nodes, or null if the XPath cannot be read.
    */
   findAll(path: string): readonly Node[] | null {
-    const found = evaluateXPath(path, this.#rootNode())
-    if (found) return found.filter((node) => this.#isInFile(node))
-    if (!canReadPath(path)) return null
-    const element = findByPath(path, this.#topLevel)
-    return element ? [element] : []
+    const found = evaluateXPath(path, this.#rootNode());
+    if (found) return found.filter((node) => this.#isInFile(node));
+    if (!canReadPath(path)) return null;
+    const element = findByPath(path, this.#topLevel);
+    return element ? [element] : [];
   }
 
   /**
@@ -253,17 +253,17 @@ class XmlPaths implements PathSyntax<Node> {
    * @returns The parent of the top-level nodes.
    */
   #rootNode(): Node {
-    if (this.#root) return this.#root
-    const nodes = [...this.#topLevel]
-    const parent = nodes[0]?.parentNode
+    if (this.#root) return this.#root;
+    const nodes = [...this.#topLevel];
+    const parent = nodes[0]?.parentNode;
     if (parent && nodes.every((node) => node.parentNode === parent)) {
-      this.#root = parent
+      this.#root = parent;
     } else {
-      const holder = (nodes[0]?.ownerDocument ?? document).createElementNS(null, "file")
-      holder.append(...nodes.filter((node) => node.nodeType !== Node.DOCUMENT_TYPE_NODE))
-      this.#root = holder
+      const holder = (nodes[0]?.ownerDocument ?? document).createElementNS(null, "file");
+      holder.append(...nodes.filter((node) => node.nodeType !== Node.DOCUMENT_TYPE_NODE));
+      this.#root = holder;
     }
-    return this.#root
+    return this.#root;
   }
 
   /**
@@ -274,8 +274,8 @@ class XmlPaths implements PathSyntax<Node> {
    */
   #isInFile(node: Node): boolean {
     for (let current: Node | null = node; current; current = current.parentNode) {
-      if (this.#topLevel.has(current)) return true
+      if (this.#topLevel.has(current)) return true;
     }
-    return false
+    return false;
   }
 }

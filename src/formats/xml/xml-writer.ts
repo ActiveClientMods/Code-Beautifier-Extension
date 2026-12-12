@@ -1,15 +1,15 @@
-import type { BreakIndent, TokenKind, TokenSink } from "../core/token-sink"
-import { escapeAttribute, escapeText, escapeVerbatimText } from "./escape"
-import type { BlockLayout, InlineLayout, Layout } from "./layout"
-import { isNamespaceDeclaration, visitNode } from "./nodes"
-import { dedentLines, displayLines } from "./whitespace"
+import type { BreakIndent, TokenKind, TokenSink } from "../core/token-sink";
+import { escapeAttribute, escapeText, escapeVerbatimText } from "./escape";
+import type { BlockLayout, InlineLayout, Layout } from "./layout";
+import { isNamespaceDeclaration, visitNode } from "./nodes";
+import { dedentLines, displayLines } from "./whitespace";
 
 /** How an opening tag is written. */
 export interface OpeningTagOptions {
   /** Whether the tag ends with `/>`. */
-  readonly selfClosing: boolean
+  readonly selfClosing: boolean;
   /** Whether each attribute goes on a line of its own. */
-  readonly wrapAttributes: boolean
+  readonly wrapAttributes: boolean;
 }
 
 /**
@@ -21,7 +21,7 @@ export interface OpeningTagOptions {
  * them into text. So both always agree on the markup.
  */
 export class XmlWriter {
-  readonly #sink: TokenSink
+  readonly #sink: TokenSink;
 
   /**
    * Creates a writer.
@@ -29,7 +29,7 @@ export class XmlWriter {
    * @param sink - Where the tokens go.
    */
   constructor(sink: TokenSink) {
-    this.#sink = sink
+    this.#sink = sink;
   }
 
   /**
@@ -40,7 +40,7 @@ export class XmlWriter {
    * @param breaks - How the lines after a line break in it are indented.
    */
   #token(kind: TokenKind, text: string, breaks?: BreakIndent): void {
-    this.#sink.token(kind, text, breaks)
+    this.#sink.token(kind, text, breaks);
   }
 
   /**
@@ -50,14 +50,14 @@ export class XmlWriter {
    * @param options - Whether the tag closes itself and whether attributes are wrapped.
    */
   openingTag(element: Element, { selfClosing, wrapAttributes }: OpeningTagOptions): void {
-    this.#token("punctuation", "<")
-    this.#qualifiedName(element.nodeName, "tagName")
+    this.#token("punctuation", "<");
+    this.#qualifiedName(element.nodeName, "tagName");
     for (const attribute of element.attributes) {
-      if (wrapAttributes) this.#sink.lineBreak("deeper")
-      else this.#token("plain", " ")
-      this.#attribute(attribute)
+      if (wrapAttributes) this.#sink.lineBreak("deeper");
+      else this.#token("plain", " ");
+      this.#attribute(attribute);
     }
-    this.#token("punctuation", selfClosing ? "/>" : ">")
+    this.#token("punctuation", selfClosing ? "/>" : ">");
   }
 
   /**
@@ -67,10 +67,10 @@ export class XmlWriter {
    */
   closingTag(element: Element): void {
     this.#sink.part("closingTag", () => {
-      this.#token("punctuation", "</")
-      this.#qualifiedName(element.nodeName, "tagName")
-      this.#token("punctuation", ">")
-    })
+      this.#token("punctuation", "</");
+      this.#qualifiedName(element.nodeName, "tagName");
+      this.#token("punctuation", ">");
+    });
   }
 
   /**
@@ -83,17 +83,17 @@ export class XmlWriter {
   leaf(element: Element, layout: Exclude<Layout, BlockLayout>, wrapAttributes: boolean): void {
     switch (layout.kind) {
       case "verbatim":
-        this.openingTag(element, { selfClosing: false, wrapAttributes })
-        for (const child of element.childNodes) this.verbatim(child)
-        this.closingTag(element)
-        return
+        this.openingTag(element, { selfClosing: false, wrapAttributes });
+        for (const child of element.childNodes) this.verbatim(child);
+        this.closingTag(element);
+        return;
       case "empty":
-        this.openingTag(element, { selfClosing: true, wrapAttributes })
-        return
+        this.openingTag(element, { selfClosing: true, wrapAttributes });
+        return;
       case "inline":
-        this.openingTag(element, { selfClosing: false, wrapAttributes })
-        this.inlineText(layout)
-        this.closingTag(element)
+        this.openingTag(element, { selfClosing: false, wrapAttributes });
+        this.inlineText(layout);
+        this.closingTag(element);
     }
   }
 
@@ -105,23 +105,23 @@ export class XmlWriter {
   ownLine(node: Node): void {
     visitNode<undefined>(node, {
       text: (text) => {
-        this.escaped(displayLines(text.data).map(escapeText).join("\n"), "text")
+        this.escaped(displayLines(text.data).map(escapeText).join("\n"), "text");
       },
       cdata: (cdata) => {
-        this.cdata(cdata.data)
+        this.cdata(cdata.data);
       },
       comment: (comment) => {
-        this.comment(dedentLines(comment.data).join("\n"))
+        this.comment(dedentLines(comment.data).join("\n"));
       },
       processingInstruction: (instruction) => {
-        this.processingInstruction(instruction)
+        this.processingInstruction(instruction);
       },
       doctype: (doctype) => {
-        this.doctype(doctype)
+        this.doctype(doctype);
       },
       element: () => undefined,
       other: () => undefined,
-    })
+    });
   }
 
   /**
@@ -130,9 +130,9 @@ export class XmlWriter {
    * @param layout - The element's layout, which holds the text.
    */
   inlineText({ text, isCData, isVerbatim }: InlineLayout): void {
-    if (isCData) this.cdata(text)
-    else if (isVerbatim) this.escaped(escapeVerbatimText(text), "text", "exact")
-    else this.escaped(escapeText(text), "text")
+    if (isCData) this.cdata(text);
+    else if (isVerbatim) this.escaped(escapeVerbatimText(text), "text", "exact");
+    else this.escaped(escapeText(text), "text");
   }
 
   /**
@@ -144,7 +144,7 @@ export class XmlWriter {
    */
   escaped(escaped: string, kind: TokenKind, breaks?: BreakIndent): void {
     for (const part of escaped.split(/(&#?\w+;)/)) {
-      if (part) this.#token(part.startsWith("&") ? "entity" : kind, part, breaks)
+      if (part) this.#token(part.startsWith("&") ? "entity" : kind, part, breaks);
     }
   }
 
@@ -154,9 +154,9 @@ export class XmlWriter {
    * @param text - Its content.
    */
   cdata(text: string): void {
-    this.#token("cdata", "<![CDATA[")
-    this.#token("text", text, "exact")
-    this.#token("cdata", "]]>")
+    this.#token("cdata", "<![CDATA[");
+    this.#token("text", text, "exact");
+    this.#token("cdata", "]]>");
   }
 
   /**
@@ -166,7 +166,7 @@ export class XmlWriter {
    * @param breaks - How the lines after a line break in it are indented.
    */
   comment(text: string, breaks?: BreakIndent): void {
-    this.#token("comment", `<!--${text}-->`, breaks)
+    this.#token("comment", `<!--${text}-->`, breaks);
   }
 
   /**
@@ -175,8 +175,8 @@ export class XmlWriter {
    * @param instruction - The processing instruction.
    */
   processingInstruction(instruction: ProcessingInstruction): void {
-    const data = instruction.data ? ` ${instruction.data}` : ""
-    this.#token("processingInstruction", `<?${instruction.target}${data}?>`, "exact")
+    const data = instruction.data ? ` ${instruction.data}` : "";
+    this.#token("processingInstruction", `<?${instruction.target}${data}?>`, "exact");
   }
 
   /**
@@ -188,10 +188,10 @@ export class XmlWriter {
    * @param doctype - The document type declaration.
    */
   doctype(doctype: DocumentType): void {
-    const publicId = doctype.publicId ? ` PUBLIC "${doctype.publicId}"` : ""
-    const systemKeyword = !doctype.publicId && doctype.systemId ? " SYSTEM" : ""
-    const systemId = doctype.systemId ? ` "${doctype.systemId}"` : ""
-    this.#token("processingInstruction", `<!DOCTYPE ${doctype.name}${publicId}${systemKeyword}${systemId}>`)
+    const publicId = doctype.publicId ? ` PUBLIC "${doctype.publicId}"` : "";
+    const systemKeyword = !doctype.publicId && doctype.systemId ? " SYSTEM" : "";
+    const systemId = doctype.systemId ? ` "${doctype.systemId}"` : "";
+    this.#token("processingInstruction", `<!DOCTYPE ${doctype.name}${publicId}${systemKeyword}${systemId}>`);
   }
 
   /**
@@ -203,27 +203,27 @@ export class XmlWriter {
   verbatim(node: Node): void {
     visitNode<undefined>(node, {
       element: (element) => {
-        const hasContent = element.firstChild !== null
-        this.openingTag(element, { selfClosing: !hasContent, wrapAttributes: false })
-        if (!hasContent) return
-        for (const child of element.childNodes) this.verbatim(child)
-        this.closingTag(element)
+        const hasContent = element.firstChild !== null;
+        this.openingTag(element, { selfClosing: !hasContent, wrapAttributes: false });
+        if (!hasContent) return;
+        for (const child of element.childNodes) this.verbatim(child);
+        this.closingTag(element);
       },
       cdata: (cdata) => {
-        this.cdata(cdata.data)
+        this.cdata(cdata.data);
       },
       text: (text) => {
-        this.escaped(escapeVerbatimText(text.data), "text", "exact")
+        this.escaped(escapeVerbatimText(text.data), "text", "exact");
       },
       comment: (comment) => {
-        this.comment(comment.data, "exact")
+        this.comment(comment.data, "exact");
       },
       processingInstruction: (instruction) => {
-        this.processingInstruction(instruction)
+        this.processingInstruction(instruction);
       },
       doctype: () => undefined,
       other: () => undefined,
-    })
+    });
   }
 
   /**
@@ -232,12 +232,12 @@ export class XmlWriter {
    * @param attribute - The attribute.
    */
   #attribute(attribute: Attr): void {
-    if (isNamespaceDeclaration(attribute)) this.#token("namespaceDeclaration", attribute.name)
-    else this.#qualifiedName(attribute.name, "attribute")
-    this.#token("punctuation", "=")
-    this.#token("value", '"')
-    this.escaped(escapeAttribute(attribute.value), "value")
-    this.#token("value", '"')
+    if (isNamespaceDeclaration(attribute)) this.#token("namespaceDeclaration", attribute.name);
+    else this.#qualifiedName(attribute.name, "attribute");
+    this.#token("punctuation", "=");
+    this.#token("value", '"');
+    this.escaped(escapeAttribute(attribute.value), "value");
+    this.#token("value", '"');
   }
 
   /**
@@ -247,12 +247,12 @@ export class XmlWriter {
    * @param kind - What the part after the prefix is.
    */
   #qualifiedName(name: string, kind: TokenKind): void {
-    const colon = name.indexOf(":")
+    const colon = name.indexOf(":");
     if (colon > 0) {
-      this.#token("prefix", name.slice(0, colon + 1))
-      this.#token(kind, name.slice(colon + 1))
+      this.#token("prefix", name.slice(0, colon + 1));
+      this.#token(kind, name.slice(colon + 1));
     } else {
-      this.#token(kind, name)
+      this.#token(kind, name);
     }
   }
 }

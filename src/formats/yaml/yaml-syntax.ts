@@ -1,13 +1,13 @@
-import type { Document } from "yaml"
-import { toJson } from "../core/convert"
-import { dataAt, scalarText } from "../core/outline-data"
-import type { Conversion, PathSyntax, Shape, Syntax } from "../core/syntax"
-import type { TokenSink } from "../core/token-sink"
-import { type OutlineNode, writePieces } from "../core/outline-node"
-import { JsonPaths } from "../core/json-path"
+import type { Document } from "yaml";
+import { toJson } from "../core/convert";
+import { dataAt, scalarText } from "../core/outline-data";
+import type { Conversion, PathSyntax, Shape, Syntax } from "../core/syntax";
+import type { TokenSink } from "../core/token-sink";
+import { type OutlineNode, writePieces } from "../core/outline-node";
+import { JsonPaths } from "../core/json-path";
 
-const LINE: Shape<OutlineNode> = { kind: "line" }
-const LEAF: Shape<OutlineNode> = { kind: "leaf" }
+const LINE: Shape<OutlineNode> = { kind: "line" };
+const LEAF: Shape<OutlineNode> = { kind: "leaf" };
 
 /**
  * How YAML is outlined and written: keys and list items are entries, comments and markers are lines.
@@ -16,16 +16,16 @@ const LEAF: Shape<OutlineNode> = { kind: "leaf" }
  * Blocks end where their indentation ends, so they have no closing line.
  */
 export class YamlSyntax implements Syntax<OutlineNode> {
-  readonly entryKind = "entry"
-  readonly paths: PathSyntax<OutlineNode>
+  readonly entryKind = "entry";
+  readonly paths: PathSyntax<OutlineNode>;
   /** Copies entries as JSON. A file with several documents becomes a list of them. */
   readonly conversion: Conversion<OutlineNode> = {
     name: "JSON",
     convert: (node, indent) => toJson(this.#dataOf(node), indent),
-  }
-  readonly #documents: readonly Document[]
+  };
+  readonly #documents: readonly Document[];
   /** The data of the file, once it is first needed. */
-  #data: { readonly value: unknown } | null = null
+  #data: { readonly value: unknown } | null = null;
 
   /**
    * Creates the syntax of one file.
@@ -34,8 +34,8 @@ export class YamlSyntax implements Syntax<OutlineNode> {
    * @param documents - The documents of the file, as the `yaml` library composed them.
    */
   constructor(nodes: readonly OutlineNode[], documents: readonly Document[]) {
-    this.paths = new JsonPaths(nodes)
-    this.#documents = documents
+    this.paths = new JsonPaths(nodes);
+    this.#documents = documents;
   }
 
   /**
@@ -45,8 +45,8 @@ export class YamlSyntax implements Syntax<OutlineNode> {
    * @returns Its shape.
    */
   shapeOf(node: OutlineNode): Shape<OutlineNode> {
-    if (node.kind === "line") return LINE
-    return node.children.length > 0 ? { kind: "block", children: node.children } : LEAF
+    if (node.kind === "line") return LINE;
+    return node.children.length > 0 ? { kind: "block", children: node.children } : LEAF;
   }
 
   /**
@@ -56,7 +56,7 @@ export class YamlSyntax implements Syntax<OutlineNode> {
    * @returns Its parent, or null at the top level.
    */
   parentOf(node: OutlineNode): OutlineNode | null {
-    return node.parent
+    return node.parent;
   }
 
   /**
@@ -66,7 +66,7 @@ export class YamlSyntax implements Syntax<OutlineNode> {
    * @param sink - Where the tokens go.
    */
   writeLine(node: OutlineNode, sink: TokenSink): void {
-    writePieces(node.pieces, sink)
+    writePieces(node.pieces, sink);
   }
 
   /**
@@ -76,7 +76,7 @@ export class YamlSyntax implements Syntax<OutlineNode> {
    * @returns The text, or null if the entry holds a map or a list.
    */
   textOf(node: OutlineNode): string | null {
-    return node.kind === "entry" ? scalarText(node, dataAt(node, this.#fileData())) : null
+    return node.kind === "entry" ? scalarText(node, dataAt(node, this.#fileData())) : null;
   }
 
   /**
@@ -87,10 +87,10 @@ export class YamlSyntax implements Syntax<OutlineNode> {
    * @throws When the data cannot be built.
    */
   #dataOf(node: OutlineNode | null): unknown {
-    const file = this.#fileData()
-    const data = node ? dataAt(node, file) : file
-    if (data === undefined) throw new Error("The data of this YAML cannot be read")
-    return data
+    const file = this.#fileData();
+    const data = node ? dataAt(node, file) : file;
+    if (data === undefined) throw new Error("The data of this YAML cannot be read");
+    return data;
   }
 
   /**
@@ -101,15 +101,15 @@ export class YamlSyntax implements Syntax<OutlineNode> {
    */
   #fileData(): unknown {
     if (!this.#data) {
-      let value: unknown
+      let value: unknown;
       try {
-        const values = this.#documents.map((document) => document.toJS() as unknown)
-        value = values.length === 1 ? values[0] : values
+        const values = this.#documents.map((document) => document.toJS() as unknown);
+        value = values.length === 1 ? values[0] : values;
       } catch {
-        value = undefined
+        value = undefined;
       }
-      this.#data = { value }
+      this.#data = { value };
     }
-    return this.#data.value
+    return this.#data.value;
   }
 }

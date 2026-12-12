@@ -1,47 +1,47 @@
-import { isFiniteNumber, isObject, isString } from "../../shared/guards"
-import { inStore, STORE } from "./database"
-import type { ReadFailure, ReadResult } from "./file-access"
+import { isFiniteNumber, isObject, isString } from "../../shared/guards";
+import { inStore, STORE } from "./database";
+import type { ReadFailure, ReadResult } from "./file-access";
 
 /** A stored copy of the text of a tab's file, and when it was stored. */
 export interface StoredCopy {
   /** The text of the file when it was stored. */
-  readonly text: string
+  readonly text: string;
   /** When it was stored, in milliseconds since 1970. */
-  readonly savedAt: number
+  readonly savedAt: number;
 }
 
 /** Where the copies are kept, by the id of their tab: the extension's IndexedDB, or a fake in tests. */
 export interface CopyStore {
-  get(id: string): Promise<unknown>
-  put(id: string, copy: StoredCopy): Promise<void>
-  remove(ids: readonly string[]): Promise<void>
-  ids(): Promise<string[]>
-  all(): Promise<unknown[]>
-  clear(): Promise<void>
+  get(id: string): Promise<unknown>;
+  put(id: string, copy: StoredCopy): Promise<void>;
+  remove(ids: readonly string[]): Promise<void>;
+  ids(): Promise<string[]>;
+  all(): Promise<unknown[]>;
+  clear(): Promise<void>;
 }
 
 /** The copies in the extension's IndexedDB, which only its own pages can read. */
 export const indexedCopyStore: CopyStore = {
   get: (id) => inStore(STORE.copies, "readonly", (store) => store.get(id)),
   put: async (id, copy) => {
-    await inStore(STORE.copies, "readwrite", (store) => store.put(copy, id))
+    await inStore(STORE.copies, "readwrite", (store) => store.put(copy, id));
   },
   remove: async (ids) => {
-    if (ids.length === 0) return
+    if (ids.length === 0) return;
     await inStore(STORE.copies, "readwrite", (store) => {
-      for (const id of ids.slice(1)) store.delete(id)
-      return store.delete(ids[0] ?? "")
-    })
+      for (const id of ids.slice(1)) store.delete(id);
+      return store.delete(ids[0] ?? "");
+    });
   },
   ids: async () => {
-    const keys = await inStore(STORE.copies, "readonly", (store) => store.getAllKeys())
-    return keys.filter(isString)
+    const keys = await inStore(STORE.copies, "readonly", (store) => store.getAllKeys());
+    return keys.filter(isString);
   },
   all: () => inStore(STORE.copies, "readonly", (store) => store.getAll()),
   clear: async () => {
-    await inStore(STORE.copies, "readwrite", (store) => store.clear())
+    await inStore(STORE.copies, "readwrite", (store) => store.clear());
   },
-}
+};
 
 /**
  * What a tab shows after its file was read, compared with the file's stored copy.
@@ -52,10 +52,10 @@ export const indexedCopyStore: CopyStore = {
  * - `locked`: the stored copy, because the browser asks again before the file may be read.
  * - `unreadable` or `needs-permission`: why the file can't be read, as there is no copy to show.
  */
-export type CopyStatus = "file" | "changed" | "gone" | "locked" | ReadFailure
+export type CopyStatus = "file" | "changed" | "gone" | "locked" | ReadFailure;
 
 /** What stored copies can answer when one is kept: kept, not kept for lack of room, not kept for another reason, or off. */
-export type KeepResult = "kept" | "no-room" | "failed" | "off"
+export type KeepResult = "kept" | "no-room" | "failed" | "off";
 
 /**
  * Tells what a tab shows, from its file as it was read and its stored copy.
@@ -65,9 +65,9 @@ export type KeepResult = "kept" | "no-room" | "failed" | "off"
  * @returns What the tab shows.
  */
 export function compareWithCopy(copy: string | undefined, read: ReadResult): CopyStatus {
-  if (read.ok) return copy === undefined || copy === read.text ? "file" : "changed"
-  if (copy === undefined) return read.reason
-  return read.reason === "needs-permission" ? "locked" : "gone"
+  if (read.ok) return copy === undefined || copy === read.text ? "file" : "changed";
+  if (copy === undefined) return read.reason;
+  return read.reason === "needs-permission" ? "locked" : "gone";
 }
 
 /**
@@ -77,9 +77,9 @@ export function compareWithCopy(copy: string | undefined, read: ReadResult): Cop
  * @returns The copy, or undefined if it is missing or not valid.
  */
 export function readStoredCopy(stored: unknown): StoredCopy | undefined {
-  if (!isObject(stored)) return undefined
-  const { text, savedAt } = stored
-  return isString(text) && isFiniteNumber(savedAt) ? { text, savedAt } : undefined
+  if (!isObject(stored)) return undefined;
+  const { text, savedAt } = stored;
+  return isString(text) && isFiniteNumber(savedAt) ? { text, savedAt } : undefined;
 }
 
 /**
@@ -89,7 +89,7 @@ export function readStoredCopy(stored: unknown): StoredCopy | undefined {
  * @returns Whether it does.
  */
 function isQuotaError(error: unknown): boolean {
-  return error instanceof Object && "name" in error && error.name === "QuotaExceededError"
+  return error instanceof Object && "name" in error && error.name === "QuotaExceededError";
 }
 
 /**
@@ -100,11 +100,11 @@ function isQuotaError(error: unknown): boolean {
  */
 export async function copyUsage(store: CopyStore = indexedCopyStore): Promise<{ files: number; bytes: number }> {
   try {
-    const copies = (await store.all()).flatMap((each) => readStoredCopy(each) ?? [])
-    const encoder = new TextEncoder()
-    return { files: copies.length, bytes: copies.reduce((sum, { text }) => sum + encoder.encode(text).length, 0) }
+    const copies = (await store.all()).flatMap((each) => readStoredCopy(each) ?? []);
+    const encoder = new TextEncoder();
+    return { files: copies.length, bytes: copies.reduce((sum, { text }) => sum + encoder.encode(text).length, 0) };
   } catch {
-    return { files: 0, bytes: 0 }
+    return { files: 0, bytes: 0 };
   }
 }
 
@@ -116,7 +116,7 @@ export async function copyUsage(store: CopyStore = indexedCopyStore): Promise<{ 
  */
 export async function clearCopies(store: CopyStore = indexedCopyStore): Promise<void> {
   try {
-    await store.clear()
+    await store.clear();
   } catch {
     // A store that can't be opened holds no copies
   }
@@ -131,9 +131,9 @@ export async function clearCopies(store: CopyStore = indexedCopyStore): Promise<
  * one that can't be read counts as missing.
  */
 export class FileCopies {
-  readonly #store: CopyStore
-  readonly #now: () => number
-  #enabled: boolean
+  readonly #store: CopyStore;
+  readonly #now: () => number;
+  #enabled: boolean;
 
   /**
    * Creates the copies.
@@ -143,9 +143,9 @@ export class FileCopies {
    * @param now - Returns the time, in milliseconds since 1970. Replaced in tests.
    */
   constructor(store: CopyStore, enabled: boolean, now: () => number = Date.now) {
-    this.#store = store
-    this.#enabled = enabled
-    this.#now = now
+    this.#store = store;
+    this.#enabled = enabled;
+    this.#now = now;
   }
 
   /**
@@ -154,7 +154,7 @@ export class FileCopies {
    * @returns Whether they are.
    */
   get enabled(): boolean {
-    return this.#enabled
+    return this.#enabled;
   }
 
   /**
@@ -165,12 +165,12 @@ export class FileCopies {
    * @returns Whether it was kept, or why not.
    */
   async keep(id: string, text: string): Promise<KeepResult> {
-    if (!this.#enabled) return "off"
+    if (!this.#enabled) return "off";
     try {
-      await this.#store.put(id, { text, savedAt: this.#now() })
-      return "kept"
+      await this.#store.put(id, { text, savedAt: this.#now() });
+      return "kept";
     } catch (error) {
-      return isQuotaError(error) ? "no-room" : "failed"
+      return isQuotaError(error) ? "no-room" : "failed";
     }
   }
 
@@ -181,11 +181,11 @@ export class FileCopies {
    * @returns The copy, or undefined if there is none, it can't be read, or copies are off.
    */
   async load(id: string): Promise<StoredCopy | undefined> {
-    if (!this.#enabled) return undefined
+    if (!this.#enabled) return undefined;
     try {
-      return readStoredCopy(await this.#store.get(id))
+      return readStoredCopy(await this.#store.get(id));
     } catch {
-      return undefined
+      return undefined;
     }
   }
 
@@ -196,9 +196,9 @@ export class FileCopies {
    * @returns A promise that settles once they are deleted. Errors are ignored.
    */
   async forget(ids: readonly string[]): Promise<void> {
-    if (ids.length === 0) return
+    if (ids.length === 0) return;
     try {
-      await this.#store.remove(ids)
+      await this.#store.remove(ids);
     } catch {
       // A copy that stays behind goes with the next clean-up
     }
@@ -213,12 +213,12 @@ export class FileCopies {
    */
   async keepOnly(ids: ReadonlySet<string>): Promise<void> {
     if (!this.#enabled) {
-      await clearCopies(this.#store)
-      return
+      await clearCopies(this.#store);
+      return;
     }
     try {
-      const unused = (await this.#store.ids()).filter((id) => !ids.has(id))
-      if (unused.length > 0) await this.#store.remove(unused)
+      const unused = (await this.#store.ids()).filter((id) => !ids.has(id));
+      if (unused.length > 0) await this.#store.remove(unused);
     } catch {
       // Copies that stay behind go with the next clean-up
     }
@@ -231,8 +231,8 @@ export class FileCopies {
    * @returns A promise that settles once the change is done.
    */
   async setEnabled(enabled: boolean): Promise<void> {
-    if (enabled === this.#enabled) return
-    this.#enabled = enabled
-    if (!enabled) await clearCopies(this.#store)
+    if (enabled === this.#enabled) return;
+    this.#enabled = enabled;
+    if (!enabled) await clearCopies(this.#store);
   }
 }

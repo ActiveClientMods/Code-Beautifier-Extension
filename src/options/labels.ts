@@ -3,36 +3,36 @@
  *
  * @packageDocumentation
  */
-import { m } from "../paraglide/messages"
-import type { ManyTabs, OpenDepth, OpenFilesIn, Theme } from "../settings/settings"
-import type { Language } from "../shared/i18n"
+import { m } from "../paraglide/messages";
+import type { ManyTabs, OpenDepth, OpenFilesIn, Theme } from "../settings/settings";
+import type { Language } from "../shared/i18n";
 
 /** Returns what each theme is called. */
 export const THEME_LABELS: Readonly<Record<Theme, () => string>> = {
   system: m.themeSystem,
   light: m.themeLight,
   dark: m.themeDark,
-}
+};
 
 /** Returns what each place where files open is called. */
 export const OPEN_FILES_IN_LABELS: Readonly<Record<OpenFilesIn, () => string>> = {
   "own-tab": m.openFilesInOwnTab,
   workspace: m.openFilesInWorkspace,
-}
+};
 
 /** Returns what each way of fitting many tabs is called. */
 export const MANY_TABS_LABELS: Readonly<Record<ManyTabs, () => string>> = {
   shrink: m.manyTabsShrink,
   scroll: m.manyTabsScroll,
   wrap: m.manyTabsWrap,
-}
+};
 
 /** The action names and labels of the indentations. */
 export const INDENTS: Readonly<Record<string, { readonly key: string; readonly label: () => string }>> = {
   "  ": { key: "2-spaces", label: m.indentTwoSpaces },
   "    ": { key: "4-spaces", label: m.indentFourSpaces },
   "\t": { key: "tab", label: m.indentTab },
-}
+};
 
 /**
  * Returns what a choice of how far files unfold is called.
@@ -41,8 +41,8 @@ export const INDENTS: Readonly<Record<string, { readonly key: string; readonly l
  * @returns Its label, such as `Auto` or `2`.
  */
 export function openDepthLabel(depth: OpenDepth): string {
-  if (depth === "auto") return m.depthAuto()
-  return depth === "all" ? m.depthAll() : String(depth)
+  if (depth === "auto") return m.depthAuto();
+  return depth === "all" ? m.depthAll() : String(depth);
 }
 
 /**
@@ -52,9 +52,9 @@ export function openDepthLabel(depth: OpenDepth): string {
  * @returns For example `Deutsch`.
  */
 export function languageLabel(language: Language): string {
-  if (language === "auto") return m.languageBrowser()
-  const name = new Intl.DisplayNames([language], { type: "language" }).of(language) ?? language
-  return name.charAt(0).toLocaleUpperCase(language) + name.slice(1)
+  if (language === "auto") return m.languageBrowser();
+  const name = new Intl.DisplayNames([language], { type: "language" }).of(language) ?? language;
+  return name.charAt(0).toLocaleUpperCase(language) + name.slice(1);
 }
 
 /**
@@ -65,8 +65,8 @@ export function languageLabel(language: Language): string {
  * @returns For example "34 searches in 6 files are stored", or that none are.
  */
 export function searchHistoryText(searches: number, files: number): string {
-  if (searches === 0) return m.noSearchesStored()
-  return m.searchesStored({ searches, files })
+  if (searches === 0) return m.noSearchesStored();
+  return m.searchesStored({ searches, files });
 }
 
 /**
@@ -77,10 +77,10 @@ export function searchHistoryText(searches: number, files: number): string {
  * @returns For example "3 files are stored, 1.2 MB in all", or that none are.
  */
 export function copiesText(files: number, bytes: number): string {
-  if (files === 0) return m.noCopiesStored()
+  if (files === 0) return m.noCopiesStored();
   const size =
     bytes < 1_000_000
       ? m.sizeKilobytes({ size: Math.max(1, Math.round(bytes / 1000)) })
-      : m.sizeMegabytes({ size: bytes / 1_000_000 })
-  return m.copiesStored({ count: files, size })
+      : m.sizeMegabytes({ size: bytes / 1_000_000 });
+  return m.copiesStored({ count: files, size });
 }

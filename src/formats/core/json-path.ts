@@ -1,55 +1,55 @@
-import type { PathStep, PathSyntax } from "./syntax"
-import { OutlineNode } from "./outline-node"
+import type { PathStep, PathSyntax } from "./syntax";
+import { OutlineNode } from "./outline-node";
 
 /** A key that a path can write after a dot. Others go in brackets and quotes. */
-const PLAIN_KEY = /^[A-Za-z_][A-Za-z0-9_]*$/
+const PLAIN_KEY = /^[A-Za-z_][A-Za-z0-9_]*$/;
 /** A key after a dot, as in `.spec`. */
-const DOTTED_KEY = /^[^.[\]'"\s]+/
+const DOTTED_KEY = /^[^.[\]'"\s]+/;
 /** A quoted key in brackets, as in `['app.kubernetes.io/name']`. */
-const QUOTED_KEY = /^(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")$/
+const QUOTED_KEY = /^(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")$/;
 /** A filter: `@`, an optional relative path, and an optional comparison with a value. */
-const FILTER = /^@((?:\.[^.[\]'"\s=!<>()]+|\[[^\]]*\])*)\s*(?:(==|!=|<=|>=|<|>)\s*(.+?))?\s*$/
+const FILTER = /^@((?:\.[^.[\]'"\s=!<>()]+|\[[^\]]*\])*)\s*(?:(==|!=|<=|>=|<|>)\s*(.+?))?\s*$/;
 /** A scalar that a filter compares as a number. */
-const NUMBER = /^[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?$/i
+const NUMBER = /^[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?$/i;
 
 /** What one step of a path selects among the entries under each entry it starts from. */
 type Selector =
   /** The entry with a key, or the item at an index. Negative indexes count from the end. */
   | {
       /** Tells this selector apart from the others: it selects by key or index. */
-      readonly kind: "key"
+      readonly kind: "key";
       /** The key, or the index of the item. */
-      readonly key: string | number
+      readonly key: string | number;
     }
   /** Every entry: `*` or `[*]`. */
   | {
       /** Tells this selector apart from the others: it selects every entry. */
-      readonly kind: "any"
+      readonly kind: "any";
     }
   /** The entries a filter accepts: `[?(@.name == 'web')]`. */
   | {
       /** Tells this selector apart from the others: it selects what a filter accepts. */
-      readonly kind: "filter"
+      readonly kind: "filter";
       /** Tells whether the filter accepts an entry. */
-      readonly accepts: (node: OutlineNode) => boolean
-    }
+      readonly accepts: (node: OutlineNode) => boolean;
+    };
 
 /** One step of a path. */
 interface Step {
   /** What it selects under each entry it starts from. */
-  readonly selector: Selector
+  readonly selector: Selector;
   /** Whether the step starts with `..`, so it selects at any depth below. */
-  readonly deep: boolean
+  readonly deep: boolean;
 }
 
 /** A value a filter compares with. */
 interface Literal {
   /** The value without its quotes. */
-  readonly text: string
+  readonly text: string;
   /** Whether it is compared as a number. */
-  readonly isNumber: boolean
+  readonly isNumber: boolean;
   /** Whether it is `true`, `false` or `null`, which YAML also writes in other cases. */
-  readonly isKeyword: boolean
+  readonly isKeyword: boolean;
 }
 
 /**
@@ -64,10 +64,10 @@ interface Literal {
  * value `$` stands for, so paths start inside it.
  */
 export class JsonPaths implements PathSyntax<OutlineNode> {
-  readonly kind = "path"
-  readonly example = "$.spec.containers[0].image"
-  readonly queryExample = "$..containers[?(@.name == 'web')]"
-  readonly #nodes: readonly OutlineNode[]
+  readonly kind = "path";
+  readonly example = "$.spec.containers[0].image";
+  readonly queryExample = "$..containers[?(@.name == 'web')]";
+  readonly #nodes: readonly OutlineNode[];
 
   /**
    * Creates the paths of one file.
@@ -75,7 +75,7 @@ export class JsonPaths implements PathSyntax<OutlineNode> {
    * @param nodes - The top-level nodes.
    */
   constructor(nodes: readonly OutlineNode[]) {
-    this.#nodes = nodes
+    this.#nodes = nodes;
   }
 
   /**
@@ -86,10 +86,10 @@ export class JsonPaths implements PathSyntax<OutlineNode> {
    * @returns The step, such as `containers` or `[0]`.
    */
   stepOf(node: OutlineNode): PathStep {
-    if (node.kind === "document") return { text: "---", label: `document ${String(node.key)}` }
-    const label = node.mergedKey === null ? "" : `${node.mergedKey}: ${node.value ?? ""}`
-    if (typeof node.key === "number") return { text: `[${String(node.key)}]`, label }
-    return { text: node.key ?? "$", label }
+    if (node.kind === "document") return { text: "---", label: `document ${String(node.key)}` };
+    const label = node.mergedKey === null ? "" : `${node.mergedKey}: ${node.value ?? ""}`;
+    if (typeof node.key === "number") return { text: `[${String(node.key)}]`, label };
+    return { text: node.key ?? "$", label };
   }
 
   /**
@@ -99,15 +99,15 @@ export class JsonPaths implements PathSyntax<OutlineNode> {
    * @returns The path, such as `$.metadata.labels['app.kubernetes.io/name']`.
    */
   pathOf(node: OutlineNode): string {
-    const steps: string[] = []
+    const steps: string[] = [];
     for (let current: OutlineNode | null = node; current; current = current.parent) {
-      const { key } = current
-      if (current.kind !== "entry" || key === null) continue
-      if (typeof key === "number") steps.unshift(`[${String(key)}]`)
-      else if (PLAIN_KEY.test(key)) steps.unshift(`.${key}`)
-      else steps.unshift(`['${key.replace(/[\\']/g, "\\$&")}']`)
+      const { key } = current;
+      if (current.kind !== "entry" || key === null) continue;
+      if (typeof key === "number") steps.unshift(`[${String(key)}]`);
+      else if (PLAIN_KEY.test(key)) steps.unshift(`.${key}`);
+      else steps.unshift(`['${key.replace(/[\\']/g, "\\$&")}']`);
     }
-    return "$" + steps.join("")
+    return "$" + steps.join("");
   }
 
   /**
@@ -117,7 +117,7 @@ export class JsonPaths implements PathSyntax<OutlineNode> {
    * @returns Whether it is a path.
    */
   isPath(text: string): boolean {
-    return /^\s*\$(?:$|\s*$|[.[])/.test(text)
+    return /^\s*\$(?:$|\s*$|[.[])/.test(text);
   }
 
   /**
@@ -127,21 +127,21 @@ export class JsonPaths implements PathSyntax<OutlineNode> {
    * @returns The entries in the order of the file, or null if the path cannot be read.
    */
   findAll(path: string): readonly OutlineNode[] | null {
-    const steps = parsePath(path.trim())
-    if (!steps) return null
-    const documents = this.#nodes.filter((node) => node.kind === "document")
-    const rootValue = this.#nodes.find((node) => node.kind === "entry" && node.key === null)
+    const steps = parsePath(path.trim());
+    if (!steps) return null;
+    const documents = this.#nodes.filter((node) => node.kind === "document");
+    const rootValue = this.#nodes.find((node) => node.kind === "entry" && node.key === null);
     if (steps.length === 0) {
-      const first = rootValue ?? this.#nodes.find((node) => node.kind === "entry")
-      return documents.length > 0 ? documents : first ? [first] : []
+      const first = rootValue ?? this.#nodes.find((node) => node.kind === "entry");
+      return documents.length > 0 ? documents : first ? [first] : [];
     }
-    let contexts: readonly OutlineNode[] = documents.length > 0 ? documents : [rootValue ?? rootOf(this.#nodes)]
+    let contexts: readonly OutlineNode[] = documents.length > 0 ? documents : [rootValue ?? rootOf(this.#nodes)];
     for (const step of steps) {
-      const from = step.deep ? contexts.flatMap(selfAndBelow) : contexts
-      contexts = from.flatMap((context) => select(step.selector, context))
+      const from = step.deep ? contexts.flatMap(selfAndBelow) : contexts;
+      contexts = from.flatMap((context) => select(step.selector, context));
     }
-    const found = new Set(contexts)
-    return this.#nodes.flatMap(selfAndBelow).filter((node) => found.has(node))
+    const found = new Set(contexts);
+    return this.#nodes.flatMap(selfAndBelow).filter((node) => found.has(node));
   }
 }
 
@@ -153,9 +153,9 @@ export class JsonPaths implements PathSyntax<OutlineNode> {
  * @returns A node that is not part of the file.
  */
 function rootOf(nodes: readonly OutlineNode[]): OutlineNode {
-  const root = new OutlineNode("document", null)
-  root.children.push(...nodes)
-  return root
+  const root = new OutlineNode("document", null);
+  root.children.push(...nodes);
+  return root;
 }
 
 /**
@@ -165,7 +165,7 @@ function rootOf(nodes: readonly OutlineNode[]): OutlineNode {
  * @returns The node first, then the ones under it.
  */
 function selfAndBelow(node: OutlineNode): OutlineNode[] {
-  return [node, ...entriesUnder(node).flatMap(selfAndBelow)]
+  return [node, ...entriesUnder(node).flatMap(selfAndBelow)];
 }
 
 /**
@@ -175,7 +175,7 @@ function selfAndBelow(node: OutlineNode): OutlineNode[] {
  * @returns The entries.
  */
 function entriesUnder(node: OutlineNode): OutlineNode[] {
-  return node.children.filter((child) => child.kind !== "line")
+  return node.children.filter((child) => child.kind !== "line");
 }
 
 /**
@@ -186,18 +186,18 @@ function entriesUnder(node: OutlineNode): OutlineNode[] {
  * @returns The selected entries.
  */
 function select(selector: Selector, node: OutlineNode): OutlineNode[] {
-  if (selector.kind === "any") return entriesUnder(node)
-  if (selector.kind === "filter") return entriesUnder(node).filter(selector.accepts)
-  const { key } = selector
+  if (selector.kind === "any") return entriesUnder(node);
+  if (selector.kind === "filter") return entriesUnder(node).filter(selector.accepts);
+  const { key } = selector;
   // A key written on its list item's line leads to the item.
-  if (node.mergedKey !== null && node.mergedKey === key) return [node]
-  const entries = entriesUnder(node)
+  if (node.mergedKey !== null && node.mergedKey === key) return [node];
+  const entries = entriesUnder(node);
   if (typeof key === "number" && key < 0) {
-    const items = entries.filter((entry) => typeof entry.key === "number")
-    const item = items[items.length + key]
-    return item ? [item] : []
+    const items = entries.filter((entry) => typeof entry.key === "number");
+    const item = items[items.length + key];
+    return item ? [item] : [];
   }
-  return entries.filter((entry) => entry.key === key)
+  return entries.filter((entry) => entry.key === key);
 }
 
 /**
@@ -207,32 +207,32 @@ function select(selector: Selector, node: OutlineNode): OutlineNode[] {
  * @returns The steps, or null if the path cannot be read.
  */
 function parsePath(path: string): Step[] | null {
-  if (!path.startsWith("$")) return null
-  const steps: Step[] = []
-  let rest = path.slice(1).trim()
+  if (!path.startsWith("$")) return null;
+  const steps: Step[] = [];
+  let rest = path.slice(1).trim();
   while (rest) {
-    const deep = rest.startsWith("..")
-    const dotted = !deep && rest.startsWith(".")
-    rest = rest.slice(deep ? 2 : dotted ? 1 : 0)
-    let selector: Selector | null
+    const deep = rest.startsWith("..");
+    const dotted = !deep && rest.startsWith(".");
+    rest = rest.slice(deep ? 2 : dotted ? 1 : 0);
+    let selector: Selector | null;
     if (rest.startsWith("[") && !dotted) {
-      const end = closingBracket(rest)
-      if (end < 0) return null
-      selector = bracketSelector(rest.slice(1, end).trim())
-      rest = rest.slice(end + 1)
+      const end = closingBracket(rest);
+      if (end < 0) return null;
+      selector = bracketSelector(rest.slice(1, end).trim());
+      rest = rest.slice(end + 1);
     } else if (deep || dotted) {
-      const key = DOTTED_KEY.exec(rest)?.[0]
-      if (!key) return null
-      selector = key === "*" ? { kind: "any" } : { kind: "key", key }
-      rest = rest.slice(key.length)
+      const key = DOTTED_KEY.exec(rest)?.[0];
+      if (!key) return null;
+      selector = key === "*" ? { kind: "any" } : { kind: "key", key };
+      rest = rest.slice(key.length);
     } else {
-      return null
+      return null;
     }
-    if (!selector) return null
-    steps.push({ selector, deep })
-    rest = rest.trimStart()
+    if (!selector) return null;
+    steps.push({ selector, deep });
+    rest = rest.trimStart();
   }
-  return steps
+  return steps;
 }
 
 /**
@@ -243,18 +243,18 @@ function parsePath(path: string): Step[] | null {
  * @returns The index of the closing bracket, or -1 if there is none.
  */
 function closingBracket(text: string): number {
-  let depth = 0
-  let quote = ""
+  let depth = 0;
+  let quote = "";
   for (let i = 0; i < text.length; i++) {
-    const char = text.charAt(i)
+    const char = text.charAt(i);
     if (quote) {
-      if (char === "\\") i++
-      else if (char === quote) quote = ""
-    } else if (char === "'" || char === '"') quote = char
-    else if (char === "[") depth++
-    else if (char === "]" && --depth === 0) return i
+      if (char === "\\") i++;
+      else if (char === quote) quote = "";
+    } else if (char === "'" || char === '"') quote = char;
+    else if (char === "[") depth++;
+    else if (char === "]" && --depth === 0) return i;
   }
-  return -1
+  return -1;
 }
 
 /**
@@ -264,14 +264,14 @@ function closingBracket(text: string): number {
  * @returns What it selects, or null if it cannot be read.
  */
 function bracketSelector(content: string): Selector | null {
-  if (/^-?\d+$/.test(content)) return { kind: "key", key: Number(content) }
-  if (content === "*") return { kind: "any" }
-  const quoted = QUOTED_KEY.exec(content)
-  if (quoted) return { kind: "key", key: (quoted[1] ?? quoted[2] ?? "").replace(/\\(.)/g, "$1") }
-  if (!content.startsWith("?")) return null
-  let expression = content.slice(1).trim()
-  if (expression.startsWith("(") && expression.endsWith(")")) expression = expression.slice(1, -1).trim()
-  return filterSelector(expression)
+  if (/^-?\d+$/.test(content)) return { kind: "key", key: Number(content) };
+  if (content === "*") return { kind: "any" };
+  const quoted = QUOTED_KEY.exec(content);
+  if (quoted) return { kind: "key", key: (quoted[1] ?? quoted[2] ?? "").replace(/\\(.)/g, "$1") };
+  if (!content.startsWith("?")) return null;
+  let expression = content.slice(1).trim();
+  if (expression.startsWith("(") && expression.endsWith(")")) expression = expression.slice(1, -1).trim();
+  return filterSelector(expression);
 }
 
 /**
@@ -281,21 +281,21 @@ function bracketSelector(content: string): Selector | null {
  * @returns The selector, or null if the filter cannot be read.
  */
 function filterSelector(expression: string): Selector | null {
-  const match = FILTER.exec(expression)
-  if (!match) return null
-  const [, relative = "", operator, value] = match
-  const steps = parsePath("$" + relative)
-  const keys = steps?.map(({ selector, deep }) => (selector.kind === "key" && !deep ? selector.key : null))
-  if (!keys || keys.some((key) => key === null)) return null
-  const literal = value === undefined ? null : literalOf(value)
-  if (value !== undefined && !literal) return null
+  const match = FILTER.exec(expression);
+  if (!match) return null;
+  const [, relative = "", operator, value] = match;
+  const steps = parsePath("$" + relative);
+  const keys = steps?.map(({ selector, deep }) => (selector.kind === "key" && !deep ? selector.key : null));
+  if (!keys || keys.some((key) => key === null)) return null;
+  const literal = value === undefined ? null : literalOf(value);
+  if (value !== undefined && !literal) return null;
   const accepts = (node: OutlineNode): boolean => {
-    const scalar = follow(node, keys as (string | number)[])
-    if (scalar === undefined) return false
-    if (!operator || !literal) return true
-    return compare(scalar, operator, literal)
-  }
-  return { kind: "filter", accepts }
+    const scalar = follow(node, keys as (string | number)[]);
+    if (scalar === undefined) return false;
+    if (!operator || !literal) return true;
+    return compare(scalar, operator, literal);
+  };
+  return { kind: "filter", accepts };
 }
 
 /**
@@ -305,11 +305,12 @@ function filterSelector(expression: string): Selector | null {
  * @returns The value, or null if it is none of these.
  */
 function literalOf(text: string): Literal | null {
-  const quoted = QUOTED_KEY.exec(text)
-  if (quoted) return { text: (quoted[1] ?? quoted[2] ?? "").replace(/\\(.)/g, "$1"), isNumber: false, isKeyword: false }
-  if (NUMBER.test(text)) return { text, isNumber: true, isKeyword: false }
-  if (["true", "false", "null"].includes(text)) return { text, isNumber: false, isKeyword: true }
-  return null
+  const quoted = QUOTED_KEY.exec(text);
+  if (quoted)
+    return { text: (quoted[1] ?? quoted[2] ?? "").replace(/\\(.)/g, "$1"), isNumber: false, isKeyword: false };
+  if (NUMBER.test(text)) return { text, isNumber: true, isKeyword: false };
+  if (["true", "false", "null"].includes(text)) return { text, isNumber: false, isKeyword: true };
+  return null;
 }
 
 /**
@@ -321,22 +322,22 @@ function literalOf(text: string): Literal | null {
  *   or undefined if it leads nowhere.
  */
 function follow(node: OutlineNode, keys: readonly (string | number)[]): string | null | undefined {
-  let current = node
-  let scalar = node.mergedKey === null ? node.value : null
-  let isMerged = false
+  let current = node;
+  let scalar = node.mergedKey === null ? node.value : null;
+  let isMerged = false;
   for (const key of keys) {
-    if (isMerged) return undefined
+    if (isMerged) return undefined;
     if (current.mergedKey !== null && current.mergedKey === key) {
-      isMerged = true
-      scalar = current.value
-      continue
+      isMerged = true;
+      scalar = current.value;
+      continue;
     }
-    const next = select({ kind: "key", key }, current)[0]
-    if (!next) return undefined
-    current = next
-    scalar = next.mergedKey === null ? next.value : null
+    const next = select({ kind: "key", key }, current)[0];
+    if (!next) return undefined;
+    current = next;
+    scalar = next.mergedKey === null ? next.value : null;
   }
-  return scalar
+  return scalar;
 }
 
 /**
@@ -348,13 +349,14 @@ function follow(node: OutlineNode, keys: readonly (string | number)[]): string |
  * @returns Whether the comparison holds.
  */
 function compare(scalar: string | null, operator: string, literal: Literal): boolean {
-  if (scalar === null) return operator === "!="
-  const text = unquote(scalar)
+  if (scalar === null) return operator === "!=";
+  const text = unquote(scalar);
   if (literal.isNumber) {
-    return NUMBER.test(text) ? holds(Number(text), operator, Number(literal.text)) : operator === "!="
+    return NUMBER.test(text) ? holds(Number(text), operator, Number(literal.text)) : operator === "!=";
   }
-  if (literal.isKeyword) return holds(text === "~" || text === "" ? "null" : text.toLowerCase(), operator, literal.text)
-  return holds(text, operator, literal.text)
+  if (literal.isKeyword)
+    return holds(text === "~" || text === "" ? "null" : text.toLowerCase(), operator, literal.text);
+  return holds(text, operator, literal.text);
 }
 
 /**
@@ -368,17 +370,17 @@ function compare(scalar: string | null, operator: string, literal: Literal): boo
 function holds<T extends string | number>(left: T, operator: string, right: T): boolean {
   switch (operator) {
     case "==":
-      return left === right
+      return left === right;
     case "!=":
-      return left !== right
+      return left !== right;
     case "<":
-      return left < right
+      return left < right;
     case "<=":
-      return left <= right
+      return left <= right;
     case ">":
-      return left > right
+      return left > right;
     default:
-      return left >= right
+      return left >= right;
   }
 }
 
@@ -389,7 +391,7 @@ function holds<T extends string | number>(left: T, operator: string, right: T): 
  * @returns Its text.
  */
 function unquote(scalar: string): string {
-  if (/^'.*'$/s.test(scalar)) return scalar.slice(1, -1).replaceAll("''", "'")
-  if (/^".*"$/s.test(scalar)) return scalar.slice(1, -1).replace(/\\(.)/g, "$1")
-  return scalar
+  if (/^'.*'$/s.test(scalar)) return scalar.slice(1, -1).replaceAll("''", "'");
+  if (/^".*"$/s.test(scalar)) return scalar.slice(1, -1).replace(/\\(.)/g, "$1");
+  return scalar;
 }

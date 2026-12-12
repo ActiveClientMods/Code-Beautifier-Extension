@@ -3,29 +3,29 @@
  *
  * @packageDocumentation
  */
-import { once } from "node:events"
-import fs from "node:fs"
-import os from "node:os"
-import path from "node:path"
-import puppeteer, { type Browser, type Page } from "puppeteer-core"
-import { BROWSERS, type BrowserName, findBrowser } from "../../scripts/browsers.ts"
-import manifest from "../../src/manifest.json" with { type: "json" }
+import { once } from "node:events";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import puppeteer, { type Browser, type Page } from "puppeteer-core";
+import { BROWSERS, type BrowserName, findBrowser } from "../../scripts/browsers.ts";
+import manifest from "../../src/manifest.json" with { type: "json" };
 
-const EXTENSION_DIR = path.resolve(import.meta.dirname, "..", "..", "dist")
+const EXTENSION_DIR = path.resolve(import.meta.dirname, "..", "..", "dist");
 
 /** The address Firefox gives the extension's pages, fixed so the settings page can be found. */
-const FIREFOX_EXTENSION_UUID = "6f1c2a4e-9b3d-4c57-8e21-0a5d7f3b9c64"
+const FIREFOX_EXTENSION_UUID = "6f1c2a4e-9b3d-4c57-8e21-0a5d7f3b9c64";
 
 /** The part of Chromium's private extensions API used on the extensions page. */
 interface DeveloperPrivate {
-  updateExtensionConfiguration(update: { extensionId: string; fileAccess: boolean }): Promise<void>
-  getExtensionInfo(id: string, callback: (info: { fileAccess?: { isActive: boolean } }) => void): void
+  updateExtensionConfiguration(update: { extensionId: string; fileAccess: boolean }): Promise<void>;
+  getExtensionInfo(id: string, callback: (info: { fileAccess?: { isActive: boolean } }) => void): void;
 }
 
 /** Where the pages of the extension are, in each browser that {@link launch} started. */
-const EXTENSION_ORIGINS = new WeakMap<Browser, string>()
+const EXTENSION_ORIGINS = new WeakMap<Browser, string>();
 /** The browsers that close when asked to, as Firefox does, so its other processes end with it. */
-const CLOSE_WHEN_ASKED = new WeakSet<Browser>()
+const CLOSE_WHEN_ASKED = new WeakSet<Browser>();
 
 /**
  * Returns the address of a page of the extension, such as its settings page.
@@ -36,9 +36,9 @@ const CLOSE_WHEN_ASKED = new WeakSet<Browser>()
  * @throws When the browser was not started by {@link launch}.
  */
 export function extensionPage(browser: Browser, page: string): string {
-  const origin = EXTENSION_ORIGINS.get(browser)
-  if (!origin) throw new Error("The browser was not started with the extension")
-  return `${origin}/${page}`
+  const origin = EXTENSION_ORIGINS.get(browser);
+  if (!origin) throw new Error("The browser was not started with the extension");
+  return `${origin}/${page}`;
 }
 
 /**
@@ -54,18 +54,18 @@ export function extensionPage(browser: Browser, page: string): string {
  * @returns Whether the page could be opened.
  */
 export async function openExtensionPage(tab: Page, file: string): Promise<boolean> {
-  const url = extensionPage(tab.browser(), file)
+  const url = extensionPage(tab.browser(), file);
   if (!url.startsWith("moz-extension:")) {
-    await tab.goto(url)
-    return true
+    await tab.goto(url);
+    return true;
   }
   const refused = await tab
     .goto(url, { timeout: 1000 })
     .then(() => false)
-    .catch((error: unknown) => String(error).includes("unsupported operation"))
-  if (refused) return false
-  await tab.waitForFunction((address) => location.href === address && document.readyState === "complete", {}, url)
-  return true
+    .catch((error: unknown) => String(error).includes("unsupported operation"));
+  if (refused) return false;
+  await tab.waitForFunction((address) => location.href === address && document.readyState === "complete", {}, url);
+  return true;
 }
 
 /**
@@ -82,15 +82,15 @@ export async function openExtensionPage(tab: Page, file: string): Promise<boolea
  */
 export async function closeBrowser(browser: Browser): Promise<void> {
   if (CLOSE_WHEN_ASKED.has(browser)) {
-    await browser.close()
-    return
+    await browser.close();
+    return;
   }
-  const child = browser.process()
-  if (child === null) return
-  if (child.exitCode !== null || child.signalCode !== null) return
-  const exited = once(child, "exit")
-  child.kill()
-  await exited
+  const child = browser.process();
+  if (child === null) return;
+  if (child.exitCode !== null || child.signalCode !== null) return;
+  const exited = once(child, "exit");
+  child.kill();
+  await exited;
 }
 
 /**
@@ -102,9 +102,9 @@ export async function closeBrowser(browser: Browser): Promise<void> {
  * @throws When file access cannot be switched on.
  */
 export async function launch(name: BrowserName, viewport = { width: 1100, height: 800 }): Promise<Browser> {
-  const browser = name === "firefox" ? await launchFirefox(viewport) : await launchChromium(name, viewport)
-  console.log(`${await browser.version()} · extension ${extensionPage(browser, "")}\n`)
-  return browser
+  const browser = name === "firefox" ? await launchFirefox(viewport) : await launchChromium(name, viewport);
+  console.log(`${await browser.version()} · extension ${extensionPage(browser, "")}\n`);
+  return browser;
 }
 
 /**
@@ -124,22 +124,22 @@ async function launchChromium(name: Exclude<BrowserName, "firefox">, viewport: V
     enableExtensions: true,
     defaultViewport: viewport,
     args: ["--lang=en-US"],
-  })
-  const { id: extensionId } = await browser.installExtension(EXTENSION_DIR)
-  EXTENSION_ORIGINS.set(browser, `chrome-extension://${extensionId}`)
-  const page = await browser.newPage()
-  await page.goto(BROWSERS[name].extensionsPage)
+  });
+  const { id: extensionId } = await browser.installExtension(EXTENSION_DIR);
+  EXTENSION_ORIGINS.set(browser, `chrome-extension://${extensionId}`);
+  const page = await browser.newPage();
+  await page.goto(BROWSERS[name].extensionsPage);
   const fileAccess = await page.evaluate(async (id) => {
-    const api = (globalThis as unknown as { chrome: { developerPrivate: DeveloperPrivate } }).chrome.developerPrivate
-    await api.updateExtensionConfiguration({ extensionId: id, fileAccess: true })
+    const api = (globalThis as unknown as { chrome: { developerPrivate: DeveloperPrivate } }).chrome.developerPrivate;
+    await api.updateExtensionConfiguration({ extensionId: id, fileAccess: true });
     return new Promise<boolean>((resolve) => {
       api.getExtensionInfo(id, (info) => {
-        resolve(info.fileAccess?.isActive === true)
-      })
-    })
-  }, extensionId)
-  await page.close()
-  if (!fileAccess) throw new Error("Could not switch on file access for the extension")
+        resolve(info.fileAccess?.isActive === true);
+      });
+    });
+  }, extensionId);
+  await page.close();
+  if (!fileAccess) throw new Error("Could not switch on file access for the extension");
   await browser
     .defaultBrowserContext()
     .setPermission(
@@ -148,9 +148,9 @@ async function launchChromium(name: Exclude<BrowserName, "firefox">, viewport: V
       { permission: { name: "clipboard-write" }, state: "granted" },
     )
     .catch((error: unknown) => {
-      console.log(`(clipboard permission override failed: ${String(error)})`)
-    })
-  return browser
+      console.log(`(clipboard permission override failed: ${String(error)})`);
+    });
+  return browser;
 }
 
 /**
@@ -168,10 +168,10 @@ async function launchChromium(name: Exclude<BrowserName, "firefox">, viewport: V
  * @returns The running browser.
  */
 async function launchFirefox(viewport: Viewport): Promise<Browser> {
-  const { id } = manifest.browser_specific_settings.gecko
-  const profile = fs.mkdtempSync(path.join(os.tmpdir(), "xb-firefox-"))
-  const permissions = { [id]: { permissions: ["internal:fileSchemeAllowed"], origins: [] } }
-  fs.writeFileSync(path.join(profile, "extension-preferences.json"), JSON.stringify(permissions))
+  const { id } = manifest.browser_specific_settings.gecko;
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), "xb-firefox-"));
+  const permissions = { [id]: { permissions: ["internal:fileSchemeAllowed"], origins: [] } };
+  fs.writeFileSync(path.join(profile, "extension-preferences.json"), JSON.stringify(permissions));
   const browser = await puppeteer.launch({
     browser: "firefox",
     executablePath: findBrowser("firefox"),
@@ -187,20 +187,20 @@ async function launchFirefox(viewport: Viewport): Promise<Browser> {
       "ui.prefersReducedMotion": 1,
       "extensions.webextensions.uuids": JSON.stringify({ [id]: FIREFOX_EXTENSION_UUID }),
     },
-  })
+  });
   browser.process()?.once("exit", () => {
-    fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })
-  })
-  await browser.installExtension(EXTENSION_DIR)
-  EXTENSION_ORIGINS.set(browser, `moz-extension://${FIREFOX_EXTENSION_UUID}`)
-  CLOSE_WHEN_ASKED.add(browser)
-  return browser
+    fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+  });
+  await browser.installExtension(EXTENSION_DIR);
+  EXTENSION_ORIGINS.set(browser, `moz-extension://${FIREFOX_EXTENSION_UUID}`);
+  CLOSE_WHEN_ASKED.add(browser);
+  return browser;
 }
 
 /** The size of the browser window. */
 interface Viewport {
   /** The width, in CSS pixels. */
-  readonly width: number
+  readonly width: number;
   /** The height, in CSS pixels. */
-  readonly height: number
+  readonly height: number;
 }

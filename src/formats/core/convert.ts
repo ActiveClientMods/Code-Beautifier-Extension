@@ -1,21 +1,21 @@
-import { stringify } from "yaml"
+import { stringify } from "yaml";
 
 /** What `JSON.parse` tells a reviver about a value. Edge and Chrome pass it since version 114. */
 interface ReviverContext {
   /** The value as written, for strings, numbers, booleans and null. */
-  readonly source?: string
+  readonly source?: string;
 }
 
 /** `JSON.rawJSON`, which Edge and Chrome have since version 114 but TypeScript does not list yet. */
 interface JsonWithRawJson {
   /** Returns a value that `JSON.stringify` writes as the given text, such as a number with all its digits. */
-  readonly rawJSON: (text: string) => unknown
+  readonly rawJSON: (text: string) => unknown;
 }
 
 /** The byte order mark some editors write at the start of a file. */
-const BYTE_ORDER_MARK = 0xfeff
+const BYTE_ORDER_MARK = 0xfeff;
 /** An integer as written in JSON. */
-const INTEGER = /^-?\d+$/
+const INTEGER = /^-?\d+$/;
 
 /**
  * Reads JSON into data, keeping integers too large for a JavaScript number exact.
@@ -26,12 +26,12 @@ const INTEGER = /^-?\d+$/
  */
 export function parseJson(text: string): unknown {
   const reviver = (_key: string, value: unknown, context?: ReviverContext): unknown => {
-    const source = context?.source
-    const isLarge = typeof value === "number" && !Number.isSafeInteger(value) && source && INTEGER.test(source)
-    return isLarge ? BigInt(source) : value
-  }
-  const json = text.charCodeAt(0) === BYTE_ORDER_MARK ? text.slice(1) : text
-  return JSON.parse(json, reviver)
+    const source = context?.source;
+    const isLarge = typeof value === "number" && !Number.isSafeInteger(value) && source && INTEGER.test(source);
+    return isLarge ? BigInt(source) : value;
+  };
+  const json = text.charCodeAt(0) === BYTE_ORDER_MARK ? text.slice(1) : text;
+  return JSON.parse(json, reviver);
 }
 
 /**
@@ -42,10 +42,10 @@ export function parseJson(text: string): unknown {
  * @returns The JSON, ending with a line break.
  */
 export function toJson(data: unknown, indent: string): string {
-  const { rawJSON } = JSON as unknown as JsonWithRawJson
+  const { rawJSON } = JSON as unknown as JsonWithRawJson;
   const replacer = (_key: string, value: unknown): unknown =>
-    typeof value === "bigint" ? rawJSON(value.toString()) : value
-  return `${JSON.stringify(data, replacer, indent)}\n`
+    typeof value === "bigint" ? rawJSON(value.toString()) : value;
+  return `${JSON.stringify(data, replacer, indent)}\n`;
 }
 
 /**
@@ -56,5 +56,5 @@ export function toJson(data: unknown, indent: string): string {
  * @returns The YAML, ending with a line break.
  */
 export function toYaml(data: unknown, indent: string): string {
-  return stringify(data, { indent: /^ +$/.test(indent) ? indent.length : 2, lineWidth: 0 })
+  return stringify(data, { indent: /^ +$/.test(indent) ? indent.length : 2, lineWidth: 0 });
 }

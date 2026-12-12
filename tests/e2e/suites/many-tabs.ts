@@ -3,33 +3,33 @@
  *
  * @packageDocumentation
  */
-import path from "node:path"
-import type { Browser, Page } from "puppeteer-core"
-import { afterFrames, clickAction, listenFor, SELECTOR, waitUntil } from "../page.ts"
-import { OUT_DIR, sampleUrl } from "../paths.ts"
-import type { Check, Report } from "../report.ts"
-import { forgetStored, openPage, openWorkspace, restoreWorkspace } from "./extension-pages.ts"
+import path from "node:path";
+import type { Browser, Page } from "puppeteer-core";
+import { afterFrames, clickAction, listenFor, SELECTOR, waitUntil } from "../page.ts";
+import { OUT_DIR, sampleUrl } from "../paths.ts";
+import type { Check, Report } from "../report.ts";
+import { forgetStored, openPage, openWorkspace, restoreWorkspace } from "./extension-pages.ts";
 
 /** How the row of tabs looks, as `testManyTabs` checks it. */
 interface StripLook {
   /** What the strip does with many tabs, as it says: `shrink`, `scroll` or `wrap`. */
-  readonly mode: string
+  readonly mode: string;
   /** How many rows the tabs are in. */
-  readonly rows: number
+  readonly rows: number;
   /** How far the row of tabs is scrolled sideways, in pixels. */
-  readonly scrollLeft: number
+  readonly scrollLeft: number;
   /** Whether the tabs are wider than the row, so it scrolls. */
-  readonly overflows: boolean
+  readonly overflows: boolean;
   /** Whether the tab in front is wholly in view. */
-  readonly frontInView: boolean
+  readonly frontInView: boolean;
   /** The width of the narrowest name of a tab behind, in pixels. */
-  readonly narrowestName: number
+  readonly narrowestName: number;
   /** How many names of tabs behind are cut short. */
-  readonly cutNames: number
+  readonly cutNames: number;
   /** Where the toolbar of the file sticks, as its `top` style, such as `40px`. */
-  readonly toolbarTop: string
+  readonly toolbarTop: string;
   /** The height of the strip, in pixels. */
-  readonly stripHeight: number
+  readonly stripHeight: number;
 }
 
 /**
@@ -41,35 +41,35 @@ interface StripLook {
  * @param report - Collects the results.
  */
 export async function testManyTabs(browser: Browser, report: Report): Promise<void> {
-  const name = "many tabs"
-  console.log(name)
-  const opened = await openWorkspace(browser)
-  if (!opened) return
-  const settings = await openPage(browser, "options.html", "the settings page")
+  const name = "many tabs";
+  console.log(name);
+  const opened = await openWorkspace(browser);
+  if (!opened) return;
+  const settings = await openPage(browser, "options.html", "the settings page");
   if (!settings) {
-    await opened.page.close()
-    return
+    await opened.page.close();
+    return;
   }
-  const { page } = opened
-  const check = report.checksOf(name)
-  const url = sampleUrl("sample.xml")
+  const { page } = opened;
+  const check = report.checksOf(name);
+  const url = sampleUrl("sample.xml");
   const tabs = Array.from({ length: 30 }, (_, index) => ({
     id: `t${String(index)}`,
     name: `order-${String(index + 1)}.xml`,
     location: { kind: "url", url },
     pinned: false,
-  }))
-  await restoreWorkspace(page, { workspace: { tabs, activeId: "t27" } })
-  await page.bringToFront()
+  }));
+  await restoreWorkspace(page, { workspace: { tabs, activeId: "t27" } });
+  await page.bringToFront();
 
-  await checkShrinking(page, check)
-  await checkScrollingAndWrapping(page, settings.page, check)
+  await checkShrinking(page, check);
+  await checkScrollingAndWrapping(page, settings.page, check);
 
-  const errors = [...opened.errors, ...settings.errors]
-  check("no script errors", errors.length === 0, errors.join(" | "))
-  await forgetStored(page, ["workspace", "settings"])
-  await settings.page.close()
-  await page.close()
+  const errors = [...opened.errors, ...settings.errors];
+  check("no script errors", errors.length === 0, errors.join(" | "));
+  await forgetStored(page, ["workspace", "settings"]);
+  await settings.page.close();
+  await page.close();
 }
 
 /**
@@ -80,28 +80,28 @@ export async function testManyTabs(browser: Browser, report: Report): Promise<vo
  * @param check - Records the checks.
  */
 async function checkShrinking(page: Page, check: Check): Promise<void> {
-  const shrunk = await look(page)
+  const shrunk = await look(page);
   check(
     "after a restore the tab in front is in view, at the end of a row that scrolls",
     shrunk.overflows && shrunk.scrollLeft > 0 && shrunk.frontInView,
     JSON.stringify(shrunk),
-  )
-  check("shrunk tabs keep room for a few letters of their names", shrunk.narrowestName >= 30, JSON.stringify(shrunk))
+  );
+  check("shrunk tabs keep room for a few letters of their names", shrunk.narrowestName >= 30, JSON.stringify(shrunk));
   const middle = await page.$eval(SELECTOR.tabList, (list) => {
-    const { x, y, width, height } = list.getBoundingClientRect()
-    return { x: x + width / 2, y: y + height / 2 }
-  })
-  await page.mouse.move(middle.x, middle.y)
-  const scrolled = await listenFor(page, SELECTOR.tabList, "scroll")
-  await page.mouse.wheel({ deltaY: -200 })
-  await scrolled()
-  const wheeled = await look(page)
-  const pageScroll = await page.evaluate(() => scrollY)
+    const { x, y, width, height } = list.getBoundingClientRect();
+    return { x: x + width / 2, y: y + height / 2 };
+  });
+  await page.mouse.move(middle.x, middle.y);
+  const scrolled = await listenFor(page, SELECTOR.tabList, "scroll");
+  await page.mouse.wheel({ deltaY: -200 });
+  await scrolled();
+  const wheeled = await look(page);
+  const pageScroll = await page.evaluate(() => scrollY);
   check(
     "the mouse wheel scrolls the row of tabs sideways, not the page",
     wheeled.scrollLeft < shrunk.scrollLeft && pageScroll === 0,
     `${String(shrunk.scrollLeft)} to ${String(wheeled.scrollLeft)}, page at ${String(pageScroll)}`,
-  )
+  );
 }
 
 /**
@@ -113,36 +113,36 @@ async function checkShrinking(page: Page, check: Check): Promise<void> {
  */
 async function checkScrollingAndWrapping(page: Page, options: Page, check: Check): Promise<void> {
   const choose = async (mode: string): Promise<StripLook> => {
-    await clickAction(options, `many-tabs-${mode}`)
+    await clickAction(options, `many-tabs-${mode}`);
     await waitUntil(
       page,
       (strip, mode) => document.querySelector<HTMLElement>(strip)?.dataset["manyTabs"] === mode,
       SELECTOR.tabStrip,
       mode,
-    )
+    );
     // The toolbar learns the height of the strip from a resize observer, in the next frame
-    await afterFrames(page)
-    return look(page)
-  }
-  const scrolled = await choose("scroll")
-  check("a way chosen on the settings page is taken at once", scrolled.mode === "scroll", scrolled.mode)
+    await afterFrames(page);
+    return look(page);
+  };
+  const scrolled = await choose("scroll");
+  check("a way chosen on the settings page is taken at once", scrolled.mode === "scroll", scrolled.mode);
   check(
     "with Scroll the names stay whole, the row scrolls and the tab in front is in view",
     scrolled.cutNames === 0 && scrolled.overflows && scrolled.frontInView,
     JSON.stringify(scrolled),
-  )
-  const wrapped = await choose("wrap")
+  );
+  const wrapped = await choose("wrap");
   check(
     "with Wrap the tabs go on in more rows, with whole names, and nothing scrolls",
     wrapped.mode === "wrap" && wrapped.rows > 1 && !wrapped.overflows && wrapped.cutNames === 0,
     JSON.stringify(wrapped),
-  )
+  );
   check(
     "the toolbar of the file stays below every row of tabs",
     wrapped.toolbarTop === `${String(wrapped.stripHeight)}px`,
     `${wrapped.toolbarTop} for a strip ${String(wrapped.stripHeight)}px high`,
-  )
-  await page.screenshot({ path: path.join(OUT_DIR, "many-tabs-wrap.png") })
+  );
+  await page.screenshot({ path: path.join(OUT_DIR, "many-tabs-wrap.png") });
 }
 
 /**
@@ -153,14 +153,14 @@ async function checkScrollingAndWrapping(page: Page, options: Page, check: Check
  */
 function look(page: Page): Promise<StripLook> {
   return page.evaluate((s) => {
-    const strip = document.querySelector<HTMLElement>(s.tabStrip)
-    const list = document.querySelector<HTMLElement>(s.tabList)
-    const toolbar = document.querySelector(`${s.view}:not([hidden]) ${s.toolbar}`)
-    const front = document.querySelector(`${s.tab}[aria-selected="true"]`)?.getBoundingClientRect()
-    const row = list?.getBoundingClientRect()
+    const strip = document.querySelector<HTMLElement>(s.tabStrip);
+    const list = document.querySelector<HTMLElement>(s.tabList);
+    const toolbar = document.querySelector(`${s.view}:not([hidden]) ${s.toolbar}`);
+    const front = document.querySelector(`${s.tab}[aria-selected="true"]`)?.getBoundingClientRect();
+    const row = list?.getBoundingClientRect();
     const names = Array.from(
       document.querySelectorAll<HTMLElement>(`${s.tab}:not([aria-selected="true"]) ${s.tabLabel}`),
-    )
+    );
     return {
       mode: strip?.dataset["manyTabs"] ?? "",
       rows: new Set(Array.from(document.querySelectorAll(s.tab), (tab) => Math.round(tab.getBoundingClientRect().top)))
@@ -173,6 +173,6 @@ function look(page: Page): Promise<StripLook> {
       cutNames: names.filter((label) => label.scrollWidth > label.clientWidth).length,
       toolbarTop: toolbar ? getComputedStyle(toolbar).top : "",
       stripHeight: strip?.offsetHeight ?? 0,
-    }
-  }, SELECTOR)
+    };
+  }, SELECTOR);
 }

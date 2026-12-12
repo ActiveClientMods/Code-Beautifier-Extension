@@ -5,7 +5,7 @@
  * @packageDocumentation
  */
 
-import { closeTabs, nearestShown, pastGroups, pinnedCount, replaceTab, sectionOf, settle } from "./rules"
+import { closeTabs, nearestShown, pastGroups, pinnedCount, replaceTab, sectionOf, settle } from "./rules";
 import {
   GROUP_COLORS,
   groupById,
@@ -14,10 +14,10 @@ import {
   type TabGroup,
   tabsOfGroup,
   type Workspace,
-} from "./workspace"
+} from "./workspace";
 
 /** What a group has besides its id. */
-const GROUP_KEYS = ["name", "color", "pinned", "collapsed"] as const
+const GROUP_KEYS = ["name", "color", "pinned", "collapsed"] as const;
 
 /**
  * Puts a tab in a new group of its own, which takes the first colour no other group has. A tab
@@ -30,17 +30,17 @@ const GROUP_KEYS = ["name", "color", "pinned", "collapsed"] as const
  * @returns The workspace, unchanged if there is no such tab or a group with that id exists.
  */
 export function createGroup(workspace: Workspace, tabId: string, groupId: string, name: string): Workspace {
-  if (!tabById(workspace, tabId) || groupById(workspace, groupId)) return workspace
-  const ungrouped = removeFromGroup(workspace, tabId)
-  const tab = tabById(ungrouped, tabId)
-  if (!tab) return workspace
-  const used = new Set(ungrouped.groups.map(({ color }) => color))
+  if (!tabById(workspace, tabId) || groupById(workspace, groupId)) return workspace;
+  const ungrouped = removeFromGroup(workspace, tabId);
+  const tab = tabById(ungrouped, tabId);
+  if (!tab) return workspace;
+  const used = new Set(ungrouped.groups.map(({ color }) => color));
   const color =
     GROUP_COLORS.find((each) => !used.has(each)) ??
     GROUP_COLORS[ungrouped.groups.length % GROUP_COLORS.length] ??
-    "blue"
-  const group: TabGroup = { id: groupId, name: name.trim(), color, pinned: tab.pinned, collapsed: false }
-  return { ...replaceTab(ungrouped, tab, { ...tab, groupId }), groups: [...ungrouped.groups, group] }
+    "blue";
+  const group: TabGroup = { id: groupId, name: name.trim(), color, pinned: tab.pinned, collapsed: false };
+  return { ...replaceTab(ungrouped, tab, { ...tab, groupId }), groups: [...ungrouped.groups, group] };
 }
 
 /**
@@ -53,13 +53,13 @@ export function createGroup(workspace: Workspace, tabId: string, groupId: string
  * @returns The workspace, unchanged if there is no such tab or group, or the tab already is in it.
  */
 export function addToGroup(workspace: Workspace, tabId: string, groupId: string): Workspace {
-  const tab = tabById(workspace, tabId)
-  const group = groupById(workspace, groupId)
-  if (!tab || !group || tab.groupId === groupId) return workspace
-  const others = workspace.tabs.filter((other) => other !== tab)
-  const last = others.findLastIndex((other) => other.groupId === groupId)
-  const tabs = others.toSpliced(last + 1, 0, { ...tab, groupId, pinned: group.pinned })
-  return settle({ ...workspace, tabs })
+  const tab = tabById(workspace, tabId);
+  const group = groupById(workspace, groupId);
+  if (!tab || !group || tab.groupId === groupId) return workspace;
+  const others = workspace.tabs.filter((other) => other !== tab);
+  const last = others.findLastIndex((other) => other.groupId === groupId);
+  const tabs = others.toSpliced(last + 1, 0, { ...tab, groupId, pinned: group.pinned });
+  return settle({ ...workspace, tabs });
 }
 
 /**
@@ -70,13 +70,13 @@ export function addToGroup(workspace: Workspace, tabId: string, groupId: string)
  * @returns The workspace, unchanged if there is no such tab or it is in no group.
  */
 export function removeFromGroup(workspace: Workspace, tabId: string): Workspace {
-  const from = workspace.tabs.findIndex((tab) => tab.id === tabId)
-  const tab = workspace.tabs[from]
-  if (tab?.groupId === undefined) return workspace
-  const others = workspace.tabs.toSpliced(from, 1)
-  const last = others.findLastIndex((other) => other.groupId === tab.groupId)
-  const tabs = others.toSpliced(last < 0 ? from : last + 1, 0, { ...tab, groupId: undefined })
-  return settle({ ...workspace, tabs })
+  const from = workspace.tabs.findIndex((tab) => tab.id === tabId);
+  const tab = workspace.tabs[from];
+  if (tab?.groupId === undefined) return workspace;
+  const others = workspace.tabs.toSpliced(from, 1);
+  const last = others.findLastIndex((other) => other.groupId === tab.groupId);
+  const tabs = others.toSpliced(last < 0 ? from : last + 1, 0, { ...tab, groupId: undefined });
+  return settle({ ...workspace, tabs });
 }
 
 /**
@@ -87,9 +87,9 @@ export function removeFromGroup(workspace: Workspace, tabId: string): Workspace 
  * @returns The workspace, unchanged if there is no such group.
  */
 export function ungroup(workspace: Workspace, groupId: string): Workspace {
-  if (!groupById(workspace, groupId)) return workspace
-  const tabs = workspace.tabs.map((tab) => (tab.groupId === groupId ? { ...tab, groupId: undefined } : tab))
-  return { ...workspace, tabs, groups: workspace.groups.filter((group) => group.id !== groupId) }
+  if (!groupById(workspace, groupId)) return workspace;
+  const tabs = workspace.tabs.map((tab) => (tab.groupId === groupId ? { ...tab, groupId: undefined } : tab));
+  return { ...workspace, tabs, groups: workspace.groups.filter((group) => group.id !== groupId) };
 }
 
 /**
@@ -100,7 +100,7 @@ export function ungroup(workspace: Workspace, groupId: string): Workspace {
  * @returns The workspace, unchanged if there is no such group.
  */
 export function closeGroup(workspace: Workspace, groupId: string): Workspace {
-  return closeTabs(workspace, (tab) => tab.groupId === groupId)
+  return closeTabs(workspace, (tab) => tab.groupId === groupId);
 }
 
 /**
@@ -112,8 +112,8 @@ export function closeGroup(workspace: Workspace, groupId: string): Workspace {
  * @returns The workspace, unchanged if there is no such group or the name stays the same.
  */
 export function renameGroup(workspace: Workspace, groupId: string, name: string): Workspace {
-  const trimmed = name.trim()
-  return trimmed === "" ? workspace : changeGroup(workspace, groupId, { name: trimmed })
+  const trimmed = name.trim();
+  return trimmed === "" ? workspace : changeGroup(workspace, groupId, { name: trimmed });
 }
 
 /**
@@ -125,7 +125,7 @@ export function renameGroup(workspace: Workspace, groupId: string, name: string)
  * @returns The workspace, unchanged if there is no such group or the colour stays the same.
  */
 export function setGroupColor(workspace: Workspace, groupId: string, color: GroupColor): Workspace {
-  return changeGroup(workspace, groupId, { color })
+  return changeGroup(workspace, groupId, { color });
 }
 
 /**
@@ -139,13 +139,13 @@ export function setGroupColor(workspace: Workspace, groupId: string, color: Grou
  * @returns The workspace, unchanged if there is no such group, it already is as asked, or it can't collapse.
  */
 export function setGroupCollapsed(workspace: Workspace, groupId: string, collapsed: boolean): Workspace {
-  const group = groupById(workspace, groupId)
-  if (!group || group.collapsed === collapsed) return workspace
-  const changed = changeGroup(workspace, groupId, { collapsed })
-  const active = workspace.activeId === null ? undefined : tabById(workspace, workspace.activeId)
-  if (!collapsed || active?.groupId !== groupId) return changed
-  const next = nearestShown(changed, workspace.tabs.indexOf(active), (tab) => tab.groupId !== groupId)
-  return next ? { ...changed, activeId: next.id } : workspace
+  const group = groupById(workspace, groupId);
+  if (!group || group.collapsed === collapsed) return workspace;
+  const changed = changeGroup(workspace, groupId, { collapsed });
+  const active = workspace.activeId === null ? undefined : tabById(workspace, workspace.activeId);
+  if (!collapsed || active?.groupId !== groupId) return changed;
+  const next = nearestShown(changed, workspace.tabs.indexOf(active), (tab) => tab.groupId !== groupId);
+  return next ? { ...changed, activeId: next.id } : workspace;
 }
 
 /**
@@ -158,12 +158,12 @@ export function setGroupCollapsed(workspace: Workspace, groupId: string, collaps
  * @returns The workspace, unchanged if there is no such group or it already is as asked.
  */
 export function setGroupPinned(workspace: Workspace, groupId: string, pinned: boolean): Workspace {
-  const group = groupById(workspace, groupId)
-  if (!group || group.pinned === pinned) return workspace
-  const members = tabsOfGroup(workspace, groupId).map((tab) => ({ ...tab, pinned }))
-  const others = workspace.tabs.filter((tab) => tab.groupId !== groupId)
-  const tabs = others.toSpliced(pinnedCount(others), 0, ...members)
-  return { ...changeGroup(workspace, groupId, { pinned }), tabs }
+  const group = groupById(workspace, groupId);
+  if (!group || group.pinned === pinned) return workspace;
+  const members = tabsOfGroup(workspace, groupId).map((tab) => ({ ...tab, pinned }));
+  const others = workspace.tabs.filter((tab) => tab.groupId !== groupId);
+  const tabs = others.toSpliced(pinnedCount(others), 0, ...members);
+  return { ...changeGroup(workspace, groupId, { pinned }), tabs };
 }
 
 /**
@@ -176,18 +176,18 @@ export function setGroupPinned(workspace: Workspace, groupId: string, pinned: bo
  * @returns The workspace, unchanged if there is no such group or it stays where it is.
  */
 export function moveGroup(workspace: Workspace, groupId: string, index: number): Workspace {
-  const group = groupById(workspace, groupId)
-  const members = tabsOfGroup(workspace, groupId)
-  const first = members[0]
-  if (!group || !first) return workspace
-  const from = workspace.tabs.indexOf(first)
-  const others = workspace.tabs.filter((tab) => tab.groupId !== groupId)
-  const [start, end] = sectionOf(others, group.pinned)
-  const clamped = Math.min(Math.max(Math.trunc(index), start), end)
-  if (Number.isNaN(clamped)) return workspace
-  const to = pastGroups(others, clamped, clamped > from)
-  if (to === from) return workspace
-  return { ...workspace, tabs: others.toSpliced(to, 0, ...members) }
+  const group = groupById(workspace, groupId);
+  const members = tabsOfGroup(workspace, groupId);
+  const first = members[0];
+  if (!group || !first) return workspace;
+  const from = workspace.tabs.indexOf(first);
+  const others = workspace.tabs.filter((tab) => tab.groupId !== groupId);
+  const [start, end] = sectionOf(others, group.pinned);
+  const clamped = Math.min(Math.max(Math.trunc(index), start), end);
+  if (Number.isNaN(clamped)) return workspace;
+  const to = pastGroups(others, clamped, clamped > from);
+  if (to === from) return workspace;
+  return { ...workspace, tabs: others.toSpliced(to, 0, ...members) };
 }
 
 /**
@@ -198,10 +198,10 @@ export function moveGroup(workspace: Workspace, groupId: string, index: number):
  * @returns The number.
  */
 export function nextGroupNumber(workspace: Workspace): number {
-  const taken = new Set(workspace.groups.map(({ name }) => /(\d+)$/.exec(name)?.[1]))
-  let number = workspace.groups.length + 1
-  while (taken.has(String(number))) number++
-  return number
+  const taken = new Set(workspace.groups.map(({ name }) => /(\d+)$/.exec(name)?.[1]));
+  let number = workspace.groups.length + 1;
+  while (taken.has(String(number))) number++;
+  return number;
 }
 
 /**
@@ -217,8 +217,8 @@ function changeGroup(
   groupId: string,
   changes: Partial<Pick<TabGroup, "name" | "color" | "pinned" | "collapsed">>,
 ): Workspace {
-  const group = groupById(workspace, groupId)
-  const changed: TabGroup | undefined = group && { ...group, ...changes }
-  if (!group || !changed || GROUP_KEYS.every((key) => changed[key] === group[key])) return workspace
-  return { ...workspace, groups: workspace.groups.map((other) => (other === group ? changed : other)) }
+  const group = groupById(workspace, groupId);
+  const changed: TabGroup | undefined = group && { ...group, ...changes };
+  if (!group || !changed || GROUP_KEYS.every((key) => changed[key] === group[key])) return workspace;
+  return { ...workspace, groups: workspace.groups.map((other) => (other === group ? changed : other)) };
 }

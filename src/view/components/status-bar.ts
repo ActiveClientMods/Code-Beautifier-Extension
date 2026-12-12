@@ -1,11 +1,11 @@
-import type { Formatter } from "../../formats/core/formatter"
-import { m } from "../../paraglide/messages"
-import { CLASS } from "../classes"
-import type { Component } from "../component"
-import { createElement } from "../dom"
-import type { Block } from "../tree/block"
-import type { TreeView } from "../tree/tree-view"
-import { CopyButton, type CopyButtonOptions } from "./copy-button"
+import type { Formatter } from "../../formats/core/formatter";
+import { m } from "../../paraglide/messages";
+import { CLASS } from "../classes";
+import type { Component } from "../component";
+import { createElement } from "../dom";
+import type { Block } from "../tree/block";
+import type { TreeView } from "../tree/tree-view";
+import { CopyButton, type CopyButtonOptions } from "./copy-button";
 
 /**
  * What the status bar needs.
@@ -14,15 +14,15 @@ import { CopyButton, type CopyButtonOptions } from "./copy-button"
  */
 export interface StatusBarOptions<N extends object> {
   /** The view whose hovered and selected entry the bar follows. Its syntax writes the paths. */
-  readonly tree: TreeView<N>
+  readonly tree: TreeView<N>;
   /** Formats the selected entry for Copy element. */
-  readonly formatter: Formatter<N>
+  readonly formatter: Formatter<N>;
   /** How long the copy buttons show the outcome, in milliseconds. */
-  readonly copyFeedbackMs: number
+  readonly copyFeedbackMs: number;
   /** The indentation per level when an entry is copied in another language. */
-  readonly copyIndent: string
+  readonly copyIndent: string;
   /** Why the file can't be copied in another language, shown on that button, or null if it can. */
-  readonly conversionOffBecause: string | null
+  readonly conversionOffBecause: string | null;
 }
 
 /**
@@ -36,19 +36,19 @@ export interface StatusBarOptions<N extends object> {
  * @typeParam N - The type of the nodes.
  */
 export class StatusBar<N extends object> implements Component {
-  readonly element = createElement("div", CLASS.statusBar)
+  readonly element = createElement("div", CLASS.statusBar);
 
-  readonly #tree: TreeView<N>
-  readonly #crumbs = createElement("nav", CLASS.crumbs)
-  readonly #feedbackMs: number
-  readonly #copyButtons: CopyButton[]
+  readonly #tree: TreeView<N>;
+  readonly #crumbs = createElement("nav", CLASS.crumbs);
+  readonly #feedbackMs: number;
+  readonly #copyButtons: CopyButton[];
   /** The titles of the copy buttons, which say what they copy while an entry is selected. */
-  readonly #titles: ReadonlyMap<CopyButton, string>
+  readonly #titles: ReadonlyMap<CopyButton, string>;
   /** Copies the value of the selected entry as plain text, in languages whose entries have one. */
-  readonly #textButton: CopyButton | null
+  readonly #textButton: CopyButton | null;
   /** Copies the selected entry in another language, in languages that convert to one. */
-  readonly #convertButton: CopyButton | null
-  readonly #conversionOffBecause: string | null
+  readonly #convertButton: CopyButton | null;
+  readonly #conversionOffBecause: string | null;
 
   /**
    * Creates the status bar and starts following the tree.
@@ -56,18 +56,18 @@ export class StatusBar<N extends object> implements Component {
    * @param options - The tree and how to copy.
    */
   constructor({ tree, formatter, copyFeedbackMs, copyIndent, conversionOffBecause }: StatusBarOptions<N>) {
-    this.#tree = tree
-    this.#feedbackMs = copyFeedbackMs
-    this.#conversionOffBecause = conversionOffBecause
-    const { syntax } = tree
-    const { paths, conversion, entryKind: kind } = syntax
-    this.#crumbs.setAttribute("aria-label", m.pathOfEntry({ kind }))
+    this.#tree = tree;
+    this.#feedbackMs = copyFeedbackMs;
+    this.#conversionOffBecause = conversionOffBecause;
+    const { syntax } = tree;
+    const { paths, conversion, entryKind: kind } = syntax;
+    this.#crumbs.setAttribute("aria-label", m.pathOfEntry({ kind }));
     this.#textButton = syntax.textOf
       ? this.#createCopyButton(
           { label: m.copyText(), action: "copy-text", title: m.copyTextTitle({ kind }) },
           (node) => syntax.textOf?.(node) ?? null,
         )
-      : null
+      : null;
     this.#convertButton = conversion
       ? this.#createCopyButton(
           {
@@ -77,7 +77,7 @@ export class StatusBar<N extends object> implements Component {
           },
           (node) => conversion.convert(node, copyIndent),
         )
-      : null
+      : null;
     this.#copyButtons = [
       this.#createCopyButton(
         { label: m.copyEntry({ kind }), action: "copy-element", title: m.copyEntryTitle({ kind }) },
@@ -93,16 +93,16 @@ export class StatusBar<N extends object> implements Component {
         (node) => paths.pathOf(node),
       ),
       ...(this.#convertButton ? [this.#convertButton] : []),
-    ]
-    this.#titles = new Map(this.#copyButtons.map((button) => [button, button.element.title]))
-    this.element.append(this.#crumbs, ...this.#copyButtons.map((button) => button.element))
+    ];
+    this.#titles = new Map(this.#copyButtons.map((button) => [button, button.element.title]));
+    this.element.append(this.#crumbs, ...this.#copyButtons.map((button) => button.element));
     tree.hovered.subscribe(() => {
-      this.#render()
-    })
+      this.#render();
+    });
     tree.selected.subscribe((block) => {
-      this.#enableCopying(block)
-      this.#render()
-    })
+      this.#enableCopying(block);
+      this.#render();
+    });
   }
 
   /**
@@ -120,10 +120,10 @@ export class StatusBar<N extends object> implements Component {
       ...button,
       feedbackMs: this.#feedbackMs,
       getText: () => {
-        const node = this.#tree.selected.value?.node
-        return node ? textOf(node) : null
+        const node = this.#tree.selected.value?.node;
+        return node ? textOf(node) : null;
       },
-    })
+    });
   }
 
   /**
@@ -134,16 +134,16 @@ export class StatusBar<N extends object> implements Component {
    */
   #enableCopying(block: Block<N> | null): void {
     for (const [button, title] of this.#titles) {
-      button.disabled = !block
-      button.title = block ? title : m.selectFirst({ title })
+      button.disabled = !block;
+      button.title = block ? title : m.selectFirst({ title });
     }
     if (this.#textButton && block && this.#tree.syntax.textOf?.(block.node) === null) {
-      this.#textButton.disabled = true
-      this.#textButton.title = m.noOwnText({ kind: this.#tree.syntax.entryKind })
+      this.#textButton.disabled = true;
+      this.#textButton.title = m.noOwnText({ kind: this.#tree.syntax.entryKind });
     }
     if (this.#convertButton && this.#conversionOffBecause !== null) {
-      this.#convertButton.disabled = true
-      this.#convertButton.title = this.#conversionOffBecause
+      this.#convertButton.disabled = true;
+      this.#convertButton.title = this.#conversionOffBecause;
     }
   }
 
@@ -152,17 +152,17 @@ export class StatusBar<N extends object> implements Component {
    * to its end, so the entry itself stays visible.
    */
   #render(): void {
-    const block = this.#tree.hovered.value ?? this.#tree.selected.value
+    const block = this.#tree.hovered.value ?? this.#tree.selected.value;
     if (!block) {
-      this.#crumbs.replaceChildren(createElement("span", CLASS.hint, m.statusHint()))
-      return
+      this.#crumbs.replaceChildren(createElement("span", CLASS.hint, m.statusHint()));
+      return;
     }
-    this.#crumbs.replaceChildren()
+    this.#crumbs.replaceChildren();
     block.path.forEach((step, i) => {
-      if (i > 0) this.#crumbs.appendChild(createElement("span", CLASS.crumbSeparator, "/")).ariaHidden = "true"
-      this.#crumbs.appendChild(this.#createCrumb(step))
-    })
-    this.#crumbs.scrollLeft = this.#crumbs.scrollWidth
+      if (i > 0) this.#crumbs.appendChild(createElement("span", CLASS.crumbSeparator, "/")).ariaHidden = "true";
+      this.#crumbs.appendChild(this.#createCrumb(step));
+    });
+    this.#crumbs.scrollLeft = this.#crumbs.scrollWidth;
   }
 
   /**
@@ -172,15 +172,15 @@ export class StatusBar<N extends object> implements Component {
    * @returns The step, a button.
    */
   #createCrumb(block: Block<N>): HTMLButtonElement {
-    const { text, label } = this.#tree.syntax.paths.stepOf(block.node)
-    const crumb = createElement("button", CLASS.crumb, text)
-    crumb.type = "button"
-    crumb.title = m.selectCrumb({ kind: this.#tree.syntax.entryKind })
-    if (label) crumb.appendChild(createElement("span", CLASS.crumbId, ` ${label}`))
+    const { text, label } = this.#tree.syntax.paths.stepOf(block.node);
+    const crumb = createElement("button", CLASS.crumb, text);
+    crumb.type = "button";
+    crumb.title = m.selectCrumb({ kind: this.#tree.syntax.entryKind });
+    if (label) crumb.appendChild(createElement("span", CLASS.crumbId, ` ${label}`));
     crumb.addEventListener("click", () => {
-      this.#tree.selected.set(block)
-      this.#tree.scrollToBlock(block)
-    })
-    return crumb
+      this.#tree.selected.set(block);
+      this.#tree.scrollToBlock(block);
+    });
+    return crumb;
   }
 }

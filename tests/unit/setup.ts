@@ -11,9 +11,9 @@
  *
  * @packageDocumentation
  */
-import { GlobalRegistrator } from "@happy-dom/global-registrator"
+import { GlobalRegistrator } from "@happy-dom/global-registrator";
 
-GlobalRegistrator.register()
+GlobalRegistrator.register();
 
 /** A set of ranges the page highlights, as the CSS Custom Highlight API has it. */
 class Highlight extends Set<AbstractRange> {
@@ -23,12 +23,12 @@ class Highlight extends Set<AbstractRange> {
    * @param ranges - The ranges it starts with.
    */
   constructor(...ranges: AbstractRange[]) {
-    super(ranges)
+    super(ranges);
   }
 }
 
 // happy-dom makes a new CSS object on every access, so one is kept for the highlights
-const css = CSS
-Object.defineProperty(css, "highlights", { value: new Map<string, Highlight>() })
-Object.defineProperty(globalThis, "CSS", { value: css, configurable: true, writable: true })
-Object.assign(globalThis, { Highlight })
+const css = CSS;
+Object.defineProperty(css, "highlights", { value: new Map<string, Highlight>() });
+Object.defineProperty(globalThis, "CSS", { value: css, configurable: true, writable: true });
+Object.assign(globalThis, { Highlight });

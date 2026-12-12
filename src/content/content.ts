@@ -13,19 +13,19 @@
  *
  * @packageDocumentation
  */
-import { useLanguage } from "../shared/i18n"
-import type { Language, OpenedFile } from "../formats/core/language"
-import { languageOf } from "../formats/languages"
-import { SearchHistory } from "../view/search/search-history"
-import { loadSettings } from "../settings/stored-settings"
-import { CLASS } from "../view/classes"
-import { showAsPage } from "../view/page"
-import { Viewer } from "../view/viewer"
-import { readFileAsPage } from "../formats/xml/page-reader"
-import { NEEDS_TEXT, OPEN_IN_WORKSPACE, type OpenRequest, opensInWorkspace } from "../shared/messages"
+import { useLanguage } from "../shared/i18n";
+import type { Language, OpenedFile } from "../formats/core/language";
+import { languageOf } from "../formats/languages";
+import { SearchHistory } from "../view/search/search-history";
+import { loadSettings } from "../settings/stored-settings";
+import { CLASS } from "../view/classes";
+import { showAsPage } from "../view/page";
+import { Viewer } from "../view/viewer";
+import { readFileAsPage } from "../formats/xml/page-reader";
+import { NEEDS_TEXT, OPEN_IN_WORKSPACE, type OpenRequest, opensInWorkspace } from "../shared/messages";
 
 /** The file's address, without its hash. */
-const fileUrl = location.href.split("#")[0] ?? location.href
+const fileUrl = location.href.split("#")[0] ?? location.href;
 
 /**
  * Sends a request to the background script.
@@ -35,9 +35,9 @@ const fileUrl = location.href.split("#")[0] ?? location.href
  */
 async function send(request: OpenRequest): Promise<unknown> {
   try {
-    return await chrome.runtime.sendMessage(request)
+    return await chrome.runtime.sendMessage(request);
   } catch {
-    return false
+    return false;
   }
 }
 
@@ -55,11 +55,11 @@ async function moveToWorkspace(file: OpenedFile<object>): Promise<boolean> {
     url: fileUrl,
     name: file.fileName,
     ...(file.isSourceRebuilt ? {} : { text: file.sourceText }),
-  }
-  const answer = await send(request)
-  if (answer !== NEEDS_TEXT) return answer === true
-  const text = readFileAsPage(fileUrl)
-  return text !== null && (await send({ ...request, text })) === true
+  };
+  const answer = await send(request);
+  if (answer !== NEEDS_TEXT) return answer === true;
+  const text = readFileAsPage(fileUrl);
+  return text !== null && (await send({ ...request, text })) === true;
 }
 
 /**
@@ -69,26 +69,26 @@ async function moveToWorkspace(file: OpenedFile<object>): Promise<boolean> {
  * @returns A promise that settles once the file is shown or moved.
  */
 async function start(language: Language): Promise<void> {
-  const settings = await loadSettings()
-  useLanguage(settings.language)
-  const isPrivate = chrome.extension?.inIncognitoContext === true
-  const file = language.open(document, settings)
-  if (opensInWorkspace(settings.openFilesIn, isPrivate, location.hash) && (await moveToWorkspace(file))) return
-  const history = settings.rememberSearches && !isPrivate ? new SearchHistory(fileUrl, settings.searchesPerFile) : null
+  const settings = await loadSettings();
+  useLanguage(settings.language);
+  const isPrivate = chrome.extension?.inIncognitoContext === true;
+  const file = language.open(document, settings);
+  if (opensInWorkspace(settings.openFilesIn, isPrivate, location.hash) && (await moveToWorkspace(file))) return;
+  const history = settings.rememberSearches && !isPrivate ? new SearchHistory(fileUrl, settings.searchesPerFile) : null;
   const openInTabs = isPrivate
     ? null
     : (): void => {
-        void moveToWorkspace(file)
-      }
-  showAsPage(new Viewer(file, settings, history, openInTabs).element, file.fileName, settings.theme)
+        void moveToWorkspace(file);
+      };
+  showAsPage(new Viewer(file, settings, history, openInTabs).element, file.fileName, settings.theme);
 }
 
-const isAlreadyShown = document.getElementsByClassName(CLASS.root).length > 0
-const language = languageOf(location.pathname)
+const isAlreadyShown = document.getElementsByClassName(CLASS.root).length > 0;
+const language = languageOf(location.pathname);
 if (language && !isAlreadyShown) {
   start(language).catch((error: unknown) => {
     // viewer.css hides the browser's page until the view replaces it, so it shows again
-    document.firstElementChild?.setAttribute("data-xb-failed", "")
-    throw error
-  })
+    document.firstElementChild?.setAttribute("data-xb-failed", "");
+    throw error;
+  });
 }

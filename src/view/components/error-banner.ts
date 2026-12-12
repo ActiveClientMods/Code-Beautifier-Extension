@@ -1,8 +1,8 @@
-import type { OpenedFile, ParseError } from "../../formats/core/language"
-import { m } from "../../paraglide/messages"
-import { CLASS } from "../classes"
-import { createButton, createElement } from "../dom"
-import { createIcon } from "../icons"
+import type { OpenedFile, ParseError } from "../../formats/core/language";
+import { m } from "../../paraglide/messages";
+import { CLASS } from "../classes";
+import { createButton, createElement } from "../dom";
+import { createIcon } from "../icons";
 
 /**
  * Creates the banner that explains why a file could not be read completely.
@@ -17,21 +17,21 @@ export function createErrorBanner(
   error: ParseError,
   onJump: (() => void) | null,
 ): HTMLElement {
-  const banner = createElement("div", CLASS.errorBanner)
-  banner.setAttribute("role", "alert")
+  const banner = createElement("div", CLASS.errorBanner);
+  banner.setAttribute("role", "alert");
 
-  const title = createElement("div", CLASS.errorTitle)
-  title.append(createIcon("alert"), createElement("strong", undefined, file.errorTitle))
+  const title = createElement("div", CLASS.errorTitle);
+  title.append(createIcon("alert"), createElement("strong", undefined, file.errorTitle));
 
   const message = error.position
     ? m.errorAt({ line: error.position.line, column: error.position.column, message: error.message })
-    : error.message
-  banner.append(title, createElement("p", CLASS.errorMessage, message))
+    : error.message;
+  banner.append(title, createElement("p", CLASS.errorMessage, message));
 
-  const excerpt = brokenLineExcerpt(error, file.isSourceRebuilt ? null : file.sourceText)
-  if (excerpt) banner.appendChild(createElement("pre", CLASS.errorExcerpt, excerpt))
+  const excerpt = brokenLineExcerpt(error, file.isSourceRebuilt ? null : file.sourceText);
+  if (excerpt) banner.appendChild(createElement("pre", CLASS.errorExcerpt, excerpt));
 
-  banner.appendChild(createElement("p", CLASS.errorNote, errorNote(file)))
+  banner.appendChild(createElement("p", CLASS.errorNote, errorNote(file)));
   if (onJump && file.nodes.length > 0) {
     banner.appendChild(
       createButton({
@@ -40,9 +40,9 @@ export function createErrorBanner(
         variant: "outline",
         onClick: onJump,
       }),
-    )
+    );
   }
-  return banner
+  return banner;
 }
 
 /**
@@ -53,10 +53,10 @@ export function createErrorBanner(
  */
 function errorNote(file: OpenedFile<object>): string {
   if (file.nodes.length === 0) {
-    return file.isSourceRebuilt ? m.nothingRead() : m.nothingReadSourceHasAll()
+    return file.isSourceRebuilt ? m.nothingRead() : m.nothingReadSourceHasAll();
   }
-  if (file.stopsAtError) return m.readingStops()
-  return m.everythingShown()
+  if (file.stopsAtError) return m.readingStops();
+  return m.everythingShown();
 }
 
 /**
@@ -67,11 +67,11 @@ function errorNote(file: OpenedFile<object>): string {
  * @returns The excerpt, or null if the text or the position is not known.
  */
 function brokenLineExcerpt({ position }: ParseError, rawText: string | null): string | null {
-  if (!position || rawText === null) return null
-  const line = rawText.split(/\r\n?|\n/)[position.line - 1]
-  if (line === undefined) return null
-  const number = String(position.line)
-  const gutter = " ".repeat(number.length)
-  const caret = " ".repeat(Math.max(0, position.column - 1)) + "^"
-  return `${number} | ${line}\n${gutter} | ${caret}`
+  if (!position || rawText === null) return null;
+  const line = rawText.split(/\r\n?|\n/)[position.line - 1];
+  if (line === undefined) return null;
+  const number = String(position.line);
+  const gutter = " ".repeat(number.length);
+  const caret = " ".repeat(Math.max(0, position.column - 1)) + "^";
+  return `${number} | ${line}\n${gutter} | ${caret}`;
 }

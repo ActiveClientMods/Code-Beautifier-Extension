@@ -1,28 +1,28 @@
-import { m } from "../../paraglide/messages"
-import type { SavedSearch, SearchHistory } from "./search-history"
-import { CLASS } from "../classes"
-import type { Component } from "../component"
-import { appendSpan, createButton, createElement } from "../dom"
-import { createIcon } from "../icons"
+import { m } from "../../paraglide/messages";
+import type { SavedSearch, SearchHistory } from "./search-history";
+import { CLASS } from "../classes";
+import type { Component } from "../component";
+import { appendSpan, createButton, createElement } from "../dom";
+import { createIcon } from "../icons";
 
 /** What the switches of a search show in the list, in the order of the search box. */
 const SWITCH_LABELS = [
   ["caseSensitive", "Aa"],
   ["wholeWord", "ab"],
   ["regex", ".*"],
-] as const
+] as const;
 
 /** How many lists were made, which gives each one its own id when several files share a page. */
-let listCount = 0
+let listCount = 0;
 
 /** A search shown in the list, and whether it is one of the open file's own. */
 interface Entry {
   /** The search. */
-  readonly search: SavedSearch
+  readonly search: SavedSearch;
   /** Whether it was run in the open file, not in another one. */
-  readonly isOwn: boolean
+  readonly isOwn: boolean;
   /** Its item in the list. */
-  readonly element: HTMLElement
+  readonly element: HTMLElement;
 }
 
 /**
@@ -34,14 +34,14 @@ interface Entry {
  * Shift+Delete removes it. The search box passes the keys on (see {@link SearchHistoryList.onKey}).
  */
 export class SearchHistoryList implements Component {
-  readonly element = createElement("div", CLASS.history)
+  readonly element = createElement("div", CLASS.history);
 
-  readonly #history: SearchHistory
-  readonly #input: HTMLInputElement
-  readonly #onChoose: (search: SavedSearch) => void
-  #entries: Entry[] = []
-  #active = -1
-  #filter = ""
+  readonly #history: SearchHistory;
+  readonly #input: HTMLInputElement;
+  readonly #onChoose: (search: SavedSearch) => void;
+  #entries: Entry[] = [];
+  #active = -1;
+  #filter = "";
 
   /**
    * Creates the list. It is hidden until {@link SearchHistoryList.open} is called.
@@ -51,19 +51,19 @@ export class SearchHistoryList implements Component {
    * @param onChoose - Called with the search that was clicked or chosen with Enter.
    */
   constructor(history: SearchHistory, input: HTMLInputElement, onChoose: (search: SavedSearch) => void) {
-    this.#history = history
-    this.#input = input
-    this.#onChoose = onChoose
-    this.element.id = `xb-search-history-${String(++listCount)}`
-    this.element.setAttribute("role", "listbox")
-    this.element.setAttribute("aria-label", m.earlierSearches())
-    this.element.hidden = true
-    input.setAttribute("aria-controls", this.element.id)
-    input.setAttribute("aria-expanded", "false")
+    this.#history = history;
+    this.#input = input;
+    this.#onChoose = onChoose;
+    this.element.id = `xb-search-history-${String(++listCount)}`;
+    this.element.setAttribute("role", "listbox");
+    this.element.setAttribute("aria-label", m.earlierSearches());
+    this.element.hidden = true;
+    input.setAttribute("aria-controls", this.element.id);
+    input.setAttribute("aria-expanded", "false");
     // Clicks in the list leave the focus in the input, so the list stays open.
     this.element.addEventListener("mousedown", (event) => {
-      event.preventDefault()
-    })
+      event.preventDefault();
+    });
   }
 
   /**
@@ -72,7 +72,7 @@ export class SearchHistoryList implements Component {
    * @returns True if it is.
    */
   get isOpen(): boolean {
-    return !this.element.hidden
+    return !this.element.hidden;
   }
 
   /**
@@ -82,10 +82,10 @@ export class SearchHistoryList implements Component {
    * @returns A promise that settles once the searches are read.
    */
   async load(): Promise<void> {
-    this.element.setAttribute("aria-busy", "true")
-    await this.#history.load()
-    this.element.setAttribute("aria-busy", "false")
-    if (document.activeElement === this.#input && this.#input.value === "") this.open("")
+    this.element.setAttribute("aria-busy", "true");
+    await this.#history.load();
+    this.element.setAttribute("aria-busy", "false");
+    if (document.activeElement === this.#input && this.#input.value === "") this.open("");
   }
 
   /**
@@ -94,16 +94,16 @@ export class SearchHistoryList implements Component {
    * @param filter - The text, or an empty string for all of them.
    */
   open(filter: string): void {
-    this.#filter = filter.trim().toLowerCase()
-    this.#render()
+    this.#filter = filter.trim().toLowerCase();
+    this.#render();
   }
 
   /** Hides the list. */
   close(): void {
-    this.element.hidden = true
-    this.#input.setAttribute("aria-expanded", "false")
-    this.#input.removeAttribute("aria-activedescendant")
-    this.#active = -1
+    this.element.hidden = true;
+    this.#input.setAttribute("aria-expanded", "false");
+    this.#input.removeAttribute("aria-activedescendant");
+    this.#active = -1;
   }
 
   /**
@@ -113,61 +113,61 @@ export class SearchHistoryList implements Component {
    * @returns Whether the list used the key.
    */
   onKey(event: KeyboardEvent): boolean {
-    if (!this.isOpen) return false
+    if (!this.isOpen) return false;
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-      const down = event.key === "ArrowDown"
-      if (this.#active === -1) this.#mark(down ? 0 : this.#entries.length - 1)
-      else this.#mark(this.#active + (down ? 1 : -1))
-      return true
+      const down = event.key === "ArrowDown";
+      if (this.#active === -1) this.#mark(down ? 0 : this.#entries.length - 1);
+      else this.#mark(this.#active + (down ? 1 : -1));
+      return true;
     }
-    const entry = this.#entries[this.#active]
-    if (!entry) return false
+    const entry = this.#entries[this.#active];
+    if (!entry) return false;
     if (event.key === "Enter") {
-      this.#choose(entry.search)
-      return true
+      this.#choose(entry.search);
+      return true;
     }
     if (event.key === "Delete" && event.shiftKey) {
-      this.#remove(entry)
-      return true
+      this.#remove(entry);
+      return true;
     }
-    return false
+    return false;
   }
 
   /** Builds the list from the stored searches, and shows it if any match the filter. */
   #render(): void {
-    const matches = (search: SavedSearch): boolean => search.text.toLowerCase().includes(this.#filter)
-    const own = this.#history.own.filter(matches)
-    const elsewhere = this.#history.elsewhere.filter(matches)
-    const marked = this.#entries[this.#active]?.search.text
-    this.#entries = []
-    this.element.replaceChildren()
-    for (const search of own) this.#addEntry(search, true)
+    const matches = (search: SavedSearch): boolean => search.text.toLowerCase().includes(this.#filter);
+    const own = this.#history.own.filter(matches);
+    const elsewhere = this.#history.elsewhere.filter(matches);
+    const marked = this.#entries[this.#active]?.search.text;
+    this.#entries = [];
+    this.element.replaceChildren();
+    for (const search of own) this.#addEntry(search, true);
     if (elsewhere.length > 0) {
-      const heading = createElement("div", CLASS.historyHeading, m.recentElsewhere())
-      heading.setAttribute("role", "presentation")
-      this.element.appendChild(heading)
-      for (const search of elsewhere) this.#addEntry(search, false)
+      const heading = createElement("div", CLASS.historyHeading, m.recentElsewhere());
+      heading.setAttribute("role", "presentation");
+      this.element.appendChild(heading);
+      for (const search of elsewhere) this.#addEntry(search, false);
     }
     if (own.length > 0) {
-      const footer = createElement("div", CLASS.historyFooter)
-      footer.setAttribute("role", "presentation")
+      const footer = createElement("div", CLASS.historyFooter);
+      footer.setAttribute("role", "presentation");
       footer.appendChild(
         createButton({
           label: m.clearFileHistory(),
           action: "clear-file-history",
           onClick: () => {
             void this.#history.clearOwn().then(() => {
-              this.#render()
-            })
+              this.#render();
+            });
           },
         }),
-      )
-      this.element.appendChild(footer)
+      );
+      this.element.appendChild(footer);
     }
-    const isEmpty = this.#entries.length === 0
-    this.element.hidden = isEmpty
-    this.#input.setAttribute("aria-expanded", String(!isEmpty))
-    this.#mark(this.#entries.findIndex((entry) => entry.search.text === marked))
+    const isEmpty = this.#entries.length === 0;
+    this.element.hidden = isEmpty;
+    this.#input.setAttribute("aria-expanded", String(!isEmpty));
+    this.#mark(this.#entries.findIndex((entry) => entry.search.text === marked));
   }
 
   /**
@@ -177,32 +177,32 @@ export class SearchHistoryList implements Component {
    * @param isOwn - Whether it is one of the open file's own searches.
    */
   #addEntry(search: SavedSearch, isOwn: boolean): void {
-    const row = createElement("div", CLASS.historyOption)
-    row.id = `${this.element.id}-${String(this.#entries.length)}`
-    row.setAttribute("role", "option")
-    row.setAttribute("aria-selected", "false")
-    row.appendChild(createIcon("history"))
-    appendSpan(row, search.text, CLASS.historyText)
-    const switches = SWITCH_LABELS.filter(([option]) => search.options[option]).map(([, label]) => label)
-    if (switches.length > 0) appendSpan(row, switches.join(" "), CLASS.historySwitches)
-    const entry = { search, isOwn, element: row }
+    const row = createElement("div", CLASS.historyOption);
+    row.id = `${this.element.id}-${String(this.#entries.length)}`;
+    row.setAttribute("role", "option");
+    row.setAttribute("aria-selected", "false");
+    row.appendChild(createIcon("history"));
+    appendSpan(row, search.text, CLASS.historyText);
+    const switches = SWITCH_LABELS.filter(([option]) => search.options[option]).map(([, label]) => label);
+    if (switches.length > 0) appendSpan(row, switches.join(" "), CLASS.historySwitches);
+    const entry = { search, isOwn, element: row };
     const remove = createButton({
       label: isOwn ? m.removeOwnSearch() : m.removeSearchEverywhere(),
       action: "remove-search",
       icon: "close",
       iconOnly: true,
       onClick: (event) => {
-        event.stopPropagation()
-        this.#remove(entry)
+        event.stopPropagation();
+        this.#remove(entry);
       },
-    })
-    remove.tabIndex = -1
-    row.appendChild(remove)
+    });
+    remove.tabIndex = -1;
+    row.appendChild(remove);
     row.addEventListener("click", () => {
-      this.#choose(search)
-    })
-    this.#entries.push(entry)
-    this.element.appendChild(row)
+      this.#choose(search);
+    });
+    this.#entries.push(entry);
+    this.element.appendChild(row);
   }
 
   /**
@@ -211,17 +211,17 @@ export class SearchHistoryList implements Component {
    * @param index - The entry's place in the list, or -1 for none.
    */
   #mark(index: number): void {
-    const count = this.#entries.length
-    this.#active = count === 0 || index === -1 ? -1 : (index + count) % count
+    const count = this.#entries.length;
+    this.#active = count === 0 || index === -1 ? -1 : (index + count) % count;
     this.#entries.forEach((entry, i) => {
-      entry.element.setAttribute("aria-selected", String(i === this.#active))
-    })
-    const active = this.#entries[this.#active]
+      entry.element.setAttribute("aria-selected", String(i === this.#active));
+    });
+    const active = this.#entries[this.#active];
     if (active) {
-      this.#input.setAttribute("aria-activedescendant", active.element.id)
-      active.element.scrollIntoView({ block: "nearest" })
+      this.#input.setAttribute("aria-activedescendant", active.element.id);
+      active.element.scrollIntoView({ block: "nearest" });
     } else {
-      this.#input.removeAttribute("aria-activedescendant")
+      this.#input.removeAttribute("aria-activedescendant");
     }
   }
 
@@ -231,8 +231,8 @@ export class SearchHistoryList implements Component {
    * @param search - The search.
    */
   #choose(search: SavedSearch): void {
-    this.close()
-    this.#onChoose(search)
+    this.close();
+    this.#onChoose(search);
   }
 
   /**
@@ -242,7 +242,7 @@ export class SearchHistoryList implements Component {
    */
   #remove(entry: Entry): void {
     void this.#history.remove(entry.search.text, !entry.isOwn).then(() => {
-      this.#render()
-    })
+      this.#render();
+    });
   }
 }

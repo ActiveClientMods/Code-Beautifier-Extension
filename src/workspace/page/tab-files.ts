@@ -10,12 +10,12 @@ import {
   readHandle,
   type ReadResult,
   readUrl,
-} from "../storage/file-access"
-import { forgetHandles, loadHandle, saveHandle } from "../storage/handle-store"
-import type { Tab, TabLocation } from "../state/workspace"
+} from "../storage/file-access";
+import { forgetHandles, loadHandle, saveHandle } from "../storage/handle-store";
+import type { Tab, TabLocation } from "../state/workspace";
 
 /** What a tab reads when its file can't be found. */
-const UNREADABLE: ReadResult = { ok: false, reason: "unreadable" }
+const UNREADABLE: ReadResult = { ok: false, reason: "unreadable" };
 
 /**
  * Reads the files of tabs from where they are: by their address, by the handle the browser gave
@@ -23,9 +23,9 @@ const UNREADABLE: ReadResult = { ok: false, reason: "unreadable" }
  * in this session, which it keeps until the tab closes.
  */
 export class TabFiles {
-  readonly #handles = new Map<string, FileHandle>()
+  readonly #handles = new Map<string, FileHandle>();
   /** The files of tabs that last only while the page is open, or their text where it was sent. */
-  readonly #sessionFiles = new Map<string, File | string>()
+  readonly #sessionFiles = new Map<string, File | string>();
 
   /**
    * Reads the file of a tab.
@@ -35,18 +35,18 @@ export class TabFiles {
    * @returns The text of the file, or why it could not be read.
    */
   async read(tab: Tab, mayAsk: boolean): Promise<ReadResult> {
-    const { location } = tab
-    if (location.kind === "compare") return UNREADABLE
-    if (location.kind === "url") return readUrl(location.url)
+    const { location } = tab;
+    if (location.kind === "compare") return UNREADABLE;
+    if (location.kind === "url") return readUrl(location.url);
     if (location.kind === "session") {
-      const file = this.#sessionFiles.get(tab.id)
-      if (typeof file === "string") return { ok: true, text: file }
-      return file ? readBlob(file) : UNREADABLE
+      const file = this.#sessionFiles.get(tab.id);
+      if (typeof file === "string") return { ok: true, text: file };
+      return file ? readBlob(file) : UNREADABLE;
     }
-    const handle = this.#handles.get(tab.id) ?? (await loadHandle(location.key))
-    if (!handle) return UNREADABLE
-    this.#handles.set(tab.id, handle)
-    return readHandle(handle, mayAsk)
+    const handle = this.#handles.get(tab.id) ?? (await loadHandle(location.key));
+    if (!handle) return UNREADABLE;
+    this.#handles.set(tab.id, handle);
+    return readHandle(handle, mayAsk);
   }
 
   /**
@@ -56,7 +56,7 @@ export class TabFiles {
    * @param text - The text.
    */
   keepText(id: string, text: string): void {
-    this.#sessionFiles.set(id, text)
+    this.#sessionFiles.set(id, text);
   }
 
   /**
@@ -66,9 +66,9 @@ export class TabFiles {
    * @returns The tab, or undefined if the file could not be kept.
    */
   async tabFor(picked: PickedFile): Promise<Tab | undefined> {
-    const id = crypto.randomUUID()
-    const location = await this.keep(id, picked)
-    return location ? { id, name: picked.name, location, pinned: false } : undefined
+    const id = crypto.randomUUID();
+    const location = await this.keep(id, picked);
+    return location ? { id, name: picked.name, location, pinned: false } : undefined;
   }
 
   /**
@@ -81,17 +81,17 @@ export class TabFiles {
   async keep(id: string, picked: PickedFile): Promise<TabLocation | undefined> {
     if (picked.handle) {
       try {
-        await saveHandle(id, picked.handle)
-        this.#handles.set(id, picked.handle)
-        return { kind: "handle", key: id }
+        await saveHandle(id, picked.handle);
+        this.#handles.set(id, picked.handle);
+        return { kind: "handle", key: id };
       } catch {
         // The browser can't keep the handle, so the file lasts for this session
       }
     }
-    const file = picked.file ?? (await picked.handle?.getFile().catch(() => undefined))
-    if (!file) return undefined
-    this.#sessionFiles.set(id, file)
-    return { kind: "session" }
+    const file = picked.file ?? (await picked.handle?.getFile().catch(() => undefined));
+    if (!file) return undefined;
+    this.#sessionFiles.set(id, file);
+    return { kind: "session" };
   }
 
   /**
@@ -103,11 +103,11 @@ export class TabFiles {
    */
   async tabOfHandle(tabs: readonly Tab[], handle: FileHandle): Promise<string | undefined> {
     for (const tab of tabs) {
-      if (tab.location.kind !== "handle") continue
-      const known = this.#handles.get(tab.id) ?? (await loadHandle(tab.location.key))
-      if (known && (await known.isSameEntry(handle).catch(() => false))) return tab.id
+      if (tab.location.kind !== "handle") continue;
+      const known = this.#handles.get(tab.id) ?? (await loadHandle(tab.location.key));
+      if (known && (await known.isSameEntry(handle).catch(() => false))) return tab.id;
     }
-    return undefined
+    return undefined;
   }
 
   /**
@@ -118,11 +118,11 @@ export class TabFiles {
    */
   forget(closed: readonly Tab[], open: readonly Tab[]): void {
     for (const { id } of closed) {
-      this.#handles.delete(id)
-      this.#sessionFiles.delete(id)
+      this.#handles.delete(id);
+      this.#sessionFiles.delete(id);
     }
-    if (!closed.some(({ location }) => location.kind === "handle")) return
-    const kept = new Set(open.flatMap(({ location }) => (location.kind === "handle" ? [location.key] : [])))
-    void forgetHandles((key) => kept.has(key))
+    if (!closed.some(({ location }) => location.kind === "handle")) return;
+    const kept = new Set(open.flatMap(({ location }) => (location.kind === "handle" ? [location.key] : [])));
+    void forgetHandles((key) => kept.has(key));
   }
 }

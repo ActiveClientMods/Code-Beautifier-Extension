@@ -1,6 +1,6 @@
-import { isNonEmptyString, isObject, isString, oneOf } from "../../shared/guards"
-import { repairWorkspace } from "../state/rules"
-import { activateTab } from "../state/tabs"
+import { isNonEmptyString, isObject, isString, oneOf } from "../../shared/guards";
+import { repairWorkspace } from "../state/rules";
+import { activateTab } from "../state/tabs";
 import {
   EMPTY_WORKSPACE,
   GROUP_COLORS,
@@ -9,13 +9,13 @@ import {
   type TabGroup,
   type TabLocation,
   type Workspace,
-} from "../state/workspace"
+} from "../state/workspace";
 
 /** The key the workspace is stored under. */
-const STORAGE_KEY = "workspace"
+const STORAGE_KEY = "workspace";
 
 /** The most tabs that are kept, so a broken store cannot grow without end. */
-export const MAX_STORED_TABS = 500
+export const MAX_STORED_TABS = 500;
 
 /**
  * Reads a stored location, keeping only those that can be read again. A comparison with an
@@ -25,10 +25,10 @@ export const MAX_STORED_TABS = 500
  * @returns The location, or null if it is not valid or lasts only while the page is open.
  */
 function readLocation(stored: unknown): TabLocation | null {
-  if (!isObject(stored)) return null
-  const { kind, url, key, leftId, rightId, layout, text } = stored
-  if (kind === "url" && isString(url) && url.startsWith("file:")) return { kind, url }
-  if (kind === "handle" && isNonEmptyString(key)) return { kind, key }
+  if (!isObject(stored)) return null;
+  const { kind, url, key, leftId, rightId, layout, text } = stored;
+  if (kind === "url" && isString(url) && url.startsWith("file:")) return { kind, url };
+  if (kind === "handle" && isNonEmptyString(key)) return { kind, key };
   if (kind === "compare" && isString(leftId) && isString(rightId)) {
     return {
       kind,
@@ -36,9 +36,9 @@ function readLocation(stored: unknown): TabLocation | null {
       rightId,
       layout: layout === "inline" ? "inline" : "split",
       text: text === "source" ? "source" : "formatted",
-    }
+    };
   }
-  return null
+  return null;
 }
 
 /**
@@ -48,11 +48,11 @@ function readLocation(stored: unknown): TabLocation | null {
  * @returns The tab, or null if it is not valid.
  */
 function readTab(stored: unknown): Tab | null {
-  if (!isObject(stored)) return null
-  const { id, name, label, location, pinned, groupId } = stored
-  const where = readLocation(location)
-  if (!isNonEmptyString(id) || !isNonEmptyString(name) || !where) return null
-  const ownLabel = isString(label) ? label.trim() : ""
+  if (!isObject(stored)) return null;
+  const { id, name, label, location, pinned, groupId } = stored;
+  const where = readLocation(location);
+  if (!isNonEmptyString(id) || !isNonEmptyString(name) || !where) return null;
+  const ownLabel = isString(label) ? label.trim() : "";
   return {
     id,
     name,
@@ -60,7 +60,7 @@ function readTab(stored: unknown): Tab | null {
     pinned: pinned === true,
     ...(ownLabel !== "" && { label: ownLabel }),
     ...(isNonEmptyString(groupId) && { groupId }),
-  }
+  };
 }
 
 /**
@@ -70,16 +70,16 @@ function readTab(stored: unknown): Tab | null {
  * @returns The group, or null if it is not valid.
  */
 function readGroup(stored: unknown): TabGroup | null {
-  if (!isObject(stored)) return null
-  const { id, name, color, pinned, collapsed } = stored
-  if (!isNonEmptyString(id) || !isString(name)) return null
+  if (!isObject(stored)) return null;
+  const { id, name, color, pinned, collapsed } = stored;
+  if (!isNonEmptyString(id) || !isString(name)) return null;
   return {
     id,
     name: name.trim(),
     color: oneOf(GROUP_COLORS)(color) ? color : GROUP_COLORS[0],
     pinned: pinned === true,
     collapsed: collapsed === true,
-  }
+  };
 }
 
 /**
@@ -90,14 +90,14 @@ function readGroup(stored: unknown): TabGroup | null {
  * @returns The valid items, in order.
  */
 function readList<T extends { readonly id: string }>(stored: unknown, read: (item: unknown) => T | null): T[] {
-  if (!Array.isArray(stored)) return []
-  const seen = new Set<string>()
+  if (!Array.isArray(stored)) return [];
+  const seen = new Set<string>();
   return stored.slice(0, MAX_STORED_TABS).flatMap((each: unknown) => {
-    const item = read(each)
-    if (!item || seen.has(item.id)) return []
-    seen.add(item.id)
-    return [item]
-  })
+    const item = read(each);
+    if (!item || seen.has(item.id)) return [];
+    seen.add(item.id);
+    return [item];
+  });
 }
 
 /**
@@ -107,9 +107,9 @@ function readList<T extends { readonly id: string }>(stored: unknown, read: (ite
  * @returns The workspace with a tab in front, unless it has no tabs.
  */
 function withTabInFront(workspace: Workspace): Workspace {
-  if (workspace.activeId !== null) return workspace
-  const first = workspace.tabs.find((tab) => !isHidden(workspace, tab)) ?? workspace.tabs[0]
-  return first ? activateTab(workspace, first.id) : workspace
+  if (workspace.activeId !== null) return workspace;
+  const first = workspace.tabs.find((tab) => !isHidden(workspace, tab)) ?? workspace.tabs[0];
+  return first ? activateTab(workspace, first.id) : workspace;
 }
 
 /**
@@ -125,12 +125,12 @@ function withTabInFront(workspace: Workspace): Workspace {
  * @returns The workspace.
  */
 export function readWorkspace(stored: unknown): Workspace {
-  if (!isObject(stored)) return EMPTY_WORKSPACE
-  const { tabs, groups, activeId } = stored
-  const valid = readList(tabs, readTab)
-  if (valid.length === 0) return EMPTY_WORKSPACE
-  const active = isString(activeId) && valid.some((tab) => tab.id === activeId) ? activeId : null
-  return withTabInFront(repairWorkspace({ tabs: valid, groups: readList(groups, readGroup), activeId: active }))
+  if (!isObject(stored)) return EMPTY_WORKSPACE;
+  const { tabs, groups, activeId } = stored;
+  const valid = readList(tabs, readTab);
+  if (valid.length === 0) return EMPTY_WORKSPACE;
+  const active = isString(activeId) && valid.some((tab) => tab.id === activeId) ? activeId : null;
+  return withTabInFront(repairWorkspace({ tabs: valid, groups: readList(groups, readGroup), activeId: active }));
 }
 
 /**
@@ -141,9 +141,9 @@ export function readWorkspace(stored: unknown): Workspace {
  * @returns The workspace to store.
  */
 export function storedWorkspace(workspace: Workspace): Workspace {
-  const tabs = workspace.tabs.filter((tab) => tab.location.kind !== "session")
-  const activeId = tabs.some((tab) => tab.id === workspace.activeId) ? workspace.activeId : null
-  return withTabInFront(repairWorkspace({ ...workspace, tabs, activeId }))
+  const tabs = workspace.tabs.filter((tab) => tab.location.kind !== "session");
+  const activeId = tabs.some((tab) => tab.id === workspace.activeId) ? workspace.activeId : null;
+  return withTabInFront(repairWorkspace({ ...workspace, tabs, activeId }));
 }
 
 /**
@@ -153,15 +153,15 @@ export function storedWorkspace(workspace: Workspace): Workspace {
  */
 export async function loadWorkspace(): Promise<Workspace> {
   try {
-    const items = await chrome.storage.local.get(STORAGE_KEY)
-    return readWorkspace(items[STORAGE_KEY])
+    const items = await chrome.storage.local.get(STORAGE_KEY);
+    return readWorkspace(items[STORAGE_KEY]);
   } catch {
-    return EMPTY_WORKSPACE
+    return EMPTY_WORKSPACE;
   }
 }
 
 /** The last save, which the next one waits for. */
-let lastSave: Promise<void> = Promise.resolve()
+let lastSave: Promise<void> = Promise.resolve();
 
 /**
  * Stores a workspace, after the saves before it.
@@ -175,8 +175,8 @@ let lastSave: Promise<void> = Promise.resolve()
  */
 export function saveWorkspace(workspace: Workspace): Promise<void> {
   const save = async (): Promise<void> => {
-    await chrome.storage.local.set({ [STORAGE_KEY]: storedWorkspace(workspace) })
-  }
-  lastSave = lastSave.then(save, save)
-  return lastSave
+    await chrome.storage.local.set({ [STORAGE_KEY]: storedWorkspace(workspace) });
+  };
+  lastSave = lastSave.then(save, save);
+  return lastSave;
 }

@@ -12,31 +12,31 @@ declare namespace chrome {
   /** Facts about the extension's context. Missing where the browser does not offer it to content scripts. */
   const extension:
     | {
-        readonly inIncognitoContext: boolean
+        readonly inIncognitoContext: boolean;
         /** Whether the extension may read local files by their address. Not in content scripts. Always false in Firefox. */
-        readonly isAllowedFileSchemeAccess?: () => Promise<boolean>
+        readonly isAllowedFileSchemeAccess?: () => Promise<boolean>;
       }
-    | undefined
+    | undefined;
   /** The language of the browser itself. Missing where the browser does not offer it. */
   const i18n:
     | {
         /** Returns the language the browser is shown in, such as `en-US`. */
-        getUILanguage(): string
+        getUILanguage(): string;
       }
-    | undefined
+    | undefined;
 }
 
 declare namespace chrome.runtime {
   /** Who sent a message. */
   interface MessageSender {
     /** The browser tab of the page that sent it, missing for the background script. */
-    readonly tab?: chrome.tabs.Tab
+    readonly tab?: chrome.tabs.Tab;
   }
 
   /** Something that tells listeners about an event. */
   interface Event<Listener> {
-    addListener(listener: Listener): void
-    removeListener(listener: Listener): void
+    addListener(listener: Listener): void;
+    removeListener(listener: Listener): void;
   }
 
   /**
@@ -45,7 +45,7 @@ declare namespace chrome.runtime {
    * @param message - The message, which must be serializable.
    * @returns The first answer. Rejects when no page listens.
    */
-  function sendMessage(message: unknown): Promise<unknown>
+  function sendMessage(message: unknown): Promise<unknown>;
 
   /**
    * Returns the address of a file of the extension.
@@ -53,25 +53,25 @@ declare namespace chrome.runtime {
    * @param path - The file, such as `workspace.html`.
    * @returns The address.
    */
-  function getURL(path: string): string
+  function getURL(path: string): string;
 
   /** Messages from the extension's other pages and scripts. Return true to answer later. */
   const onMessage: Event<
     (message: unknown, sender: MessageSender, sendResponse: (response?: unknown) => void) => boolean | undefined
-  >
+  >;
 }
 
 declare namespace chrome.tabs {
   /** A browser tab, as far as the extension sees it without the `tabs` permission. */
   interface Tab {
     /** Tells the tab apart from the others. Missing for tabs that are no browser tabs, such as devtools. */
-    readonly id?: number
+    readonly id?: number;
     /** The window the tab is in. */
-    readonly windowId: number
+    readonly windowId: number;
     /** Its place in its window, from 0. */
-    readonly index: number
+    readonly index: number;
     /** Whether it is in a private window. */
-    readonly incognito: boolean
+    readonly incognito: boolean;
   }
 
   /**
@@ -80,14 +80,14 @@ declare namespace chrome.tabs {
    * @param properties - The address, whether the tab comes to the front, and its window and place there.
    * @returns The tab.
    */
-  function create(properties: { url: string; active?: boolean; windowId?: number; index?: number }): Promise<Tab>
+  function create(properties: { url: string; active?: boolean; windowId?: number; index?: number }): Promise<Tab>;
 
   /**
    * Returns the browser tab of the page that calls it.
    *
    * @returns The tab, or undefined outside a tab.
    */
-  function getCurrent(): Promise<Tab | undefined>
+  function getCurrent(): Promise<Tab | undefined>;
 
   /**
    * Changes a browser tab, such as bringing it to the front of its window.
@@ -96,7 +96,7 @@ declare namespace chrome.tabs {
    * @param properties - What changes.
    * @returns The tab.
    */
-  function update(id: number, properties: { active?: boolean; url?: string }): Promise<Tab | undefined>
+  function update(id: number, properties: { active?: boolean; url?: string }): Promise<Tab | undefined>;
 
   /**
    * Closes browser tabs.
@@ -104,7 +104,7 @@ declare namespace chrome.tabs {
    * @param ids - The tabs' ids.
    * @returns A promise that settles once they are closed.
    */
-  function remove(ids: number | readonly number[]): Promise<void>
+  function remove(ids: number | readonly number[]): Promise<void>;
 }
 
 declare namespace chrome.windows {
@@ -115,39 +115,39 @@ declare namespace chrome.windows {
    * @param properties - What changes.
    * @returns The window.
    */
-  function update(id: number, properties: { focused?: boolean }): Promise<unknown>
+  function update(id: number, properties: { focused?: boolean }): Promise<unknown>;
 }
 
 declare namespace chrome.action {
   /** Clicks on the extension's button in the browser's toolbar. */
-  const onClicked: chrome.runtime.Event<() => void>
+  const onClicked: chrome.runtime.Event<() => void>;
 }
 
 declare namespace chrome.storage {
   /** A storage area. */
   interface StorageArea {
     /** Reads the items with the given keys, or every item for null. */
-    get(keys: string | readonly string[] | null): Promise<Record<string, unknown>>
+    get(keys: string | readonly string[] | null): Promise<Record<string, unknown>>;
     /** Writes items, replacing those with the same keys. */
-    set(items: Record<string, unknown>): Promise<void>
+    set(items: Record<string, unknown>): Promise<void>;
     /** Removes the items with the given keys. */
-    remove(keys: string | readonly string[]): Promise<void>
+    remove(keys: string | readonly string[]): Promise<void>;
   }
 
   /** Storage that stays on this device. */
-  const local: StorageArea
+  const local: StorageArea;
 
   /** Storage that lasts until the browser closes, which only the extension's own pages and background script can use. */
-  const session: StorageArea
+  const session: StorageArea;
 
   /** How an item changed. */
   interface StorageChange {
     /** The value before the change, missing if the item is new. */
-    readonly oldValue?: unknown
+    readonly oldValue?: unknown;
     /** The value after the change, missing if the item was removed. */
-    readonly newValue?: unknown
+    readonly newValue?: unknown;
   }
 
   /** Changes of stored items, with the name of the area they are in, such as `session`. */
-  const onChanged: chrome.runtime.Event<(changes: Record<string, StorageChange>, areaName: string) => void>
+  const onChanged: chrome.runtime.Event<(changes: Record<string, StorageChange>, areaName: string) => void>;
 }

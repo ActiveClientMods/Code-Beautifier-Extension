@@ -1,6 +1,6 @@
-import type { TextQuery } from "./query"
-import type { Syntax } from "./syntax"
-import { TextSink } from "./token-sink"
+import type { TextQuery } from "./query";
+import type { Syntax } from "./syntax";
+import { TextSink } from "./token-sink";
 
 /**
  * A line of the view with a hit of the query.
@@ -9,9 +9,9 @@ import { TextSink } from "./token-sink"
  */
 export interface SearchMatch<N> {
   /** The node the line shows. */
-  readonly node: N
+  readonly node: N;
   /** Whether the line is the last line of a block, such as a closing tag. */
-  readonly isClosingLine: boolean
+  readonly isClosingLine: boolean;
 }
 
 /**
@@ -34,25 +34,25 @@ export function findMatches<N extends object>(
   query: TextQuery,
   syntax: Syntax<N>,
 ): SearchMatch<N>[] {
-  const found: SearchMatch<N>[] = []
+  const found: SearchMatch<N>[] = [];
   const test = (node: N, isClosingLine: boolean, write: (sink: TextSink) => void): void => {
     if (query.test(TextSink.write(write, { oneLine: true }))) {
-      found.push({ node, isClosingLine })
+      found.push({ node, isClosingLine });
     }
-  }
+  };
   const visit = (node: N): void => {
     test(node, false, (sink) => {
-      syntax.writeLine(node, sink)
-    })
-    const shape = syntax.shapeOf(node)
-    if (shape.kind !== "block") return
-    shape.children.forEach(visit)
+      syntax.writeLine(node, sink);
+    });
+    const shape = syntax.shapeOf(node);
+    if (shape.kind !== "block") return;
+    shape.children.forEach(visit);
     if (syntax.writeClosingLine) {
       test(node, true, (sink) => {
-        syntax.writeClosingLine?.(node, sink)
-      })
+        syntax.writeClosingLine?.(node, sink);
+      });
     }
-  }
-  for (const node of nodes) visit(node)
-  return found
+  };
+  for (const node of nodes) visit(node);
+  return found;
 }

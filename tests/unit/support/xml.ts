@@ -3,7 +3,7 @@
  *
  * @packageDocumentation
  */
-import { XHTML_NAMESPACE, XML_NAMESPACE } from "../../../src/formats/xml/nodes.ts"
+import { XHTML_NAMESPACE, XML_NAMESPACE } from "../../../src/formats/xml/nodes.ts";
 
 /**
  * Parses XML and returns its root element.
@@ -12,7 +12,7 @@ import { XHTML_NAMESPACE, XML_NAMESPACE } from "../../../src/formats/xml/nodes.t
  * @returns The root element.
  */
 export function parseXml(xml: string): Element {
-  return new DOMParser().parseFromString(xml, "application/xml").documentElement
+  return new DOMParser().parseFromString(xml, "application/xml").documentElement;
 }
 
 /**
@@ -25,11 +25,11 @@ export function parseXml(xml: string): Element {
  * @returns The `parsererror` element.
  */
 export function errorReport(message: string): Element {
-  const report = document.createElementNS(XHTML_NAMESPACE, "parsererror")
-  const heading = report.appendChild(document.createElementNS(XHTML_NAMESPACE, "h3"))
-  heading.textContent = "This page contains the following errors:"
-  report.appendChild(document.createElementNS(XHTML_NAMESPACE, "div")).textContent = message
-  return report
+  const report = document.createElementNS(XHTML_NAMESPACE, "parsererror");
+  const heading = report.appendChild(document.createElementNS(XHTML_NAMESPACE, "h3"));
+  heading.textContent = "This page contains the following errors:";
+  report.appendChild(document.createElementNS(XHTML_NAMESPACE, "div")).textContent = message;
+  return report;
 }
 
 /**
@@ -40,6 +40,6 @@ export function errorReport(message: string): Element {
  * @returns The element.
  */
 export function withSpace(element: Element, value: "preserve" | "default"): Element {
-  element.setAttributeNS(XML_NAMESPACE, "xml:space", value)
-  return element
+  element.setAttributeNS(XML_NAMESPACE, "xml:space", value);
+  return element;
 }

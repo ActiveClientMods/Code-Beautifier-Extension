@@ -3,68 +3,68 @@
  *
  * @packageDocumentation
  */
-import type { OpenedFile } from "../../formats/core/language"
-import { CLASS } from "../../view/classes"
-import type { Component } from "../../view/component"
-import { createElement } from "../../view/dom"
-import type { Viewer } from "../../view/viewer"
-import type { CompareView } from "../compare/compare-view"
-import type { ReadFailure } from "../storage/file-access"
-import { type TabMark, tabElementId, tabPanelId } from "../tab-strip/tab-elements"
-import { createEmptyState, type ShownCopy } from "./tab-messages"
+import type { OpenedFile } from "../../formats/core/language";
+import { CLASS } from "../../view/classes";
+import type { Component } from "../../view/component";
+import { createElement } from "../../view/dom";
+import type { Viewer } from "../../view/viewer";
+import type { CompareView } from "../compare/compare-view";
+import type { ReadFailure } from "../storage/file-access";
+import { type TabMark, tabElementId, tabPanelId } from "../tab-strip/tab-elements";
+import { createEmptyState, type ShownCopy } from "./tab-messages";
 
 /** A tab that shows its file, or the file's stored copy. */
 export interface ViewContent {
   /** Tells this kind of content apart from the others: the tab shows a file. */
-  readonly kind: "view"
+  readonly kind: "view";
   /** The view of the file. */
-  readonly viewer: Viewer
+  readonly viewer: Viewer;
   /** The file, as its language read it. */
-  readonly file: OpenedFile<object>
+  readonly file: OpenedFile<object>;
   /** The text the file was read from. */
-  readonly text: string
+  readonly text: string;
   /** Why the text is the file's stored copy, or null if it is the file as it is. */
-  readonly copy: ShownCopy | null
+  readonly copy: ShownCopy | null;
 }
 
 /** A tab that shows how the files of two other tabs differ. */
 export interface CompareContent {
   /** Tells this kind of content apart from the others: the tab shows a comparison. */
-  readonly kind: "compare"
+  readonly kind: "compare";
   /** The view of the comparison. */
-  readonly viewer: CompareView
+  readonly viewer: CompareView;
   /** The file of the left tab, as it was when compared. */
-  readonly left: OpenedFile<object>
+  readonly left: OpenedFile<object>;
   /** The file of the right tab, as it was when compared. */
-  readonly right: OpenedFile<object>
+  readonly right: OpenedFile<object>;
   /** The names of the tabs of both files, when they were compared. */
-  readonly names: string
+  readonly names: string;
 }
 
 /** A tab whose file is being read. */
 export interface LoadingContent {
   /** Tells this kind of content apart from the others: the tab's file is being read. */
-  readonly kind: "loading"
+  readonly kind: "loading";
   /** The note that says so. */
-  readonly element: HTMLElement
+  readonly element: HTMLElement;
 }
 
 /** A tab whose file can't be read. */
 export interface ProblemContent {
   /** Tells this kind of content apart from the others: the tab's file can't be read. */
-  readonly kind: "problem"
+  readonly kind: "problem";
   /** The note that says why, with what can be done about it. */
-  readonly element: HTMLElement
+  readonly element: HTMLElement;
   /** Why the file can't be read. */
-  readonly reason: ReadFailure
+  readonly reason: ReadFailure;
 }
 
 /** A comparison that can't show its files, as one of them can't be read. */
 export interface MessageContent {
   /** Tells this kind of content apart from the others: the tab shows a note in place of a comparison. */
-  readonly kind: "message"
+  readonly kind: "message";
   /** The note. */
-  readonly element: HTMLElement
+  readonly element: HTMLElement;
 }
 
 /**
@@ -72,21 +72,21 @@ export interface MessageContent {
  * file is being read, why it can't be read, or why two files can't be compared. Its `kind`
  * tells which of these it is, and checking it narrows the type to that one.
  */
-export type TabContent = ViewContent | CompareContent | LoadingContent | ProblemContent | MessageContent
+export type TabContent = ViewContent | CompareContent | LoadingContent | ProblemContent | MessageContent;
 
 /**
  * The panels of the tabs: the content of each tab that was shown, labelled by its tab, with
  * only the one in front on the page, or a note that no file is open.
  */
 export class TabPanels implements Component {
-  readonly element = createElement("div", CLASS.tabPanels)
-  readonly #contents = new Map<string, TabContent>()
-  readonly #empty = createEmptyState()
-  #shownId: string | null = null
+  readonly element = createElement("div", CLASS.tabPanels);
+  readonly #contents = new Map<string, TabContent>();
+  readonly #empty = createEmptyState();
+  #shownId: string | null = null;
 
   /** Creates the panels, with the note that no file is open. */
   constructor() {
-    this.element.appendChild(this.#empty)
+    this.element.appendChild(this.#empty);
   }
 
   /**
@@ -96,7 +96,7 @@ export class TabPanels implements Component {
    * @returns Its content, or undefined if it has shown nothing yet.
    */
   get(id: string): TabContent | undefined {
-    return this.#contents.get(id)
+    return this.#contents.get(id);
   }
 
   /**
@@ -106,7 +106,7 @@ export class TabPanels implements Component {
    * @returns Whether it has content.
    */
   has(id: string): boolean {
-    return this.#contents.has(id)
+    return this.#contents.has(id);
   }
 
   /**
@@ -116,13 +116,13 @@ export class TabPanels implements Component {
    * @returns The mark of each such tab, by its id.
    */
   marks(): Map<string, TabMark> {
-    const marks = new Map<string, TabMark>()
+    const marks = new Map<string, TabMark>();
     for (const [id, content] of this.#contents) {
-      if (content.kind === "loading") marks.set(id, "loading")
-      else if (content.kind === "problem") marks.set(id, content.reason)
-      else if (content.kind === "view" && content.copy) marks.set(id, "stored-copy")
+      if (content.kind === "loading") marks.set(id, "loading");
+      else if (content.kind === "problem") marks.set(id, content.reason);
+      else if (content.kind === "view" && content.copy) marks.set(id, "stored-copy");
     }
-    return marks
+    return marks;
   }
 
   /**
@@ -132,19 +132,19 @@ export class TabPanels implements Component {
    * @param content - The content.
    */
   set(id: string, content: TabContent): void {
-    this.remove(id)
-    this.#contents.set(id, content)
-    const viewer = "viewer" in content ? content.viewer : undefined
-    const element = "viewer" in content ? content.viewer.element : content.element
-    element.id = tabPanelId(id)
-    element.setAttribute("role", "tabpanel")
-    element.setAttribute("aria-labelledby", tabElementId(id))
-    this.element.appendChild(element)
-    const isShown = id === this.#shownId
-    if (viewer && !isShown) viewer.deactivate()
-    else if (viewer) scrollToTop()
-    else if (isShown) showMessage(element)
-    else element.hidden = true
+    this.remove(id);
+    this.#contents.set(id, content);
+    const viewer = "viewer" in content ? content.viewer : undefined;
+    const element = "viewer" in content ? content.viewer.element : content.element;
+    element.id = tabPanelId(id);
+    element.setAttribute("role", "tabpanel");
+    element.setAttribute("aria-labelledby", tabElementId(id));
+    this.element.appendChild(element);
+    const isShown = id === this.#shownId;
+    if (viewer && !isShown) viewer.deactivate();
+    else if (viewer) scrollToTop();
+    else if (isShown) showMessage(element);
+    else element.hidden = true;
   }
 
   /**
@@ -156,10 +156,10 @@ export class TabPanels implements Component {
    * @param note - The note over the view, or null for none.
    */
   setCopy(id: string, copy: ShownCopy | null, note: HTMLElement | null): void {
-    const content = this.#contents.get(id)
-    if (content?.kind !== "view") return
-    content.viewer.setNotice(note)
-    this.#contents.set(id, { ...content, copy })
+    const content = this.#contents.get(id);
+    if (content?.kind !== "view") return;
+    content.viewer.setNotice(note);
+    this.#contents.set(id, { ...content, copy });
   }
 
   /**
@@ -169,16 +169,16 @@ export class TabPanels implements Component {
    * @returns Whether the tab just came to the front without content, so its file is still to be read.
    */
   show(id: string | null): boolean {
-    this.#empty.hidden = id !== null
-    if (id === this.#shownId) return false
-    const previous = this.#shownId === null ? undefined : this.#contents.get(this.#shownId)
-    if (previous && "viewer" in previous) previous.viewer.deactivate()
-    else if (previous) previous.element.hidden = true
-    this.#shownId = id
-    const content = id === null ? undefined : this.#contents.get(id)
-    if (content && "viewer" in content) content.viewer.activate()
-    else if (content) showMessage(content.element)
-    return id !== null && !content
+    this.#empty.hidden = id !== null;
+    if (id === this.#shownId) return false;
+    const previous = this.#shownId === null ? undefined : this.#contents.get(this.#shownId);
+    if (previous && "viewer" in previous) previous.viewer.deactivate();
+    else if (previous) previous.element.hidden = true;
+    this.#shownId = id;
+    const content = id === null ? undefined : this.#contents.get(id);
+    if (content && "viewer" in content) content.viewer.activate();
+    else if (content) showMessage(content.element);
+    return id !== null && !content;
   }
 
   /**
@@ -187,10 +187,10 @@ export class TabPanels implements Component {
    * @param id - The tab's id.
    */
   remove(id: string): void {
-    const content = this.#contents.get(id)
-    if (content && "viewer" in content) content.viewer.dispose()
-    else content?.element.remove()
-    this.#contents.delete(id)
+    const content = this.#contents.get(id);
+    if (content && "viewer" in content) content.viewer.dispose();
+    else content?.element.remove();
+    this.#contents.delete(id);
   }
 
   /**
@@ -199,8 +199,8 @@ export class TabPanels implements Component {
    * @param id - The tab's id.
    */
   forget(id: string): void {
-    this.remove(id)
-    if (this.#shownId === id) this.#shownId = null
+    this.remove(id);
+    if (this.#shownId === id) this.#shownId = null;
   }
 }
 
@@ -210,11 +210,11 @@ export class TabPanels implements Component {
  * @param element - The note that the file is being read, or why it can't be.
  */
 function showMessage(element: HTMLElement): void {
-  element.hidden = false
-  scrollToTop()
+  element.hidden = false;
+  scrollToTop();
 }
 
 /** Scrolls the page to its top at once. */
 function scrollToTop(): void {
-  scrollTo({ top: 0, left: 0, behavior: "instant" })
+  scrollTo({ top: 0, left: 0, behavior: "instant" });
 }

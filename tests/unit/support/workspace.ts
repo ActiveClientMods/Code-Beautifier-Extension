@@ -3,7 +3,7 @@
  *
  * @packageDocumentation
  */
-import type { Tab, TabGroup, Workspace } from "../../../src/workspace/state/workspace.ts"
+import type { Tab, TabGroup, Workspace } from "../../../src/workspace/state/workspace.ts";
 
 /**
  * Makes a tab of a file in `C:\data`.
@@ -18,7 +18,7 @@ export const tab = (id: string, changes: Partial<Tab> = {}): Tab => ({
   location: { kind: "url", url: `file:///C:/data/${id}.xml` },
   pinned: false,
   ...changes,
-})
+});
 
 /**
  * Makes a workspace with tabs, the first one in front.
@@ -27,9 +27,9 @@ export const tab = (id: string, changes: Partial<Tab> = {}): Tab => ({
  * @returns The workspace.
  */
 export const workspaceOf = (...tabs: (Tab | string)[]): Workspace => {
-  const all = tabs.map((each) => (typeof each === "string" ? tab(each) : each))
-  return { tabs: all, groups: [], activeId: all[0]?.id ?? null }
-}
+  const all = tabs.map((each) => (typeof each === "string" ? tab(each) : each));
+  return { tabs: all, groups: [], activeId: all[0]?.id ?? null };
+};
 
 /**
  * Returns the ids of the tabs in order.
@@ -37,7 +37,7 @@ export const workspaceOf = (...tabs: (Tab | string)[]): Workspace => {
  * @param workspace - The workspace.
  * @returns The ids.
  */
-export const ids = (workspace: Workspace): string[] => workspace.tabs.map(({ id }) => id)
+export const ids = (workspace: Workspace): string[] => workspace.tabs.map(({ id }) => id);
 
 /**
  * Makes a group named after its id, blue, neither pinned nor collapsed.
@@ -53,7 +53,7 @@ export const group = (id: string, changes: Partial<TabGroup> = {}): TabGroup => 
   pinned: false,
   collapsed: false,
   ...changes,
-})
+});
 
 /**
  * Makes a workspace from short names of tabs: `a` for a tab, `a*` for a pinned one, `a@g` for
@@ -65,16 +65,16 @@ export const group = (id: string, changes: Partial<TabGroup> = {}): TabGroup => 
  */
 export function layout(names: readonly string[], groups: readonly TabGroup[] = []): Workspace {
   const tabs = names.map((name) => {
-    const [head = "", groupId] = name.split("@")
-    const id = head.replace("*", "")
-    return tab(id, { pinned: head.endsWith("*"), ...(groupId ? { groupId } : {}) })
-  })
-  const groupIds = [...new Set(tabs.flatMap((each) => (each.groupId ? [each.groupId] : [])))]
+    const [head = "", groupId] = name.split("@");
+    const id = head.replace("*", "");
+    return tab(id, { pinned: head.endsWith("*"), ...(groupId ? { groupId } : {}) });
+  });
+  const groupIds = [...new Set(tabs.flatMap((each) => (each.groupId ? [each.groupId] : [])))];
   const all = groupIds.map((id) => {
-    const given = groups.find((each) => each.id === id)
-    return given ?? group(id, { pinned: tabs.find((each) => each.groupId === id)?.pinned ?? false })
-  })
-  return { tabs, groups: all, activeId: tabs[0]?.id ?? null }
+    const given = groups.find((each) => each.id === id);
+    return given ?? group(id, { pinned: tabs.find((each) => each.groupId === id)?.pinned ?? false });
+  });
+  return { tabs, groups: all, activeId: tabs[0]?.id ?? null };
 }
 
 /**
@@ -84,7 +84,7 @@ export function layout(names: readonly string[], groups: readonly TabGroup[] = [
  * @returns The short names.
  */
 export const placed = (workspace: Workspace): string[] =>
-  workspace.tabs.map(({ id, pinned, groupId }) => `${id}${pinned ? "*" : ""}${groupId ? `@${groupId}` : ""}`)
+  workspace.tabs.map(({ id, pinned, groupId }) => `${id}${pinned ? "*" : ""}${groupId ? `@${groupId}` : ""}`);
 
 /**
  * Makes a tab that compares the files of two tabs side by side.
@@ -99,4 +99,4 @@ export const comparison = (id: string, leftId: string, rightId: string): Tab => 
   name: `${leftId}.xml ↔ ${rightId}.xml`,
   location: { kind: "compare", leftId, rightId, layout: "split", text: "formatted" },
   pinned: false,
-})
+});

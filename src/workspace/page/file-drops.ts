@@ -4,11 +4,11 @@
  *
  * @packageDocumentation
  */
-import { m } from "../../paraglide/messages"
-import { CLASS } from "../../view/classes"
-import { createElement } from "../../view/dom"
-import { createIcon } from "../../view/icons"
-import { droppedFiles, type PickedFile } from "../storage/file-access"
+import { m } from "../../paraglide/messages";
+import { CLASS } from "../../view/classes";
+import { createElement } from "../../view/dom";
+import { createIcon } from "../../view/icons";
+import { droppedFiles, type PickedFile } from "../storage/file-access";
 
 /**
  * Creates the overlay that shows where files can be dropped, hidden until files are dragged over the page.
@@ -16,10 +16,10 @@ import { droppedFiles, type PickedFile } from "../storage/file-access"
  * @returns The overlay.
  */
 export function createDropOverlay(): HTMLElement {
-  const overlay = createElement("div", CLASS.dropOverlay)
-  overlay.append(createIcon("plus"), createElement("span", undefined, m.dropFilesHere()))
-  overlay.hidden = true
-  return overlay
+  const overlay = createElement("div", CLASS.dropOverlay);
+  overlay.append(createIcon("plus"), createElement("span", undefined, m.dropFilesHere()));
+  overlay.hidden = true;
+  return overlay;
 }
 
 /**
@@ -29,20 +29,20 @@ export function createDropOverlay(): HTMLElement {
  * @param onFiles - Called with the dropped files.
  */
 export function listenToDrops(overlay: HTMLElement, onFiles: (files: PickedFile[]) => void): void {
-  const carriesFiles = (event: DragEvent): boolean => event.dataTransfer?.types.includes("Files") === true
+  const carriesFiles = (event: DragEvent): boolean => event.dataTransfer?.types.includes("Files") === true;
   document.addEventListener("dragover", (event) => {
-    if (!carriesFiles(event)) return
-    event.preventDefault()
-    if (event.dataTransfer) event.dataTransfer.dropEffect = "copy"
-    overlay.hidden = false
-  })
+    if (!carriesFiles(event)) return;
+    event.preventDefault();
+    if (event.dataTransfer) event.dataTransfer.dropEffect = "copy";
+    overlay.hidden = false;
+  });
   document.addEventListener("dragleave", (event) => {
-    if (event.relatedTarget === null) overlay.hidden = true
-  })
+    if (event.relatedTarget === null) overlay.hidden = true;
+  });
   document.addEventListener("drop", (event) => {
-    overlay.hidden = true
-    if (!carriesFiles(event) || !event.dataTransfer) return
-    event.preventDefault()
-    void droppedFiles(event.dataTransfer).then(onFiles)
-  })
+    overlay.hidden = true;
+    if (!carriesFiles(event) || !event.dataTransfer) return;
+    event.preventDefault();
+    void droppedFiles(event.dataTransfer).then(onFiles);
+  });
 }

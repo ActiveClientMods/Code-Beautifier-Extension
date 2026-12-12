@@ -1,38 +1,38 @@
-import type { Settings } from "../../settings/settings"
-import { DEFAULT_SEARCH_OPTIONS, type SearchOptions } from "../../formats/core/query"
-import type { PathSyntax } from "../../formats/core/syntax"
-import { m } from "../../paraglide/messages"
-import type { SavedSearch, SearchHistory } from "./search-history"
-import { CLASS, HIGHLIGHT } from "../classes"
-import type { Component } from "../component"
-import { createButton, createElement, setPressed } from "../dom"
-import { createIcon } from "../icons"
-import { arriveAt } from "../motion"
-import { WRITTEN_EVENT } from "../tree/lazy-drawing"
-import { expandLongValue, shortenedValueOf } from "../tree/long-values"
-import { findTextRanges, nameRangeOf } from "../tree/text-ranges"
-import type { TreeView } from "../tree/tree-view"
-import { SearchHint } from "./search-hint"
-import { SearchHistoryList } from "./search-history-list"
-import { SearchMarks } from "./search-marks"
-import { SearchResults } from "./search-results"
+import type { Settings } from "../../settings/settings";
+import { DEFAULT_SEARCH_OPTIONS, type SearchOptions } from "../../formats/core/query";
+import type { PathSyntax } from "../../formats/core/syntax";
+import { m } from "../../paraglide/messages";
+import type { SavedSearch, SearchHistory } from "./search-history";
+import { CLASS, HIGHLIGHT } from "../classes";
+import type { Component } from "../component";
+import { createButton, createElement, setPressed } from "../dom";
+import { createIcon } from "../icons";
+import { arriveAt } from "../motion";
+import { WRITTEN_EVENT } from "../tree/lazy-drawing";
+import { expandLongValue, shortenedValueOf } from "../tree/long-values";
+import { findTextRanges, nameRangeOf } from "../tree/text-ranges";
+import type { TreeView } from "../tree/tree-view";
+import { SearchHint } from "./search-hint";
+import { SearchHistoryList } from "./search-history-list";
+import { SearchMarks } from "./search-marks";
+import { SearchResults } from "./search-results";
 
 /** The rest of a shortened value is shown for a match in it up to this many characters. */
-const EXPAND_FOR_SEARCH_LIMIT = 50_000
+const EXPAND_FOR_SEARCH_LIMIT = 50_000;
 
 /** Which way to move through the matches. */
-export type SearchDirection = 1 | -1
+export type SearchDirection = 1 | -1;
 
 /** A switch of the search box that changes how the text is matched. */
 interface OptionSwitch {
   /** The search option it switches on and off. */
-  readonly option: keyof SearchOptions
+  readonly option: keyof SearchOptions;
   /** What the button shows. */
-  readonly text: string
+  readonly text: string;
   /** Returns its name, also the start of its tooltip. */
-  readonly label: () => string
+  readonly label: () => string;
   /** The letter that switches it with Alt in the search box. */
-  readonly key: string
+  readonly key: string;
 }
 
 /** The switches, in the order they are shown. The keys are the ones code editors use. */
@@ -40,7 +40,7 @@ const OPTION_SWITCHES: readonly OptionSwitch[] = [
   { option: "caseSensitive", text: "Aa", label: m.matchCase, key: "c" },
   { option: "wholeWord", text: "ab", label: m.matchWholeWord, key: "w" },
   { option: "regex", text: ".*", label: m.useRegex, key: "r" },
-]
+];
 
 /**
  * What the search box needs.
@@ -49,15 +49,15 @@ const OPTION_SWITCHES: readonly OptionSwitch[] = [
  */
 export interface SearchBoxOptions<N extends object> {
   /** The view to search in. Its syntax says how lines are written and paths are read. */
-  readonly tree: TreeView<N>
+  readonly tree: TreeView<N>;
   /** The top-level nodes of the file. */
-  readonly nodes: readonly N[]
+  readonly nodes: readonly N[];
   /** How many matches are highlighted at most. */
-  readonly settings: Pick<Settings, "maxSearchHighlights">
+  readonly settings: Pick<Settings, "maxSearchHighlights">;
   /** Where searches run with Enter are kept, or null to keep none. */
-  readonly history?: SearchHistory | null
+  readonly history?: SearchHistory | null;
   /** Stops following the window when the view is closed. */
-  readonly signal?: AbortSignal
+  readonly signal?: AbortSignal;
 }
 
 /**
@@ -83,25 +83,25 @@ export interface SearchBoxOptions<N extends object> {
  * @typeParam N - The type of the nodes.
  */
 export class SearchBox<N extends object> implements Component {
-  readonly element = createElement("span", [CLASS.search, CLASS.formattedOnly])
+  readonly element = createElement("span", [CLASS.search, CLASS.formattedOnly]);
   /** The strip next to the scrollbar that marks the matches. The page places it. */
-  readonly marks: SearchMarks<N>
+  readonly marks: SearchMarks<N>;
 
-  readonly #options: SearchBoxOptions<N>
-  readonly #paths: PathSyntax<N>
-  readonly #results: SearchResults<N>
-  readonly #input = createElement("input", CLASS.searchInput)
-  readonly #counter = createElement("span", CLASS.searchCounter)
-  readonly #switches = new Map<keyof SearchOptions, HTMLButtonElement>()
-  #searchOptions: SearchOptions = DEFAULT_SEARCH_OPTIONS
-  #currentLine: HTMLElement | null = null
+  readonly #options: SearchBoxOptions<N>;
+  readonly #paths: PathSyntax<N>;
+  readonly #results: SearchResults<N>;
+  readonly #input = createElement("input", CLASS.searchInput);
+  readonly #counter = createElement("span", CLASS.searchCounter);
+  readonly #switches = new Map<keyof SearchOptions, HTMLButtonElement>();
+  #searchOptions: SearchOptions = DEFAULT_SEARCH_OPTIONS;
+  #currentLine: HTMLElement | null = null;
   /** Whether the page's highlights show this box's hits, which they do while its view is in front. */
-  #ownsHighlights = true
-  readonly #history: SearchHistory | null
-  readonly #historyList: SearchHistoryList | null
+  #ownsHighlights = true;
+  readonly #history: SearchHistory | null;
+  readonly #historyList: SearchHistoryList | null;
   readonly #hint = new SearchHint((pattern) => {
-    this.#runSaved({ text: pattern, options: { ...this.#searchOptions, regex: true } })
-  })
+    this.#runSaved({ text: pattern, options: { ...this.#searchOptions, regex: true } });
+  });
 
   /**
    * Creates the search box.
@@ -109,45 +109,45 @@ export class SearchBox<N extends object> implements Component {
    * @param options - The view, the file and the settings.
    */
   constructor(options: SearchBoxOptions<N>) {
-    this.#options = options
-    this.#paths = options.tree.syntax.paths
-    this.#results = new SearchResults(options.nodes, options.tree.syntax)
+    this.#options = options;
+    this.#paths = options.tree.syntax.paths;
+    this.#results = new SearchResults(options.nodes, options.tree.syntax);
     this.marks = new SearchMarks(
       options.tree,
       (index) => {
-        this.#showMatch(index)
+        this.#showMatch(index);
       },
       options.signal,
-    )
-    this.#history = options.history ?? null
+    );
+    this.#history = options.history ?? null;
     this.#historyList = this.#history
       ? new SearchHistoryList(this.#history, this.#input, (search) => {
-          this.#runSaved(search)
+          this.#runSaved(search);
         })
-      : null
-    void this.#historyList?.load()
-    this.#setUpInput()
+      : null;
+    void this.#historyList?.load();
+    this.#setUpInput();
     this.element.append(
       createIcon("search"),
       this.#input,
       this.#counter,
       ...this.#createSwitches(),
       ...this.#createStepButtons(),
-    )
-    if (this.#historyList) this.element.appendChild(this.#historyList.element)
-    this.element.appendChild(this.#hint.element)
-    this.#listen()
+    );
+    if (this.#historyList) this.element.appendChild(this.#historyList.element);
+    this.element.appendChild(this.#hint.element);
+    this.#listen();
   }
 
   /** Gives the input its texts for the language's paths and for screen readers. */
   #setUpInput(): void {
-    const paths = this.#paths
-    this.#input.type = "search"
-    this.#input.placeholder = m.searchPlaceholder({ pathKind: paths.kind })
-    this.#input.spellcheck = false
-    this.#input.title = m.searchTitle({ example: paths.example, queryExample: paths.queryExample })
-    this.#input.setAttribute("aria-label", m.searchLabel())
-    this.#counter.setAttribute("aria-live", "polite")
+    const paths = this.#paths;
+    this.#input.type = "search";
+    this.#input.placeholder = m.searchPlaceholder({ pathKind: paths.kind });
+    this.#input.spellcheck = false;
+    this.#input.title = m.searchTitle({ example: paths.example, queryExample: paths.queryExample });
+    this.#input.setAttribute("aria-label", m.searchLabel());
+    this.#counter.setAttribute("aria-live", "polite");
   }
 
   /**
@@ -162,15 +162,15 @@ export class SearchBox<N extends object> implements Component {
         action: `search-${option}`,
         title: m.switchTitle({ label: label(), key: key.toUpperCase() }),
         onClick: () => {
-          this.#toggleOption(option)
+          this.#toggleOption(option);
         },
-      })
-      button.classList.add(CLASS.searchSwitch)
-      button.setAttribute("aria-label", label())
-      setPressed(button, false)
-      this.#switches.set(option, button)
-      return button
-    })
+      });
+      button.classList.add(CLASS.searchSwitch);
+      button.setAttribute("aria-label", label());
+      setPressed(button, false);
+      this.#switches.set(option, button);
+      return button;
+    });
   }
 
   /**
@@ -187,7 +187,7 @@ export class SearchBox<N extends object> implements Component {
         icon: "chevronUp",
         iconOnly: true,
         onClick: () => {
-          this.step(-1)
+          this.step(-1);
         },
       }),
       createButton({
@@ -197,10 +197,10 @@ export class SearchBox<N extends object> implements Component {
         icon: "chevronDown",
         iconOnly: true,
         onClick: () => {
-          this.step(1)
+          this.step(1);
         },
       }),
-    ]
+    ];
   }
 
   /**
@@ -209,25 +209,25 @@ export class SearchBox<N extends object> implements Component {
    */
   #listen(): void {
     this.#options.tree.element.addEventListener(WRITTEN_EVENT, (event) => {
-      if (event instanceof CustomEvent) this.#highlightWritten(event.detail as readonly Element[])
-    })
+      if (event instanceof CustomEvent) this.#highlightWritten(event.detail as readonly Element[]);
+    });
     this.element.addEventListener("focusout", (event) => {
-      if (!(event.relatedTarget instanceof Node && this.element.contains(event.relatedTarget))) this.#hint.hide()
-    })
+      if (!(event.relatedTarget instanceof Node && this.element.contains(event.relatedTarget))) this.#hint.hide();
+    });
     this.#input.addEventListener("input", () => {
-      if (this.#results.hasRun && !this.#results.ranWith(this.#input.value)) this.#run("")
-      if (this.#input.value === "") this.#historyList?.open("")
-      else this.#historyList?.close()
-    })
+      if (this.#results.hasRun && !this.#results.ranWith(this.#input.value)) this.#run("");
+      if (this.#input.value === "") this.#historyList?.open("");
+      else this.#historyList?.close();
+    });
     this.#input.addEventListener("focus", () => {
-      if (this.#input.value === "") this.#historyList?.open("")
-    })
+      if (this.#input.value === "") this.#historyList?.open("");
+    });
     this.#input.addEventListener("blur", () => {
-      this.#historyList?.close()
-    })
+      this.#historyList?.close();
+    });
     this.#input.addEventListener("keydown", (event) => {
-      this.#onKeyDown(event)
-    })
+      this.#onKeyDown(event);
+    });
   }
 
   /**
@@ -235,8 +235,8 @@ export class SearchBox<N extends object> implements Component {
    * written anew, such as when long values were hidden or shown.
    */
   refresh(): void {
-    if (this.#currentLine) this.#showHiddenHits(this.#currentLine)
-    this.#highlight()
+    if (this.#currentLine) this.#showHiddenHits(this.#currentLine);
+    this.#highlight();
   }
 
   /**
@@ -246,21 +246,21 @@ export class SearchBox<N extends object> implements Component {
    * There is one set of highlights for the whole page, so only the view in front may use it.
    */
   restoreHighlights(): void {
-    this.#ownsHighlights = true
-    this.#highlight()
+    this.#ownsHighlights = true;
+    this.#highlight();
   }
 
   /** Takes the hits out of the page's highlights, when another view comes to the front. */
   clearHighlights(): void {
-    this.#ownsHighlights = false
-    CSS.highlights.delete(HIGHLIGHT.hit)
-    CSS.highlights.delete(HIGHLIGHT.currentHit)
+    this.#ownsHighlights = false;
+    CSS.highlights.delete(HIGHLIGHT.hit);
+    CSS.highlights.delete(HIGHLIGHT.currentHit);
   }
 
   /** Moves the keyboard focus into the search box and selects its text. */
   focus(): void {
-    this.#input.focus()
-    this.#input.select()
+    this.#input.focus();
+    this.#input.select();
   }
 
   /**
@@ -269,10 +269,10 @@ export class SearchBox<N extends object> implements Component {
    * @param option - The option.
    */
   #toggleOption(option: keyof SearchOptions): void {
-    this.#searchOptions = { ...this.#searchOptions, [option]: !this.#searchOptions[option] }
-    const button = this.#switches.get(option)
-    if (button) setPressed(button, this.#searchOptions[option])
-    if (this.#results.hasRun) this.#run(this.#input.value)
+    this.#searchOptions = { ...this.#searchOptions, [option]: !this.#searchOptions[option] };
+    const button = this.#switches.get(option);
+    if (button) setPressed(button, this.#searchOptions[option]);
+    if (this.#results.hasRun) this.#run(this.#input.value);
   }
 
   /**
@@ -281,8 +281,8 @@ export class SearchBox<N extends object> implements Component {
    * @param direction - 1 for the next match, -1 for the previous one.
    */
   step(direction: SearchDirection): void {
-    const index = this.#results.next(direction)
-    if (index !== null) this.#showMatch(index)
+    const index = this.#results.next(direction);
+    if (index !== null) this.#showMatch(index);
   }
 
   /**
@@ -291,14 +291,14 @@ export class SearchBox<N extends object> implements Component {
    * @param index - The match's place in the list of matches.
    */
   #showMatch(index: number): void {
-    this.#results.moveTo(index)
-    const match = this.#results.current
-    const { path } = this.#results
-    const { tree } = this.#options
-    if (match && path) tree.goTo(match.node)
-    if (!match || path) this.#showCurrent(null)
-    else if (match.isClosingLine) this.#showCurrent(tree.revealClosingLine(match.node))
-    else this.#showCurrent(tree.reveal(match.node))
+    this.#results.moveTo(index);
+    const match = this.#results.current;
+    const { path } = this.#results;
+    const { tree } = this.#options;
+    if (match && path) tree.goTo(match.node);
+    if (!match || path) this.#showCurrent(null);
+    else if (match.isClosingLine) this.#showCurrent(tree.revealClosingLine(match.node));
+    else this.#showCurrent(tree.reveal(match.node));
   }
 
   /**
@@ -309,28 +309,28 @@ export class SearchBox<N extends object> implements Component {
    * @param event - The key press.
    */
   #onKeyDown(event: KeyboardEvent): void {
-    const list = this.#historyList
-    const optionSwitch = event.altKey ? OPTION_SWITCHES.find(({ key }) => key === event.key.toLowerCase()) : undefined
+    const list = this.#historyList;
+    const optionSwitch = event.altKey ? OPTION_SWITCHES.find(({ key }) => key === event.key.toLowerCase()) : undefined;
     if (list?.onKey(event)) {
-      event.preventDefault()
+      event.preventDefault();
     } else if (event.key === "ArrowDown" && list && !list.isOpen) {
-      event.preventDefault()
-      list.open(this.#input.value)
+      event.preventDefault();
+      list.open(this.#input.value);
     } else if (event.key === "Escape" && list?.isOpen) {
-      event.stopPropagation()
-      list.close()
+      event.stopPropagation();
+      list.close();
     } else if (event.key === "Enter") {
-      event.preventDefault()
-      list?.close()
-      this.#onEnter(event.shiftKey ? -1 : 1)
+      event.preventDefault();
+      list?.close();
+      this.#onEnter(event.shiftKey ? -1 : 1);
     } else if (optionSwitch) {
-      event.preventDefault()
-      this.#toggleOption(optionSwitch.option)
+      event.preventDefault();
+      this.#toggleOption(optionSwitch.option);
     } else if (event.key === "Escape") {
-      event.stopPropagation()
-      this.#input.value = ""
-      this.#run("")
-      this.#input.blur()
+      event.stopPropagation();
+      this.#input.value = "";
+      this.#run("");
+      this.#input.blur();
     }
   }
 
@@ -341,14 +341,14 @@ export class SearchBox<N extends object> implements Component {
    * @param direction - 1 for the next match, -1 for the previous one, as with Shift.
    */
   #onEnter(direction: SearchDirection): void {
-    const { value } = this.#input
-    const results = this.#results
-    const isSame = results.hasRun && results.ranWith(value)
+    const { value } = this.#input;
+    const results = this.#results;
+    const isSame = results.hasRun && results.ranWith(value);
     if (isSame && (results.index >= 0 || !results.path)) {
-      this.step(direction)
+      this.step(direction);
     } else {
-      this.#run(value, true)
-      this.#remember()
+      this.#run(value, true);
+      this.#remember();
     }
   }
 
@@ -358,17 +358,17 @@ export class SearchBox<N extends object> implements Component {
    * @param search - The search.
    */
   #runSaved(search: SavedSearch): void {
-    this.#input.value = search.text
-    this.#searchOptions = search.options
-    for (const [option, button] of this.#switches) setPressed(button, search.options[option])
-    this.#run(search.text, true)
-    this.#remember()
+    this.#input.value = search.text;
+    this.#searchOptions = search.options;
+    for (const [option, button] of this.#switches) setPressed(button, search.options[option]);
+    this.#run(search.text, true);
+    this.#remember();
   }
 
   /** Adds the search that just ran to the history, unless it is empty or not valid. */
   #remember(): void {
-    const text = this.#results.remembered()
-    if (text !== null) void this.#history?.add({ text, options: this.#searchOptions })
+    const text = this.#results.remembered();
+    if (text !== null) void this.#history?.add({ text, options: this.#searchOptions });
   }
 
   /**
@@ -378,13 +378,13 @@ export class SearchBox<N extends object> implements Component {
    * @param goToPath - Whether to go to the first entry if the input is a path that is found.
    */
   #run(value: string, goToPath = false): void {
-    const results = this.#results
-    results.run(value, this.#searchOptions)
-    this.#hint.hide()
-    if (results.matches.length > 0 && (goToPath || !results.path)) this.step(1)
-    else this.#showCurrent(null)
-    const suggestion = results.wildcardSuggestion(this.#searchOptions)
-    if (suggestion) this.#hint.show(suggestion.pattern, this.#searchOptions.regex, suggestion.count)
+    const results = this.#results;
+    results.run(value, this.#searchOptions);
+    this.#hint.hide();
+    if (results.matches.length > 0 && (goToPath || !results.path)) this.step(1);
+    else this.#showCurrent(null);
+    const suggestion = results.wildcardSuggestion(this.#searchOptions);
+    if (suggestion) this.#hint.show(suggestion.pattern, this.#searchOptions.regex, suggestion.count);
   }
 
   /**
@@ -393,22 +393,22 @@ export class SearchBox<N extends object> implements Component {
    * @param line - The line of the current match, or null if there is none.
    */
   #showCurrent(line: HTMLElement | null): void {
-    const previous = this.#currentLine
-    previous?.classList.remove(CLASS.currentMatch)
+    const previous = this.#currentLine;
+    previous?.classList.remove(CLASS.currentMatch);
     for (const badge of previous?.querySelectorAll(`.${CLASS.moreHasHit}`) ?? []) {
-      badge.classList.remove(CLASS.moreHasHit)
+      badge.classList.remove(CLASS.moreHasHit);
     }
-    this.#currentLine = line
+    this.#currentLine = line;
     if (line) {
-      line.classList.add(CLASS.currentMatch)
-      this.#showHiddenHits(line)
+      line.classList.add(CLASS.currentMatch);
+      this.#showHiddenHits(line);
     }
-    const results = this.#results
-    this.#counter.textContent = results.counterText()
-    this.element.classList.toggle(CLASS.searchNoMatch, results.hasRun && results.matches.length === 0)
-    const currentHits = this.#highlight()
-    this.marks.show(results.matches, results.index)
-    if (line) arriveAt(line, "--glow-match", currentHits[0])
+    const results = this.#results;
+    this.#counter.textContent = results.counterText();
+    this.element.classList.toggle(CLASS.searchNoMatch, results.hasRun && results.matches.length === 0);
+    const currentHits = this.#highlight();
+    this.marks.show(results.matches, results.index);
+    if (line) arriveAt(line, "--glow-match", currentHits[0]);
   }
 
   /**
@@ -418,14 +418,14 @@ export class SearchBox<N extends object> implements Component {
    * @param line - The line of the current match.
    */
   #showHiddenHits(line: HTMLElement): void {
-    const { query } = this.#results
-    if (!query) return
+    const { query } = this.#results;
+    if (!query) return;
     for (const badge of line.querySelectorAll(`.${CLASS.more}`)) {
-      const { shown = "", hidden = "" } = shortenedValueOf(badge) ?? {}
+      const { shown = "", hidden = "" } = shortenedValueOf(badge) ?? {};
       // A hit may start in the shown part and end in the hidden one.
-      if (!query.hits(shown + hidden).some(([, end]) => end > shown.length)) continue
-      if (hidden.length <= EXPAND_FOR_SEARCH_LIMIT) expandLongValue(badge)
-      else badge.classList.add(CLASS.moreHasHit)
+      if (!query.hits(shown + hidden).some(([, end]) => end > shown.length)) continue;
+      if (hidden.length <= EXPAND_FOR_SEARCH_LIMIT) expandLongValue(badge);
+      else badge.classList.add(CLASS.moreHasHit);
     }
   }
 
@@ -435,22 +435,22 @@ export class SearchBox<N extends object> implements Component {
    * @returns The hits on the current line.
    */
   #highlight(): Range[] {
-    if (!this.#ownsHighlights) return []
-    CSS.highlights.delete(HIGHLIGHT.hit)
-    CSS.highlights.delete(HIGHLIGHT.currentHit)
-    const { path, query } = this.#results
+    if (!this.#ownsHighlights) return [];
+    CSS.highlights.delete(HIGHLIGHT.hit);
+    CSS.highlights.delete(HIGHLIGHT.currentHit);
+    const { path, query } = this.#results;
     if (path) {
-      this.#highlightNames()
-      return []
+      this.#highlightNames();
+      return [];
     }
-    if (!query) return []
-    const limit = this.#options.settings.maxSearchHighlights
-    const hits = findTextRanges(this.#options.tree.element, query, limit)
-    CSS.highlights.set(HIGHLIGHT.hit, new Highlight(...hits))
-    if (!this.#currentLine) return []
-    const currentHits = findTextRanges(this.#currentLine, query, limit)
-    CSS.highlights.set(HIGHLIGHT.currentHit, new Highlight(...currentHits))
-    return currentHits
+    if (!query) return [];
+    const limit = this.#options.settings.maxSearchHighlights;
+    const hits = findTextRanges(this.#options.tree.element, query, limit);
+    CSS.highlights.set(HIGHLIGHT.hit, new Highlight(...hits));
+    if (!this.#currentLine) return [];
+    const currentHits = findTextRanges(this.#currentLine, query, limit);
+    CSS.highlights.set(HIGHLIGHT.currentHit, new Highlight(...currentHits));
+    return currentHits;
   }
 
   /**
@@ -459,13 +459,13 @@ export class SearchBox<N extends object> implements Component {
    * @param views - The views whose lines were written.
    */
   #highlightWritten(views: readonly Element[]): void {
-    const highlight = CSS.highlights.get(HIGHLIGHT.hit)
-    const { path, query } = this.#results
-    if (!highlight || !this.#ownsHighlights || !query || path) return
-    const limit = this.#options.settings.maxSearchHighlights
+    const highlight = CSS.highlights.get(HIGHLIGHT.hit);
+    const { path, query } = this.#results;
+    if (!highlight || !this.#ownsHighlights || !query || path) return;
+    const limit = this.#options.settings.maxSearchHighlights;
     for (const view of views) {
-      if (highlight.size >= limit) return
-      for (const range of findTextRanges(view, query, limit - highlight.size)) highlight.add(range)
+      if (highlight.size >= limit) return;
+      for (const range of findTextRanges(view, query, limit - highlight.size)) highlight.add(range);
     }
   }
 
@@ -476,17 +476,17 @@ export class SearchBox<N extends object> implements Component {
    * A path to one entry selects it instead, so nothing is highlighted.
    */
   #highlightNames(): void {
-    const { matches, current } = this.#results
-    if (matches.length < 2) return
-    const { tree, settings } = this.#options
-    const ranges: Range[] = []
+    const { matches, current } = this.#results;
+    if (matches.length < 2) return;
+    const { tree, settings } = this.#options;
+    const ranges: Range[] = [];
     for (const { node } of matches) {
-      const line = tree.drawnLineOf(node)
-      if (line) ranges.push(nameRangeOf(line))
-      if (ranges.length >= settings.maxSearchHighlights) break
+      const line = tree.drawnLineOf(node);
+      if (line) ranges.push(nameRangeOf(line));
+      if (ranges.length >= settings.maxSearchHighlights) break;
     }
-    CSS.highlights.set(HIGHLIGHT.hit, new Highlight(...ranges))
-    const line = current && tree.drawnLineOf(current.node)
-    if (line) CSS.highlights.set(HIGHLIGHT.currentHit, new Highlight(nameRangeOf(line)))
+    CSS.highlights.set(HIGHLIGHT.hit, new Highlight(...ranges));
+    const line = current && tree.drawnLineOf(current.node);
+    if (line) CSS.highlights.set(HIGHLIGHT.currentHit, new Highlight(nameRangeOf(line)));
   }
 }

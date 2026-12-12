@@ -1,7 +1,7 @@
-import type { Theme } from "../settings/settings"
-import { CLASS } from "./classes"
-import { createElement } from "./dom"
-import { applyTheme } from "./theme"
+import type { Theme } from "../settings/settings";
+import { CLASS } from "./classes";
+import { createElement } from "./dom";
+import { applyTheme } from "./theme";
 
 /**
  * Shows a view as the whole page, in place of the document's content, which must already be empty.
@@ -15,12 +15,12 @@ import { applyTheme } from "./theme"
  * @param theme - Whether the page is light or dark, or follows the system.
  */
 export function showAsPage(view: HTMLElement, title: string, theme: Theme): void {
-  const root = createElement("html", CLASS.root)
-  applyTheme(root, theme)
-  const head = createElement("head")
-  head.appendChild(createElement("title", undefined, title))
-  const body = createElement("body")
-  body.appendChild(view)
-  root.append(head, body)
-  document.appendChild(root)
+  const root = createElement("html", CLASS.root);
+  applyTheme(root, theme);
+  const head = createElement("head");
+  head.appendChild(createElement("title", undefined, title));
+  const body = createElement("body");
+  body.appendChild(view);
+  root.append(head, body);
+  document.appendChild(root);
 }

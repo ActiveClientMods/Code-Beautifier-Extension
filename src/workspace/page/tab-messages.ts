@@ -5,52 +5,52 @@
  *
  * @packageDocumentation
  */
-import { m } from "../../paraglide/messages"
-import { getLocale } from "../../paraglide/runtime"
-import { CLASS } from "../../view/classes"
-import { createButton, createElement } from "../../view/dom"
-import { createIcon, type IconName } from "../../view/icons"
-import type { ReadFailure } from "../storage/file-access"
-import type { CopyStatus } from "../storage/file-copies"
+import { m } from "../../paraglide/messages";
+import { getLocale } from "../../paraglide/runtime";
+import { CLASS } from "../../view/classes";
+import { createButton, createElement } from "../../view/dom";
+import { createIcon, type IconName } from "../../view/icons";
+import type { ReadFailure } from "../storage/file-access";
+import type { CopyStatus } from "../storage/file-copies";
 
 /** Why a tab shows the stored copy of its file, and when the copy was stored. */
 export interface ShownCopy {
   /** Why the copy is shown: the file has other text now, can't be read, or needs permission again. */
-  readonly status: Extract<CopyStatus, "changed" | "gone" | "locked">
+  readonly status: Extract<CopyStatus, "changed" | "gone" | "locked">;
   /** When the copy was stored, in milliseconds since 1970. */
-  readonly savedAt: number
+  readonly savedAt: number;
 }
 
 /** What the buttons of a tab whose file can't be read do. */
 export interface ProblemActions {
   /** Reads the file again, which may ask for permission. */
-  readonly readAgain: () => void
+  readonly readAgain: () => void;
   /** Lets the user pick the file again, such as after it moved. */
-  readonly chooseFile: () => void
+  readonly chooseFile: () => void;
   /** Closes the tab. */
-  readonly close: () => void
+  readonly close: () => void;
 }
 
 /** What the buttons of the note over a stored copy do. */
 export interface CopyNoteActions {
   /** Reads the file again, which may ask for permission. */
-  readonly readAgain: () => void
+  readonly readAgain: () => void;
   /** Shows the file as it is now, in place of the copy. */
-  readonly showFileNow: () => void
+  readonly showFileNow: () => void;
   /** Opens the file as it is now in a new tab, next to the copy. */
-  readonly openFileNowInNewTab: () => void
+  readonly openFileNowInNewTab: () => void;
   /** Lets the user pick the file again, such as after it moved. */
-  readonly chooseFile: () => void
+  readonly chooseFile: () => void;
   /** Keeps showing the copy, without the note. */
-  readonly keepCopy: () => void
+  readonly keepCopy: () => void;
 }
 
 /** What the buttons of a comparison whose file can't be read do. */
 export interface ComparisonProblemActions {
   /** Brings the tab whose file can't be read to the front. */
-  readonly showTab: () => void
+  readonly showTab: () => void;
   /** Closes the comparison's tab. */
-  readonly close: () => void
+  readonly close: () => void;
 }
 
 /**
@@ -60,7 +60,7 @@ export interface ComparisonProblemActions {
  * @returns Whether it shows the copy.
  */
 export function showsCopy(status: CopyStatus): status is ShownCopy["status"] {
-  return status === "changed" || status === "gone" || status === "locked"
+  return status === "changed" || status === "gone" || status === "locked";
 }
 
 /**
@@ -69,9 +69,9 @@ export function showsCopy(status: CopyStatus): status is ShownCopy["status"] {
  * @returns The element.
  */
 export function createEmptyState(): HTMLElement {
-  const element = createElement("section", CLASS.workspaceEmpty)
-  element.append(createTitle("file", m.workspaceEmptyTitle()), createElement("p", undefined, m.workspaceEmptyHint()))
-  return element
+  const element = createElement("section", CLASS.workspaceEmpty);
+  element.append(createTitle("file", m.workspaceEmptyTitle()), createElement("p", undefined, m.workspaceEmptyHint()));
+  return element;
 }
 
 /**
@@ -81,9 +81,9 @@ export function createEmptyState(): HTMLElement {
  * @returns The element.
  */
 export function createLoading(name: string): HTMLElement {
-  const element = createElement("section", CLASS.tabMessage)
-  element.appendChild(createElement("p", undefined, m.loadingFile({ name })))
-  return element
+  const element = createElement("section", CLASS.tabMessage);
+  element.appendChild(createElement("p", undefined, m.loadingFile({ name })));
+  return element;
 }
 
 /**
@@ -95,9 +95,9 @@ export function createLoading(name: string): HTMLElement {
  * @returns The element.
  */
 export function createProblem(name: string, reason: ReadFailure, actions: ProblemActions): HTMLElement {
-  const needsPermission = reason === "needs-permission"
-  const title = needsPermission ? m.fileNeedsPermissionTitle({ name }) : m.fileUnreadableTitle({ name })
-  const hint = needsPermission ? m.fileNeedsPermissionHint() : m.fileUnreadableHint()
+  const needsPermission = reason === "needs-permission";
+  const title = needsPermission ? m.fileNeedsPermissionTitle({ name }) : m.fileUnreadableTitle({ name });
+  const hint = needsPermission ? m.fileNeedsPermissionHint() : m.fileUnreadableHint();
   const buttons = createActions(
     createButton({
       label: needsPermission ? m.allowReading() : m.tryAgain(),
@@ -107,10 +107,10 @@ export function createProblem(name: string, reason: ReadFailure, actions: Proble
     }),
     createButton({ label: m.chooseFile(), action: "choose-file", icon: "folderOpen", onClick: actions.chooseFile }),
     createButton({ label: m.closeTab(), action: "close-tab", onClick: actions.close }),
-  )
-  const element = createElement("section", CLASS.tabMessage)
-  element.append(createTitle("alert", title), createElement("p", undefined, hint), buttons)
-  return element
+  );
+  const element = createElement("section", CLASS.tabMessage);
+  element.append(createTitle("alert", title), createElement("p", undefined, hint), buttons);
+  return element;
 }
 
 /**
@@ -124,10 +124,10 @@ export function createComparisonProblem(name: string, actions: ComparisonProblem
   const buttons = createActions(
     createButton({ label: m.showTab(), action: "show-tab", variant: "outline", onClick: actions.showTab }),
     createButton({ label: m.closeTab(), action: "close-tab", onClick: actions.close }),
-  )
-  const element = createElement("section", CLASS.tabMessage)
-  element.append(createTitle("alert", m.compareSideProblem({ name })), buttons)
-  return element
+  );
+  const element = createElement("section", CLASS.tabMessage);
+  element.append(createTitle("alert", m.compareSideProblem({ name })), buttons);
+  return element;
 }
 
 /**
@@ -140,14 +140,14 @@ export function createComparisonProblem(name: string, actions: ComparisonProblem
  * @returns The note.
  */
 export function createCopyNote(name: string, copy: ShownCopy, actions: CopyNoteActions): HTMLElement {
-  const date = new Intl.DateTimeFormat(getLocale(), { dateStyle: "medium", timeStyle: "short" }).format(copy.savedAt)
+  const date = new Intl.DateTimeFormat(getLocale(), { dateStyle: "medium", timeStyle: "short" }).format(copy.savedAt);
   const texts = {
     changed: { title: m.copyChangedTitle({ name }), hint: m.copyChangedHint({ date }) },
     gone: { title: m.fileUnreadableTitle({ name }), hint: m.copyGoneHint({ date }) },
     locked: { title: m.fileNeedsPermissionTitle({ name }), hint: m.copyLockedHint({ date }) },
-  }[copy.status]
+  }[copy.status];
   const button = (label: string, action: string, onClick: () => void): HTMLButtonElement =>
-    createButton({ label, action, variant: "outline", onClick })
+    createButton({ label, action, variant: "outline", onClick });
   const choices = {
     changed: [
       button(m.showFileNow(), "show-file-now", actions.showFileNow),
@@ -158,15 +158,15 @@ export function createCopyNote(name: string, copy: ShownCopy, actions: CopyNoteA
       button(m.chooseFile(), "choose-file", actions.chooseFile),
     ],
     locked: [button(m.allowReading(), "allow-reading", actions.readAgain)],
-  }[copy.status]
-  const note = createElement("section", CLASS.copyNote)
-  note.setAttribute("role", "status")
+  }[copy.status];
+  const note = createElement("section", CLASS.copyNote);
+  note.setAttribute("role", "status");
   note.append(
     createTitle("alert", texts.title),
     createElement("p", undefined, texts.hint),
     createActions(...choices, button(m.keepStoredCopy(), "keep-stored-copy", actions.keepCopy)),
-  )
-  return note
+  );
+  return note;
 }
 
 /**
@@ -177,9 +177,9 @@ export function createCopyNote(name: string, copy: ShownCopy, actions: CopyNoteA
  * @returns The heading.
  */
 function createTitle(icon: IconName, text: string): HTMLElement {
-  const title = createElement("h2")
-  title.append(createIcon(icon), text)
-  return title
+  const title = createElement("h2");
+  title.append(createIcon(icon), text);
+  return title;
 }
 
 /**
@@ -189,7 +189,7 @@ function createTitle(icon: IconName, text: string): HTMLElement {
  * @returns The row.
  */
 function createActions(...buttons: HTMLButtonElement[]): HTMLElement {
-  const row = createElement("div", CLASS.tabMessageActions)
-  row.append(...buttons)
-  return row
+  const row = createElement("div", CLASS.tabMessageActions);
+  row.append(...buttons);
+  return row;
 }

@@ -115,8 +115,8 @@ For errors:
 `Language` has a `name`, its `extensions` (lower case, without the dot), `open(page, settings)`, which reads the file out of the page and empties the page, and `read(text, fileName, settings)`, which reads the same file from its text. For a `text/plain` page, `open` takes the text and hands it to the same constructor `read` uses:
 
 ```ts
-const text = page.body.textContent
-page.replaceChildren()
+const text = page.body.textContent;
+page.replaceChildren();
 ```
 
 `decodeFile` in `src/formats/core/decode.ts` turns the bytes of a file into that text, by its byte order mark or the encoding its XML declaration names.

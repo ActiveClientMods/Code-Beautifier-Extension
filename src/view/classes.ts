@@ -172,10 +172,10 @@ export const CLASS = {
   diffWord: "xb-diff-word",
   diffSkipped: "xb-diff-skipped",
   currentChange: "xb-current-change",
-} as const satisfies Record<string, `xb-${string}`>
+} as const satisfies Record<string, `xb-${string}`>;
 
 /** Names of the CSS highlights that mark search hits, styled with `::highlight()` in the stylesheets. */
 export const HIGHLIGHT = {
   hit: "xb-hit",
   currentHit: "xb-current-hit",
-} as const satisfies Record<string, `xb-${string}`>
+} as const satisfies Record<string, `xb-${string}`>;

@@ -1,28 +1,28 @@
-import type { Settings } from "../../settings/settings"
-import type { Syntax } from "./syntax"
+import type { Settings } from "../../settings/settings";
+import type { Syntax } from "./syntax";
 
 /** A place in a file. Lines and columns are counted from 1. */
 export interface TextPosition {
   /** The line, from 1. */
-  readonly line: number
+  readonly line: number;
   /** The column in the line, from 1. */
-  readonly column: number
+  readonly column: number;
 }
 
 /** Where and why a file could not be read completely. */
 export interface ParseError {
   /** What went wrong, as the parser says it. */
-  readonly message: string
+  readonly message: string;
   /** Missing when the parser's message has no position. */
-  readonly position?: TextPosition
+  readonly position?: TextPosition;
 }
 
 /** How many entries a file has and how deeply they nest. */
 export interface FileStats {
   /** How many entries the file has: elements in XML, keys and items in YAML and JSON. */
-  readonly entries: number
+  readonly entries: number;
   /** The deepest level of nesting, where the top level is level 1. */
-  readonly depth: number
+  readonly depth: number;
 }
 
 /**
@@ -32,26 +32,26 @@ export interface FileStats {
  */
 export interface OpenedFile<N extends object> {
   /** The name of the file, shown in the toolbar and the tab. */
-  readonly fileName: string
+  readonly fileName: string;
   /** The top-level nodes. */
-  readonly nodes: readonly N[]
+  readonly nodes: readonly N[];
   /** How the nodes are laid out, written and found by path. */
-  readonly syntax: Syntax<N>
+  readonly syntax: Syntax<N>;
   /** How many entries there are and how deeply they nest. */
-  readonly stats: FileStats
+  readonly stats: FileStats;
   /** The text shown in Source view. */
-  readonly sourceText: string
+  readonly sourceText: string;
   /** Whether {@link OpenedFile.sourceText} was rebuilt from the parsed nodes, because the exact text is not known. */
-  readonly isSourceRebuilt: boolean
+  readonly isSourceRebuilt: boolean;
   /** Why reading stopped or failed, or null if the file is fine. */
-  readonly error: ParseError | null
+  readonly error: ParseError | null;
   /** The title of the banner shown when there is an error, such as "This file is not well-formed XML". */
-  readonly errorTitle: string
+  readonly errorTitle: string;
   /**
    * Whether reading stopped at the error, so only the part before it is shown. The view then
    * marks where it stopped. Otherwise the error is only reported.
    */
-  readonly stopsAtError: boolean
+  readonly stopsAtError: boolean;
 }
 
 /**
@@ -63,9 +63,9 @@ export interface OpenedFile<N extends object> {
  */
 export interface Language {
   /** Its name, such as `XML`. */
-  readonly name: string
+  readonly name: string;
   /** The file extensions it opens, in lower case and without the dot. */
-  readonly extensions: readonly string[]
+  readonly extensions: readonly string[];
 
   /**
    * Reads the file out of the page and leaves the page empty.
@@ -74,7 +74,7 @@ export interface Language {
    * @param settings - Limits for layout.
    * @returns The file.
    */
-  open(page: Document, settings: Settings): OpenedFile<object>
+  open(page: Document, settings: Settings): OpenedFile<object>;
 
   /**
    * Reads a file from its text, such as one loaded from disk.
@@ -84,7 +84,7 @@ export interface Language {
    * @param settings - Limits for layout.
    * @returns The file.
    */
-  read(text: string, fileName: string, settings: Settings): OpenedFile<object>
+  read(text: string, fileName: string, settings: Settings): OpenedFile<object>;
 }
 
 /**
@@ -95,7 +95,7 @@ export interface Language {
  * @returns The line and column, counted from 1.
  */
 export function positionAt(text: string, offset: number): TextPosition {
-  const before = text.slice(0, offset)
-  const lineStart = before.lastIndexOf("\n") + 1
-  return { line: before.split("\n").length, column: offset - lineStart + 1 }
+  const before = text.slice(0, offset);
+  const lineStart = before.lastIndexOf("\n") + 1;
+  return { line: before.split("\n").length, column: offset - lineStart + 1 };
 }

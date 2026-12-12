@@ -1,12 +1,12 @@
-import { CLASS } from "./classes"
+import { CLASS } from "./classes";
 
 /** Jumps closer together than this, such as quick clicks or a held key, do not scroll smoothly, in milliseconds. */
-const QUICK_JUMPS = 400
+const QUICK_JUMPS = 400;
 
 /** Cancels the glow that is still waiting for its scroll to end, if there is one. */
-let cancelPendingGlow: (() => void) | undefined
+let cancelPendingGlow: (() => void) | undefined;
 /** When the last jump started, from `performance.now()`. */
-let lastJumpAt = -Infinity
+let lastJumpAt = -Infinity;
 
 /**
  * Reads a duration token of the page in milliseconds.
@@ -19,7 +19,7 @@ let lastJumpAt = -Infinity
  * @returns The duration, 0 if motion is reduced.
  */
 function durationOf(name: string): number {
-  return parseFloat(readToken(name)) || 0
+  return parseFloat(readToken(name)) || 0;
 }
 
 /**
@@ -29,7 +29,7 @@ function durationOf(name: string): number {
  * @returns Its value, trimmed.
  */
 function readToken(name: string): string {
-  return getComputedStyle(document.documentElement).getPropertyValue(name).trim()
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 }
 
 /**
@@ -38,9 +38,9 @@ function readToken(name: string): string {
  * @param elements - The elements, such as the children of an element that was unfolded.
  */
 export function revealIn(...elements: readonly Element[]): void {
-  const duration = durationOf("--duration-slow")
-  if (duration === 0) return
-  const easing = readToken("--ease-out")
+  const duration = durationOf("--duration-slow");
+  if (duration === 0) return;
+  const easing = readToken("--ease-out");
   for (const element of elements) {
     element.animate(
       [
@@ -48,7 +48,7 @@ export function revealIn(...elements: readonly Element[]): void {
         { opacity: 1, translate: "0 0" },
       ],
       { duration, easing },
-    )
+    );
   }
 }
 
@@ -70,30 +70,30 @@ export function revealIn(...elements: readonly Element[]): void {
  *   line too long to fit the window.
  */
 export function arriveAt(line: HTMLElement, color: string, focus?: Range): void {
-  const now = performance.now()
-  const behavior: ScrollBehavior = cancelPendingGlow || now - lastJumpAt < QUICK_JUMPS ? "instant" : "auto"
-  lastJumpAt = now
-  cancelPendingGlow?.()
-  cancelPendingGlow = undefined
-  const target = focus ? rangeTarget(focus) : lineTarget(line)
-  window.scrollTo({ ...target, behavior })
-  const duration = durationOf("--duration-slow") * 2
-  if (duration === 0) return
+  const now = performance.now();
+  const behavior: ScrollBehavior = cancelPendingGlow || now - lastJumpAt < QUICK_JUMPS ? "instant" : "auto";
+  lastJumpAt = now;
+  cancelPendingGlow?.();
+  cancelPendingGlow = undefined;
+  const target = focus ? rangeTarget(focus) : lineTarget(line);
+  window.scrollTo({ ...target, behavior });
+  const duration = durationOf("--duration-slow") * 2;
+  if (duration === 0) return;
   const startGlow = (): void => {
-    cancelPendingGlow = undefined
-    glow(line, color, duration)
-  }
+    cancelPendingGlow = undefined;
+    glow(line, color, duration);
+  };
   // The page is there when it needed no scroll or scrolled at once, otherwise it says when it gets there
-  if (isScrolledTo(target)) startGlow()
-  else cancelPendingGlow = onScrollEnd(startGlow)
+  if (isScrolledTo(target)) startGlow();
+  else cancelPendingGlow = onScrollEnd(startGlow);
 }
 
 /** Where the page is scrolled to, in CSS pixels from its top left corner. */
 interface ScrollPosition {
   /** How far the page is scrolled down. */
-  readonly top: number
+  readonly top: number;
   /** How far the page is scrolled to the right. */
-  readonly left: number
+  readonly left: number;
 }
 
 /**
@@ -105,19 +105,19 @@ interface ScrollPosition {
  * @returns The position, within the page's scroll range.
  */
 function lineTarget(line: HTMLElement): ScrollPosition {
-  const style = getComputedStyle(line)
-  const rect = line.getBoundingClientRect()
+  const style = getComputedStyle(line);
+  const rect = line.getBoundingClientRect();
   const box = {
     top: rect.top - lengthOf(style.scrollMarginTop),
     bottom: rect.bottom + lengthOf(style.scrollMarginBottom),
     left: rect.left - lengthOf(style.scrollMarginLeft),
     right: rect.right + lengthOf(style.scrollMarginRight),
-  }
-  const port = scrollPort()
+  };
+  const port = scrollPort();
   return clampToPage({
     top: window.scrollY + (box.top + box.bottom) / 2 - (port.top + port.bottom) / 2,
     left: window.scrollX + nearestShift(box.left, box.right, port.left, port.right),
-  })
+  });
 }
 
 /**
@@ -128,13 +128,13 @@ function lineTarget(line: HTMLElement): ScrollPosition {
  * @returns The position, within the page's scroll range.
  */
 function rangeTarget(range: Range): ScrollPosition {
-  const rect = range.getBoundingClientRect()
-  const port = scrollPort()
-  const outside = rect.left < port.left || rect.right > port.right
+  const rect = range.getBoundingClientRect();
+  const port = scrollPort();
+  const outside = rect.left < port.left || rect.right > port.right;
   return clampToPage({
     top: window.scrollY + (rect.top + rect.bottom) / 2 - (port.top + port.bottom) / 2,
     left: outside ? window.scrollX + (rect.left + rect.right) / 2 - (port.left + port.right) / 2 : window.scrollX,
-  })
+  });
 }
 
 /**
@@ -148,10 +148,10 @@ function rangeTarget(range: Range): ScrollPosition {
  * @returns How far to scroll to the right, negative to the left.
  */
 function nearestShift(left: number, right: number, portLeft: number, portRight: number): number {
-  const wider = right - left > portRight - portLeft
-  if ((left >= portLeft && right <= portRight) || (left < portLeft && right > portRight)) return 0
-  if ((left < portLeft && !wider) || (right > portRight && wider)) return left - portLeft
-  return right - portRight
+  const wider = right - left > portRight - portLeft;
+  if ((left >= portLeft && right <= portRight) || (left < portLeft && right > portRight)) return 0;
+  if ((left < portLeft && !wider) || (right > portRight && wider)) return left - portLeft;
+  return right - portRight;
 }
 
 /**
@@ -161,14 +161,14 @@ function nearestShift(left: number, right: number, portLeft: number, portRight: 
  * @returns Its edges, in the window's coordinates.
  */
 function scrollPort(): { top: number; bottom: number; left: number; right: number } {
-  const root = document.documentElement
-  const style = getComputedStyle(root)
+  const root = document.documentElement;
+  const style = getComputedStyle(root);
   return {
     top: lengthOf(style.scrollPaddingTop),
     bottom: root.clientHeight - lengthOf(style.scrollPaddingBottom),
     left: lengthOf(style.scrollPaddingLeft),
     right: root.clientWidth - lengthOf(style.scrollPaddingRight),
-  }
+  };
 }
 
 /**
@@ -178,12 +178,12 @@ function scrollPort(): { top: number; bottom: number; left: number; right: numbe
  * @returns The nearest position the page can scroll to.
  */
 function clampToPage({ top, left }: ScrollPosition): ScrollPosition {
-  const root = document.documentElement
-  const within = (value: number, max: number): number => Math.min(Math.max(value, 0), Math.max(max, 0))
+  const root = document.documentElement;
+  const within = (value: number, max: number): number => Math.min(Math.max(value, 0), Math.max(max, 0));
   return {
     top: within(top, root.scrollHeight - root.clientHeight),
     left: within(left, root.scrollWidth - root.clientWidth),
-  }
+  };
 }
 
 /**
@@ -193,7 +193,7 @@ function clampToPage({ top, left }: ScrollPosition): ScrollPosition {
  * @returns Whether it is.
  */
 function isScrolledTo({ top, left }: ScrollPosition): boolean {
-  return Math.abs(window.scrollY - top) < 1 && Math.abs(window.scrollX - left) < 1
+  return Math.abs(window.scrollY - top) < 1 && Math.abs(window.scrollX - left) < 1;
 }
 
 /**
@@ -203,7 +203,7 @@ function isScrolledTo({ top, left }: ScrollPosition): boolean {
  * @returns The length.
  */
 function lengthOf(value: string): number {
-  return parseFloat(value) || 0
+  return parseFloat(value) || 0;
 }
 
 /**
@@ -218,16 +218,16 @@ function lengthOf(value: string): number {
  * @param duration - How long the glow takes, in milliseconds.
  */
 function glow(line: HTMLElement, color: string, duration: number): void {
-  line.classList.add(CLASS.arriving)
+  line.classList.add(CLASS.arriving);
   const animation = line.animate([{ backgroundColor: `var(${color})`, offset: 0 }], {
     duration,
     easing: readToken("--ease-in-out"),
-  })
+  });
   const done = (): void => {
-    line.classList.remove(CLASS.arriving)
-  }
-  animation.addEventListener("finish", done)
-  animation.addEventListener("cancel", done)
+    line.classList.remove(CLASS.arriving);
+  };
+  animation.addEventListener("finish", done);
+  animation.addEventListener("cancel", done);
 }
 
 /**
@@ -237,18 +237,18 @@ function glow(line: HTMLElement, color: string, duration: number): void {
  * @returns A function that cancels the callback.
  */
 function onScrollEnd(callback: () => void): () => void {
-  const listening = new AbortController()
+  const listening = new AbortController();
   document.addEventListener(
     "scrollend",
     () => {
-      listening.abort()
-      callback()
+      listening.abort();
+      callback();
     },
     { signal: listening.signal },
-  )
+  );
   return () => {
-    listening.abort()
-  }
+    listening.abort();
+  };
 }
 
 /**
@@ -262,6 +262,6 @@ function onScrollEnd(callback: () => void): () => void {
  * @param update - Changes the page.
  */
 export function withViewTransition(update: () => void): void {
-  if (durationOf("--duration") === 0 || !("startViewTransition" in document)) update()
-  else document.startViewTransition(update)
+  if (durationOf("--duration") === 0 || !("startViewTransition" in document)) update();
+  else document.startViewTransition(update);
 }

@@ -1,4 +1,4 @@
-import type { TokenKind, TokenSink } from "./token-sink"
+import type { TokenKind, TokenSink } from "./token-sink";
 
 /**
  * How a node is laid out, in the view and in the text that Copy gives.
@@ -9,29 +9,29 @@ export type Shape<N> =
   /** A line that is not an entry of its own, such as a comment. It cannot be selected. */
   | {
       /** Tells this shape apart from the others: a line that is no entry. */
-      readonly kind: "line"
+      readonly kind: "line";
     }
   /** An entry on one line, such as `<a>text</a>` or `key: value`. */
   | {
       /** Tells this shape apart from the others: an entry on one line. */
-      readonly kind: "leaf"
+      readonly kind: "leaf";
     }
   /** An entry whose children go on lines of their own, so it can be folded. */
   | {
       /** Tells this shape apart from the others: an entry that can be folded. */
-      readonly kind: "block"
+      readonly kind: "block";
       /** The children, each on lines of its own. */
-      readonly children: readonly N[]
-    }
+      readonly children: readonly N[];
+    };
 
 /** A file embedded in another one, such as a PDF stored as base64 in an e-invoice. */
 export interface Attachment {
   /** The name it is saved under. */
-  readonly fileName: string
+  readonly fileName: string;
   /** The type it says it has, such as `application/pdf`. */
-  readonly mimeType: string
+  readonly mimeType: string;
   /** Its content, in base64. */
-  readonly base64: string
+  readonly base64: string;
 }
 
 /**
@@ -41,7 +41,7 @@ export interface Attachment {
  */
 export interface Conversion<N> {
   /** The other language, such as `JSON`. */
-  readonly name: string
+  readonly name: string;
 
   /**
    * Writes an entry, or the whole file, in the other language.
@@ -51,21 +51,21 @@ export interface Conversion<N> {
    * @returns The text, ending with a line break.
    * @throws When the file cannot be read as data, such as JSON with an error.
    */
-  convert(node: N | null, indent: string): string
+  convert(node: N | null, indent: string): string;
 }
 
 /** What an entry is called: an XML element, a YAML entry or a JSON value. */
-export type EntryKind = "element" | "entry" | "value"
+export type EntryKind = "element" | "entry" | "value";
 
 /** How paths are written: XPath in XML, JSONPath in YAML and JSON. */
-export type PathKind = "xpath" | "path"
+export type PathKind = "xpath" | "path";
 
 /** One step of the path of an entry, as the bar at the bottom shows it. */
 export interface PathStep {
   /** The step, such as `item[2]` or `containers`. */
-  readonly text: string
+  readonly text: string;
   /** What tells the entry apart, such as its `id`, or an empty string. */
-  readonly label: string
+  readonly label: string;
 }
 
 /**
@@ -75,11 +75,11 @@ export interface PathStep {
  */
 export interface PathSyntax<N> {
   /** What kind of path it is, which names it on buttons and in the search box. */
-  readonly kind: PathKind
+  readonly kind: PathKind;
   /** A path shown in tooltips, such as `/orders/order[2]/items`. */
-  readonly example: string
+  readonly example: string;
   /** A query that selects several entries, shown in the search box's tooltip. */
-  readonly queryExample: string
+  readonly queryExample: string;
 
   /**
    * Returns the last step of the path of an entry.
@@ -87,7 +87,7 @@ export interface PathSyntax<N> {
    * @param node - An entry.
    * @returns The step.
    */
-  stepOf(node: N): PathStep
+  stepOf(node: N): PathStep;
 
   /**
    * Returns the whole path of an entry.
@@ -95,7 +95,7 @@ export interface PathSyntax<N> {
    * @param node - An entry.
    * @returns The path.
    */
-  pathOf(node: N): string
+  pathOf(node: N): string;
 
   /**
    * Tells whether text in the search box is a path rather than a search.
@@ -103,7 +103,7 @@ export interface PathSyntax<N> {
    * @param text - The text.
    * @returns Whether it is a path.
    */
-  isPath(text: string): boolean
+  isPath(text: string): boolean;
 
   /**
    * Finds the entries a path or query selects.
@@ -113,7 +113,7 @@ export interface PathSyntax<N> {
    * @returns The entries in the order of the file, empty if nothing matches, or null if the
    *   path cannot be read.
    */
-  findAll(path: string): readonly N[] | null
+  findAll(path: string): readonly N[] | null;
 }
 
 /**
@@ -132,11 +132,11 @@ export interface PathSyntax<N> {
  */
 export interface Syntax<N extends object> {
   /** What an entry is called. */
-  readonly entryKind: EntryKind
+  readonly entryKind: EntryKind;
   /** How paths of entries are written and read. */
-  readonly paths: PathSyntax<N>
+  readonly paths: PathSyntax<N>;
   /** Another language entries can be copied as. Languages without one leave this out. */
-  readonly conversion?: Conversion<N>
+  readonly conversion?: Conversion<N>;
 
   /**
    * Returns how a node is laid out.
@@ -144,7 +144,7 @@ export interface Syntax<N extends object> {
    * @param node - A node.
    * @returns Its shape.
    */
-  shapeOf(node: N): Shape<N>
+  shapeOf(node: N): Shape<N>;
 
   /**
    * Returns the node a node is inside of.
@@ -152,7 +152,7 @@ export interface Syntax<N extends object> {
    * @param node - A node.
    * @returns Its parent, or null at the top level.
    */
-  parentOf(node: N): N | null
+  parentOf(node: N): N | null;
 
   /**
    * Writes the line of a node: the only line of a line or leaf, the first line of a block.
@@ -160,7 +160,7 @@ export interface Syntax<N extends object> {
    * @param node - The node.
    * @param sink - Where the tokens go.
    */
-  writeLine(node: N, sink: TokenSink): void
+  writeLine(node: N, sink: TokenSink): void;
 
   /**
    * Writes the last line of a block, such as a closing tag. Languages whose blocks end
@@ -169,7 +169,7 @@ export interface Syntax<N extends object> {
    * @param node - A block.
    * @param sink - Where the tokens go.
    */
-  writeClosingLine?(node: N, sink: TokenSink): void
+  writeClosingLine?(node: N, sink: TokenSink): void;
 
   /**
    * Tells why a leaf is shown exactly as in the file instead of formatted, if it is.
@@ -177,7 +177,7 @@ export interface Syntax<N extends object> {
    * @param node - A leaf.
    * @returns The reason, shown as a tooltip, or null if the leaf is formatted.
    */
-  verbatimReason?(node: N): string | null
+  verbatimReason?(node: N): string | null;
 
   /**
    * Returns a hint about a token, shown while the pointer rests on it, such as the namespace a
@@ -188,7 +188,7 @@ export interface Syntax<N extends object> {
    * @param text - The token's text.
    * @returns The hint, or null if the token has none.
    */
-  tokenHint?(node: N, kind: TokenKind, text: string): string | null
+  tokenHint?(node: N, kind: TokenKind, text: string): string | null;
 
   /**
    * Returns the file a line holds, if it is an embedded file.
@@ -196,7 +196,7 @@ export interface Syntax<N extends object> {
    * @param node - A line.
    * @returns The file, or null.
    */
-  attachmentOf?(node: N): Attachment | null
+  attachmentOf?(node: N): Attachment | null;
 
   /**
    * Returns the value of an entry as plain text, for Copy text: without markup, quotes or
@@ -205,5 +205,5 @@ export interface Syntax<N extends object> {
    * @param node - An entry.
    * @returns The text, or null if the entry holds other entries rather than a value.
    */
-  textOf?(node: N): string | null
+  textOf?(node: N): string | null;
 }

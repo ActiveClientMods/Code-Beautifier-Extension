@@ -3,24 +3,24 @@
  *
  * @packageDocumentation
  */
-import type { CompareLayout } from "../../diff/rows"
-import { m } from "../../paraglide/messages"
-import { CLASS } from "../../view/classes"
-import type { Component } from "../../view/component"
-import { createButton, createDivider, createElement, setPressed } from "../../view/dom"
-import { createIcon } from "../../view/icons"
-import type { CompareText } from "../state/workspace"
+import type { CompareLayout } from "../../diff/rows";
+import { m } from "../../paraglide/messages";
+import { CLASS } from "../../view/classes";
+import type { Component } from "../../view/component";
+import { createButton, createDivider, createElement, setPressed } from "../../view/dom";
+import { createIcon } from "../../view/icons";
+import type { CompareText } from "../state/workspace";
 
 /** What the buttons of the toolbar ask the comparison to do. */
 export interface CompareToolbarActions {
   /** Goes to the next change, or with -1 the previous one. */
-  readonly step: (direction: 1 | -1) => void
+  readonly step: (direction: 1 | -1) => void;
   /** Shows the files side by side or in one column. */
-  readonly setLayout: (layout: CompareLayout) => void
+  readonly setLayout: (layout: CompareLayout) => void;
   /** Compares the formatted text of the files or their source text. */
-  readonly setText: (text: CompareText) => void
+  readonly setText: (text: CompareText) => void;
   /** Swaps the files, so the second one is shown on the left. */
-  readonly swap: () => void
+  readonly swap: () => void;
 }
 
 /**
@@ -29,13 +29,13 @@ export interface CompareToolbarActions {
  * go from change to change.
  */
 export class CompareToolbar implements Component {
-  readonly element = createElement("div", CLASS.toolbar)
-  readonly #counts = createElement("span", [CLASS.stats, CLASS.changeCounts])
-  readonly #position = createElement("span", CLASS.changePosition)
-  readonly #previous: HTMLButtonElement
-  readonly #next: HTMLButtonElement
-  readonly #layoutButtons: ReadonlyMap<CompareLayout, HTMLButtonElement>
-  readonly #textButtons: ReadonlyMap<CompareText, HTMLButtonElement>
+  readonly element = createElement("div", CLASS.toolbar);
+  readonly #counts = createElement("span", [CLASS.stats, CLASS.changeCounts]);
+  readonly #position = createElement("span", CLASS.changePosition);
+  readonly #previous: HTMLButtonElement;
+  readonly #next: HTMLButtonElement;
+  readonly #layoutButtons: ReadonlyMap<CompareLayout, HTMLButtonElement>;
+  readonly #textButtons: ReadonlyMap<CompareText, HTMLButtonElement>;
 
   /**
    * Creates the toolbar.
@@ -50,38 +50,38 @@ export class CompareToolbar implements Component {
       icon: "chevronUp",
       iconOnly: true,
       onClick: () => {
-        actions.step(-1)
+        actions.step(-1);
       },
-    })
+    });
     this.#next = createButton({
       label: m.nextChange(),
       action: "next-change",
       icon: "chevronDown",
       iconOnly: true,
       onClick: () => {
-        actions.step(1)
+        actions.step(1);
       },
-    })
+    });
     this.#layoutButtons = new Map([
       ["split", createChoice(m.compareSideBySide(), m.compareSideBySideTitle(), "compare-side-by-side")],
       ["inline", createChoice(m.compareInline(), m.compareInlineTitle(), "compare-inline")],
-    ])
+    ]);
     this.#textButtons = new Map([
       ["formatted", createChoice(m.viewFormatted(), m.compareFormattedTitle(), "compare-formatted")],
       ["source", createChoice(m.viewSource(), m.compareSourceTitle(), "compare-source")],
-    ])
+    ]);
     for (const [layout, button] of this.#layoutButtons) {
       button.addEventListener("click", () => {
-        actions.setLayout(layout)
-      })
+        actions.setLayout(layout);
+      });
     }
     for (const [text, button] of this.#textButtons) {
       button.addEventListener("click", () => {
-        actions.setText(text)
-      })
+        actions.setText(text);
+      });
     }
-    this.#position.setAttribute("aria-live", "polite")
-    this.element.append(this.#createTitle(names), this.#createControls(actions))
+    this.#position.setAttribute("aria-live", "polite");
+    this.element.append(this.#createTitle(names), this.#createControls(actions));
   }
 
   /**
@@ -91,8 +91,8 @@ export class CompareToolbar implements Component {
    * @param text - The formatted text or the source text.
    */
   showChoices(layout: CompareLayout, text: CompareText): void {
-    for (const [each, button] of this.#layoutButtons) setPressed(button, each === layout)
-    for (const [each, button] of this.#textButtons) setPressed(button, each === text)
+    for (const [each, button] of this.#layoutButtons) setPressed(button, each === layout);
+    for (const [each, button] of this.#textButtons) setPressed(button, each === text);
   }
 
   /**
@@ -101,8 +101,8 @@ export class CompareToolbar implements Component {
    * @param counts - The numbers of lines.
    */
   showCounts({ removed, added }: { readonly removed: number; readonly added: number }): void {
-    this.#counts.textContent = `+${String(added)} −${String(removed)}`
-    this.#counts.title = m.linesChangedTitle({ added, removed })
+    this.#counts.textContent = `+${String(added)} −${String(removed)}`;
+    this.#counts.title = m.linesChangedTitle({ added, removed });
   }
 
   /**
@@ -117,9 +117,9 @@ export class CompareToolbar implements Component {
         ? m.noChanges()
         : current < 0
           ? m.changeCount({ count })
-          : m.changePosition({ current: current + 1, count })
-    this.#previous.disabled = count === 0
-    this.#next.disabled = count === 0
+          : m.changePosition({ current: current + 1, count });
+    this.#previous.disabled = count === 0;
+    this.#next.disabled = count === 0;
   }
 
   /**
@@ -129,11 +129,11 @@ export class CompareToolbar implements Component {
    * @returns The title.
    */
   #createTitle(names: string): HTMLElement {
-    const title = createElement("div", CLASS.toolbarTitle)
-    const name = createElement("span", CLASS.fileName, names)
-    name.title = names
-    title.append(createIcon("compare"), name, this.#counts)
-    return title
+    const title = createElement("div", CLASS.toolbarTitle);
+    const name = createElement("span", CLASS.fileName, names);
+    name.title = names;
+    title.append(createIcon("compare"), name, this.#counts);
+    return title;
   }
 
   /**
@@ -143,7 +143,7 @@ export class CompareToolbar implements Component {
    * @returns The controls.
    */
   #createControls(actions: CompareToolbarActions): HTMLElement {
-    const controls = createElement("div", CLASS.toolbarControls)
+    const controls = createElement("div", CLASS.toolbarControls);
     controls.append(
       createSegmented(m.compareLayoutSwitch(), [...this.#layoutButtons.values()]),
       createSegmented(m.compareTextSwitch(), [...this.#textButtons.values()]),
@@ -153,15 +153,15 @@ export class CompareToolbar implements Component {
         icon: "swap",
         iconOnly: true,
         onClick: () => {
-          actions.swap()
+          actions.swap();
         },
       }),
       createDivider(),
       this.#position,
       this.#previous,
       this.#next,
-    )
-    return controls
+    );
+    return controls;
   }
 }
 
@@ -174,7 +174,7 @@ export class CompareToolbar implements Component {
  * @returns The button.
  */
 function createChoice(label: string, title: string, action: string): HTMLButtonElement {
-  return createButton({ label, title, action })
+  return createButton({ label, title, action });
 }
 
 /**
@@ -185,9 +185,9 @@ function createChoice(label: string, title: string, action: string): HTMLButtonE
  * @returns The control.
  */
 function createSegmented(label: string, buttons: readonly HTMLButtonElement[]): HTMLElement {
-  const group = createElement("span", CLASS.segmented)
-  group.setAttribute("role", "group")
-  group.setAttribute("aria-label", label)
-  group.append(...buttons)
-  return group
+  const group = createElement("span", CLASS.segmented);
+  group.setAttribute("role", "group");
+  group.setAttribute("aria-label", label);
+  group.append(...buttons);
+  return group;
 }
