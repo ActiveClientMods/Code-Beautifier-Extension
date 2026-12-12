@@ -174,6 +174,8 @@ Rebuild and reload the extension after a change.
 
 `bun install` sets up a pre-commit hook. It formats the staged files with Prettier, then stops the commit if ESLint reports anything or the types don't check.
 
+The code is formatted by Prettier with two spaces, double quotes and a semicolon after each statement (`.prettierrc.json`). Commits that only reformat the code are listed in `.git-blame-ignore-revs`. GitHub's blame view skips them, and `git config blame.ignoreRevsFile .git-blame-ignore-revs` makes `git blame` skip them too.
+
 `.github/workflows/ci.yml` runs lint, the unit tests and the build on GitHub for every pull request and every push to `main`, and then the end-to-end test in the Google Chrome and the Firefox that GitHub's Ubuntu runners come with, side by side. If it fails, the screenshots are attached to the run. Changes that only touch documentation (Markdown files, `LICENSE`, `docs/`) don't start it, and neither do tags, so a release doesn't test the same commit again. **Run workflow** on the Actions tab starts it by hand. In a private repository the runs use the account's monthly Actions minutes. One run takes about four to five minutes and uses about six, as the two browsers run on runners of their own. A newer push to a pull request cancels its run still going, while every push to `main` runs to the end, so each merged pull request is tested on `main`, also when several are merged one after another.
 
 ## Tests
