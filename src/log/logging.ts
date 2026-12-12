@@ -156,13 +156,17 @@ function configure(log: RunningLog): void {
 }
 
 /**
- * Logs errors nothing else caught, which would otherwise only show in the console.
+ * Logs errors of the extension's scripts that nothing else caught, which would otherwise only
+ * show in the console.
  *
  * @param log - The logger to log them with.
  */
 function watchErrors(log: Logger): void {
+  const ownScripts = chrome.runtime.getURL("");
   globalThis.addEventListener("error", (event: ErrorEvent) => {
     const { filename: file, lineno: line, colno: column } = event;
+    // A local XHTML file can run scripts of its own, whose errors are not the extension's
+    if (file && !file.startsWith(ownScripts)) return;
     log.error("Uncaught {error}", { error: event.error ?? event.message, file, line, column });
   });
   globalThis.addEventListener("unhandledrejection", (event: PromiseRejectionEvent) => {

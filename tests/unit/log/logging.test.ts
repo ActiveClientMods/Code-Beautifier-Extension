@@ -31,6 +31,7 @@ Object.assign(globalThis, {
   chrome: {
     runtime: {
       getManifest: () => ({ version: "9.9.9" }),
+      getURL: (path: string) => `chrome-extension://abc/${path}`,
       sendMessage: (message: unknown) => {
         sent.push(message);
         return Promise.resolve(true);
@@ -140,7 +141,12 @@ describe("the log of a script", () => {
 
   test("logs errors nothing else caught", async () => {
     globalThis.dispatchEvent(new ErrorEvent("error", { error: new Error("boom"), message: "boom" }));
-    expect(await takeSent()).toEqual(["error Uncaught Error: boom"]);
+    globalThis.dispatchEvent(
+      new ErrorEvent("error", { error: new Error("ours"), filename: "chrome-extension://abc/content.js" }),
+    );
+    // The own script of a local XHTML file
+    globalThis.dispatchEvent(new ErrorEvent("error", { error: new Error("theirs"), filename: "file:///C:/a.xml" }));
+    expect(await takeSent()).toEqual(["error Uncaught Error: boom", "error Uncaught Error: ours"]);
   });
 
   test("writes each entry to the console in the fixed format", async () => {
