@@ -3,7 +3,7 @@
  *
  * @packageDocumentation
  */
-import { clickAction, SELECTOR, sleep } from "../page.ts"
+import { clickAction, SELECTOR, waitUntil } from "../page.ts"
 import type { OpenedSample } from "./opened-sample.ts"
 
 /**
@@ -17,14 +17,20 @@ export async function checkStickyHeaders(sample: OpenedSample): Promise<void> {
   await page.evaluate(() => {
     window.scrollTo({ top: document.documentElement.scrollHeight / 2, behavior: "instant" })
   })
-  await sleep(200)
+  // The pinned tags follow the scroll in the next frame, and lines still being drawn can move them
+  await waitUntil(page, (selector) => document.querySelectorAll(selector).length === 5, SELECTOR.stickyLine)
   const pinned = await page.evaluate(
     (s) => Array.from(document.querySelectorAll<HTMLElement>(s.stickyLine), (line) => line.dataset["line"] ?? ""),
     SELECTOR,
   )
   check("sticky headers show the enclosing elements", pinned.length === 5, JSON.stringify(pinned))
   await page.click(SELECTOR.stickyLine)
-  await sleep(1500)
+  await waitUntil(
+    page,
+    (s, line) => document.querySelector<HTMLElement>(`${s.selected} > ${s.openingLine}`)?.dataset["line"] === line,
+    SELECTOR,
+    pinned[0] ?? "",
+  )
   const target = await page.evaluate(
     (s) => document.querySelector<HTMLElement>(`${s.selected} > ${s.openingLine}`)?.dataset["line"] ?? "",
     SELECTOR,
@@ -41,7 +47,13 @@ export async function checkStickyHeaders(sample: OpenedSample): Promise<void> {
 export async function checkPinnedTagsGoing(sample: OpenedSample): Promise<void> {
   const { page, check } = sample
   await clickAction(page, "expand-all")
-  await sleep(200)
+  // Unfolded lines are drawn while the browser is idle
+  await waitUntil(
+    page,
+    (selector) =>
+      Array.from(document.querySelectorAll(selector)).some((line) => line.textContent.includes('name="Note"')),
+    SELECTOR.openingLine,
+  )
   const counts = await page.evaluate(async (s) => {
     const frames = (): Promise<unknown> =>
       new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))

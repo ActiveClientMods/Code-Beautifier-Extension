@@ -5,7 +5,7 @@
  */
 import path from "node:path"
 import type { Browser, Page } from "puppeteer-core"
-import { clickAction, SELECTOR, sleep } from "../page.ts"
+import { afterFrames, clickAction, listenFor, SELECTOR, waitUntil } from "../page.ts"
 import { OUT_DIR, sampleUrl } from "../paths.ts"
 import type { Check, Report } from "../report.ts"
 import { forgetStored, openPage, openWorkspace, restoreWorkspace } from "./extension-pages.ts"
@@ -85,8 +85,9 @@ async function checkShrinking(page: Page, check: Check): Promise<void> {
     return { x: x + width / 2, y: y + height / 2 }
   })
   await page.mouse.move(middle.x, middle.y)
+  const scrolled = await listenFor(page, SELECTOR.tabList, "scroll")
   await page.mouse.wheel({ deltaY: -200 })
-  await sleep(300)
+  await scrolled()
   const wheeled = await look(page)
   const pageScroll = await page.evaluate(() => scrollY)
   check(
@@ -106,7 +107,14 @@ async function checkShrinking(page: Page, check: Check): Promise<void> {
 async function checkScrollingAndWrapping(page: Page, options: Page, check: Check): Promise<void> {
   const choose = async (mode: string): Promise<StripLook> => {
     await clickAction(options, `many-tabs-${mode}`)
-    await sleep(400)
+    await waitUntil(
+      page,
+      (strip, mode) => document.querySelector<HTMLElement>(strip)?.dataset["manyTabs"] === mode,
+      SELECTOR.tabStrip,
+      mode,
+    )
+    // The toolbar learns the height of the strip from a resize observer, in the next frame
+    await afterFrames(page)
     return look(page)
   }
   const scrolled = await choose("scroll")

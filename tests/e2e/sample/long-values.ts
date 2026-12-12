@@ -3,7 +3,7 @@
  *
  * @packageDocumentation
  */
-import { clickAction, SELECTOR, sleep } from "../page.ts"
+import { clickAction, SELECTOR, switchView } from "../page.ts"
 import type { OpenedSample } from "./opened-sample.ts"
 
 /**
@@ -61,12 +61,10 @@ async function checkHidingLongValues(sample: OpenedSample): Promise<void> {
     hiding.pressed === "true" && hiding.label.endsWith("hidden") && hiding.line.startsWith("… "),
     JSON.stringify(hiding),
   )
-  await clickAction(page, "view-source")
-  await sleep(100)
+  await switchView(page, "source")
   const hiddenInSource = await page.evaluate((s) => document.querySelectorAll(`${s.source} ${s.more}`).length, SELECTOR)
   check("Source view hides the long line too", hiddenInSource === 1, String(hiddenInSource))
-  await clickAction(page, "view-formatted")
-  await sleep(100)
+  await switchView(page, "formatted")
   const deepInValue = "aPZoZW52ZXJzdGVsbGJhciAgOTg3"
   await page.click(SELECTOR.searchInput)
   await page.keyboard.type(deepInValue)

@@ -7,7 +7,7 @@ import path from "node:path"
 import { pathToFileURL } from "node:url"
 import type { Browser, Page } from "puppeteer-core"
 import { openExtensionPage } from "../../tools/browser.ts"
-import { SELECTOR } from "../page.ts"
+import { SELECTOR, waitUntil } from "../page.ts"
 import { OUT_DIR, sampleUrl } from "../paths.ts"
 
 /** A page of the extension that a suite works on, and the script errors raised on it. */
@@ -192,6 +192,41 @@ export function tabLabels(page: Page): Promise<string> {
     SELECTOR.tab,
     (tabs, labelSelector) => tabs.map((tab) => tab.querySelector(labelSelector)?.textContent ?? "").join(", "),
     SELECTOR.tabLabel,
+  )
+}
+
+/**
+ * Waits until the tabs have the given names.
+ *
+ * @param page - The workspace.
+ * @param expected - The names, joined by commas as {@link tabLabels} gives them.
+ * @returns Whether they had them in time.
+ */
+export function waitForTabLabels(page: Page, expected: string): Promise<boolean> {
+  return waitUntil(
+    page,
+    (tab, label, expected) =>
+      Array.from(document.querySelectorAll(tab), (each) => each.querySelector(label)?.textContent ?? "").join(", ") ===
+      expected,
+    SELECTOR.tab,
+    SELECTOR.tabLabel,
+    expected,
+  )
+}
+
+/**
+ * Waits until the tab in front shows a file.
+ *
+ * @param page - The workspace.
+ * @param file - The name of the file.
+ * @returns Whether it showed it in time.
+ */
+export function waitForShownFile(page: Page, file: string): Promise<boolean> {
+  return waitUntil(
+    page,
+    (selector, expected) => document.querySelector(selector)?.textContent === expected,
+    `${SELECTOR.view}:not([hidden]) ${SELECTOR.fileName}`,
+    file,
   )
 }
 

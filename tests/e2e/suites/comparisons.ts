@@ -6,7 +6,7 @@
 import fs from "node:fs"
 import path from "node:path"
 import type { Browser, Page } from "puppeteer-core"
-import { clickAction, SELECTOR, sleep } from "../page.ts"
+import { animationsDone, clickAction, SELECTOR, waitForStored, waitUntil } from "../page.ts"
 import { OUT_DIR } from "../paths.ts"
 import type { Check, Report } from "../report.ts"
 import {
@@ -17,6 +17,7 @@ import {
   restoreWorkspace,
   storedTab,
   tabLabels,
+  waitForTabLabels,
 } from "./extension-pages.ts"
 
 /** The selector of the comparison that is shown. */
@@ -59,7 +60,7 @@ export async function testComparisons(browser: Browser, report: Report): Promise
   )
 
   await page.click(`${SELECTOR.tab}:nth-child(2) ${SELECTOR.tabClose}`)
-  await sleep(300)
+  await waitForTabLabels(page, "compare-old.xml")
   check(
     "closing one of its files closes the comparison",
     (await tabLabels(page)) === "compare-old.xml",
@@ -105,7 +106,14 @@ async function checkOpening(page: Page, check: Check): Promise<void> {
   await page.click(`${SELECTOR.tab}:nth-child(1)`, { button: "right" })
   await page.waitForSelector(OPEN_MENU)
   await chooseInMenu(page, "compare-with")
-  await sleep(200)
+  await waitUntil(
+    page,
+    (menu) =>
+      Array.from(document.querySelectorAll(`${menu} [role^="menuitem"]`), (entry) => entry.textContent).includes(
+        "compare-new.xml",
+      ),
+    OPEN_MENU,
+  )
   const offered = await page.$$eval(`${OPEN_MENU} [role^="menuitem"]`, (entries) =>
     entries.map((entry) => entry.textContent),
   )
@@ -123,7 +131,7 @@ async function checkOpening(page: Page, check: Check): Promise<void> {
     (await textOf(page, SELECTOR.changeCounts)) === "+3 −2" && words.join() === "1,2,100,120",
     `${await textOf(page, SELECTOR.changeCounts)} · ${words.join()}`,
   )
-  await sleep(500)
+  await animationsDone(page)
   await page.screenshot({ path: path.join(OUT_DIR, "compare.png") })
 }
 
@@ -136,7 +144,7 @@ async function checkOpening(page: Page, check: Check): Promise<void> {
 async function checkChanges(page: Page, check: Check): Promise<void> {
   const skipped = await textOf(page, SELECTOR.diffSkipped)
   await page.click(`${SHOWN} [data-action="show-unchanged"]`)
-  await sleep(200)
+  await waitUntil(page, (selector) => document.querySelector(selector) === null, `${SHOWN} ${SELECTOR.diffSkipped}`)
   check(
     "unchanged lines between the changes are hidden until asked for",
     skipped === "Show 6 unchanged lines" && (await page.$$(`${SHOWN} ${SELECTOR.diffSkipped}`)).length === 0,
@@ -145,7 +153,11 @@ async function checkChanges(page: Page, check: Check): Promise<void> {
 
   await page.keyboard.press("F7")
   await page.keyboard.press("F7")
-  await sleep(200)
+  await waitUntil(
+    page,
+    (selector) => document.querySelector(selector)?.textContent === "Change 2 of 2",
+    `${SHOWN} ${SELECTOR.changePosition}`,
+  )
   const current = await textOf(page, `${SELECTOR.currentChange} ${SELECTOR.diffNumber}`)
   check(
     "F7 goes from change to change",
@@ -162,21 +174,32 @@ async function checkChanges(page: Page, check: Check): Promise<void> {
  */
 async function checkLayouts(page: Page, check: Check): Promise<void> {
   await clickAction(page, "compare-inline")
-  await sleep(200)
+  await waitUntil(
+    page,
+    (selector) => Array.from(document.querySelectorAll(selector), (sign) => sign.textContent).join("") === "−+−++",
+    `${SHOWN} ${SELECTOR.diffRow} ${SELECTOR.diffSign}`,
+  )
   const signs = await page.$$eval(`${SHOWN} ${SELECTOR.diffRow} ${SELECTOR.diffSign}`, (elements) =>
     elements.map((sign) => sign.textContent).join(""),
   )
   check("Inline lists removed lines before added ones", signs === "−+−++", signs)
 
   await clickAction(page, "compare-source")
-  await sleep(200)
+  await waitUntil(
+    page,
+    (selector) => document.querySelector(selector)?.getAttribute("aria-pressed") === "true",
+    `${SHOWN} [data-action="compare-source"]`,
+  )
   await clickAction(page, "swap-sides")
-  await page.waitForFunction(
+  await waitUntil(
+    page,
     (selector) => document.querySelector(selector)?.textContent === "compare-new.xml ↔ compare-old.xml",
-    {},
     `${SHOWN} ${SELECTOR.fileName}`,
   )
-  await sleep(300)
+  // The tab of the comparison is the third
+  await waitForStored(page, "workspace", {
+    tabs: [{}, {}, { location: { kind: "compare", layout: "inline", text: "source", leftId: "b" } }],
+  })
   const location = await page.evaluate(async () => {
     const workspace = (await chrome.storage.local.get("workspace"))["workspace"] as
       { tabs?: { location?: Record<string, unknown> }[] } | undefined

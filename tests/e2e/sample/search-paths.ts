@@ -3,7 +3,7 @@
  *
  * @packageDocumentation
  */
-import { clickAction, readClipboard, SELECTOR, sleep } from "../page.ts"
+import { clickAction, copyToClipboard, SELECTOR } from "../page.ts"
 import type { OpenedSample } from "./opened-sample.ts"
 
 /**
@@ -24,9 +24,7 @@ export async function checkCopyPath(sample: OpenedSample): Promise<void> {
     return prefix + (opening?.querySelector(`:scope > ${s.tagName}`)?.textContent ?? "")
   }, SELECTOR)
   if (selectedName === null) return
-  await clickAction(page, "copy-path")
-  await sleep(150)
-  const xpath = await readClipboard(page)
+  const xpath = await copyToClipboard(page, "copy-path")
   const target = await format.resolvePath(raw, xpath)
   if (isXml) {
     check("Copy XPath points at exactly one element", target.count === 1, `${xpath} matched ${target.count}`)
@@ -43,9 +41,18 @@ export async function checkCopyPath(sample: OpenedSample): Promise<void> {
   await page.keyboard.press("a")
   await page.keyboard.press("v")
   await page.keyboard.up("Control")
-  await sleep(300)
-  const beforeEnter = await page.$eval(SELECTOR.searchCounter, (counter) => counter.textContent)
-  check("a pasted path waits for Enter", beforeEnter === "", beforeEnter)
+  const beforeEnter = await page.evaluate(
+    (s) => ({
+      value: document.querySelector<HTMLInputElement>(s.searchInput)?.value ?? "",
+      counter: document.querySelector(s.searchCounter)?.textContent ?? "",
+    }),
+    SELECTOR,
+  )
+  check(
+    "a pasted path waits for Enter",
+    beforeEnter.value === xpath && beforeEnter.counter === "",
+    JSON.stringify(beforeEnter),
+  )
   await page.keyboard.press("Enter")
   const pasted = await page.evaluate(
     (s) => ({
@@ -56,9 +63,7 @@ export async function checkCopyPath(sample: OpenedSample): Promise<void> {
   )
   check("a pasted path is found", pasted.counter === "Found", pasted.counter)
   check("a pasted path selects and shows its element", pasted.visible)
-  await clickAction(page, "copy-path")
-  await sleep(150)
-  const again = await readClipboard(page)
+  const again = await copyToClipboard(page, "copy-path")
   check("a pasted path selects the same element", again === xpath, `${xpath} became ${again}`)
   await page.click(SELECTOR.searchInput)
   await page.keyboard.down("Control")

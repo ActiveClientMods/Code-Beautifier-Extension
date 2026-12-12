@@ -4,7 +4,7 @@
  * @packageDocumentation
  */
 import { CLASS, HIGHLIGHT } from "../../../src/view/classes.ts"
-import { clickAction, SELECTOR, sleep } from "../page.ts"
+import { afterFrames, clickAction, SELECTOR } from "../page.ts"
 import { checkPrefixHint } from "./hover.ts"
 import type { ExpectedContent, OpenedSample } from "./opened-sample.ts"
 import { checkQueries, QUERIES } from "./queries.ts"
@@ -102,7 +102,8 @@ async function checkSearchKeys(sample: OpenedSample): Promise<void> {
   })
   const scrolledTo = await page.evaluate(() => window.scrollY)
   for (const key of ["ArrowLeft", "ArrowRight", "Home", "End"] as const) await page.keyboard.press(key)
-  await sleep(300)
+  // A key that scrolls the page moves it by the next frame
+  await afterFrames(page)
   const scrolledAfter = await page.evaluate(() => window.scrollY)
   check(
     "arrow keys in the search box leave the page where it is",

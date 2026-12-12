@@ -3,7 +3,7 @@
  *
  * @packageDocumentation
  */
-import { clickAction, SELECTOR } from "../page.ts"
+import { afterFrames, clickAction, SELECTOR } from "../page.ts"
 import { emulateColorScheme, type OpenedSample } from "./opened-sample.ts"
 
 /**
@@ -65,23 +65,25 @@ export async function checkWrittenLines(sample: OpenedSample): Promise<void> {
 export async function checkQuickSteps(sample: OpenedSample): Promise<void> {
   const { page, check, canEmulateMedia } = sample
   await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "no-preference" }])
-  const steps = await page.evaluate(async (s) => {
+  const steps = await page.evaluate((s) => {
     const button = document.querySelector<HTMLElement>('[data-action="search-next"]')
-    for (let step = 0; step < 10; step++) {
-      button?.click()
-      await new Promise((resolve) => setTimeout(resolve, 50))
-    }
-    const box = document.querySelector(s.currentMatch)?.getBoundingClientRect()
-    const scrolledTo = window.scrollY
-    await new Promise((resolve) => setTimeout(resolve, 800))
+    for (let step = 0; step < 10; step++) button?.click()
+    const current = document.querySelector(s.currentMatch)
+    const box = current?.getBoundingClientRect()
     return {
       inView: box !== undefined && box.top >= 0 && box.bottom <= window.innerHeight,
-      moved: window.scrollY - scrolledTo,
+      // A jump that is there at once lets its line glow at once, one still scrolling waits for its end
+      glows: current?.closest(s.arriving) !== null,
+      scrolledTo: window.scrollY,
     }
   }, SELECTOR)
+  // A smooth scroll still going would move the page by the next frame
+  await afterFrames(page)
+  const moved = (await page.evaluate(() => window.scrollY)) - steps.scrolledTo
   await emulateColorScheme(page, "light", canEmulateMedia)
   check("quick steps keep up with the current match", steps.inView, JSON.stringify(steps))
-  check("after quick steps the page stays still", steps.moved === 0, JSON.stringify(steps))
+  if (canEmulateMedia) check("the last of quick steps is there at once and glows", steps.glows, JSON.stringify(steps))
+  check("after quick steps the page stays still", moved === 0, String(moved))
 }
 
 /**

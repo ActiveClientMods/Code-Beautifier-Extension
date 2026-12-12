@@ -6,7 +6,7 @@
 import path from "node:path"
 import type { Browser, Page } from "puppeteer-core"
 import { CLASS } from "../../../src/view/classes.ts"
-import { clickAction, copyToClipboard, countVisible, SELECTOR, sleep } from "../page.ts"
+import { clickAction, copyToClipboard, countVisible, SELECTOR, waitForStored, waitUntil } from "../page.ts"
 import { OUT_DIR } from "../paths.ts"
 import type { Check, Report } from "../report.ts"
 import { openPage, openSample } from "./extension-pages.ts"
@@ -37,7 +37,7 @@ export async function testSettings(browser: Browser, report: Report): Promise<vo
   await changeSettings(options, check)
   await checkChangedFile(browser, errors, check)
   await clickAction(options, "reset-settings")
-  await sleep(300)
+  check("a reset removes the stored settings", await waitForStored(options, "settings", undefined))
   await checkResetFile(browser, errors, check)
   await options.close()
   check("no script errors", errors.length === 0, errors.join(" | "))
@@ -58,7 +58,7 @@ async function changeSettings(options: Page, check: Check): Promise<void> {
     ;(input as HTMLInputElement).value = "5000"
     input.dispatchEvent(new Event("change"))
   })
-  await sleep(300)
+  await waitUntil(options, (selector) => document.querySelector(selector)?.textContent === "Saved", SELECTOR.savedNote)
   const saved = await options.$eval(SELECTOR.savedNote, (note) => note.textContent)
   check("a change is saved", saved === "Saved", saved)
   await options.screenshot({ path: path.join(OUT_DIR, "settings-page-light.png"), fullPage: true })
@@ -66,12 +66,10 @@ async function changeSettings(options: Page, check: Check): Promise<void> {
   await clickAction(options, "wrap-lines-off")
   await clickAction(options, "hide-long-values-on")
   await clickAction(options, "pinned-tags-off")
-  await sleep(300)
   const pageScheme = await options.evaluate(() => getComputedStyle(document.documentElement).colorScheme)
   check("the settings page takes the chosen theme at once", pageScheme === "dark", pageScheme)
   await options.screenshot({ path: path.join(OUT_DIR, "settings-page-dark.png"), fullPage: true })
   await options.select(`[data-action="language"]`, "de")
-  await sleep(300)
   const german = await options.evaluate(() => ({
     lang: document.documentElement.lang,
     heading: document.querySelector("h1")?.textContent ?? "",
@@ -82,6 +80,18 @@ async function changeSettings(options: Page, check: Check): Promise<void> {
     german.lang === "de" && german.heading === "Einstellungen" && german.language === "de",
     JSON.stringify(german),
   )
+  // Files opened next read the settings, so each change must be stored by then
+  const stored = await waitForStored(options, "settings", {
+    copyIndent: "    ",
+    openDepth: 1,
+    longValueLength: 5000,
+    theme: "dark",
+    wrapLines: false,
+    hideLongValues: true,
+    stickyHeaderLines: 0,
+    language: "de",
+  })
+  check("every change is stored", stored)
 }
 
 /**

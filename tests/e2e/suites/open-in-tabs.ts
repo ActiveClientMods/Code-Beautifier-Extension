@@ -4,10 +4,10 @@
  * @packageDocumentation
  */
 import type { Browser, Page } from "puppeteer-core"
-import { clickAction, SELECTOR, sleep } from "../page.ts"
+import { clickAction, SELECTOR, waitForClose, waitForStored } from "../page.ts"
 import { sampleUrl } from "../paths.ts"
 import type { Check, Report } from "../report.ts"
-import { forgetStored, isFirefox, OPEN_MENU, openPage, tabLabels } from "./extension-pages.ts"
+import { forgetStored, isFirefox, OPEN_MENU, openPage, tabLabels, waitForShownFile } from "./extension-pages.ts"
 
 /** Opens samples in browser tabs of their own, and finds the workspace they move to. */
 class BrowserTabs {
@@ -48,9 +48,9 @@ class BrowserTabs {
   async moveWithButton(file: string): Promise<Page> {
     const page = await this.open(file)
     await page.waitForSelector(SELECTOR.tree)
-    const closed = new Promise((resolve) => page.once("close", resolve))
+    const closed = waitForClose(page)
     await page.click('[data-action="open-in-tabs"]')
-    await Promise.race([closed, sleep(5000)])
+    await closed
     return page
   }
 
@@ -69,15 +69,14 @@ class BrowserTabs {
    * @returns The workspace, or undefined if none opened.
    */
   async findWorkspace(): Promise<Page | undefined> {
-    for (let tries = 0; tries < 50; tries++) {
-      const [found] = await this.workspaces()
-      if (found) {
-        found.on("pageerror", (error) => this.#errors.push(`workspace: ${String(error)}`))
-        return found
-      }
-      await sleep(100)
-    }
-    return undefined
+    const found = await this.#browser
+      .waitForTarget((target) => target.url().endsWith("/workspace.html"), { timeout: 5000 })
+      .then(
+        (target) => target.page(),
+        () => null,
+      )
+    found?.on("pageerror", (error) => this.#errors.push(`workspace: ${String(error)}`))
+    return found ?? undefined
   }
 }
 
@@ -110,14 +109,14 @@ export async function testOpenInTabs(browser: Browser, report: Report): Promise<
   }
   await options.waitForSelector(SELECTOR.option)
   await clickAction(options, "open-files-in-workspace")
-  await sleep(300)
+  // A file reads the setting when it opens
+  await waitForStored(options, "settings", { openFilesIn: "workspace" })
   const moved = await tabs.open("api-response.json")
   check(
     "with files opening in tabs, a file moves to the workspace on its own",
-    await shownFileIs(workspace, "api-response.json"),
+    await waitForShownFile(workspace, "api-response.json"),
   )
-  await sleep(300)
-  check("with files opening in tabs, the file's own tab closes", moved.isClosed())
+  check("with files opening in tabs, the file's own tab closes", await waitForClose(moved))
   await checkOwnTab(browser, workspace, check)
 
   await workspace.close()
@@ -126,14 +125,14 @@ export async function testOpenInTabs(browser: Browser, report: Report): Promise<
   check(
     "with no workspace open, a file that moves opens one, after the stored tabs",
     reopened !== undefined &&
-      (await shownFileIs(reopened, "json-features.json")) &&
+      (await waitForShownFile(reopened, "json-features.json")) &&
       (await tabLabels(reopened)) === "sample.xml, yaml-features.yaml, api-response.json, json-features.json",
     reopened ? await tabLabels(reopened) : "no workspace",
   )
 
   check("no script errors", errors.length === 0, errors.join(" | "))
   await clickAction(options, "reset-settings")
-  await sleep(300)
+  await waitForStored(options, "settings", undefined)
   await forgetStored(options, ["workspace"])
   await reopened?.close()
   await options.close()
@@ -154,16 +153,16 @@ async function checkButton(tabs: BrowserTabs, check: Check): Promise<Page | unde
     check("Open in tabs opens the workspace", false)
     return undefined
   }
-  check("Open in tabs opens the workspace with the file in front", await shownFileIs(workspace, "sample.xml"))
+  check("Open in tabs opens the workspace with the file in front", await waitForShownFile(workspace, "sample.xml"))
   check(
     "the workspace's views have no Open in tabs button",
     (await workspace.$('[data-action="open-in-tabs"]')) === null,
   )
 
   await tabs.moveWithButton("yaml-features.yaml")
-  check("a second file opens in a new tab in front", await shownFileIs(workspace, "yaml-features.yaml"))
+  check("a second file opens in a new tab in front", await waitForShownFile(workspace, "yaml-features.yaml"))
   await tabs.moveWithButton("sample.xml")
-  check("a file that is already open brings its tab to the front", await shownFileIs(workspace, "sample.xml"))
+  check("a file that is already open brings its tab to the front", await waitForShownFile(workspace, "sample.xml"))
   check(
     "a file that is already open gets no second tab",
     (await tabLabels(workspace)) === "sample.xml, yaml-features.yaml",
@@ -203,25 +202,4 @@ async function checkOwnTab(browser: Browser, workspace: Page, check: Check): Pro
     (await ownTab?.$('[data-action="open-in-tabs"]')) != null,
   )
   await ownTab?.close()
-}
-
-/**
- * Waits up to five seconds until the tab in front shows a file.
- *
- * @param page - The workspace.
- * @param file - The name of the file.
- * @returns Whether it does.
- */
-function shownFileIs(page: Page, file: string): Promise<boolean> {
-  return page
-    .waitForFunction(
-      (selector, expected) => document.querySelector(selector)?.textContent === expected,
-      { timeout: 5000 },
-      `${SELECTOR.view}:not([hidden]) ${SELECTOR.fileName}`,
-      file,
-    )
-    .then(
-      () => true,
-      () => false,
-    )
 }

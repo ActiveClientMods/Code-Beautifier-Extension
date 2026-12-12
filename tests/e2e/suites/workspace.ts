@@ -6,7 +6,7 @@
 import path from "node:path"
 import type { Browser, Page } from "puppeteer-core"
 import { openExtensionPage } from "../../tools/browser.ts"
-import { clickAction, countVisible, SELECTOR, sleep } from "../page.ts"
+import { clickAction, countVisible, SELECTOR, waitForClose, waitForStored, waitUntil } from "../page.ts"
 import { OUT_DIR, SAMPLES_DIR } from "../paths.ts"
 import type { Check, Report } from "../report.ts"
 import {
@@ -19,6 +19,8 @@ import {
   storedTab,
   tabLabels,
   tabNamed,
+  waitForShownFile,
+  waitForTabLabels,
 } from "./extension-pages.ts"
 
 /** What a tab of the workspace shows, as the test reads it. */
@@ -121,7 +123,7 @@ async function checkSwitching(page: Page, check: Check): Promise<void> {
 
   await page.focus(await tabNamed(page, "yaml-features.yaml"))
   await page.keyboard.press("ArrowLeft")
-  await sleep(200)
+  await waitForShownFile(page, "sample.xml")
   check("the arrow keys go to the next tab", (await shownFile(page)) === "sample.xml", await shownFile(page))
 }
 
@@ -143,7 +145,7 @@ async function checkMissingFile(page: Page, check: Check): Promise<void> {
   )
   await page.focus(await tabNamed(page, "missing-file.xml"))
   await page.keyboard.press("Delete")
-  await sleep(300)
+  await waitForTabLabels(page, "api-response.json, sample.xml, yaml-features.yaml")
   check(
     "Delete closes the tab and the one to its left comes to the front",
     (await tabLabels(page)) === "api-response.json, sample.xml, yaml-features.yaml" &&
@@ -163,7 +165,16 @@ async function checkPinningRenamingAndMoving(page: Page, check: Check): Promise<
   await page.waitForSelector(OPEN_MENU)
   check("a right click opens the tab's menu", (await page.$$(OPEN_MENU)).length === 1)
   await clickAction(page, "pin-tab")
-  await sleep(200)
+  await waitUntil(
+    page,
+    (tab, label) =>
+      Array.from(
+        document.querySelectorAll<HTMLElement>(tab),
+        (each) => `${each.querySelector(label)?.textContent ?? ""}${each.dataset["pinned"] === "true" ? "*" : ""}`,
+      ).join(", ") === "api-response.json*, sample.xml*, yaml-features.yaml",
+    SELECTOR.tab,
+    SELECTOR.tabLabel,
+  )
   check(
     "Pin moves the tab to the end of the pinned tabs",
     (await readTabs(page)).map(({ label, pinned }) => `${label}${pinned ? "*" : ""}`).join(", ") ===
@@ -179,7 +190,7 @@ async function checkPinningRenamingAndMoving(page: Page, check: Check): Promise<
   await page.keyboard.up("Control")
   await page.keyboard.type("Order")
   await page.keyboard.press("Enter")
-  await sleep(200)
+  await waitForTabLabels(page, "api-response.json, Order, yaml-features.yaml")
   check(
     "F2 renames a tab",
     (await tabLabels(page)) === "api-response.json, Order, yaml-features.yaml",
@@ -192,7 +203,7 @@ async function checkPinningRenamingAndMoving(page: Page, check: Check): Promise<
   await page.keyboard.press("ArrowLeft")
   await page.keyboard.up("Shift")
   await page.keyboard.up("Control")
-  await sleep(200)
+  await waitForTabLabels(page, "Order, api-response.json, yaml-features.yaml")
   check(
     "Ctrl+Shift+Left moves a tab",
     (await tabLabels(page)) === "Order, api-response.json, yaml-features.yaml",
@@ -227,7 +238,9 @@ async function checkDropping(page: Page, check: Check): Promise<void> {
  */
 async function checkStoring(page: Page, check: Check): Promise<void> {
   await page.click(`${await tabNamed(page, "yaml-features.yaml")} ${SELECTOR.tabClose}`)
-  await sleep(200)
+  await waitForTabLabels(page, "Order, api-response.json, dropped.json")
+  // The tabs are stored after each change, a dropped file's tab not at all
+  await waitForStored(page, "workspace", { tabs: [{ label: "Order" }, { name: "api-response.json" }] })
   check(
     "the close button closes a tab",
     (await tabLabels(page)) === "Order, api-response.json, dropped.json",
@@ -243,6 +256,7 @@ async function checkStoring(page: Page, check: Check): Promise<void> {
   )
 
   await page.click(await tabNamed(page, "Order"))
+  await waitForStored(page, "workspace", { activeId: "b" })
   await reloadWorkspace(page)
   check(
     "after a reload the tabs come back as they were left",
@@ -262,10 +276,9 @@ async function checkSecondWorkspace(browser: Browser, check: Check): Promise<voi
   await openExtensionPage(second, "workspace.html")
   await second.waitForSelector('[data-action="go-to-workspace"]')
   check("a second workspace offers to go to the first", true)
-  const pagesBefore = (await browser.pages()).length
+  const closed = waitForClose(second)
   await second.click('[data-action="go-to-workspace"]')
-  await sleep(800)
-  check("going there closes the second workspace", (await browser.pages()).length === pagesBefore - 1)
+  check("going there closes the second workspace", await closed)
 }
 
 /**
@@ -285,20 +298,5 @@ function readTabs(page: Page): Promise<TabInfo[]> {
         mark: (tab as HTMLElement).dataset["mark"] ?? "",
       })),
     SELECTOR.tabLabel,
-  )
-}
-
-/**
- * Waits until the tab in front shows a file.
- *
- * @param page - The workspace.
- * @param file - The name of the file.
- */
-async function waitForShownFile(page: Page, file: string): Promise<void> {
-  await page.waitForFunction(
-    (selector, expected) => document.querySelector(selector)?.textContent === expected,
-    {},
-    `${SELECTOR.view}:not([hidden]) ${SELECTOR.fileName}`,
-    file,
   )
 }
