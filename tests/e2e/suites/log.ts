@@ -23,6 +23,8 @@ interface StoredEntry {
   readonly level: string;
   /** Its message. */
   readonly message: string;
+  /** Its properties. */
+  readonly properties: Readonly<Record<string, unknown>>;
 }
 
 /**
@@ -99,6 +101,7 @@ export async function testLog(browser: Browser, report: Report): Promise<void> {
   );
 
   await checkFilePage(browser, options, errors, check);
+  await checkTimings(browser, options, errors, check);
   await options.close();
   // A new settings page counts the entries the others kept
   const again = await openPage(browser, "options.html", "the settings page");
@@ -132,8 +135,37 @@ async function checkFilePage(browser: Browser, options: Page, errors: string[], 
     "a file's page keeps the clicks on its buttons",
     await waitForEntry(options, (entry) => entry.script === "content" && entry.message === "Clicked expand-all"),
   );
-  const levels = new Set((await readLog(options)).map(({ level }) => level));
+  const entries = await readLog(options);
+  const levels = new Set(entries.map(({ level }) => level));
   check("nothing below the level is kept", !levels.has("trace"), [...levels].join(", "));
+  const opened = entries.find(({ message }) => message === `Opened ${SAMPLE} as JSON`);
+  check(
+    "addresses of files are shortened to their names",
+    opened?.properties["url"] === `file:///…/${SAMPLE}` && !JSON.stringify(entries).includes("/samples/"),
+    String(opened?.properties["url"]),
+  );
+  await file.close();
+}
+
+/**
+ * Logs at Trace, opens the file again and checks that the steps of drawing it are timed.
+ *
+ * @param browser - The browser with the extension.
+ * @param options - The settings page.
+ * @param errors - Collects the script errors.
+ * @param check - Records the checks.
+ */
+async function checkTimings(browser: Browser, options: Page, errors: string[], check: Check): Promise<void> {
+  await clickAction(options, choiceAction(CHOICE_ROW.logLevel, "trace"));
+  await waitForStored(options, "settings", { logLevel: "trace" });
+  const file = await openSample(browser, errors, SAMPLE);
+  check(
+    "at Trace the steps of drawing a file are timed",
+    await waitForEntry(
+      options,
+      (entry) => entry.script === "content" && /^Drew the tree in [\d.]+ ms$/.test(entry.message),
+    ),
+  );
   await file.close();
 }
 

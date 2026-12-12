@@ -1,7 +1,25 @@
 import { afterAll, describe, expect, spyOn, test } from "bun:test";
 import { SCRIPT } from "../../../src/log/entry.ts";
-import { flushLog, getLog, keepEntries, setLogLevel, startLogging } from "../../../src/log/logging.ts";
+import {
+  applyLogSettings,
+  flushLog,
+  getLog,
+  keepEntries,
+  type LogSettings,
+  startLogging,
+} from "../../../src/log/logging.ts";
+import { timed } from "../../../src/log/timing.ts";
 import { readLogEntries } from "../../../src/shared/messages.ts";
+
+/**
+ * Changes the settings of the log as the settings page would, with full addresses off.
+ *
+ * @param logLevel - The level.
+ * @param logFullAddresses - Whether whole addresses are written.
+ */
+function setLog(logLevel: LogSettings["logLevel"], logFullAddresses = false): void {
+  applyLogSettings({ logLevel, logFullAddresses });
+}
 
 /** The messages the content script sent to the background script. */
 const sent: unknown[] = [];
@@ -35,7 +53,7 @@ const quiet = (["debug", "info", "warn", "error"] as const).map((method) =>
 
 afterAll(() => {
   // The log stays configured for the other tests, but logs nothing
-  setLogLevel("off");
+  setLog("off");
   for (const spy of quiet) spy.mockRestore();
   Reflect.deleteProperty(globalThis, "chrome");
 });
@@ -56,7 +74,7 @@ async function takeSent(): Promise<string[]> {
 
 describe("the log of a script", () => {
   test("starts at the level of the settings, and sends what it keeps", async () => {
-    startLogging({ script: SCRIPT.content, level: "info", keeping: "send" });
+    startLogging({ script: SCRIPT.content, settings: { logLevel: "info", logFullAddresses: false }, keeping: "send" });
     const log = getLog("content");
     log.debug("Not kept");
     log.info("Opened {name}", { name: "a.xml" });
@@ -81,12 +99,43 @@ describe("the log of a script", () => {
     onSettingsChange?.({ settings: { newValue: { logLevel: "debug" } } }, "local");
     getLog("content").debug("Now kept");
     expect(await takeSent()).toEqual(["info Log level changed from info to debug", "debug Now kept"]);
-    setLogLevel("off");
+    setLog("off");
     getLog("content").fatal("Nothing");
     expect(await takeSent()).toEqual([]);
-    setLogLevel("trace");
+    setLog("trace");
     getLog("content").trace("Every step");
     expect(await takeSent()).toEqual(["info Log level changed from off to trace", "trace Every step"]);
+  });
+
+  test("shortens the addresses of files unless full addresses are on", async () => {
+    const url = "file:///C:/Users/anna/Invoices/RE-1.xml";
+    getLog("content").info("Read {url}", { url, path: "C:\\Users\\anna\\RE-1.xml" });
+    await flushLog();
+    const [short] = sent.flatMap((message) => readLogEntries(message) ?? []);
+    sent.length = 0;
+    expect(short?.message).toBe("Read file:///…/RE-1.xml");
+    expect(short?.properties).toEqual({ url: "file:///…/RE-1.xml", path: "…\\RE-1.xml" });
+    setLog("trace", true);
+    getLog("content").info("Read {url}", { url });
+    expect(await takeSent()).toEqual(["info Full addresses of files in the log: true", `info Read ${url}`]);
+    setLog("trace");
+    expect(await takeSent()).toEqual(["info Full addresses of files in the log: false"]);
+  });
+
+  test("times steps at trace, and only runs them below it", async () => {
+    const log = getLog("view");
+    expect(timed(log, "Drew the tree", () => 42, { lines: 3 })).toBe(42);
+    await flushLog();
+    const [entry] = sent.flatMap((message) => readLogEntries(message) ?? []);
+    sent.length = 0;
+    expect(entry?.message).toMatch(/^Drew the tree in [\d.]+ ms$/);
+    expect(entry?.properties).toMatchObject({ step: "Drew the tree", lines: 3 });
+    setLog("debug");
+    await takeSent();
+    expect(timed(log, "Drew the tree", () => "done")).toBe("done");
+    expect(await takeSent()).toEqual([]);
+    setLog("trace");
+    await takeSent();
   });
 
   test("logs errors nothing else caught", async () => {

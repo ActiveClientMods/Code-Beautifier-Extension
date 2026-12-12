@@ -1,6 +1,11 @@
 import { CLASS } from "../classes";
 import { createElement } from "../dom";
 import type { FoldableBlock } from "./block";
+import { getLog } from "../../log/logging";
+import { roundedMs } from "../../log/timing";
+
+/** The logger of what is drawn later. */
+const log = getLog("view", "lazy");
 
 /** The event the tree sends when lines were written later. Its detail lists their views. */
 export const WRITTEN_EVENT = "xb-written";
@@ -136,6 +141,8 @@ export class LazyDrawing<N extends object> {
     requestIdleCallback((deadline) => {
       this.#isScheduled = false;
       if (this.#signal?.aborted) return;
+      const started = performance.now();
+      const drawnBefore = this.#next;
       const written: Element[] = [];
       for (const view of this.#unwritten.keys()) {
         if (deadline.timeRemaining() <= 1) break;
@@ -143,6 +150,12 @@ export class LazyDrawing<N extends object> {
       }
       this.#announce(written);
       while (this.#next < this.#queue.length && deadline.timeRemaining() > 1) this.#queue[this.#next++]?.drawPending();
+      log.trace("Drew in the background in {ms} ms", {
+        ms: roundedMs(performance.now() - started),
+        written: written.length,
+        drawn: this.#next - drawnBefore,
+        waiting: this.#unwritten.size + this.#queue.length - this.#next,
+      });
       if (this.#unwritten.size > 0 || this.#next < this.#queue.length) {
         this.#schedule();
         return;
@@ -162,6 +175,7 @@ export class LazyDrawing<N extends object> {
    * browser reports that their chunk is no longer skipped, which comes a frame or two later.
    */
   #writeOnScreen(): void {
+    const started = performance.now();
     const x = this.#tree.getBoundingClientRect().left + 1;
     const written: Element[] = [];
     for (let share = 0.05; share < 1; share += 0.1) {
@@ -170,6 +184,12 @@ export class LazyDrawing<N extends object> {
       for (const view of chunk.querySelectorAll(`.${CLASS.unwritten}`)) if (this.#write(view)) written.push(view);
     }
     this.#announce(written);
+    if (written.length > 0) {
+      log.trace("Wrote the lines on screen in {ms} ms", {
+        ms: roundedMs(performance.now() - started),
+        written: written.length,
+      });
+    }
   }
 
   /**

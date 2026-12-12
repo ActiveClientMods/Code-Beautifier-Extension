@@ -12,6 +12,11 @@ import { CompareToolbar } from "./compare-toolbar";
 import { type Compared, compareFiles } from "./compared-lines";
 import { createLineText, createNumber, createSideLabel, createSign, type LineChange } from "./diff-line";
 import { ACTION } from "../../view/actions";
+import { getLog } from "../../log/logging";
+import { timed } from "../../log/timing";
+
+/** The logger of comparisons. */
+const log = getLog("workspace", "compare");
 
 /** One of the two files of a comparison. */
 export interface CompareSide {
@@ -252,13 +257,30 @@ export class CompareView implements Component {
   #comparedNow(): Compared {
     const known = this.#compared.get(this.#text);
     if (known) return known;
-    const compared = compareFiles(this.#left.file, this.#right.file, this.#text, this.#settings.copyIndent);
+    const compared = timed(
+      log,
+      "Compared the lines",
+      () => compareFiles(this.#left.file, this.#right.file, this.#text, this.#settings.copyIndent),
+      { text: this.#text },
+    );
     this.#compared.set(this.#text, compared);
     return compared;
   }
 
-  /** Lays out the rows again and draws those near the start, with the toolbar and the note. */
+  /** Draws the comparison again, and logs how long it took. */
   #render(): void {
+    timed(
+      log,
+      "Drew the comparison",
+      () => {
+        this.#draw();
+      },
+      { layout: this.#layout, text: this.#text },
+    );
+  }
+
+  /** Lays out the rows again and draws those near the start, with the toolbar and the note. */
+  #draw(): void {
     const compared = this.#comparedNow();
     this.#rows = layOutRows(compared.diff.runs, this.#layout, compared.expanded);
     this.#words = new Map();
