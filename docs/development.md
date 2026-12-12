@@ -106,8 +106,9 @@ src/
   icons/                  extension icons, rendered from assets/icon.svg
 messages/                 the texts of the view and the settings page, one file per language
 project.inlang/           the languages, for Paraglide JS
-scripts/                  build, packaging, messages, icons and sample generator (run with bun)
+scripts/                  build, packaging, messages, icons, sample generator and size report (run with bun)
   samples/                each generated sample in its own module, the e-invoice in xrechnung/
+  code-size/              the parts of the size report: lines, functions, cohesion of classes, printing
 docs/                     these pages, the screenshots in docs/images and the icons of the README in docs/images/icons
 tests/
   unit/                   unit tests (bun test), in the same folders as the code they test
@@ -149,6 +150,7 @@ Classes are used where something holds state or configuration together with beha
 | `bun run screenshots` | Builds, then takes the screenshots in `docs/images` in light and dark mode: a file of each language, the tabs, a comparison of two e-invoices and the settings page. They are taken in Edge, or in Chrome with `-- --browser chrome` |
 | `bun run icons` | Renders the extension icons from `assets/icon.svg`, and the 16 pixel one from `assets/icon-small.svg` |
 | `bun run samples` | Re-creates the generated samples |
+| `bun run size` | Lists the largest files, classes and functions in lines of code, how branched each function is and how the methods of each class hang together, and flags what is over the limits in `scripts/code-size/print.ts`. Name folders to look only there, such as `bun run size src`. `--sort complexity` lists functions by complexity, `--top 30` lists more and `--json` prints everything |
 
 ## Customising
 
