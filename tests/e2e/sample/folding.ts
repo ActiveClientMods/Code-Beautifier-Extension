@@ -5,6 +5,7 @@
  */
 import { clickAction, countVisible, SELECTOR } from "../page.ts";
 import type { OpenedSample } from "./opened-sample.ts";
+import { ACTION, levelAction } from "../../../src/view/actions.ts";
 
 /**
  * Checks that Expand all answers at once and draws what is far off screen in the background.
@@ -14,7 +15,7 @@ import type { OpenedSample } from "./opened-sample.ts";
 export async function checkExpandAll(sample: OpenedSample): Promise<void> {
   const { page, check, expected, isXml, out } = sample;
   const expandStarted = Date.now();
-  await clickAction(page, "expand-all");
+  await clickAction(page, ACTION.expandAll);
   const expandMs = Date.now() - expandStarted;
   const drawnAll = await page
     .waitForFunction(
@@ -52,9 +53,9 @@ export async function checkExpandAll(sample: OpenedSample): Promise<void> {
  */
 export async function checkLevels(sample: OpenedSample): Promise<void> {
   const { page, check } = sample;
-  await clickAction(page, "collapse-all");
+  await clickAction(page, ACTION.collapseAll);
   check("Collapse all folds the top level", (await countVisible(page, `${SELECTOR.tree} ${SELECTOR.children}`)) === 0);
-  await clickAction(page, "level-2");
+  await clickAction(page, levelAction(2));
   const twoLevels = await page.evaluate(
     (s) =>
       Array.from(document.querySelectorAll(`${s.tree} ${s.element}:not(${s.leaf})`)).every((block) => {

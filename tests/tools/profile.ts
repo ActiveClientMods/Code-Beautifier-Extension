@@ -20,7 +20,7 @@ import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import type { CDPSession, Page } from "puppeteer-core";
 import type { BrowserName } from "../../scripts/browsers.ts";
-import { waitForElement } from "../e2e/page.ts";
+import { ACTION_SELECTOR, waitForElement } from "../e2e/page.ts";
 import { closeBrowser, launch } from "./browser.ts";
 
 const SAMPLES_DIR = path.resolve(import.meta.dirname, "..", "..", "samples");
@@ -156,9 +156,9 @@ console.log(`  every line written after ${written.toFixed(0)} ms`);
 await profileScrollAndHover(page, client, `${path.basename(file)} as it opens`);
 
 const started = Date.now();
-await page.evaluate(() => {
-  document.querySelector<HTMLElement>('[data-action="expand-all"]')?.click();
-});
+await page.evaluate((button) => {
+  document.querySelector<HTMLElement>(button)?.click();
+}, ACTION_SELECTOR.expandAll);
 await nextFrames(page);
 const answered = Date.now() - started;
 await page.waitForFunction(() => document.querySelector(".xb-tree .xb-placeholder") === null, {

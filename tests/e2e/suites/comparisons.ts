@@ -11,6 +11,7 @@ import { OUT_DIR } from "../paths.ts";
 import type { Check, Report } from "../report.ts";
 import {
   chooseInMenu,
+  chooseTextInMenu,
   forgetStored,
   OPEN_MENU,
   openWorkspace,
@@ -19,6 +20,7 @@ import {
   tabLabels,
   waitForTabLabels,
 } from "./extension-pages.ts";
+import { ACTION, actionSelector } from "../../../src/view/actions.ts";
 
 /** The selector of the comparison that is shown. */
 const SHOWN = `${SELECTOR.compare}:not([hidden])`;
@@ -54,7 +56,7 @@ export async function testComparisons(browser: Browser, report: Report): Promise
   );
   check(
     "after a reload the comparison comes back as it was left",
-    pressed === "compare-inline,compare-source" &&
+    pressed === `${ACTION.compareInline},${ACTION.compareSource}` &&
       (await textOf(page, SELECTOR.fileName)) === "compare-new.xml ↔ compare-old.xml",
     `${pressed} · ${await textOf(page, SELECTOR.fileName)}`,
   );
@@ -105,7 +107,7 @@ function writeInvoices(): [string, string] {
 async function checkOpening(page: Page, check: Check): Promise<void> {
   await page.click(`${SELECTOR.tab}:nth-child(1)`, { button: "right" });
   await waitForElement(page, OPEN_MENU);
-  await chooseInMenu(page, "compare-with");
+  await chooseInMenu(page, ACTION.compareWith);
   await waitUntil(
     page,
     (menu) =>
@@ -117,7 +119,7 @@ async function checkOpening(page: Page, check: Check): Promise<void> {
   const offered = await page.$$eval(`${OPEN_MENU} [role^="menuitem"]`, (entries) =>
     entries.map((entry) => entry.textContent),
   );
-  await chooseInMenu(page, "compare-new.xml");
+  await chooseTextInMenu(page, "compare-new.xml");
   await waitForElement(page, `${SHOWN} ${SELECTOR.diffRow}`);
   check(
     "Compare with offers the other files and opens a tab that compares them",
@@ -143,7 +145,7 @@ async function checkOpening(page: Page, check: Check): Promise<void> {
  */
 async function checkChanges(page: Page, check: Check): Promise<void> {
   const skipped = await textOf(page, SELECTOR.diffSkipped);
-  await page.click(`${SHOWN} [data-action="show-unchanged"]`);
+  await page.click(`${SHOWN} ${actionSelector(ACTION.showUnchanged)}`);
   await waitUntil(page, (selector) => document.querySelector(selector) === null, `${SHOWN} ${SELECTOR.diffSkipped}`);
   check(
     "unchanged lines between the changes are hidden until asked for",
@@ -173,7 +175,7 @@ async function checkChanges(page: Page, check: Check): Promise<void> {
  * @param check - Records the checks.
  */
 async function checkLayouts(page: Page, check: Check): Promise<void> {
-  await clickAction(page, "compare-inline");
+  await clickAction(page, ACTION.compareInline);
   await waitUntil(
     page,
     (selector) => Array.from(document.querySelectorAll(selector), (sign) => sign.textContent).join("") === "−+−++",
@@ -184,13 +186,13 @@ async function checkLayouts(page: Page, check: Check): Promise<void> {
   );
   check("Inline lists removed lines before added ones", signs === "−+−++", signs);
 
-  await clickAction(page, "compare-source");
+  await clickAction(page, ACTION.compareSource);
   await waitUntil(
     page,
     (selector) => document.querySelector(selector)?.getAttribute("aria-pressed") === "true",
-    `${SHOWN} [data-action="compare-source"]`,
+    `${SHOWN} ${actionSelector(ACTION.compareSource)}`,
   );
-  await clickAction(page, "swap-sides");
+  await clickAction(page, ACTION.swapSides);
   await waitUntil(
     page,
     (selector) => document.querySelector(selector)?.textContent === "compare-new.xml ↔ compare-old.xml",

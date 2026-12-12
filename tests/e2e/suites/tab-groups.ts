@@ -10,6 +10,7 @@ import { OUT_DIR, SAMPLES_DIR } from "../paths.ts";
 import type { Check, Report } from "../report.ts";
 import {
   chooseInMenu,
+  chooseTextInMenu,
   forgetStored,
   OPEN_MENU,
   openWorkspace,
@@ -20,6 +21,7 @@ import {
   tabNamed,
   waitForShownFile,
 } from "./extension-pages.ts";
+import { ACTION, groupColorAction } from "../../../src/view/actions.ts";
 
 /**
  * Checks groups of tabs in the workspace: making one from a tab's menu and naming it, adding a
@@ -55,7 +57,7 @@ export async function testTabGroups(browser: Browser, report: Report): Promise<v
   await checkStoring(page, check);
   await page.click(SELECTOR.groupChip, { button: "right" });
   await waitForElement(page, OPEN_MENU);
-  await chooseInMenu(page, "close-group");
+  await chooseInMenu(page, ACTION.closeGroup);
   await waitForLayout(page, "api-response.json*, yaml-features.yaml");
   await waitForStored(page, "workspace", { groups: [] });
   check(
@@ -79,7 +81,7 @@ export async function testTabGroups(browser: Browser, report: Report): Promise<v
 async function checkMakingGroup(page: Page, check: Check): Promise<void> {
   await page.click(await tabNamed(page, "sample.xml"), { button: "right" });
   await waitForElement(page, OPEN_MENU);
-  await chooseInMenu(page, "add-to-new-group");
+  await chooseInMenu(page, ACTION.addToNewGroup);
   await waitForElement(page, SELECTOR.tabRename);
   const startName = await page.$eval(SELECTOR.tabRename, (input) => (input as HTMLInputElement).value);
   await page.keyboard.down("Control");
@@ -97,7 +99,7 @@ async function checkMakingGroup(page: Page, check: Check): Promise<void> {
 
   await page.click(await tabNamed(page, "kubernetes-app.yaml"), { button: "right" });
   await waitForElement(page, OPEN_MENU);
-  await chooseInMenu(page, "Add to Orders");
+  await chooseTextInMenu(page, "Add to Orders");
   await waitForLayout(page, "api-response.json*, sample.xml@Orders, kubernetes-app.yaml@Orders, yaml-features.yaml");
   check(
     "Add to a group puts the tab after the group's tabs",
@@ -142,7 +144,7 @@ async function checkCollapsing(page: Page, check: Check): Promise<void> {
   const focusBack = await page.evaluate((selector) => document.activeElement?.matches(selector) === true, header);
   check(
     "Shift+F10 on a collapsed group opens the group's menu, and Escape goes back to the group",
-    menuItems.includes("expand-group") && menuItems.includes("group-color-red") && focusBack,
+    menuItems.includes(ACTION.expandGroup) && menuItems.includes(groupColorAction("red")) && focusBack,
     `${menuItems.join(" ")} · focus back: ${String(focusBack)}`,
   );
   await page.focus(header);
@@ -164,7 +166,7 @@ async function checkCollapsing(page: Page, check: Check): Promise<void> {
 async function checkColorAndPin(page: Page, check: Check): Promise<void> {
   await page.click(SELECTOR.groupChip, { button: "right" });
   await waitForElement(page, OPEN_MENU);
-  await chooseInMenu(page, "group-color-red");
+  await chooseInMenu(page, groupColorAction("red"));
   await waitUntil(
     page,
     (selector) => document.querySelector<HTMLElement>(selector)?.dataset["color"] === "red",
@@ -175,7 +177,7 @@ async function checkColorAndPin(page: Page, check: Check): Promise<void> {
 
   await page.click(SELECTOR.groupChip, { button: "right" });
   await waitForElement(page, OPEN_MENU);
-  await chooseInMenu(page, "pin-group");
+  await chooseInMenu(page, ACTION.pinGroup);
   await waitForLayout(page, "api-response.json*, sample.xml*@Orders, kubernetes-app.yaml*@Orders, yaml-features.yaml");
   check(
     "Pin group pins its tabs and moves them to the end of the pinned tabs",

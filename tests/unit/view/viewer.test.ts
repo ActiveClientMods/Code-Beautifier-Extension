@@ -7,6 +7,7 @@ import { CLASS, HIGHLIGHT } from "../../../src/view/classes.ts";
 import { SearchHistoryList } from "../../../src/view/search/search-history-list.ts";
 import { showAsPage } from "../../../src/view/page.ts";
 import { Viewer } from "../../../src/view/viewer.ts";
+import { ACTION, actionSelector } from "../../../src/view/actions.ts";
 
 const TEXT = '{\n  "name": "Ada",\n  "languages": ["en", "de"]\n}\n';
 
@@ -139,7 +140,7 @@ describe("Viewer", () => {
 
   test("marks the view, not the page, when Wrap is switched off", () => {
     const viewer = openViewer();
-    const wrap = viewer.element.querySelector('[data-action="wrap"]');
+    const wrap = viewer.element.querySelector(actionSelector(ACTION.wrap));
     if (!(wrap instanceof HTMLElement)) throw new Error("The view has no Wrap button");
     wrap.click();
     expect(viewer.element.classList.contains(CLASS.noWrap)).toBe(true);

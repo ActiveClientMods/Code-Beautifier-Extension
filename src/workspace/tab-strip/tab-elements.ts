@@ -9,6 +9,7 @@ import { CLASS } from "../../view/classes";
 import { appendSpan, createButton, createElement } from "../../view/dom";
 import { createIcon } from "../../view/icons";
 import { comparisonOf, type Tab, type TabGroup } from "../state/workspace";
+import { ACTION, type Action } from "../../view/actions";
 
 /** What a tab shows about its file beyond its name. */
 export type TabMark = "loading" | "unreadable" | "needs-permission" | "stored-copy";
@@ -82,8 +83,8 @@ export function fillTab(element: HTMLElement, look: TabLook): void {
   if (comparisonOf(tab)) element.appendChild(createIcon("compare"));
   appendSpan(element, label, CLASS.tabLabel);
   if (mark && mark !== "loading") element.appendChild(createElement("span", CLASS.tabMark)).ariaHidden = "true";
-  element.appendChild(createTabButton(m.tabMenu(), "tab-menu", "ellipsis", CLASS.tabMore));
-  if (!tab.pinned) element.appendChild(createTabButton(m.closeTabTitle(), "close-tab", "close", CLASS.tabClose));
+  element.appendChild(createTabButton(m.tabMenu(), ACTION.tabMenu, "ellipsis", CLASS.tabMore));
+  if (!tab.pinned) element.appendChild(createTabButton(m.closeTabTitle(), ACTION.closeTab, "close", CLASS.tabClose));
 }
 
 /**
@@ -171,7 +172,7 @@ function createChip(group: TabGroup, size: number): HTMLElement {
  */
 function createTabButton(
   title: string,
-  action: string,
+  action: Action,
   icon: "close" | "ellipsis",
   className: string,
 ): HTMLButtonElement {

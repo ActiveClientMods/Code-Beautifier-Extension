@@ -44,6 +44,7 @@ import {
   searchHistoryText,
   THEME_LABELS,
 } from "./labels";
+import { ACTION, actionSelector, CHOICE_ROW } from "../view/actions";
 
 /** The settings page: groups of settings with one row each, and a footer with a note and the reset button. */
 class OptionsPage {
@@ -79,7 +80,7 @@ class OptionsPage {
   #createFooter(): HTMLElement {
     const reset = createButton({
       label: m.resetDefaults(),
-      action: "reset-settings",
+      action: ACTION.resetSettings,
       icon: "reset",
       variant: "outline",
       onClick: () => {
@@ -125,7 +126,7 @@ class OptionsPage {
     return createGroup(m.groupAppearance(), [
       createRow(m.language(), m.languageDescription(), this.#createLanguageList(settings.language)),
       createChoiceRow(m.theme(), m.themeDescription(), {
-        action: "theme",
+        action: CHOICE_ROW.theme,
         choices: THEME_CHOICES,
         labelOf: (theme) => THEME_LABELS[theme](),
         current: settings.theme,
@@ -136,14 +137,14 @@ class OptionsPage {
       }),
       createChoiceRow(m.wrapLines(), m.wrapDescription(), {
         ...ON_OFF,
-        action: "wrap-lines",
+        action: CHOICE_ROW.wrapLines,
         current: settings.wrapLines,
         onChoose: (wrapLines) => {
           this.#save({ wrapLines });
         },
       }),
       createChoiceRow(m.pinnedTags(), m.pinnedTagsDescription(), {
-        action: "pinned-tags",
+        action: CHOICE_ROW.pinnedTags,
         choices: STICKY_LINE_CHOICES,
         keyOf: (lines) => (lines === 0 ? "off" : String(lines)),
         labelOf: (lines) => (lines === 0 ? m.off() : String(lines)),
@@ -164,7 +165,7 @@ class OptionsPage {
   #createOpening(settings: Settings): HTMLElement {
     return createGroup(m.groupOpening(), [
       createChoiceRow(m.openFilesIn(), m.openFilesInDescription(), {
-        action: "open-files-in",
+        action: CHOICE_ROW.openFilesIn,
         choices: OPEN_FILES_IN_CHOICES,
         labelOf: (place) => OPEN_FILES_IN_LABELS[place](),
         current: settings.openFilesIn,
@@ -173,7 +174,7 @@ class OptionsPage {
         },
       }),
       createChoiceRow(m.unfoldOnOpen(), m.unfoldOnOpenDescription(), {
-        action: "open-depth",
+        action: CHOICE_ROW.openDepth,
         choices: OPEN_DEPTH_CHOICES,
         labelOf: openDepthLabel,
         current: settings.openDepth,
@@ -188,7 +189,7 @@ class OptionsPage {
           value: settings.longValueLength,
           range: LONG_VALUE_RANGE,
           step: 100,
-          action: "long-value-length",
+          action: ACTION.longValueLength,
           label: m.shortenValuesLabel(),
           unit: m.unitCharacters(),
           onChange: (longValueLength) => {
@@ -198,7 +199,7 @@ class OptionsPage {
       ),
       createChoiceRow(m.hideLongValues(), m.hideLongValuesDescription(), {
         ...ON_OFF,
-        action: "hide-long-values",
+        action: CHOICE_ROW.hideLongValues,
         current: settings.hideLongValues,
         onChoose: (hideLongValues) => {
           this.#save({ hideLongValues });
@@ -217,7 +218,7 @@ class OptionsPage {
     const copies = this.#createCopiesRow();
     return createGroup(m.groupTabs(), [
       createChoiceRow(m.manyTabs(), m.manyTabsDescription(), {
-        action: "many-tabs",
+        action: CHOICE_ROW.manyTabs,
         choices: MANY_TABS_CHOICES,
         labelOf: (choice) => MANY_TABS_LABELS[choice](),
         current: settings.manyTabs,
@@ -227,7 +228,7 @@ class OptionsPage {
       }),
       createChoiceRow(m.keepFileCopies(), m.keepFileCopiesDescription(), {
         ...ON_OFF,
-        action: "keep-file-copies",
+        action: CHOICE_ROW.keepFileCopies,
         current: settings.keepFileCopies,
         onChoose: (keepFileCopies) => {
           this.#save({ keepFileCopies });
@@ -247,7 +248,7 @@ class OptionsPage {
   #createCopying(settings: Settings): HTMLElement {
     return createGroup(m.groupCopy(), [
       createChoiceRow(m.copyIndentation(), m.copyIndentationDescription(), {
-        action: "indent",
+        action: CHOICE_ROW.indent,
         choices: INDENT_CHOICES,
         keyOf: (indent) => INDENTS[indent]?.key ?? indent,
         labelOf: (indent) => INDENTS[indent]?.label() ?? indent,
@@ -271,7 +272,7 @@ class OptionsPage {
       value: settings.searchesPerFile,
       range: SEARCHES_PER_FILE_RANGE,
       step: 5,
-      action: "searches-per-file",
+      action: ACTION.searchesPerFile,
       label: m.searchesPerFile(),
       unit: m.unitSearches(),
       onChange: (searchesPerFile) => {
@@ -288,7 +289,7 @@ class OptionsPage {
     return createGroup(m.groupSearch(), [
       createChoiceRow(m.rememberSearches(), m.rememberSearchesDescription(), {
         ...ON_OFF,
-        action: "remember-searches",
+        action: CHOICE_ROW.rememberSearches,
         current: settings.rememberSearches,
         onChoose: (rememberSearches) => {
           showRemembering(rememberSearches);
@@ -308,7 +309,7 @@ class OptionsPage {
    */
   #createLanguageList(current: Language): HTMLElement {
     const select = createElement("select", [CLASS.input, CLASS.select]);
-    select.dataset["action"] = "language";
+    select.dataset["action"] = ACTION.language;
     select.setAttribute("aria-label", m.language());
     for (const language of LANGUAGE_CHOICES) {
       const option = createElement("option", undefined, languageLabel(language));
@@ -321,7 +322,7 @@ class OptionsPage {
       if (language === undefined) return;
       this.#save({ language });
       this.show(this.#settings);
-      this.element.querySelector<HTMLElement>("[data-action='language']")?.focus();
+      this.element.querySelector<HTMLElement>(actionSelector(ACTION.language))?.focus();
     });
     return select;
   }
@@ -334,7 +335,7 @@ class OptionsPage {
   #createHistoryRow(): HTMLElement {
     const clear = createButton({
       label: m.clearHistory(),
-      action: "clear-search-history",
+      action: ACTION.clearSearchHistory,
       icon: "close",
       variant: "outline",
       onClick: () => {
@@ -363,7 +364,7 @@ class OptionsPage {
   #createCopiesRow(): { readonly row: HTMLElement; readonly refresh: () => Promise<void> } {
     const clear = createButton({
       label: m.clearCopies(),
-      action: "clear-file-copies",
+      action: ACTION.clearFileCopies,
       icon: "close",
       variant: "outline",
       onClick: () => {

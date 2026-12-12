@@ -6,6 +6,7 @@ import { createElement } from "../dom";
 import type { Block } from "../tree/block";
 import type { TreeView } from "../tree/tree-view";
 import { CopyButton, type CopyButtonOptions } from "./copy-button";
+import { ACTION } from "../actions";
 
 /**
  * What the status bar needs.
@@ -64,7 +65,7 @@ export class StatusBar<N extends object> implements Component {
     this.#crumbs.setAttribute("aria-label", m.pathOfEntry({ kind }));
     this.#textButton = syntax.textOf
       ? this.#createCopyButton(
-          { label: m.copyText(), action: "copy-text", title: m.copyTextTitle({ kind }) },
+          { label: m.copyText(), action: ACTION.copyText, title: m.copyTextTitle({ kind }) },
           (node) => syntax.textOf?.(node) ?? null,
         )
       : null;
@@ -72,7 +73,7 @@ export class StatusBar<N extends object> implements Component {
       ? this.#createCopyButton(
           {
             label: m.copyAs({ language: conversion.name }),
-            action: "copy-converted",
+            action: ACTION.copyConverted,
             title: m.copyEntryAsTitle({ kind, language: conversion.name }),
           },
           (node) => conversion.convert(node, copyIndent),
@@ -80,14 +81,14 @@ export class StatusBar<N extends object> implements Component {
       : null;
     this.#copyButtons = [
       this.#createCopyButton(
-        { label: m.copyEntry({ kind }), action: "copy-element", title: m.copyEntryTitle({ kind }) },
+        { label: m.copyEntry({ kind }), action: ACTION.copyElement, title: m.copyEntryTitle({ kind }) },
         (node) => formatter.format(node),
       ),
       ...(this.#textButton ? [this.#textButton] : []),
       this.#createCopyButton(
         {
           label: m.copyPath({ pathKind: paths.kind }),
-          action: "copy-path",
+          action: ACTION.copyPath,
           title: m.copyPathTitle({ kind, example: paths.example }),
         },
         (node) => paths.pathOf(node),

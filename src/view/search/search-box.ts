@@ -16,6 +16,7 @@ import { SearchHint } from "./search-hint";
 import { SearchHistoryList } from "./search-history-list";
 import { SearchMarks } from "./search-marks";
 import { SearchResults } from "./search-results";
+import { ACTION, searchOptionAction } from "../actions";
 
 /** The rest of a shortened value is shown for a match in it up to this many characters. */
 const EXPAND_FOR_SEARCH_LIMIT = 50_000;
@@ -159,7 +160,7 @@ export class SearchBox<N extends object> implements Component {
     return OPTION_SWITCHES.map(({ option, text, label, key }) => {
       const button = createButton({
         label: text,
-        action: `search-${option}`,
+        action: searchOptionAction(option),
         title: m.switchTitle({ label: label(), key: key.toUpperCase() }),
         onClick: () => {
           this.#toggleOption(option);
@@ -182,7 +183,7 @@ export class SearchBox<N extends object> implements Component {
     return [
       createButton({
         label: m.previousMatch(),
-        action: "search-previous",
+        action: ACTION.searchPrevious,
         title: m.previousMatchTitle(),
         icon: "chevronUp",
         iconOnly: true,
@@ -192,7 +193,7 @@ export class SearchBox<N extends object> implements Component {
       }),
       createButton({
         label: m.nextMatch(),
-        action: "search-next",
+        action: ACTION.searchNext,
         title: m.nextMatchTitle(),
         icon: "chevronDown",
         iconOnly: true,

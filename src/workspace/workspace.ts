@@ -27,6 +27,7 @@ import {
 } from "../shared/messages";
 import { WorkspacePage } from "./page/workspace-page";
 import { loadWorkspace, saveWorkspace } from "./storage/workspace-storage";
+import { ACTION } from "../view/actions";
 
 /** The lock the running workspace holds while its page is open. */
 const LOCK = "code-language-beautifier-workspace";
@@ -71,7 +72,7 @@ function createElsewhereNotice(): HTMLElement {
     createElement("p", undefined, m.workspaceElsewhereHint()),
     createButton({
       label: m.goToWorkspace(),
-      action: "go-to-workspace",
+      action: ACTION.goToWorkspace,
       variant: "outline",
       onClick: () => {
         void chrome.runtime

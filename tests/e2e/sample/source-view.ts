@@ -6,6 +6,7 @@
 import { CLASS } from "../../../src/view/classes.ts";
 import { clickAction, SELECTOR, switchView } from "../page.ts";
 import type { OpenedSample } from "./opened-sample.ts";
+import { ACTION } from "../../../src/view/actions.ts";
 
 /**
  * Checks that Source view shows the file as it is, and that Wrap turns wrapping off.
@@ -29,12 +30,12 @@ export async function checkSourceAndWrap(sample: OpenedSample): Promise<void> {
     check("Source view text is well-formed", sourceBack.ok, sourceBack.ok ? "" : sourceBack.error);
   }
   await switchView(page, "formatted");
-  await clickAction(page, "wrap");
+  await clickAction(page, ACTION.wrap);
   const noWrap = await page.evaluate(
     (view, className) => document.querySelector(view)?.classList.contains(className) === true,
     SELECTOR.view,
     CLASS.noWrap,
   );
   check("Wrap turns wrapping off", noWrap);
-  await clickAction(page, "wrap");
+  await clickAction(page, ACTION.wrap);
 }

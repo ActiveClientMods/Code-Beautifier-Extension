@@ -6,8 +6,9 @@
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import type { Browser, Page } from "puppeteer-core";
+import { type Action, actionSelector } from "../../../src/view/actions.ts";
 import { openExtensionPage } from "../../tools/browser.ts";
-import { SELECTOR, waitForElement, waitUntil } from "../page.ts";
+import { ACTION_SELECTOR, SELECTOR, waitForElement, waitUntil } from "../page.ts";
 import { OUT_DIR, sampleUrl } from "../paths.ts";
 
 /** A page of the extension that a suite works on, and the script errors raised on it. */
@@ -144,47 +145,78 @@ export async function reloadWorkspace(page: Page): Promise<void> {
  */
 function describeWorkspace(page: Page): Promise<string> {
   return page
-    .evaluate(async (s) => {
-      const front = document.querySelector<HTMLElement>(`${s.tab}[aria-selected="true"]`);
-      const message = Array.from(document.querySelectorAll(s.tabMessage)).find(
-        (element) => !element.closest("[hidden]"),
-      );
-      const stored = (await chrome.storage.local.get("workspace"))["workspace"] as { tabs?: unknown[] } | undefined;
-      const { held = [] } = await navigator.locks.query();
-      return JSON.stringify({
-        elsewhereNotice: document.querySelector('[data-action="go-to-workspace"]') !== null,
-        tabs: document.querySelectorAll(s.tab).length,
-        front: front && `${front.querySelector(s.tabLabel)?.textContent ?? ""} (${front.dataset["mark"] ?? "no mark"})`,
-        message: message?.textContent ?? null,
-        trees: document.querySelectorAll(s.tree).length,
-        shownTree: document.querySelector(`${s.view}:not([hidden]) ${s.tree}`) !== null,
-        storedTabs: stored?.tabs?.length ?? 0,
-        heldLocks: held.map((lock) => lock.name),
-        readyState: document.readyState,
-        visibility: document.visibilityState,
-      });
-    }, SELECTOR)
+    .evaluate(
+      async (s, a) => {
+        const front = document.querySelector<HTMLElement>(`${s.tab}[aria-selected="true"]`);
+        const message = Array.from(document.querySelectorAll(s.tabMessage)).find(
+          (element) => !element.closest("[hidden]"),
+        );
+        const stored = (await chrome.storage.local.get("workspace"))["workspace"] as { tabs?: unknown[] } | undefined;
+        const { held = [] } = await navigator.locks.query();
+        return JSON.stringify({
+          elsewhereNotice: document.querySelector(a.goToWorkspace) !== null,
+          tabs: document.querySelectorAll(s.tab).length,
+          front:
+            front && `${front.querySelector(s.tabLabel)?.textContent ?? ""} (${front.dataset["mark"] ?? "no mark"})`,
+          message: message?.textContent ?? null,
+          trees: document.querySelectorAll(s.tree).length,
+          shownTree: document.querySelector(`${s.view}:not([hidden]) ${s.tree}`) !== null,
+          storedTabs: stored?.tabs?.length ?? 0,
+          heldLocks: held.map((lock) => lock.name),
+          readyState: document.readyState,
+          visibility: document.visibilityState,
+        });
+      },
+      SELECTOR,
+      ACTION_SELECTOR,
+    )
     .catch((error: unknown) => `it could not be read (${String(error)})`);
 }
 
 /**
- * Chooses an entry of the open menu.
+ * Chooses a command of the open menu.
  *
  * @param page - The page with the menu.
- * @param label - The text or the action of the entry.
- * @returns Whether the entry was there.
+ * @param action - The command.
+ * @returns Whether the command was there.
  */
-export function chooseInMenu(page: Page, label: string): Promise<boolean> {
+export function chooseInMenu(page: Page, action: Action): Promise<boolean> {
+  return clickIn(page, `${OPEN_MENU} ${actionSelector(action)}`);
+}
+
+/**
+ * Chooses the command of the open menu that shows a text, for commands named after a file or a group.
+ *
+ * @param page - The page with the menu.
+ * @param text - What the command shows, such as `Add to Orders`.
+ * @returns Whether the command was there.
+ */
+export function chooseTextInMenu(page: Page, text: string): Promise<boolean> {
   return page.evaluate(
-    (selector, label) => {
+    (selector, text) => {
       const entries = Array.from(document.querySelectorAll<HTMLElement>(`${selector} [role^="menuitem"]`));
-      const entry = entries.find((each) => each.textContent === label || each.dataset["action"] === label);
+      const entry = entries.find((each) => each.textContent === text);
       entry?.click();
       return entry !== undefined;
     },
     OPEN_MENU,
-    label,
+    text,
   );
+}
+
+/**
+ * Clicks the element that matches a selector.
+ *
+ * @param page - The page.
+ * @param selector - The selector.
+ * @returns Whether the element was there.
+ */
+function clickIn(page: Page, selector: string): Promise<boolean> {
+  return page.evaluate((selector) => {
+    const element = document.querySelector<HTMLElement>(selector);
+    element?.click();
+    return element !== null;
+  }, selector);
 }
 
 /**

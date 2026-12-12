@@ -1,4 +1,5 @@
 import { afterAll, afterEach, beforeAll, describe, expect, test } from "bun:test";
+import { ACTION, type Action, actionSelector, groupColorAction } from "../../../../src/view/actions.ts";
 import { CLASS } from "../../../../src/view/classes.ts";
 import { Menu, type MenuEntry } from "../../../../src/view/components/menu.ts";
 
@@ -12,7 +13,7 @@ let chosen: string[] = [];
  * @param changes - What differs from that.
  * @returns The command.
  */
-const command = (action: string, changes: Partial<Exclude<MenuEntry, "separator">> = {}): MenuEntry => ({
+const command = (action: Action, changes: Partial<Exclude<MenuEntry, "separator">> = {}): MenuEntry => ({
   label: action,
   action,
   onSelect: () => chosen.push(action),
@@ -39,8 +40,8 @@ function openMenu(entries: readonly MenuEntry[]): HTMLElement {
  * @returns The button.
  * @throws When the menu has no such command.
  */
-function item(action: string): HTMLButtonElement {
-  const button = document.querySelector<HTMLButtonElement>(`[data-action="${action}"]`);
+function item(action: Action): HTMLButtonElement {
+  const button = document.querySelector<HTMLButtonElement>(actionSelector(action));
   if (!button) throw new Error(`No command ${action}`);
   return button;
 }
@@ -72,7 +73,7 @@ afterAll(() => {
 
 describe("Menu", () => {
   test("shows its commands in order, with lines between groups, and focuses the first one", () => {
-    const menu = openMenu([command("pin"), "separator", command("close")]);
+    const menu = openMenu([command(ACTION.pinTab), "separator", command(ACTION.closeTab)]);
     expect(menu.getAttribute("role")).toBe("menu");
     expect(menu.getAttribute("aria-label")).toBe("Tab");
     expect(Array.from(menu.children, (child) => child.getAttribute("role"))).toEqual([
@@ -80,45 +81,54 @@ describe("Menu", () => {
       "separator",
       "menuitem",
     ]);
-    expect(document.activeElement).toBe(item("pin"));
+    expect(document.activeElement).toBe(item(ACTION.pinTab));
   });
 
   test("runs a command when it is chosen", () => {
-    openMenu([command("pin"), command("close")]);
-    item("close").click();
-    expect(chosen).toEqual(["close"]);
+    openMenu([command(ACTION.pinTab), command(ACTION.closeTab)]);
+    item(ACTION.closeTab).click();
+    expect(chosen).toEqual([ACTION.closeTab]);
   });
 
   test("shows a colour before a label, and which of a set is chosen", () => {
-    openMenu([command("red", { swatch: "red", checked: true }), command("blue", { swatch: "blue", checked: false })]);
-    const swatch = item("red").firstElementChild;
+    openMenu([
+      command(groupColorAction("red"), { swatch: "red", checked: true }),
+      command(groupColorAction("blue"), { swatch: "blue", checked: false }),
+    ]);
+    const swatch = item(groupColorAction("red")).firstElementChild;
     expect(swatch?.classList.contains(CLASS.menuSwatch)).toBe(true);
     expect(swatch instanceof HTMLElement ? swatch.dataset["color"] : undefined).toBe("red");
-    expect([item("red"), item("blue")].map((each) => each.getAttribute("role"))).toEqual([
-      "menuitemradio",
-      "menuitemradio",
-    ]);
-    expect([item("red"), item("blue")].map((each) => each.getAttribute("aria-checked"))).toEqual(["true", "false"]);
+    expect(
+      [item(groupColorAction("red")), item(groupColorAction("blue"))].map((each) => each.getAttribute("role")),
+    ).toEqual(["menuitemradio", "menuitemradio"]);
+    expect(
+      [item(groupColorAction("red")), item(groupColorAction("blue"))].map((each) => each.getAttribute("aria-checked")),
+    ).toEqual(["true", "false"]);
   });
 
   test("leaves out the colour and the chosen state of other commands", () => {
-    openMenu([command("pin")]);
-    expect(item("pin").querySelector(`.${CLASS.menuSwatch}`)).toBeNull();
-    expect(item("pin").hasAttribute("aria-checked")).toBe(false);
+    openMenu([command(ACTION.pinTab)]);
+    expect(item(ACTION.pinTab).querySelector(`.${CLASS.menuSwatch}`)).toBeNull();
+    expect(item(ACTION.pinTab).hasAttribute("aria-checked")).toBe(false);
   });
 
   test("the arrow keys, Home and End move between the commands that can be chosen, around the ends", () => {
-    const menu = openMenu([command("a"), command("off", { disabled: true }), command("b"), command("c")]);
-    expect(item("off").disabled).toBe(true);
+    const menu = openMenu([
+      command(ACTION.pinTab),
+      command(ACTION.renameTab, { disabled: true }),
+      command(ACTION.closeTab),
+      command(ACTION.ungroup),
+    ]);
+    expect(item(ACTION.renameTab).disabled).toBe(true);
     press(menu, "ArrowDown");
-    expect(document.activeElement).toBe(item("b"));
+    expect(document.activeElement).toBe(item(ACTION.closeTab));
     press(menu, "End");
-    expect(document.activeElement).toBe(item("c"));
+    expect(document.activeElement).toBe(item(ACTION.ungroup));
     press(menu, "ArrowDown");
-    expect(document.activeElement).toBe(item("a"));
+    expect(document.activeElement).toBe(item(ACTION.pinTab));
     press(menu, "ArrowUp");
-    expect(document.activeElement).toBe(item("c"));
+    expect(document.activeElement).toBe(item(ACTION.ungroup));
     press(menu, "Home");
-    expect(document.activeElement).toBe(item("a"));
+    expect(document.activeElement).toBe(item(ACTION.pinTab));
   });
 });

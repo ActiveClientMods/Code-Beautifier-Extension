@@ -8,6 +8,7 @@ import { clickAction, SELECTOR, waitForClose, waitForElement, waitForStored } fr
 import { sampleUrl } from "../paths.ts";
 import type { Check, Report } from "../report.ts";
 import { forgetStored, isFirefox, OPEN_MENU, openPage, tabLabels, waitForShownFile } from "./extension-pages.ts";
+import { ACTION, actionSelector, CHOICE_ROW, choiceAction } from "../../../src/view/actions.ts";
 
 /** Opens samples in browser tabs of their own, and finds the workspace they move to. */
 class BrowserTabs {
@@ -49,7 +50,7 @@ class BrowserTabs {
     const page = await this.open(file);
     await waitForElement(page, SELECTOR.tree);
     const closed = waitForClose(page);
-    await page.click('[data-action="open-in-tabs"]');
+    await page.click(actionSelector(ACTION.openInTabs));
     await closed;
     return page;
   }
@@ -108,7 +109,7 @@ export async function testOpenInTabs(browser: Browser, report: Report): Promise<
     return;
   }
   await waitForElement(options, SELECTOR.option);
-  await clickAction(options, "open-files-in-workspace");
+  await clickAction(options, choiceAction(CHOICE_ROW.openFilesIn, "workspace"));
   // A file reads the setting when it opens
   await waitForStored(options, "settings", { openFilesIn: "workspace" });
   const moved = await tabs.open("api-response.json");
@@ -131,7 +132,7 @@ export async function testOpenInTabs(browser: Browser, report: Report): Promise<
   );
 
   check("no script errors", errors.length === 0, errors.join(" | "));
-  await clickAction(options, "reset-settings");
+  await clickAction(options, ACTION.resetSettings);
   await waitForStored(options, "settings", undefined);
   await forgetStored(options, ["workspace"]);
   await reopened?.close();
@@ -156,7 +157,7 @@ async function checkButton(tabs: BrowserTabs, check: Check): Promise<Page | unde
   check("Open in tabs opens the workspace with the file in front", await waitForShownFile(workspace, "sample.xml"));
   check(
     "the workspace's views have no Open in tabs button",
-    (await workspace.$('[data-action="open-in-tabs"]')) === null,
+    (await workspace.$(actionSelector(ACTION.openInTabs))) === null,
   );
 
   await tabs.moveWithButton("yaml-features.yaml");
@@ -209,7 +210,7 @@ async function checkOwnTab(browser: Browser, workspace: Page, check: Check): Pro
   await waitForElement(workspace, OPEN_MENU);
   const standalone = `${sampleUrl("sample.xml")}#standalone`;
   const ownTab = await findNewPage(browser, standalone, async () => {
-    await workspace.click('[data-action="open-in-own-tab"]');
+    await workspace.click(actionSelector(ACTION.openInOwnTab));
   });
   const hasTree = ownTab
     ? await waitForElement(ownTab, SELECTOR.tree, 5000).then(
@@ -224,7 +225,7 @@ async function checkOwnTab(browser: Browser, workspace: Page, check: Check): Pro
   );
   check(
     "a file in its own tab offers to move to the workspace",
-    (await ownTab?.$('[data-action="open-in-tabs"]')) != null,
+    (await ownTab?.$(actionSelector(ACTION.openInTabs))) != null,
   );
   await ownTab?.close();
 }

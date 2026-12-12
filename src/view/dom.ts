@@ -1,6 +1,7 @@
 import { XHTML_NAMESPACE } from "../formats/xml/nodes";
 import { CLASS } from "./classes";
 import { createIcon, type IconName } from "./icons";
+import type { Action } from "./actions";
 
 /**
  * Creates an HTML element.
@@ -73,7 +74,7 @@ export interface ButtonOptions {
   /** The text on the button. For icon-only buttons, the name screen readers announce. */
   readonly label: string;
   /** Names the button's action in its `data-action` attribute, which the tests use to find it. */
-  readonly action: string;
+  readonly action: Action;
   /** Tooltip shown on hover. Icon-only buttons show their label when this is missing. */
   readonly title?: string;
   /** An icon shown before the label. */

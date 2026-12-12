@@ -6,10 +6,11 @@
 import path from "node:path";
 import type { Browser, Page } from "puppeteer-core";
 import { openExtensionPage } from "../../tools/browser.ts";
-import { clickAction, SELECTOR, waitForElement, waitForStored, waitUntil } from "../page.ts";
+import { ACTION_SELECTOR, clickAction, SELECTOR, waitForElement, waitForStored, waitUntil } from "../page.ts";
 import { OUT_DIR } from "../paths.ts";
 import type { Check, Report } from "../report.ts";
 import { openPage, openSample } from "./extension-pages.ts";
+import { ACTION, actionSelector, CHOICE_ROW, choiceAction, searchOptionAction } from "../../../src/view/actions.ts";
 
 /** Opens a sample in a browser tab of its own and waits until it is shown. */
 type OpenFile = (file: string) => Promise<Page>;
@@ -38,7 +39,7 @@ export async function testSearchHistory(browser: Browser, report: Report): Promi
   const { page: options, errors } = opened;
   const check = report.checksOf(name);
   await waitForElement(options, SELECTOR.option);
-  await clickAction(options, "clear-search-history");
+  await clickAction(options, ACTION.clearSearchHistory);
   const open: OpenFile = async (file) => {
     const page = await openSample(browser, errors, file);
     await historyRead(page);
@@ -49,7 +50,7 @@ export async function testSearchHistory(browser: Browser, report: Report): Promi
   await checkOtherFiles(open, check);
   await checkClearing(options, open, check);
   await checkTurningOff(options, open, check);
-  await clickAction(options, "reset-settings");
+  await clickAction(options, ACTION.resetSettings);
   await waitForStored(options, "settings", undefined);
   await options.close();
   check("no script errors", errors.length === 0, errors.join(" | "));
@@ -65,9 +66,9 @@ export async function testSearchHistory(browser: Browser, report: Report): Promi
 async function checkOwnSearches(options: Page, open: OpenFile, check: Check): Promise<void> {
   const first = await open("einvoice-ubl-simple.xml");
   await search(first, "Seller");
-  await clickAction(first, "search-regex");
+  await clickAction(first, searchOptionAction("regex"));
   await search(first, "cbc:I[D]");
-  await clickAction(first, "search-regex");
+  await clickAction(first, searchOptionAction("regex"));
   // The searches are stored after they ran, so the reload must wait for that
   await waitForStored(options, "searchHistory", {
     [first.url()]: { searches: [{ text: "cbc:I[D]" }, { text: "Seller" }] },
@@ -85,12 +86,13 @@ async function checkOwnSearches(options: Page, open: OpenFile, check: Check): Pr
   await first.keyboard.press("ArrowDown");
   await first.keyboard.press("Enter");
   const rerun = await first.evaluate(
-    (s) => ({
+    (s, regexSwitch) => ({
       value: document.querySelector<HTMLInputElement>(s.searchInput)?.value ?? "",
       counter: document.querySelector(s.searchCounter)?.textContent ?? "",
-      regex: document.querySelector('[data-action="search-regex"]')?.getAttribute("aria-pressed") ?? "",
+      regex: document.querySelector(regexSwitch)?.getAttribute("aria-pressed") ?? "",
     }),
     SELECTOR,
+    actionSelector(searchOptionAction("regex")),
   );
   check("Enter runs an earlier search", rerun.value === "cbc:I[D]" && /^1 of \d+$/.test(rerun.counter), rerun.counter);
   check("an earlier search runs with its switches", rerun.regex === "true", rerun.regex);
@@ -108,7 +110,7 @@ async function checkOtherFiles(open: OpenFile, check: Check): Promise<void> {
   const elsewhere = await offered(second);
   check("searches of other files are offered", elsewhere.heading === "Recent in other files", elsewhere.heading);
   check("searches of other files are listed", elsewhere.texts.join() === "cbc:I[D],Seller", elsewhere.texts.join());
-  await second.click(`${SELECTOR.historyOption} [data-action="remove-search"]`);
+  await second.click(`${SELECTOR.historyOption} ${actionSelector(ACTION.removeSearch)}`);
   // The list is drawn again once the removal is stored
   await waitUntil(
     second,
@@ -130,7 +132,7 @@ async function checkOtherFiles(open: OpenFile, check: Check): Promise<void> {
 async function checkClearing(options: Page, open: OpenFile, check: Check): Promise<void> {
   const stored = await historyUsage(options);
   check("the settings page counts the stored searches", stored.includes("1 search in 1 file is stored"), stored);
-  await clickAction(options, "clear-search-history");
+  await clickAction(options, ACTION.clearSearchHistory);
   await waitForStored(options, "searchHistory", undefined);
   const cleared = await open("einvoice-ubl-simple.xml");
   const none = await offered(cleared);
@@ -146,11 +148,11 @@ async function checkClearing(options: Page, open: OpenFile, check: Check): Promi
  * @param check - Records the checks.
  */
 async function checkTurningOff(options: Page, open: OpenFile, check: Check): Promise<void> {
-  await clickAction(options, "remember-searches-off");
+  await clickAction(options, choiceAction(CHOICE_ROW.rememberSearches, "off"));
   // The file opened next reads the setting
   await waitForStored(options, "settings", { rememberSearches: false });
   const perFileOff = await options.$eval(
-    '[data-action="searches-per-file"]',
+    actionSelector(ACTION.searchesPerFile),
     (input) => (input as HTMLInputElement).disabled,
   );
   check("the number of searches per file is off while searches are not remembered", perFileOff);
@@ -206,14 +208,11 @@ async function historyUsage(options: Page): Promise<string> {
   // The row says how many searches are stored once it has read them
   await waitUntil(
     options,
-    () =>
-      document
-        .querySelector('[data-action="clear-search-history"]')
-        ?.closest("section")
-        ?.textContent.includes(" stored") === true,
+    (button) => document.querySelector(button)?.closest("section")?.textContent.includes(" stored") === true,
+    ACTION_SELECTOR.clearSearchHistory,
   );
   return options.$eval(
-    '[data-action="clear-search-history"]',
+    actionSelector(ACTION.clearSearchHistory),
     (button) => button.closest("section")?.textContent ?? "",
   );
 }

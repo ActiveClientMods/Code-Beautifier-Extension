@@ -6,10 +6,18 @@
  */
 import type { EvaluateFunc, Page } from "puppeteer-core";
 import { CLASS } from "../../src/view/classes.ts";
+import { ACTION, type Action, actionSelector } from "../../src/view/actions.ts";
 
 /** A CSS selector for every class name of the view, such as `SELECTOR.tree` for `.xb-tree`. */
 export const SELECTOR = Object.fromEntries(Object.entries(CLASS).map(([key, name]) => [key, `.${name}`])) as {
   [K in keyof typeof CLASS]: `.${(typeof CLASS)[K]}`;
+};
+
+/** A selector for each fixed name of a button, field or menu command, by the same key as in `ACTION`. */
+export const ACTION_SELECTOR = Object.fromEntries(
+  Object.entries(ACTION).map(([key, action]) => [key, actionSelector(action)]),
+) as {
+  [K in keyof typeof ACTION]: `[data-action="${(typeof ACTION)[K]}"]`;
 };
 
 /** How long a wait for the page gives it before the check that follows reports what it shows, in milliseconds. */
@@ -215,12 +223,12 @@ export async function afterFrames(page: Page): Promise<void> {
  * @param action - The button's action, such as `expand-all`.
  * @returns Whether the button was found and clicked.
  */
-export function clickAction(page: Page, action: string): Promise<boolean> {
-  return page.evaluate((action) => {
-    const button = document.querySelector<HTMLElement>(`[data-action="${action}"]`);
+export function clickAction(page: Page, action: Action): Promise<boolean> {
+  return page.evaluate((selector) => {
+    const button = document.querySelector<HTMLElement>(selector);
     button?.click();
     return button !== null;
-  }, action);
+  }, actionSelector(action));
 }
 
 /**
@@ -232,12 +240,12 @@ export function clickAction(page: Page, action: string): Promise<boolean> {
  * @returns Whether it shows.
  */
 export async function switchView(page: Page, view: "formatted" | "source"): Promise<boolean> {
-  const action = `view-${view}`;
+  const action = view === "formatted" ? ACTION.viewFormatted : ACTION.viewSource;
   await clickAction(page, action);
   return waitUntil(
     page,
-    (action) => document.querySelector(`[data-action="${action}"]`)?.getAttribute("aria-pressed") === "true",
-    action,
+    (selector) => document.querySelector(selector)?.getAttribute("aria-pressed") === "true",
+    actionSelector(action),
   );
 }
 
@@ -269,10 +277,10 @@ export function countVisible(page: Page, selector: string): Promise<number> {
  * @param action - The button's action. Copy in the toolbar by default.
  * @returns The copied text, or an empty string if the button is missing or off, or the copy failed.
  */
-export async function copyToClipboard(page: Page, action = "copy"): Promise<string> {
+export async function copyToClipboard(page: Page, action: Action = ACTION.copy): Promise<string> {
   await page.bringToFront();
-  const outcome = await page.evaluate((action) => {
-    const button = document.querySelector<HTMLButtonElement>(`button[data-action="${action}"]`);
+  const outcome = await page.evaluate((selector) => {
+    const button = document.querySelector<HTMLButtonElement>(`button${selector}`);
     if (!button || button.disabled) return Promise.resolve("");
     return new Promise<string>((resolve) => {
       // The reset of an earlier outcome removes the attribute, which is not this copy's outcome
@@ -284,6 +292,6 @@ export async function copyToClipboard(page: Page, action = "copy"): Promise<stri
       }).observe(button, { attributeFilter: ["data-feedback"] });
       button.click();
     });
-  }, action);
+  }, actionSelector(action));
   return outcome === "copied" ? page.evaluate(() => navigator.clipboard.readText()) : "";
 }

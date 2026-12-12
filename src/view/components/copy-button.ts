@@ -1,13 +1,14 @@
 import { m } from "../../paraglide/messages";
 import type { Component } from "../component";
 import { createButton, setButtonContent } from "../dom";
+import type { Action } from "../actions";
 
 /** What a copy button shows and copies. */
 export interface CopyButtonOptions {
   /** What the button shows. */
   readonly label: string;
   /** Names the button's action in its `data-action` attribute. */
-  readonly action: string;
+  readonly action: Action;
   /** The tooltip, which says what is copied. */
   readonly title: string;
   /** `outline` gives the button a border, for the main action of a group. */

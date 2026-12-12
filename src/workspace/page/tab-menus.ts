@@ -29,6 +29,7 @@ import {
   type TabGroup,
   type Workspace,
 } from "../state/workspace";
+import { ACTION, groupColorAction } from "../../view/actions";
 
 /** What the entries of the menus ask the page to do. */
 export interface MenuActions {
@@ -77,20 +78,20 @@ export function tabMenuEntries(workspace: Workspace, tab: Tab, actions: MenuActi
   return [
     {
       label: tab.pinned ? m.unpinTab() : m.pinTab(),
-      action: tab.pinned ? "unpin-tab" : "pin-tab",
+      action: tab.pinned ? ACTION.unpinTab : ACTION.pinTab,
       icon: "pin",
       onSelect: change((current) => setPinned(current, id, !tab.pinned)),
     },
     {
       label: m.renameTab(),
-      action: "rename-tab",
+      action: ACTION.renameTab,
       onSelect: () => {
         actions.rename(id);
       },
     },
     {
       label: m.reloadTab(),
-      action: "reload-tab",
+      action: ACTION.reloadTab,
       icon: "reset",
       onSelect: () => {
         actions.reload(id);
@@ -101,16 +102,21 @@ export function tabMenuEntries(workspace: Workspace, tab: Tab, actions: MenuActi
     "separator",
     ...groupEntries(workspace, tab, actions),
     "separator",
-    { label: m.closeTab(), action: "close-tab", icon: "close", onSelect: change((current) => closeTab(current, id)) },
+    {
+      label: m.closeTab(),
+      action: ACTION.closeTab,
+      icon: "close",
+      onSelect: change((current) => closeTab(current, id)),
+    },
     {
       label: m.closeOtherTabs(),
-      action: "close-other-tabs",
+      action: ACTION.closeOtherTabs,
       disabled: !hasOthers,
       onSelect: change((current) => closeOtherTabs(current, id)),
     },
     {
       label: m.closeTabsToTheRight(),
-      action: "close-tabs-to-the-right",
+      action: ACTION.closeTabsToTheRight,
       disabled: !hasRight,
       onSelect: change((current) => closeTabsToTheRight(current, id)),
     },
@@ -130,7 +136,7 @@ export function compareMenuEntries(workspace: Workspace, tab: Tab, actions: Menu
   const change = changeWith(actions);
   return comparableWith(workspace, tab).map((other) => ({
     label: labels.get(other.id) ?? other.name,
-    action: "compare-with-tab",
+    action: ACTION.compareWithTab,
     onSelect: change((current) => openComparison(current, crypto.randomUUID(), tab.id, other.id)),
   }));
 }
@@ -150,36 +156,36 @@ export function groupMenuEntries(workspace: Workspace, group: TabGroup, actions:
   return [
     {
       label: m.renameGroup(),
-      action: "rename-group",
+      action: ACTION.renameGroup,
       onSelect: () => {
         actions.renameGroup(id);
       },
     },
     {
       label: group.collapsed ? m.expandGroup() : m.collapseGroup(),
-      action: group.collapsed ? "expand-group" : "collapse-group",
+      action: group.collapsed ? ACTION.expandGroup : ACTION.collapseGroup,
       disabled: cantCollapse,
       onSelect: change((current) => setGroupCollapsed(current, id, !group.collapsed)),
     },
     {
       label: group.pinned ? m.unpinGroup() : m.pinGroup(),
-      action: group.pinned ? "unpin-group" : "pin-group",
+      action: group.pinned ? ACTION.unpinGroup : ACTION.pinGroup,
       icon: "pin",
       onSelect: change((current) => setGroupPinned(current, id, !group.pinned)),
     },
     "separator",
     ...GROUP_COLORS.map((color): MenuEntry => ({
       label: COLOR_LABELS[color](),
-      action: `group-color-${color}`,
+      action: groupColorAction(color),
       swatch: color,
       checked: group.color === color,
       onSelect: change((current) => setGroupColor(current, id, color)),
     })),
     "separator",
-    { label: m.ungroup(), action: "ungroup", onSelect: change((current) => ungroup(current, id)) },
+    { label: m.ungroup(), action: ACTION.ungroup, onSelect: change((current) => ungroup(current, id)) },
     {
       label: m.closeGroup(),
-      action: "close-group",
+      action: ACTION.closeGroup,
       icon: "close",
       onSelect: change((current) => closeGroup(current, id)),
     },
@@ -197,7 +203,7 @@ export function groupMenuEntries(workspace: Workspace, group: TabGroup, actions:
 function compareEntry(workspace: Workspace, tab: Tab, actions: MenuActions): MenuEntry {
   return {
     label: m.compareWith(),
-    action: "compare-with",
+    action: ACTION.compareWith,
     icon: "compare",
     disabled: comparableWith(workspace, tab).length === 0,
     onSelect: () => {
@@ -219,7 +225,7 @@ function groupEntries(workspace: Workspace, tab: Tab, actions: MenuActions): Men
   const change = changeWith(actions);
   const newGroup: MenuEntry = {
     label: m.addToNewGroup(),
-    action: "add-to-new-group",
+    action: ACTION.addToNewGroup,
     onSelect: () => {
       const groupId = crypto.randomUUID();
       actions.change((current) =>
@@ -232,7 +238,7 @@ function groupEntries(workspace: Workspace, tab: Tab, actions: MenuActions): Men
     .filter((other) => other !== group)
     .map((other): MenuEntry => ({
       label: m.addToGroup({ group: other.name }),
-      action: "add-to-group",
+      action: ACTION.addToGroup,
       swatch: other.color,
       onSelect: change((current) => addToGroup(current, tab.id, other.id)),
     }));
@@ -242,12 +248,12 @@ function groupEntries(workspace: Workspace, tab: Tab, actions: MenuActions): Men
     ...otherGroups,
     {
       label: m.removeFromGroup(),
-      action: "remove-from-group",
+      action: ACTION.removeFromGroup,
       onSelect: change((current) => removeFromGroup(current, tab.id)),
     },
     {
       label: m.groupSettings({ group: group.name }),
-      action: "group-menu",
+      action: ACTION.groupMenu,
       swatch: group.color,
       onSelect: () => {
         actions.openGroupMenu(group.id);
@@ -266,7 +272,7 @@ function groupEntries(workspace: Workspace, tab: Tab, actions: MenuActions): Men
 function ownTabEntry(url: string, actions: MenuActions): MenuEntry {
   return {
     label: m.openInOwnTab(),
-    action: "open-in-own-tab",
+    action: ACTION.openInOwnTab,
     icon: "externalLink",
     onSelect: () => {
       actions.openInOwnTab(url);

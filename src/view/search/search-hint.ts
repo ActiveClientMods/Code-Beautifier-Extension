@@ -2,6 +2,7 @@ import { CLASS } from "../classes";
 import type { Component } from "../component";
 import { appendSpan, createButton, createElement } from "../dom";
 import { m } from "../../paraglide/messages";
+import { ACTION } from "../actions";
 
 /**
  * A note under the search box when a search with `*` finds nothing. It offers the same search
@@ -41,7 +42,7 @@ export class SearchHint implements Component {
   show(pattern: string, wasRegex: boolean, count: number): void {
     const button = createButton({
       label: pattern,
-      action: "use-wildcard",
+      action: ACTION.useWildcard,
       title: m.wildcardTitle({ pattern }),
       onClick: () => {
         this.hide();

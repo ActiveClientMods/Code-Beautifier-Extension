@@ -11,6 +11,7 @@ import { copyToClipboard, SELECTOR } from "../page.ts";
 import { SAMPLES_DIR } from "../paths.ts";
 import type { Check, Report } from "../report.ts";
 import { openSample } from "./extension-pages.ts";
+import { ACTION, actionSelector } from "../../../src/view/actions.ts";
 
 /** Entries whose text Copy text is checked on: the first match of a search, and its text. */
 const COPY_TEXT_CASES = [
@@ -63,7 +64,7 @@ async function checkCopyText(
   check: Check,
 ): Promise<void> {
   await selectFirstMatch(page, search);
-  const { disabled, title } = await page.$eval('[data-action="copy-text"]', (button) => ({
+  const { disabled, title } = await page.$eval(actionSelector(ACTION.copyText), (button) => ({
     disabled: (button as HTMLButtonElement).disabled,
     title: (button as HTMLButtonElement).title,
   }));
@@ -87,7 +88,7 @@ async function checkJsonOfYaml(open: OpenFile, check: Check): Promise<void> {
   const k8sData = parseAllDocuments(k8s).map((document) => document.toJS() as unknown);
   const yamlPage = await open("kubernetes-app.yaml");
   const entryButtonOff = await yamlPage.$eval(
-    '[data-action="copy-converted"]',
+    actionSelector(ACTION.copyConverted),
     (button) => (button as HTMLButtonElement).disabled,
   );
   check("Copy as JSON for an entry waits for a selection", entryButtonOff);

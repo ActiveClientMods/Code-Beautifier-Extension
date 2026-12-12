@@ -10,6 +10,7 @@ import type { Component } from "../../view/component";
 import { createButton, createDivider, createElement, setPressed } from "../../view/dom";
 import { createIcon } from "../../view/icons";
 import type { CompareText } from "../state/workspace";
+import { ACTION, type Action } from "../../view/actions";
 
 /** What the buttons of the toolbar ask the comparison to do. */
 export interface CompareToolbarActions {
@@ -46,7 +47,7 @@ export class CompareToolbar implements Component {
   constructor(names: string, actions: CompareToolbarActions) {
     this.#previous = createButton({
       label: m.previousChange(),
-      action: "previous-change",
+      action: ACTION.previousChange,
       icon: "chevronUp",
       iconOnly: true,
       onClick: () => {
@@ -55,7 +56,7 @@ export class CompareToolbar implements Component {
     });
     this.#next = createButton({
       label: m.nextChange(),
-      action: "next-change",
+      action: ACTION.nextChange,
       icon: "chevronDown",
       iconOnly: true,
       onClick: () => {
@@ -63,12 +64,12 @@ export class CompareToolbar implements Component {
       },
     });
     this.#layoutButtons = new Map([
-      ["split", createChoice(m.compareSideBySide(), m.compareSideBySideTitle(), "compare-side-by-side")],
-      ["inline", createChoice(m.compareInline(), m.compareInlineTitle(), "compare-inline")],
+      ["split", createChoice(m.compareSideBySide(), m.compareSideBySideTitle(), ACTION.compareSideBySide)],
+      ["inline", createChoice(m.compareInline(), m.compareInlineTitle(), ACTION.compareInline)],
     ]);
     this.#textButtons = new Map([
-      ["formatted", createChoice(m.viewFormatted(), m.compareFormattedTitle(), "compare-formatted")],
-      ["source", createChoice(m.viewSource(), m.compareSourceTitle(), "compare-source")],
+      ["formatted", createChoice(m.viewFormatted(), m.compareFormattedTitle(), ACTION.compareFormatted)],
+      ["source", createChoice(m.viewSource(), m.compareSourceTitle(), ACTION.compareSource)],
     ]);
     for (const [layout, button] of this.#layoutButtons) {
       button.addEventListener("click", () => {
@@ -149,7 +150,7 @@ export class CompareToolbar implements Component {
       createSegmented(m.compareTextSwitch(), [...this.#textButtons.values()]),
       createButton({
         label: m.swapSides(),
-        action: "swap-sides",
+        action: ACTION.swapSides,
         icon: "swap",
         iconOnly: true,
         onClick: () => {
@@ -173,7 +174,7 @@ export class CompareToolbar implements Component {
  * @param action - What it does, for tests.
  * @returns The button.
  */
-function createChoice(label: string, title: string, action: string): HTMLButtonElement {
+function createChoice(label: string, title: string, action: Action): HTMLButtonElement {
   return createButton({ label, title, action });
 }
 
