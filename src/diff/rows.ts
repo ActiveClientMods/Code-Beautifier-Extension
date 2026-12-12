@@ -6,22 +6,55 @@ export type CompareLayout = "split" | "inline"
 /** How many unchanged lines are shown before and after each change. */
 export const CONTEXT_LINES = 3
 
+/** A line that is the same in both files. */
+export interface SameRow {
+  /** Tells this kind of row apart from the others: the line is the same in both files. */
+  readonly kind: "same"
+  /** The line in the first file, counted from 0. */
+  readonly left: number
+  /** The line in the second file, counted from 0. */
+  readonly right: number
+}
+
 /**
- * A row of lines. `left` and `right` are lines of the first and second file, counted from 0.
- * In a changed row they are the lines compared word by word, and the kind says which is shown.
+ * Side by side: a removed line beside an added one. Either is missing when more lines were
+ * removed than added or the other way round.
  */
-export type LineRow =
-  /** A line that is the same in both files. */
-  | { readonly kind: "same"; readonly left: number; readonly right: number }
-  /** Side by side: a removed line beside an added one. Either is missing when more lines were removed than added or the other way round. */
-  | { readonly kind: "pair"; readonly left: number | null; readonly right: number | null }
-  /** Inline: a removed line. */
-  | { readonly kind: "removed"; readonly left: number; readonly right: number | null }
-  /** Inline: an added line. */
-  | { readonly kind: "added"; readonly left: number | null; readonly right: number }
+export interface PairRow {
+  /** Tells this kind of row apart from the others: a removed and an added line side by side. */
+  readonly kind: "pair"
+  /** The removed line of the first file, counted from 0, or null if there is none. */
+  readonly left: number | null
+  /** The added line of the second file, counted from 0, or null if there is none. */
+  readonly right: number | null
+}
+
+/** Inline: a removed line. */
+export interface RemovedRow {
+  /** Tells this kind of row apart from the others: a removed line, in one column. */
+  readonly kind: "removed"
+  /** The removed line of the first file, counted from 0. */
+  readonly left: number
+  /** The added line it is compared with word by word, or null if there is none. */
+  readonly right: number | null
+}
+
+/** Inline: an added line. */
+export interface AddedRow {
+  /** Tells this kind of row apart from the others: an added line, in one column. */
+  readonly kind: "added"
+  /** The removed line it is compared with word by word, or null if there is none. */
+  readonly left: number | null
+  /** The added line of the second file, counted from 0. */
+  readonly right: number
+}
+
+/** A row of lines. Its `kind` tells which of these it is. */
+export type LineRow = SameRow | PairRow | RemovedRow | AddedRow
 
 /** Unchanged lines that are not shown. */
 export interface SkippedRow {
+  /** Tells this kind of row apart from the others: unchanged lines that are hidden. */
   readonly kind: "skipped"
   /** The first hidden line of the first file. */
   readonly left: number
@@ -38,6 +71,7 @@ export type Row = LineRow | SkippedRow
 
 /** The rows of a comparison. */
 export interface Rows {
+  /** The rows, from the top. */
   readonly rows: readonly Row[]
   /** Where each change starts, as indexes into the rows. */
   readonly changes: readonly number[]
