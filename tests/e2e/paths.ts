@@ -6,7 +6,12 @@
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
-const ROOT = path.resolve(import.meta.dirname, "..", "..");
+/**
+ * The folder of the project. On Windows its drive letter is in upper case, as browsers write it
+ * in the address of a local file, so the addresses the test builds match the ones the pages show,
+ * however the folder was spelt when the test started.
+ */
+const ROOT = path.resolve(import.meta.dirname, "..", "..").replace(/^[a-z](?=:)/, (drive) => drive.toUpperCase());
 
 /** The folder of the sample files. */
 export const SAMPLES_DIR = path.join(ROOT, "samples");
