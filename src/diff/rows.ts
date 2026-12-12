@@ -4,7 +4,7 @@ import type { DiffRun } from "./sequence-diff"
 export type CompareLayout = "split" | "inline"
 
 /** How many unchanged lines are shown before and after each change. */
-export const CONTEXT_LINES = 3
+const CONTEXT_LINES = 3
 
 /**
  * A row of lines. `left` and `right` are lines of the first and second file, counted from 0.
