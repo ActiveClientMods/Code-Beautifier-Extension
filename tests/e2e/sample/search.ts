@@ -4,13 +4,14 @@
  * @packageDocumentation
  */
 import { CLASS, HIGHLIGHT } from "../../../src/view/classes.ts";
-import { afterFrames, clickAction, SELECTOR } from "../page.ts";
+import { ACTION_SELECTOR, afterFrames, clickAction, SELECTOR } from "../page.ts";
 import { checkPrefixHint } from "./hover.ts";
 import type { ExpectedContent, OpenedSample } from "./opened-sample.ts";
 import { checkQueries, QUERIES } from "./queries.ts";
 import { checkCopyPath } from "./search-paths.ts";
 import { checkMarkPlacement, checkMarkStrip, checkQuickSteps, checkWrittenLines } from "./search-marks.ts";
 import { checkSwitches } from "./search-switches.ts";
+import { ACTION, actionSelector, searchOptionAction } from "../../../src/view/actions.ts";
 
 /**
  * Runs every search check on a file that could be read.
@@ -148,25 +149,27 @@ async function checkWildcardHint(sample: OpenedSample): Promise<void> {
   await page.keyboard.type("Stundennachweis*2026");
   await page.keyboard.press("Enter");
   const hint = await page.evaluate(
-    (s) => ({
+    (s, a) => ({
       counter: document.querySelector(s.searchCounter)?.textContent ?? "",
       shown: document.querySelector<HTMLElement>(s.searchHint)?.hidden === false,
-      suggestion: document.querySelector('[data-action="use-wildcard"]')?.textContent ?? "",
+      suggestion: document.querySelector(a.useWildcard)?.textContent ?? "",
       count: document.querySelector(s.searchHintCount)?.textContent ?? "",
     }),
     SELECTOR,
+    ACTION_SELECTOR,
   );
   check("a star that finds nothing shows a hint", hint.counter === "No matches" && hint.shown, JSON.stringify(hint));
   check("the hint reads the star as any text", hint.suggestion === "Stundennachweis.*2026", hint.suggestion);
-  await clickAction(page, "use-wildcard");
+  await clickAction(page, ACTION.useWildcard);
   const used = await page.evaluate(
-    (s) => ({
+    (s, regexSwitch) => ({
       counter: document.querySelector(s.searchCounter)?.textContent ?? "",
       input: document.querySelector<HTMLInputElement>(s.searchInput)?.value,
-      regex: document.querySelector('[data-action="search-regex"]')?.getAttribute("aria-pressed"),
+      regex: document.querySelector(regexSwitch)?.getAttribute("aria-pressed"),
       hidden: document.querySelector<HTMLElement>(s.searchHint)?.hidden === true,
     }),
     SELECTOR,
+    actionSelector(searchOptionAction("regex")),
   );
   check(
     "a click on the hint searches with .* on",
@@ -174,6 +177,6 @@ async function checkWildcardHint(sample: OpenedSample): Promise<void> {
     JSON.stringify(used),
   );
   check("it finds as many as the hint said", `1 of ${hint.count}` === `${used.counter} matches`, used.counter);
-  await clickAction(page, "search-regex");
+  await clickAction(page, searchOptionAction("regex"));
   await page.keyboard.press("Escape");
 }

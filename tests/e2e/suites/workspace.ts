@@ -30,6 +30,7 @@ import {
   waitForShownFile,
   waitForTabLabels,
 } from "./extension-pages.ts";
+import { ACTION, actionSelector } from "../../../src/view/actions.ts";
 
 /** What a tab of the workspace shows, as the test reads it. */
 interface TabInfo {
@@ -176,7 +177,7 @@ async function checkPinningRenamingAndMoving(page: Page, check: Check): Promise<
   await page.click(await tabNamed(page, "sample.xml"), { button: "right" });
   await waitForElement(page, OPEN_MENU);
   check("a right click opens the tab's menu", (await page.$$(OPEN_MENU)).length === 1);
-  await clickAction(page, "pin-tab");
+  await clickAction(page, ACTION.pinTab);
   await waitUntil(
     page,
     (tab, label) =>
@@ -290,10 +291,10 @@ async function checkStoring(page: Page, check: Check): Promise<void> {
 async function checkSecondWorkspace(browser: Browser, check: Check): Promise<void> {
   const second = await browser.newPage();
   await openExtensionPage(second, "workspace.html");
-  await waitForElement(second, '[data-action="go-to-workspace"]');
+  await waitForElement(second, actionSelector(ACTION.goToWorkspace));
   check("a second workspace offers to go to the first", true);
   const closed = waitForClose(second);
-  await second.click('[data-action="go-to-workspace"]');
+  await second.click(actionSelector(ACTION.goToWorkspace));
   check("going there closes the second workspace", await closed);
 }
 

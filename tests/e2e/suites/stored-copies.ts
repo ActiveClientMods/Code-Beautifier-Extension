@@ -7,10 +7,19 @@ import fs from "node:fs";
 import path from "node:path";
 import type { Browser, Page } from "puppeteer-core";
 import { openExtensionPage } from "../../tools/browser.ts";
-import { animationsDone, clickAction, SELECTOR, waitForElement, waitForStored, waitUntil } from "../page.ts";
+import {
+  ACTION_SELECTOR,
+  animationsDone,
+  clickAction,
+  SELECTOR,
+  waitForElement,
+  waitForStored,
+  waitUntil,
+} from "../page.ts";
 import { OUT_DIR } from "../paths.ts";
 import type { Check, Report } from "../report.ts";
 import { forgetStored, openWorkspace, restoreWorkspace, storedTab } from "./extension-pages.ts";
+import { ACTION, actionSelector, CHOICE_ROW, choiceAction } from "../../../src/view/actions.ts";
 
 /** The selector of the tree that is shown. */
 const SHOWN_TREE = `${SELECTOR.view}:not([hidden]) ${SELECTOR.tree}`;
@@ -77,7 +86,7 @@ async function checkChangedFile(page: Page, check: Check, file: string): Promise
   await animationsDone(page);
   await page.screenshot({ path: path.join(OUT_DIR, "stored-copy.png") });
 
-  await page.click(`${SHOWN_NOTE} [data-action="open-file-now-in-new-tab"]`);
+  await page.click(`${SHOWN_NOTE} ${actionSelector(ACTION.openFileNowInNewTab)}`);
   await waitForText(page, "B-2");
   check(
     "the file as it is now opens in a new tab, and the copy stays in its own",
@@ -87,7 +96,7 @@ async function checkChangedFile(page: Page, check: Check, file: string): Promise
 
   await page.click(`${SELECTOR.tab}:nth-child(1)`);
   await waitForText(page, "A-1");
-  await page.click(`${SHOWN_NOTE} [data-action="show-file-now"]`);
+  await page.click(`${SHOWN_NOTE} ${actionSelector(ACTION.showFileNow)}`);
   await waitForText(page, "B-2");
   const replaced = await storedCopies(page);
   check(
@@ -114,7 +123,7 @@ async function checkGoneFile(page: Page, check: Check, file: string): Promise<vo
     (await noteTitle(page)) === "invoice.xml can't be read" && (await shownText(page)).includes("B-2"),
     await noteTitle(page),
   );
-  await page.click(`${SHOWN_NOTE} [data-action="keep-stored-copy"]`);
+  await page.click(`${SHOWN_NOTE} ${actionSelector(ACTION.keepStoredCopy)}`);
   check(
     "Keep the copy takes the note away, and the tab stays marked",
     (await page.$$(SELECTOR.copyNote)).length === 0 && (await marks(page)).startsWith("stored-copy"),
@@ -145,20 +154,20 @@ async function checkSettingsPage(browser: Browser, page: Page, check: Check, err
   }
   const usage = (): Promise<string> =>
     options.$eval(
-      '[data-action="clear-file-copies"]',
+      actionSelector(ACTION.clearFileCopies),
       (button, row, description) => button.closest(row)?.querySelector(description)?.textContent ?? "",
       SELECTOR.option,
       SELECTOR.optionDescription,
     );
-  await waitForElement(options, '[data-action="clear-file-copies"]:not(:disabled)');
+  await waitForElement(options, `${ACTION_SELECTOR.clearFileCopies}:not(:disabled)`);
   const counted = await usage();
   check("the settings page counts the stored copies", counted === "1 file is stored, 1 KB.", counted);
-  await clickAction(options, "clear-file-copies");
+  await clickAction(options, ACTION.clearFileCopies);
   await waitUntil(
     options,
-    (row, description) =>
-      document.querySelector('[data-action="clear-file-copies"]')?.closest(row)?.querySelector(description)
-        ?.textContent === "No copies are stored.",
+    (button, row, description) =>
+      document.querySelector(button)?.closest(row)?.querySelector(description)?.textContent === "No copies are stored.",
+    ACTION_SELECTOR.clearFileCopies,
     SELECTOR.option,
     SELECTOR.optionDescription,
   );
@@ -168,7 +177,7 @@ async function checkSettingsPage(browser: Browser, page: Page, check: Check, err
     cleared === "No copies are stored." && Object.keys(await storedCopies(page)).length === 0,
     cleared,
   );
-  await clickAction(options, "keep-file-copies-off");
+  await clickAction(options, choiceAction(CHOICE_ROW.keepFileCopies, "off"));
   await waitForStored(options, "settings", { keepFileCopies: false });
   const setting = await options.evaluate(async () => {
     const stored = (await chrome.storage.local.get("settings"))["settings"] as { keepFileCopies?: unknown } | undefined;

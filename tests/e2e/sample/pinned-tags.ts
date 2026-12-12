@@ -5,6 +5,7 @@
  */
 import { clickAction, SELECTOR, waitUntil } from "../page.ts";
 import type { OpenedSample } from "./opened-sample.ts";
+import { ACTION } from "../../../src/view/actions.ts";
 
 /**
  * Checks that deep inside a long element, the opening tags around it stay pinned under the toolbar.
@@ -13,7 +14,7 @@ import type { OpenedSample } from "./opened-sample.ts";
  */
 export async function checkStickyHeaders(sample: OpenedSample): Promise<void> {
   const { page, check } = sample;
-  await clickAction(page, "expand-all");
+  await clickAction(page, ACTION.expandAll);
   await page.evaluate(() => {
     window.scrollTo({ top: document.documentElement.scrollHeight / 2, behavior: "instant" });
   });
@@ -46,7 +47,7 @@ export async function checkStickyHeaders(sample: OpenedSample): Promise<void> {
  */
 export async function checkPinnedTagsGoing(sample: OpenedSample): Promise<void> {
   const { page, check } = sample;
-  await clickAction(page, "expand-all");
+  await clickAction(page, ACTION.expandAll);
   // Unfolded lines are drawn while the browser is idle
   await waitUntil(
     page,

@@ -5,6 +5,7 @@
  */
 import { clickAction, copyToClipboard, SELECTOR } from "../page.ts";
 import type { OpenedSample } from "./opened-sample.ts";
+import { ACTION } from "../../../src/view/actions.ts";
 
 /**
  * Checks that Copy XPath or Copy path points at the matched entry, and that pasting it into the
@@ -35,7 +36,7 @@ export async function checkCopyPath(sample: OpenedSample): Promise<void> {
 
   // Paste that XPath into the search box with everything folded: Enter goes back to the element
   await page.keyboard.press("Escape");
-  await clickAction(page, "collapse-all");
+  await clickAction(page, ACTION.collapseAll);
   await page.click(SELECTOR.searchInput);
   await page.keyboard.down("Control");
   await page.keyboard.press("a");

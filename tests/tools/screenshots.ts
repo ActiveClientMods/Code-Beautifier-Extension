@@ -23,6 +23,7 @@ import type { BrowserName } from "../../scripts/browsers.ts";
 import { CLASS } from "../../src/view/classes.ts";
 import { afterFrames, animationsDone, waitForElement } from "../e2e/page.ts";
 import { closeBrowser, launch, openExtensionPage } from "./browser.ts";
+import { ACTION, actionSelector } from "../../src/view/actions.ts";
 
 const ROOT = path.resolve(import.meta.dirname, "..", "..");
 const OUT_DIR = path.join(ROOT, "docs", "images");
@@ -249,7 +250,7 @@ async function shootTabs(browser: Browser): Promise<void> {
   });
   const view = `.${CLASS.view}:not([hidden])`;
   await waitForElement(page, `${view} .${CLASS.tree}`);
-  await page.click(`${view} [data-action="hide-long-values"]`);
+  await page.click(`${view} ${actionSelector(ACTION.hideLongValues)}`);
   await page.click(`${view} .${CLASS.searchInput}`);
   await page.keyboard.type("//cbc:EmbeddedDocumentBinaryObject[@mimeCode='application/pdf']");
   await page.keyboard.press("Enter");

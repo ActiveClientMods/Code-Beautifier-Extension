@@ -4,8 +4,9 @@
  * @packageDocumentation
  */
 import type { Page } from "puppeteer-core";
-import { clickAction, SELECTOR } from "../page.ts";
+import { ACTION_SELECTOR, clickAction, SELECTOR } from "../page.ts";
 import type { OpenedSample } from "./opened-sample.ts";
+import { levelAction } from "../../../src/view/actions.ts";
 
 /** Where the selection is, as the keys move it. */
 interface KeyState {
@@ -30,23 +31,27 @@ interface KeyState {
  */
 export async function checkSelection(sample: OpenedSample): Promise<void> {
   const { page, check } = sample;
-  const selection = await page.evaluate((s) => {
-    const opening =
-      document.querySelector<HTMLElement>(`${s.tree} ${s.element} ${s.element} ${s.openingLine}`) ??
-      document.querySelector<HTMLElement>(`${s.tree} ${s.element} ${s.openingLine}`);
-    if (!opening) return null;
-    opening.dispatchEvent(new MouseEvent("mouseover", { bubbles: true }));
-    opening.click();
-    // The first breadcrumb stands for the top-level entry the line is in.
-    let top = opening.closest(s.element);
-    while (top?.parentElement?.closest(s.element)) top = top.parentElement.closest(s.element);
-    top?.setAttribute("data-test-top", "");
-    return {
-      selected: document.querySelector(s.selected) !== null,
-      crumbs: Array.from(document.querySelectorAll(s.crumb), (crumb) => crumb.textContent),
-      copyEnabled: document.querySelector<HTMLButtonElement>('[data-action="copy-element"]')?.disabled === false,
-    };
-  }, SELECTOR);
+  const selection = await page.evaluate(
+    (s, a) => {
+      const opening =
+        document.querySelector<HTMLElement>(`${s.tree} ${s.element} ${s.element} ${s.openingLine}`) ??
+        document.querySelector<HTMLElement>(`${s.tree} ${s.element} ${s.openingLine}`);
+      if (!opening) return null;
+      opening.dispatchEvent(new MouseEvent("mouseover", { bubbles: true }));
+      opening.click();
+      // The first breadcrumb stands for the top-level entry the line is in.
+      let top = opening.closest(s.element);
+      while (top?.parentElement?.closest(s.element)) top = top.parentElement.closest(s.element);
+      top?.setAttribute("data-test-top", "");
+      return {
+        selected: document.querySelector(s.selected) !== null,
+        crumbs: Array.from(document.querySelectorAll(s.crumb), (crumb) => crumb.textContent),
+        copyEnabled: document.querySelector<HTMLButtonElement>(a.copyElement)?.disabled === false,
+      };
+    },
+    SELECTOR,
+    ACTION_SELECTOR,
+  );
   if (!selection) return;
   check("clicking a tag selects it", selection.selected);
   check("breadcrumbs show its path", selection.crumbs.length >= 1, JSON.stringify(selection.crumbs));
@@ -66,7 +71,7 @@ export async function checkSelection(sample: OpenedSample): Promise<void> {
  */
 async function checkKeys(sample: OpenedSample): Promise<void> {
   const { page, check } = sample;
-  await clickAction(page, "level-1");
+  await clickAction(page, levelAction(1));
   await page.focus(SELECTOR.tree);
   const start = await readKeyState(page);
   await page.keyboard.press("ArrowDown");
