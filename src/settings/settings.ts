@@ -1,3 +1,4 @@
+import type { LogThreshold } from "../log/levels";
 import type { Language } from "../shared/i18n";
 
 /**
@@ -79,6 +80,11 @@ export interface Settings {
   readonly rememberSearches: boolean;
   /** How many searches are kept for each file. */
   readonly searchesPerFile: number;
+  /**
+   * How much the extension logs: nothing, or what happens of a severity and every more severe
+   * one. The log stays on this device, see `log/logging.ts`.
+   */
+  readonly logLevel: LogThreshold;
 }
 
 /**
@@ -105,4 +111,5 @@ export const DEFAULT_SETTINGS = {
   stickyHeaderLines: 5,
   rememberSearches: true,
   searchesPerFile: 20,
+  logLevel: "warning",
 } as const satisfies Settings;

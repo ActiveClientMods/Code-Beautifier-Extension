@@ -1,3 +1,4 @@
+import { type LogEntry, readEntry } from "../log/entry";
 import type { OpenFilesIn } from "../settings/settings";
 import { isObject, isString } from "./guards";
 
@@ -24,6 +25,20 @@ export const NEEDS_TEXT = "needs-text";
 
 /** Added to a file's address, it opens the file in its own browser tab even when files open in the workspace. */
 export const STANDALONE_HASH = "#standalone";
+
+/**
+ * The type of the message the content script sends its entries of the log in. Only the
+ * background script can store them, see `log/log-store.ts`. It answers true.
+ */
+export const LOG_ENTRIES = "log-entries";
+
+/** Entries of the log of the content script, for the background script to store. */
+export interface LogEntriesMessage {
+  /** Tells this message apart from the others the background script gets. */
+  readonly type: typeof LOG_ENTRIES;
+  /** The entries, oldest first. */
+  readonly entries: readonly LogEntry[];
+}
 
 /** Asks to open a local file in the workspace. The content script sends it, the background script keeps it. */
 export interface OpenRequest {
@@ -87,4 +102,15 @@ export function readOpenRequest(message: unknown): OpenRequest | undefined {
  */
 export function opensInWorkspace(openFilesIn: OpenFilesIn, isPrivate: boolean, hash: string): boolean {
   return openFilesIn === "workspace" && !isPrivate && hash !== STANDALONE_HASH;
+}
+
+/**
+ * Reads the entries of the log the content script sent.
+ *
+ * @param message - The message.
+ * @returns The well-formed entries, or undefined if the message doesn't carry entries of the log.
+ */
+export function readLogEntries(message: unknown): LogEntry[] | undefined {
+  if (!isObject(message) || message["type"] !== LOG_ENTRIES || !Array.isArray(message["entries"])) return undefined;
+  return message["entries"].flatMap((entry: unknown) => readEntry(entry) ?? []);
 }

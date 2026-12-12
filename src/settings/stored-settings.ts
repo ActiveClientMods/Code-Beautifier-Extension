@@ -1,4 +1,5 @@
 import { isBoolean, oneOf, pickValid, type Schema, wholeNumberIn } from "../shared/guards";
+import { LOG_LEVEL_CHOICES } from "../log/levels";
 import { LANGUAGE_CHOICES } from "../shared/i18n";
 import {
   DEFAULT_SETTINGS,
@@ -39,6 +40,7 @@ const USER_SETTINGS = {
   openDepth: oneOf(OPEN_DEPTH_CHOICES),
   rememberSearches: isBoolean,
   searchesPerFile: wholeNumberIn(SEARCHES_PER_FILE_RANGE),
+  logLevel: oneOf(LOG_LEVEL_CHOICES),
 } satisfies Partial<Schema<Settings>>;
 
 /** The settings the settings page changes. */

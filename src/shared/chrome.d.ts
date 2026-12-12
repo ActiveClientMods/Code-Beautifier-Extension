@@ -48,6 +48,13 @@ declare namespace chrome.runtime {
   function sendMessage(message: unknown): Promise<unknown>;
 
   /**
+   * Returns the extension's manifest, as the browser read it.
+   *
+   * @returns The manifest. Only the fields the extension reads are typed.
+   */
+  function getManifest(): { readonly version: string };
+
+  /**
    * Returns the address of a file of the extension.
    *
    * @param path - The file, such as `workspace.html`.
