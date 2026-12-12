@@ -1,9 +1,5 @@
 import { CLASS } from "./classes"
 
-/** How long to wait for a scroll to start before taking it that none is needed, in milliseconds. */
-const SCROLL_START_WAIT = 60
-/** The longest a scroll is waited for, in case its end is never reported, in milliseconds. */
-const SCROLL_END_WAIT = 1500
 /** Jumps closer together than this, such as quick clicks or a held key, do not scroll smoothly, in milliseconds. */
 const QUICK_JUMPS = 400
 
@@ -78,30 +74,134 @@ export function arriveAt(line: HTMLElement, color: string, focus?: Range): void 
   const behavior: ScrollBehavior = cancelPendingGlow || now - lastJumpAt < QUICK_JUMPS ? "instant" : "auto"
   lastJumpAt = now
   cancelPendingGlow?.()
-  if (focus) centerInWindow(focus, behavior)
-  else line.scrollIntoView({ block: "center", behavior })
+  cancelPendingGlow = undefined
+  const target = focus ? rangeTarget(focus) : lineTarget(line)
+  window.scrollTo({ ...target, behavior })
   const duration = durationOf("--duration-slow") * 2
   if (duration === 0) return
-  cancelPendingGlow = afterScroll(() => {
+  const startGlow = (): void => {
+    cancelPendingGlow = undefined
     glow(line, color, duration)
+  }
+  // The page is there when it needed no scroll or scrolled at once, otherwise it says when it gets there
+  if (isScrolledTo(target)) startGlow()
+  else cancelPendingGlow = onScrollEnd(startGlow)
+}
+
+/** Where the page is scrolled to, in CSS pixels from its top left corner. */
+interface ScrollPosition {
+  readonly top: number
+  readonly left: number
+}
+
+/**
+ * Tells where the page scrolls to bring a line to the middle, as `scrollIntoView` with
+ * `block: "center"` does: the line's scroll margins and the page's scroll padding count.
+ * Sideways it scrolls only as far as needed to show the line.
+ *
+ * @param line - The line.
+ * @returns The position, within the page's scroll range.
+ */
+function lineTarget(line: HTMLElement): ScrollPosition {
+  const style = getComputedStyle(line)
+  const rect = line.getBoundingClientRect()
+  const box = {
+    top: rect.top - lengthOf(style.scrollMarginTop),
+    bottom: rect.bottom + lengthOf(style.scrollMarginBottom),
+    left: rect.left - lengthOf(style.scrollMarginLeft),
+    right: rect.right + lengthOf(style.scrollMarginRight),
+  }
+  const port = scrollPort()
+  return clampToPage({
+    top: window.scrollY + (box.top + box.bottom) / 2 - (port.top + port.bottom) / 2,
+    left: window.scrollX + nearestShift(box.left, box.right, port.left, port.right),
   })
 }
 
 /**
- * Scrolls a range to the middle of the window. Sideways, it only scrolls if the range is
- * out of view, as when lines do not wrap.
+ * Tells where the page scrolls to bring a range to the middle. Sideways it only scrolls if the
+ * range is out of view, as when lines do not wrap, and then to its middle as well.
  *
  * @param range - The range.
- * @param behavior - Whether it scrolls smoothly, as the page does, or at once.
+ * @returns The position, within the page's scroll range.
  */
-function centerInWindow(range: Range, behavior: ScrollBehavior): void {
+function rangeTarget(range: Range): ScrollPosition {
   const rect = range.getBoundingClientRect()
-  const outside = rect.left < 0 || rect.right > window.innerWidth
-  window.scrollTo({
-    top: window.scrollY + rect.top + rect.height / 2 - window.innerHeight / 2,
-    left: outside ? window.scrollX + rect.left + rect.width / 2 - window.innerWidth / 2 : window.scrollX,
-    behavior,
+  const port = scrollPort()
+  const outside = rect.left < port.left || rect.right > port.right
+  return clampToPage({
+    top: window.scrollY + (rect.top + rect.bottom) / 2 - (port.top + port.bottom) / 2,
+    left: outside ? window.scrollX + (rect.left + rect.right) / 2 - (port.left + port.right) / 2 : window.scrollX,
   })
+}
+
+/**
+ * Tells how far `inline: "nearest"` moves a box sideways: not at all when it is in view or
+ * covers the view, otherwise until the edge nearest to it is in view.
+ *
+ * @param left - The left edge of the box.
+ * @param right - The right edge of the box.
+ * @param portLeft - The left edge of the view.
+ * @param portRight - The right edge of the view.
+ * @returns How far to scroll to the right, negative to the left.
+ */
+function nearestShift(left: number, right: number, portLeft: number, portRight: number): number {
+  const wider = right - left > portRight - portLeft
+  if ((left >= portLeft && right <= portRight) || (left < portLeft && right > portRight)) return 0
+  if ((left < portLeft && !wider) || (right > portRight && wider)) return left - portLeft
+  return right - portRight
+}
+
+/**
+ * Tells which part of the window shows the page once its scroll padding is taken off, such as
+ * the room the status bar takes.
+ *
+ * @returns Its edges, in the window's coordinates.
+ */
+function scrollPort(): { top: number; bottom: number; left: number; right: number } {
+  const root = document.documentElement
+  const style = getComputedStyle(root)
+  return {
+    top: lengthOf(style.scrollPaddingTop),
+    bottom: root.clientHeight - lengthOf(style.scrollPaddingBottom),
+    left: lengthOf(style.scrollPaddingLeft),
+    right: root.clientWidth - lengthOf(style.scrollPaddingRight),
+  }
+}
+
+/**
+ * Keeps a scroll position within how far the page can scroll.
+ *
+ * @param position - The position.
+ * @returns The nearest position the page can scroll to.
+ */
+function clampToPage({ top, left }: ScrollPosition): ScrollPosition {
+  const root = document.documentElement
+  const within = (value: number, max: number): number => Math.min(Math.max(value, 0), Math.max(max, 0))
+  return {
+    top: within(top, root.scrollHeight - root.clientHeight),
+    left: within(left, root.scrollWidth - root.clientWidth),
+  }
+}
+
+/**
+ * Tells whether the page is scrolled to a position, give or take a pixel.
+ *
+ * @param position - The position.
+ * @returns Whether it is.
+ */
+function isScrolledTo({ top, left }: ScrollPosition): boolean {
+  return Math.abs(window.scrollY - top) < 1 && Math.abs(window.scrollX - left) < 1
+}
+
+/**
+ * Reads a computed length in pixels, such as a scroll margin. `auto` counts as none.
+ *
+ * @param value - The computed value, such as `12px`.
+ * @returns The length.
+ */
+function lengthOf(value: string): number {
+  return parseFloat(value) || 0
 }
 
 /**
@@ -129,36 +229,24 @@ function glow(line: HTMLElement, color: string, duration: number): void {
 }
 
 /**
- * Runs a callback once the page has stopped scrolling, or soon if it does not scroll at all.
+ * Runs a callback once the page has stopped scrolling.
  *
  * @param callback - What to run.
  * @returns A function that cancels the callback.
  */
-function afterScroll(callback: () => void): () => void {
-  let scrolled = false
-  const timers: ReturnType<typeof setTimeout>[] = []
-  const onScroll = (): void => {
-    scrolled = true
-  }
-  const cleanUp = (): void => {
-    document.removeEventListener("scroll", onScroll)
-    document.removeEventListener("scrollend", finish)
-    for (const timer of timers) clearTimeout(timer)
-    cancelPendingGlow = undefined
-  }
-  const finish = (): void => {
-    cleanUp()
-    callback()
-  }
-  document.addEventListener("scroll", onScroll, { passive: true })
-  document.addEventListener("scrollend", finish)
-  timers.push(
-    setTimeout(() => {
-      if (!scrolled) finish()
-    }, SCROLL_START_WAIT),
-    setTimeout(finish, SCROLL_END_WAIT),
+function onScrollEnd(callback: () => void): () => void {
+  const listening = new AbortController()
+  document.addEventListener(
+    "scrollend",
+    () => {
+      listening.abort()
+      callback()
+    },
+    { signal: listening.signal },
   )
-  return cleanUp
+  return () => {
+    listening.abort()
+  }
 }
 
 /**
