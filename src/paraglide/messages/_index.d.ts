@@ -91,6 +91,14 @@ export { clearhistory1 as "clearHistory" };
 /**
 * | output |
 * | --- |
+* | "Clear log" |
+*
+*/
+declare const clearlog1: ((inputs?: Clearlog1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Clearlog1Inputs, { locale?: "en" | "de" }, {}>;
+export { clearlog1 as "clearLog" };
+/**
+* | output |
+* | --- |
 * | "Close group" |
 *
 */
@@ -550,6 +558,14 @@ export { difftruncated1 as "diffTruncated" };
 /**
 * | output |
 * | --- |
+* | "Download" |
+*
+*/
+declare const downloadlog1: ((inputs?: Downloadlog1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Downloadlog1Inputs, { locale?: "en" | "de" }, {}>;
+export { downloadlog1 as "downloadLog" };
+/**
+* | output |
+* | --- |
 * | "Drop the files to open them in tabs" |
 *
 */
@@ -807,6 +823,14 @@ export { groupchiptitle2 as "groupChipTitle" };
 */
 declare const groupcopy1: ((inputs?: Groupcopy1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Groupcopy1Inputs, { locale?: "en" | "de" }, {}>;
 export { groupcopy1 as "groupCopy" };
+/**
+* | output |
+* | --- |
+* | "Log" |
+*
+*/
+declare const grouplog1: ((inputs?: Grouplog1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Grouplog1Inputs, { locale?: "en" | "de" }, {}>;
+export { grouplog1 as "groupLog" };
 /**
 * | output |
 * | --- |
@@ -1106,6 +1130,87 @@ export { loadingfile1 as "loadingFile" };
 /**
 * | output |
 * | --- |
+* | "Log cleared" |
+*
+*/
+declare const logcleared1: ((inputs?: Logcleared1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Logcleared1Inputs, { locale?: "en" | "de" }, {}>;
+export { logcleared1 as "logCleared" };
+/**
+* | output |
+* | --- |
+* | "Log level" |
+*
+*/
+declare const loglevel1: ((inputs?: Loglevel1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Loglevel1Inputs, { locale?: "en" | "de" }, {}>;
+export { loglevel1 as "logLevel" };
+/**
+* | output |
+* | --- |
+* | "Debug" |
+*
+*/
+declare const logleveldebug2: ((inputs?: Logleveldebug2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Logleveldebug2Inputs, { locale?: "en" | "de" }, {}>;
+export { logleveldebug2 as "logLevelDebug" };
+/**
+* | output |
+* | --- |
+* | "How much the extension writes to its log, to find out what went wrong. Each level also keeps the more severe ones: Debug adds every click, Trace every key an..." |
+*
+*/
+declare const logleveldescription2: ((inputs?: Logleveldescription2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Logleveldescription2Inputs, { locale?: "en" | "de" }, {}>;
+export { logleveldescription2 as "logLevelDescription" };
+/**
+* | output |
+* | --- |
+* | "Errors" |
+*
+*/
+declare const loglevelerror2: ((inputs?: Loglevelerror2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Loglevelerror2Inputs, { locale?: "en" | "de" }, {}>;
+export { loglevelerror2 as "logLevelError" };
+/**
+* | output |
+* | --- |
+* | "Info" |
+*
+*/
+declare const loglevelinfo2: ((inputs?: Loglevelinfo2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Loglevelinfo2Inputs, { locale?: "en" | "de" }, {}>;
+export { loglevelinfo2 as "logLevelInfo" };
+/**
+* | output |
+* | --- |
+* | "Off" |
+*
+*/
+declare const logleveloff2: ((inputs?: Logleveloff2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Logleveloff2Inputs, { locale?: "en" | "de" }, {}>;
+export { logleveloff2 as "logLevelOff" };
+/**
+* | output |
+* | --- |
+* | "Trace" |
+*
+*/
+declare const logleveltrace2: ((inputs?: Logleveltrace2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Logleveltrace2Inputs, { locale?: "en" | "de" }, {}>;
+export { logleveltrace2 as "logLevelTrace" };
+/**
+* | output |
+* | --- |
+* | "Warnings" |
+*
+*/
+declare const loglevelwarning2: ((inputs?: Loglevelwarning2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Loglevelwarning2Inputs, { locale?: "en" | "de" }, {}>;
+export { loglevelwarning2 as "logLevelWarning" };
+/**
+* | countPlural | output |
+* | --- | --- |
+* | "one" | "{count} entry is stored." |
+* | * | "{count} entries are stored." |
+*
+*/
+declare const logstored1: ((inputs: Logstored1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Logstored1Inputs, { locale?: "en" | "de" }, {}>;
+export { logstored1 as "logStored" };
+/**
+* | output |
+* | --- |
 * | "Many tabs" |
 *
 */
@@ -1249,6 +1354,14 @@ export { nochanges1 as "noChanges" };
 */
 declare const nocopiesstored2: ((inputs?: Nocopiesstored2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Nocopiesstored2Inputs, { locale?: "en" | "de" }, {}>;
 export { nocopiesstored2 as "noCopiesStored" };
+/**
+* | output |
+* | --- |
+* | "The log is empty." |
+*
+*/
+declare const nologstored2: ((inputs?: Nologstored2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Nologstored2Inputs, { locale?: "en" | "de" }, {}>;
+export { nologstored2 as "noLogStored" };
 /**
 * | output |
 * | --- |
@@ -1861,6 +1974,14 @@ export { storedcopies1 as "storedCopies" };
 /**
 * | output |
 * | --- |
+* | "Stored log" |
+*
+*/
+declare const storedlog1: ((inputs?: Storedlog1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Storedlog1Inputs, { locale?: "en" | "de" }, {}>;
+export { storedlog1 as "storedLog" };
+/**
+* | output |
+* | --- |
 * | "Swap sides" |
 *
 */
@@ -2142,6 +2263,7 @@ export type Choosefile1Inputs = {};
 export type Clearcopies1Inputs = {};
 export type Clearfilehistory2Inputs = {};
 export type Clearhistory1Inputs = {};
+export type Clearlog1Inputs = {};
 export type Closegroup1Inputs = {};
 export type Closeothertabs2Inputs = {};
 export type Closetab1Inputs = {};
@@ -2198,6 +2320,7 @@ export type Defaultsrestored1Inputs = {};
 export type Depthall1Inputs = {};
 export type Depthauto1Inputs = {};
 export type Difftruncated1Inputs = {};
+export type Downloadlog1Inputs = {};
 export type Dropfileshere2Inputs = {};
 export type Earliersearches1Inputs = {};
 export type Errorat1Inputs = { line: NonNullable<unknown>, column: NonNullable<unknown>, message: NonNullable<unknown> };
@@ -2229,6 +2352,7 @@ export type Gotoworkspace2Inputs = {};
 export type Groupappearance1Inputs = {};
 export type Groupchiptitle2Inputs = { group: NonNullable<unknown> };
 export type Groupcopy1Inputs = {};
+export type Grouplog1Inputs = {};
 export type Groupmenu1Inputs = {};
 export type Groupopening1Inputs = {};
 export type Groupsearch1Inputs = {};
@@ -2266,6 +2390,16 @@ export type Languagebrowser1Inputs = {};
 export type Languagedescription1Inputs = {};
 export type Lineschangedtitle2Inputs = { added: NonNullable<unknown>, removed: NonNullable<unknown> };
 export type Loadingfile1Inputs = { name: NonNullable<unknown> };
+export type Logcleared1Inputs = {};
+export type Loglevel1Inputs = {};
+export type Logleveldebug2Inputs = {};
+export type Logleveldescription2Inputs = {};
+export type Loglevelerror2Inputs = {};
+export type Loglevelinfo2Inputs = {};
+export type Logleveloff2Inputs = {};
+export type Logleveltrace2Inputs = {};
+export type Loglevelwarning2Inputs = {};
+export type Logstored1Inputs = { count: NonNullable<unknown> };
 export type Manytabs1Inputs = {};
 export type Manytabsdescription2Inputs = {};
 export type Manytabsscroll2Inputs = {};
@@ -2284,6 +2418,7 @@ export type Nextmatch1Inputs = {};
 export type Nextmatchtitle2Inputs = {};
 export type Nochanges1Inputs = {};
 export type Nocopiesstored2Inputs = {};
+export type Nologstored2Inputs = {};
 export type Nomatches1Inputs = {};
 export type Noowntext2Inputs = { kind: NonNullable<unknown> };
 export type Nosearchesstored2Inputs = {};
@@ -2359,6 +2494,7 @@ export type Sizemegabytes1Inputs = { size: NonNullable<unknown> };
 export type Sourcerebuilt1Inputs = {};
 export type Statushint1Inputs = {};
 export type Storedcopies1Inputs = {};
+export type Storedlog1Inputs = {};
 export type Swapsides1Inputs = {};
 export type Switchtitle1Inputs = { label: NonNullable<unknown>, key: NonNullable<unknown> };
 export type Tabmenu1Inputs = {};

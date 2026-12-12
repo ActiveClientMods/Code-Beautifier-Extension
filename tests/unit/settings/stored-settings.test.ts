@@ -27,6 +27,8 @@ describe("stored settings", () => {
     expect(readUserSettings({ keepFileCopies: false })).toEqual({ keepFileCopies: false });
     for (const manyTabs of ["shrink", "scroll", "wrap"] as const)
       expect(readUserSettings({ manyTabs })).toEqual({ manyTabs });
+    for (const logLevel of ["off", "error", "warning", "info", "debug", "trace"] as const)
+      expect(readUserSettings({ logLevel })).toEqual({ logLevel });
   });
 
   test("leave out values that are not valid, so their defaults apply", () => {
@@ -46,6 +48,8 @@ describe("stored settings", () => {
     expect(readUserSettings({ manyTabs: "rows" })).toEqual({});
     expect(readUserSettings({ manyTabs: 2 })).toEqual({});
     expect(readUserSettings({ manyTabs: null })).toEqual({});
+    expect(readUserSettings({ logLevel: "fatal" })).toEqual({});
+    expect(readUserSettings({ logLevel: "DEBUG" })).toEqual({});
     expect(readUserSettings("settings")).toEqual({});
     expect(readUserSettings(undefined)).toEqual({});
   });

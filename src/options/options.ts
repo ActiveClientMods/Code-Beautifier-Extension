@@ -4,7 +4,8 @@
  * @remarks
  * Opened from the extension's Details page or its menu. It changes a few settings, stored with
  * `chrome.storage.local` so they stay on this device. Files that open or reload afterwards use
- * them. It is built from the same tokens, buttons and switches as the viewer.
+ * them. It also sets how much the extension logs, and downloads and clears the log. It is built
+ * from the same tokens, buttons and switches as the viewer.
  *
  * @packageDocumentation
  */
@@ -38,6 +39,8 @@ import {
   copiesText,
   INDENTS,
   languageLabel,
+  LOG_LEVEL_LABELS,
+  logText,
   MANY_TABS_LABELS,
   OPEN_FILES_IN_LABELS,
   openDepthLabel,
@@ -45,6 +48,13 @@ import {
   THEME_LABELS,
 } from "./labels";
 import { ACTION, actionSelector, CHOICE_ROW } from "../view/actions";
+import { SCRIPT } from "../log/entry";
+import { LOG_LEVEL_CHOICES } from "../log/levels";
+import { clearLog, countLog, downloadLog } from "../log/log-file";
+import { getLog, startLogging } from "../log/logging";
+
+/** The logger of the settings page. */
+const log = getLog("options");
 
 /** The settings page: groups of settings with one row each, and a footer with a note and the reset button. */
 class OptionsPage {
@@ -84,6 +94,7 @@ class OptionsPage {
       icon: "reset",
       variant: "outline",
       onClick: () => {
+        log.info("Resetting the settings to their defaults");
         // Stored copies are off by default, so none may stay
         void Promise.all([clearUserSettings(), clearCopies()]).then(() => {
           this.show(DEFAULT_SETTINGS);
@@ -112,6 +123,7 @@ class OptionsPage {
       this.#createTabs(settings),
       this.#createCopying(settings),
       this.#createSearching(settings),
+      this.#createLogging(settings),
     );
     return list;
   }
@@ -302,6 +314,71 @@ class OptionsPage {
   }
 
   /**
+   * Creates the group of settings for the log: how much is logged, and the stored log.
+   *
+   * @param settings - The settings in use.
+   * @returns The group.
+   */
+  #createLogging(settings: Settings): HTMLElement {
+    return createGroup(m.groupLog(), [
+      createChoiceRow(m.logLevel(), m.logLevelDescription(), {
+        action: CHOICE_ROW.logLevel,
+        choices: LOG_LEVEL_CHOICES,
+        labelOf: (level) => LOG_LEVEL_LABELS[level](),
+        current: settings.logLevel,
+        onChoose: (logLevel) => {
+          this.#save({ logLevel });
+        },
+      }),
+      this.#createLogRow(),
+    ]);
+  }
+
+  /**
+   * Creates the row that says how many entries the log holds, downloads it and clears it.
+   *
+   * @returns The row.
+   */
+  #createLogRow(): HTMLElement {
+    const download = createButton({
+      label: m.downloadLog(),
+      action: ACTION.downloadLog,
+      icon: "download",
+      variant: "outline",
+      onClick: () => {
+        void downloadLog().then((count) => {
+          log.info("Downloaded the log with {count} entries", { count });
+          void showCount();
+        });
+      },
+    });
+    const clear = createButton({
+      label: m.clearLog(),
+      action: ACTION.clearLog,
+      icon: "close",
+      variant: "outline",
+      onClick: () => {
+        void clearLog().then(() => {
+          void showCount();
+          this.#confirm(m.logCleared());
+        });
+      },
+    });
+    const buttons = createElement("div", CLASS.optionButtons);
+    buttons.append(download, clear);
+    const row = createRow(m.storedLog(), "", buttons);
+    const description = row.querySelector(`.${CLASS.optionDescription}`);
+    const showCount = async (): Promise<void> => {
+      const count = await countLog();
+      if (description) description.textContent = logText(count);
+      download.disabled = count === 0;
+      clear.disabled = count === 0;
+    };
+    void showCount();
+    return row;
+  }
+
+  /**
    * Creates the list of languages. Choosing one shows the page in it at once.
    *
    * @param current - The language in use.
@@ -392,6 +469,7 @@ class OptionsPage {
    * @param changes - The settings that changed.
    */
   #save(changes: Partial<UserSettings>): void {
+    log.info("Changed the settings", { changes });
     this.#settings = { ...this.#settings, ...changes };
     void saveUserSettings(changes).then(() => {
       this.#confirm(m.saved());
@@ -416,5 +494,6 @@ class OptionsPage {
 const page = new OptionsPage();
 document.body.append(page.element);
 void loadSettings().then((settings) => {
+  startLogging({ script: SCRIPT.options, level: settings.logLevel, keeping: "store" });
   page.show(settings);
 });

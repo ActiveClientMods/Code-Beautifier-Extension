@@ -43,6 +43,7 @@
     "typescript-eslint": "^8.74.0"
   },
   "dependencies": {
+    "@logtape/logtape": "2.4.3",
     "yaml": "^2.9.1"
   }
 }

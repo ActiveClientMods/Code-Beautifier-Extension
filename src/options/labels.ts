@@ -4,6 +4,7 @@
  * @packageDocumentation
  */
 import { m } from "../paraglide/messages";
+import type { LogThreshold } from "../log/levels";
 import type { ManyTabs, OpenDepth, OpenFilesIn, Theme } from "../settings/settings";
 import type { Language } from "../shared/i18n";
 
@@ -25,6 +26,16 @@ export const MANY_TABS_LABELS: Readonly<Record<ManyTabs, () => string>> = {
   shrink: m.manyTabsShrink,
   scroll: m.manyTabsScroll,
   wrap: m.manyTabsWrap,
+};
+
+/** Returns what each log level is called. */
+export const LOG_LEVEL_LABELS: Readonly<Record<LogThreshold, () => string>> = {
+  off: m.logLevelOff,
+  error: m.logLevelError,
+  warning: m.logLevelWarning,
+  info: m.logLevelInfo,
+  debug: m.logLevelDebug,
+  trace: m.logLevelTrace,
 };
 
 /** The action names and labels of the indentations. */
@@ -83,4 +94,14 @@ export function copiesText(files: number, bytes: number): string {
       ? m.sizeKilobytes({ size: Math.max(1, Math.round(bytes / 1000)) })
       : m.sizeMegabytes({ size: bytes / 1_000_000 });
   return m.copiesStored({ count: files, size });
+}
+
+/**
+ * Says how many entries the log holds.
+ *
+ * @param count - The number of entries.
+ * @returns For example "120 entries are stored", or that the log is empty.
+ */
+export function logText(count: number): string {
+  return count === 0 ? m.noLogStored() : m.logStored({ count });
 }

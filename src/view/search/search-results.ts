@@ -1,7 +1,11 @@
 import { findMatches, type SearchMatch } from "../../formats/core/find";
 import { type SearchOptions, TextQuery, wildcardPattern } from "../../formats/core/query";
 import type { Syntax } from "../../formats/core/syntax";
+import { getLog } from "../../log/logging";
 import { m } from "../../paraglide/messages";
+
+/** The logger of searches. It never logs what was searched for, only how long it is. */
+const log = getLog("view", "search");
 
 /** A search with `*` read as any text, offered when the search as typed found nothing. */
 export interface WildcardSuggestion {
@@ -126,6 +130,7 @@ export class SearchResults<N extends object> {
    * @param options - How the text is matched.
    */
   run(value: string, options: SearchOptions): void {
+    const started = performance.now();
     const text = value.trim();
     const path = !options.regex && this.#syntax.paths.isPath(value) ? text : "";
     this.#path = path;
@@ -146,6 +151,14 @@ export class SearchResults<N extends object> {
         this.#isInvalid = true;
       }
     }
+    log.trace("Searched, {matches} matches", {
+      kind: path ? "path" : "text",
+      length: text.length,
+      ...options,
+      matches: this.#matches.length,
+      isInvalid: this.#isInvalid,
+      ms: Math.round(performance.now() - started),
+    });
   }
 
   /**

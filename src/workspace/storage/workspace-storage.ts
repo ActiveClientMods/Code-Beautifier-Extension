@@ -1,3 +1,4 @@
+import { getLog } from "../../log/logging";
 import { isNonEmptyString, isObject, isString, oneOf } from "../../shared/guards";
 import { repairWorkspace } from "../state/rules";
 import { activateTab } from "../state/tabs";
@@ -10,6 +11,9 @@ import {
   type TabLocation,
   type Workspace,
 } from "../state/workspace";
+
+/** The logger of what the workspace stores. */
+const log = getLog("workspace", "storage");
 
 /** The key the workspace is stored under. */
 const STORAGE_KEY = "workspace";
@@ -155,7 +159,8 @@ export async function loadWorkspace(): Promise<Workspace> {
   try {
     const items = await chrome.storage.local.get(STORAGE_KEY);
     return readWorkspace(items[STORAGE_KEY]);
-  } catch {
+  } catch (error) {
+    log.error("Could not read the stored tabs {error}", { error });
     return EMPTY_WORKSPACE;
   }
 }
@@ -175,7 +180,13 @@ let lastSave: Promise<void> = Promise.resolve();
  */
 export function saveWorkspace(workspace: Workspace): Promise<void> {
   const save = async (): Promise<void> => {
-    await chrome.storage.local.set({ [STORAGE_KEY]: storedWorkspace(workspace) });
+    try {
+      await chrome.storage.local.set({ [STORAGE_KEY]: storedWorkspace(workspace) });
+      log.trace("Stored {tabs} tabs", { tabs: workspace.tabs.length });
+    } catch (error) {
+      log.error("Could not store the tabs {error}", { error });
+      throw error;
+    }
   };
   lastSave = lastSave.then(save, save);
   return lastSave;

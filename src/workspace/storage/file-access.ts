@@ -1,5 +1,9 @@
 import { decodeFile } from "../../formats/core/decode";
 import { LANGUAGES } from "../../formats/languages";
+import { getLog } from "../../log/logging";
+
+/** The logger of how the workspace reads files. */
+const log = getLog("workspace", "files");
 
 /**
  * A file handle with the permission methods Edge and Chrome add, which a handle kept from an
@@ -80,9 +84,14 @@ export function openableExtensions(): string[] {
 export async function readUrl(url: string, fetchFile: typeof fetch = fetch): Promise<ReadResult> {
   try {
     const response = await fetchFile(url);
-    if (!response.ok) return UNREADABLE;
+    if (!response.ok) {
+      log.debug("Could not read {url}: status {status}", { url, status: response.status });
+      return UNREADABLE;
+    }
     return { ok: true, text: decodeFile(new Uint8Array(await response.arrayBuffer())) };
-  } catch {
+  } catch (error) {
+    // Firefox doesn't let the extension's pages read local files, and a file may be gone
+    log.debug("Could not read {url} {error}", { url, error });
     return UNREADABLE;
   }
 }
@@ -100,9 +109,13 @@ export async function readHandle(handle: FileHandle, mayAsk: boolean): Promise<R
     if (permission === "prompt" && mayAsk && handle.requestPermission) {
       permission = await handle.requestPermission({ mode: "read" });
     }
-    if (permission !== "granted") return { ok: false, reason: "needs-permission" };
+    if (permission !== "granted") {
+      log.debug("No permission to read {name}: {permission}", { name: handle.name, permission, mayAsk });
+      return { ok: false, reason: "needs-permission" };
+    }
     return await readBlob(await handle.getFile());
-  } catch {
+  } catch (error) {
+    log.debug("Could not read {name} by its handle {error}", { name: handle.name, error });
     return UNREADABLE;
   }
 }
@@ -116,7 +129,8 @@ export async function readHandle(handle: FileHandle, mayAsk: boolean): Promise<R
 export async function readBlob(file: Blob): Promise<ReadResult> {
   try {
     return { ok: true, text: decodeFile(new Uint8Array(await file.arrayBuffer())) };
-  } catch {
+  } catch (error) {
+    log.debug("Could not read a picked file {error}", { error });
     return UNREADABLE;
   }
 }

@@ -118,5 +118,6 @@ Right-click the extension's icon and choose **Options**, or open **Details** on 
 - **Copy:** the copy indentation (2 spaces, 4 spaces or a tab).
 - **Tabs:** what tabs do when they don't fit in one row (Shrink, Scroll or Wrap), and whether copies of the files in [Tabs](#tabs) are stored. It also shows how many copies are stored and their size, and clears them.
 - **Search:** whether searches are remembered and how many per file. It also shows how many searches are stored and clears them.
+- **Log:** how much the extension logs (Off, Errors, Warnings, Info, Debug or Trace). It also shows how many entries are stored, downloads them as a file and clears them. See [Logging](logging.md).
 
 The page itself takes a new language and theme at once, and an open page of tabs takes **Many tabs** and **Keep copies of files** at once. Files you open or reload afterwards use the settings.

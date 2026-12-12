@@ -13,6 +13,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Clearcopies1Inputs */
 /** @typedef {{}} Clearfilehistory2Inputs */
 /** @typedef {{}} Clearhistory1Inputs */
+/** @typedef {{}} Clearlog1Inputs */
 /** @typedef {{}} Closegroup1Inputs */
 /** @typedef {{}} Closeothertabs2Inputs */
 /** @typedef {{}} Closetab1Inputs */
@@ -69,6 +70,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Depthall1Inputs */
 /** @typedef {{}} Depthauto1Inputs */
 /** @typedef {{}} Difftruncated1Inputs */
+/** @typedef {{}} Downloadlog1Inputs */
 /** @typedef {{}} Dropfileshere2Inputs */
 /** @typedef {{}} Earliersearches1Inputs */
 /** @typedef {{ line: NonNullable<unknown>, column: NonNullable<unknown>, message: NonNullable<unknown> }} Errorat1Inputs */
@@ -100,6 +102,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Groupappearance1Inputs */
 /** @typedef {{ group: NonNullable<unknown> }} Groupchiptitle2Inputs */
 /** @typedef {{}} Groupcopy1Inputs */
+/** @typedef {{}} Grouplog1Inputs */
 /** @typedef {{}} Groupmenu1Inputs */
 /** @typedef {{}} Groupopening1Inputs */
 /** @typedef {{}} Groupsearch1Inputs */
@@ -137,6 +140,16 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Languagedescription1Inputs */
 /** @typedef {{ added: NonNullable<unknown>, removed: NonNullable<unknown> }} Lineschangedtitle2Inputs */
 /** @typedef {{ name: NonNullable<unknown> }} Loadingfile1Inputs */
+/** @typedef {{}} Logcleared1Inputs */
+/** @typedef {{}} Loglevel1Inputs */
+/** @typedef {{}} Logleveldebug2Inputs */
+/** @typedef {{}} Logleveldescription2Inputs */
+/** @typedef {{}} Loglevelerror2Inputs */
+/** @typedef {{}} Loglevelinfo2Inputs */
+/** @typedef {{}} Logleveloff2Inputs */
+/** @typedef {{}} Logleveltrace2Inputs */
+/** @typedef {{}} Loglevelwarning2Inputs */
+/** @typedef {{ count: NonNullable<unknown> }} Logstored1Inputs */
 /** @typedef {{}} Manytabs1Inputs */
 /** @typedef {{}} Manytabsdescription2Inputs */
 /** @typedef {{}} Manytabsscroll2Inputs */
@@ -155,6 +168,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Nextmatchtitle2Inputs */
 /** @typedef {{}} Nochanges1Inputs */
 /** @typedef {{}} Nocopiesstored2Inputs */
+/** @typedef {{}} Nologstored2Inputs */
 /** @typedef {{}} Nomatches1Inputs */
 /** @typedef {{ kind: NonNullable<unknown> }} Noowntext2Inputs */
 /** @typedef {{}} Nosearchesstored2Inputs */
@@ -230,6 +244,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Sourcerebuilt1Inputs */
 /** @typedef {{}} Statushint1Inputs */
 /** @typedef {{}} Storedcopies1Inputs */
+/** @typedef {{}} Storedlog1Inputs */
 /** @typedef {{}} Swapsides1Inputs */
 /** @typedef {{ label: NonNullable<unknown>, key: NonNullable<unknown> }} Switchtitle1Inputs */
 /** @typedef {{}} Tabmenu1Inputs */
@@ -432,6 +447,21 @@ const clearhistory1 = /** @type {((inputs?: Clearhistory1Inputs, options?: { loc
 	return __en.clearhistory1(inputs)
 });
 export { clearhistory1 as "clearHistory" }
+/**
+* | output |
+* | --- |
+* | "Clear log" |
+*
+* @param {Clearlog1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const clearlog1 = /** @type {((inputs?: Clearlog1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Clearlog1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.clearlog1(inputs)
+	return __en.clearlog1(inputs)
+});
+export { clearlog1 as "clearLog" }
 /**
 * | output |
 * | --- |
@@ -1286,6 +1316,21 @@ export { difftruncated1 as "diffTruncated" }
 /**
 * | output |
 * | --- |
+* | "Download" |
+*
+* @param {Downloadlog1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const downloadlog1 = /** @type {((inputs?: Downloadlog1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Downloadlog1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.downloadlog1(inputs)
+	return __en.downloadlog1(inputs)
+});
+export { downloadlog1 as "downloadLog" }
+/**
+* | output |
+* | --- |
 * | "Drop the files to open them in tabs" |
 *
 * @param {Dropfileshere2Inputs} inputs
@@ -1760,6 +1805,21 @@ const groupcopy1 = /** @type {((inputs?: Groupcopy1Inputs, options?: { locale?: 
 	return __en.groupcopy1(inputs)
 });
 export { groupcopy1 as "groupCopy" }
+/**
+* | output |
+* | --- |
+* | "Log" |
+*
+* @param {Grouplog1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const grouplog1 = /** @type {((inputs?: Grouplog1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Grouplog1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.grouplog1(inputs)
+	return __en.grouplog1(inputs)
+});
+export { grouplog1 as "groupLog" }
 /**
 * | output |
 * | --- |
@@ -2318,6 +2378,157 @@ export { loadingfile1 as "loadingFile" }
 /**
 * | output |
 * | --- |
+* | "Log cleared" |
+*
+* @param {Logcleared1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const logcleared1 = /** @type {((inputs?: Logcleared1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Logcleared1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.logcleared1(inputs)
+	return __en.logcleared1(inputs)
+});
+export { logcleared1 as "logCleared" }
+/**
+* | output |
+* | --- |
+* | "Log level" |
+*
+* @param {Loglevel1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const loglevel1 = /** @type {((inputs?: Loglevel1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Loglevel1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.loglevel1(inputs)
+	return __en.loglevel1(inputs)
+});
+export { loglevel1 as "logLevel" }
+/**
+* | output |
+* | --- |
+* | "Debug" |
+*
+* @param {Logleveldebug2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const logleveldebug2 = /** @type {((inputs?: Logleveldebug2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Logleveldebug2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.logleveldebug2(inputs)
+	return __en.logleveldebug2(inputs)
+});
+export { logleveldebug2 as "logLevelDebug" }
+/**
+* | output |
+* | --- |
+* | "How much the extension writes to its log, to find out what went wrong. Each level also keeps the more severe ones: Debug adds every click, Trace every key an..." |
+*
+* @param {Logleveldescription2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const logleveldescription2 = /** @type {((inputs?: Logleveldescription2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Logleveldescription2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.logleveldescription2(inputs)
+	return __en.logleveldescription2(inputs)
+});
+export { logleveldescription2 as "logLevelDescription" }
+/**
+* | output |
+* | --- |
+* | "Errors" |
+*
+* @param {Loglevelerror2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const loglevelerror2 = /** @type {((inputs?: Loglevelerror2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Loglevelerror2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.loglevelerror2(inputs)
+	return __en.loglevelerror2(inputs)
+});
+export { loglevelerror2 as "logLevelError" }
+/**
+* | output |
+* | --- |
+* | "Info" |
+*
+* @param {Loglevelinfo2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const loglevelinfo2 = /** @type {((inputs?: Loglevelinfo2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Loglevelinfo2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.loglevelinfo2(inputs)
+	return __en.loglevelinfo2(inputs)
+});
+export { loglevelinfo2 as "logLevelInfo" }
+/**
+* | output |
+* | --- |
+* | "Off" |
+*
+* @param {Logleveloff2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const logleveloff2 = /** @type {((inputs?: Logleveloff2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Logleveloff2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.logleveloff2(inputs)
+	return __en.logleveloff2(inputs)
+});
+export { logleveloff2 as "logLevelOff" }
+/**
+* | output |
+* | --- |
+* | "Trace" |
+*
+* @param {Logleveltrace2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const logleveltrace2 = /** @type {((inputs?: Logleveltrace2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Logleveltrace2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.logleveltrace2(inputs)
+	return __en.logleveltrace2(inputs)
+});
+export { logleveltrace2 as "logLevelTrace" }
+/**
+* | output |
+* | --- |
+* | "Warnings" |
+*
+* @param {Loglevelwarning2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const loglevelwarning2 = /** @type {((inputs?: Loglevelwarning2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Loglevelwarning2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.loglevelwarning2(inputs)
+	return __en.loglevelwarning2(inputs)
+});
+export { loglevelwarning2 as "logLevelWarning" }
+/**
+* | countPlural | output |
+* | --- | --- |
+* | "one" | "{count} entry is stored." |
+* | * | "{count} entries are stored." |
+*
+* @param {Logstored1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const logstored1 = /** @type {((inputs: Logstored1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Logstored1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.logstored1(inputs)
+	return __en.logstored1(inputs)
+});
+export { logstored1 as "logStored" }
+/**
+* | output |
+* | --- |
 * | "Many tabs" |
 *
 * @param {Manytabs1Inputs} inputs
@@ -2587,6 +2798,21 @@ const nocopiesstored2 = /** @type {((inputs?: Nocopiesstored2Inputs, options?: {
 	return __en.nocopiesstored2(inputs)
 });
 export { nocopiesstored2 as "noCopiesStored" }
+/**
+* | output |
+* | --- |
+* | "The log is empty." |
+*
+* @param {Nologstored2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const nologstored2 = /** @type {((inputs?: Nologstored2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Nologstored2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.nologstored2(inputs)
+	return __en.nologstored2(inputs)
+});
+export { nologstored2 as "noLogStored" }
 /**
 * | output |
 * | --- |
@@ -3721,6 +3947,21 @@ const storedcopies1 = /** @type {((inputs?: Storedcopies1Inputs, options?: { loc
 	return __en.storedcopies1(inputs)
 });
 export { storedcopies1 as "storedCopies" }
+/**
+* | output |
+* | --- |
+* | "Stored log" |
+*
+* @param {Storedlog1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const storedlog1 = /** @type {((inputs?: Storedlog1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Storedlog1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.storedlog1(inputs)
+	return __en.storedlog1(inputs)
+});
+export { storedlog1 as "storedLog" }
 /**
 * | output |
 * | --- |

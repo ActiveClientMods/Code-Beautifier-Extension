@@ -4,12 +4,14 @@
  * @remarks
  * Runs only on local files whose address ends in one of the extensions in manifest.json. It
  * picks the language by the extension, takes the file out of the page and shows its own view
- * in the same tab. It makes no network requests. It sends one message, which stays inside the
- * extension, when the file moves to the workspace: the file's address and name, and its text
- * where it is known exactly or, as in Firefox, the workspace can't read the file itself. It reads the settings the settings page stored in this browser and
- * keeps the searches run in each file there, but never in a private window, whose files also
- * never move to the workspace. Besides the page it only uses the clipboard, when a Copy button
- * is clicked.
+ * in the same tab. It makes no network requests. It sends two kinds of messages, which stay
+ * inside the extension. When the file moves to the workspace it sends the file's address and
+ * name, and its text where it is known exactly or, as in Firefox, the workspace can't read the
+ * file itself. And it sends the entries of its log, for the background script to store. It
+ * reads the settings the settings page stored in this browser and keeps the searches run in
+ * each file there, but never in a private window, whose files also never move to the workspace
+ * and whose log stays in the console. Besides the page it only uses the clipboard, when a Copy
+ * button is clicked.
  *
  * @packageDocumentation
  */
@@ -23,6 +25,11 @@ import { showAsPage } from "../view/page";
 import { Viewer } from "../view/viewer";
 import { readFileAsPage } from "../formats/xml/page-reader";
 import { NEEDS_TEXT, OPEN_IN_WORKSPACE, type OpenRequest, opensInWorkspace } from "../shared/messages";
+import { getLog, startLogging } from "../log/logging";
+import { SCRIPT } from "../log/entry";
+
+/** The logger of the content script. */
+const log = getLog("content");
 
 /** The file's address, without its hash. */
 const fileUrl = location.href.split("#")[0] ?? location.href;
@@ -36,7 +43,8 @@ const fileUrl = location.href.split("#")[0] ?? location.href;
 async function send(request: OpenRequest): Promise<unknown> {
   try {
     return await chrome.runtime.sendMessage(request);
-  } catch {
+  } catch (error) {
+    log.warning("The background script didn't answer {error}", { error });
     return false;
   }
 }
@@ -56,9 +64,11 @@ async function moveToWorkspace(file: OpenedFile<object>): Promise<boolean> {
     name: file.fileName,
     ...(file.isSourceRebuilt ? {} : { text: file.sourceText }),
   };
+  log.info("Moving {name} to the workspace", { name: request.name, withText: request.text !== undefined });
   const answer = await send(request);
   if (answer !== NEEDS_TEXT) return answer === true;
   const text = readFileAsPage(fileUrl);
+  log.debug("The workspace needs the text of {name}, read it: {isRead}", { name: request.name, isRead: text !== null });
   return text !== null && (await send({ ...request, text })) === true;
 }
 
@@ -70,9 +80,19 @@ async function moveToWorkspace(file: OpenedFile<object>): Promise<boolean> {
  */
 async function start(language: Language): Promise<void> {
   const settings = await loadSettings();
-  useLanguage(settings.language);
   const isPrivate = chrome.extension?.inIncognitoContext === true;
+  startLogging({ script: SCRIPT.content, level: settings.logLevel, keeping: isPrivate ? "none" : "send" });
+  useLanguage(settings.language);
+  const started = performance.now();
   const file = language.open(document, settings);
+  log.info("Opened {name} as {language}", {
+    name: file.fileName,
+    language: language.name,
+    characters: file.sourceText.length,
+    ...file.stats,
+    hasError: file.error !== null,
+    ms: Math.round(performance.now() - started),
+  });
   if (opensInWorkspace(settings.openFilesIn, isPrivate, location.hash) && (await moveToWorkspace(file))) return;
   const history = settings.rememberSearches && !isPrivate ? new SearchHistory(fileUrl, settings.searchesPerFile) : null;
   const openInTabs = isPrivate
@@ -81,12 +101,14 @@ async function start(language: Language): Promise<void> {
         void moveToWorkspace(file);
       };
   showAsPage(new Viewer(file, settings, history, openInTabs).element, file.fileName, settings.theme);
+  log.debug("Showed {name} in its own tab", { name: file.fileName, ms: Math.round(performance.now() - started) });
 }
 
 const isAlreadyShown = document.getElementsByClassName(CLASS.root).length > 0;
 const language = languageOf(location.pathname);
 if (language && !isAlreadyShown) {
   start(language).catch((error: unknown) => {
+    log.fatal("The file could not be shown {error}", { error });
     // viewer.css hides the browser's page until the view replaces it, so it shows again
     document.firstElementChild?.setAttribute("data-xb-failed", "");
     throw error;

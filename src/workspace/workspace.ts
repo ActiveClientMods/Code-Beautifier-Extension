@@ -28,6 +28,11 @@ import {
 import { WorkspacePage } from "./page/workspace-page";
 import { loadWorkspace, saveWorkspace } from "./storage/workspace-storage";
 import { ACTION } from "../view/actions";
+import { SCRIPT } from "../log/entry";
+import { getLog, startLogging } from "../log/logging";
+
+/** The logger of the workspace's start. */
+const log = getLog("workspace");
 
 /** The lock the running workspace holds while its page is open. */
 const LOCK = "code-language-beautifier-workspace";
@@ -99,6 +104,7 @@ async function takeOpenRequests(page: WorkspacePage): Promise<void> {
       .filter((key) => key.startsWith(OPEN_REQUEST_PREFIX) && !taken.has(key) && items[key] !== undefined)
       .sort();
     if (keys.length === 0) return;
+    log.debug("Taking {count} files that wait to open", { count: keys.length });
     for (const key of keys) taken.add(key);
     void chrome.storage.session.remove(keys);
     void page.openRequests(keys.flatMap((key) => readOpenRequest(items[key]) ?? []));
@@ -113,10 +119,12 @@ async function takeOpenRequests(page: WorkspacePage): Promise<void> {
 /** Shows the workspace, or the note that it runs elsewhere. */
 async function start(): Promise<void> {
   const settings = await loadSettings();
+  startLogging({ script: SCRIPT.workspace, level: settings.logLevel, keeping: "store" });
   useLanguage(settings.language);
   applyTheme(document.documentElement, settings.theme);
   document.title = m.workspaceTitle();
   if (!(await holdLock())) {
+    log.info("Another workspace is open, so this one only offers to go there");
     document.body.appendChild(createElsewhereNotice());
     return;
   }
@@ -124,7 +132,8 @@ async function start(): Promise<void> {
   const page = new WorkspacePage(
     settings,
     (workspace) => {
-      void saveWorkspace(workspace);
+      // A save that fails is logged where it fails
+      saveWorkspace(workspace).catch(() => undefined);
     },
     copies,
   );
@@ -135,11 +144,17 @@ async function start(): Promise<void> {
   });
   chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     if (!isFocusRequest(message)) return undefined;
+    log.debug("Asked to come to the front");
     void focusThisTab();
     sendResponse(true);
     return undefined;
   });
   const workspace = await loadWorkspace();
+  log.info("Restoring {tabs} tabs in {groups} groups", {
+    tabs: workspace.tabs.length,
+    groups: workspace.groups.length,
+    keepFileCopies: settings.keepFileCopies,
+  });
   // Copies of tabs closed while no workspace was open, or all of them if copies are off
   await copies.keepOnly(new Set(workspace.tabs.map(({ id }) => id)));
   page.restore(workspace);

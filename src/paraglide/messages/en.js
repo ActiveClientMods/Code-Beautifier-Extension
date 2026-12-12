@@ -11,6 +11,7 @@
 /** @typedef {{}} Clearcopies1Inputs */
 /** @typedef {{}} Clearfilehistory2Inputs */
 /** @typedef {{}} Clearhistory1Inputs */
+/** @typedef {{}} Clearlog1Inputs */
 /** @typedef {{}} Closegroup1Inputs */
 /** @typedef {{}} Closeothertabs2Inputs */
 /** @typedef {{}} Closetab1Inputs */
@@ -67,6 +68,7 @@
 /** @typedef {{}} Depthall1Inputs */
 /** @typedef {{}} Depthauto1Inputs */
 /** @typedef {{}} Difftruncated1Inputs */
+/** @typedef {{}} Downloadlog1Inputs */
 /** @typedef {{}} Dropfileshere2Inputs */
 /** @typedef {{}} Earliersearches1Inputs */
 /** @typedef {{ line: NonNullable<unknown>, column: NonNullable<unknown>, message: NonNullable<unknown> }} Errorat1Inputs */
@@ -98,6 +100,7 @@
 /** @typedef {{}} Groupappearance1Inputs */
 /** @typedef {{ group: NonNullable<unknown> }} Groupchiptitle2Inputs */
 /** @typedef {{}} Groupcopy1Inputs */
+/** @typedef {{}} Grouplog1Inputs */
 /** @typedef {{}} Groupmenu1Inputs */
 /** @typedef {{}} Groupopening1Inputs */
 /** @typedef {{}} Groupsearch1Inputs */
@@ -135,6 +138,16 @@
 /** @typedef {{}} Languagedescription1Inputs */
 /** @typedef {{ added: NonNullable<unknown>, removed: NonNullable<unknown> }} Lineschangedtitle2Inputs */
 /** @typedef {{ name: NonNullable<unknown> }} Loadingfile1Inputs */
+/** @typedef {{}} Logcleared1Inputs */
+/** @typedef {{}} Loglevel1Inputs */
+/** @typedef {{}} Logleveldebug2Inputs */
+/** @typedef {{}} Logleveldescription2Inputs */
+/** @typedef {{}} Loglevelerror2Inputs */
+/** @typedef {{}} Loglevelinfo2Inputs */
+/** @typedef {{}} Logleveloff2Inputs */
+/** @typedef {{}} Logleveltrace2Inputs */
+/** @typedef {{}} Loglevelwarning2Inputs */
+/** @typedef {{ count: NonNullable<unknown> }} Logstored1Inputs */
 /** @typedef {{}} Manytabs1Inputs */
 /** @typedef {{}} Manytabsdescription2Inputs */
 /** @typedef {{}} Manytabsscroll2Inputs */
@@ -153,6 +166,7 @@
 /** @typedef {{}} Nextmatchtitle2Inputs */
 /** @typedef {{}} Nochanges1Inputs */
 /** @typedef {{}} Nocopiesstored2Inputs */
+/** @typedef {{}} Nologstored2Inputs */
 /** @typedef {{}} Nomatches1Inputs */
 /** @typedef {{ kind: NonNullable<unknown> }} Noowntext2Inputs */
 /** @typedef {{}} Nosearchesstored2Inputs */
@@ -228,6 +242,7 @@
 /** @typedef {{}} Sourcerebuilt1Inputs */
 /** @typedef {{}} Statushint1Inputs */
 /** @typedef {{}} Storedcopies1Inputs */
+/** @typedef {{}} Storedlog1Inputs */
 /** @typedef {{}} Swapsides1Inputs */
 /** @typedef {{ label: NonNullable<unknown>, key: NonNullable<unknown> }} Switchtitle1Inputs */
 /** @typedef {{}} Tabmenu1Inputs */
@@ -309,6 +324,10 @@ export const clearfilehistory2 = /** @type {(inputs: Clearfilehistory2Inputs) =>
 
 export const clearhistory1 = /** @type {(inputs: Clearhistory1Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Clear history`)
+};
+
+export const clearlog1 = /** @type {(inputs: Clearlog1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Clear log`)
 };
 
 export const closegroup1 = /** @type {(inputs: Closegroup1Inputs) => LocalizedString} */ () => {
@@ -550,6 +569,10 @@ export const difftruncated1 = /** @type {(inputs: Difftruncated1Inputs) => Local
 	return /** @type {LocalizedString} */ (`The files differ too much to compare line by line. Everything between their first and last difference is shown as removed and added.`)
 };
 
+export const downloadlog1 = /** @type {(inputs: Downloadlog1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Download`)
+};
+
 export const dropfileshere2 = /** @type {(inputs: Dropfileshere2Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Drop the files to open them in tabs`)
 };
@@ -688,6 +711,10 @@ export const groupchiptitle2 = /** @type {(inputs: Groupchiptitle2Inputs) => Loc
 
 export const groupcopy1 = /** @type {(inputs: Groupcopy1Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Copy`)
+};
+
+export const grouplog1 = /** @type {(inputs: Grouplog1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Log`)
 };
 
 export const groupmenu1 = /** @type {(inputs: Groupmenu1Inputs) => LocalizedString} */ () => {
@@ -840,6 +867,48 @@ export const loadingfile1 = /** @type {(inputs: Loadingfile1Inputs) => Localized
 	return /** @type {LocalizedString} */ (`Reading ${i?.name}…`)
 };
 
+export const logcleared1 = /** @type {(inputs: Logcleared1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Log cleared`)
+};
+
+export const loglevel1 = /** @type {(inputs: Loglevel1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Log level`)
+};
+
+export const logleveldebug2 = /** @type {(inputs: Logleveldebug2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Debug`)
+};
+
+export const logleveldescription2 = /** @type {(inputs: Logleveldescription2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`How much the extension writes to its log, to find out what went wrong. Each level also keeps the more severe ones: Debug adds every click, Trace every key and step. The log stays on this device and keeps the last 7 days, at most 20,000 entries. It holds the names and addresses of files, never their contents or what you type.`)
+};
+
+export const loglevelerror2 = /** @type {(inputs: Loglevelerror2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Errors`)
+};
+
+export const loglevelinfo2 = /** @type {(inputs: Loglevelinfo2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Info`)
+};
+
+export const logleveloff2 = /** @type {(inputs: Logleveloff2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Off`)
+};
+
+export const logleveltrace2 = /** @type {(inputs: Logleveltrace2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Trace`)
+};
+
+export const loglevelwarning2 = /** @type {(inputs: Loglevelwarning2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Warnings`)
+};
+
+export const logstored1 = /** @type {(inputs: Logstored1Inputs) => LocalizedString} */ (i) => {
+	const countPlural = __paraglideRegistry.plural("en", i?.count, {}, true);
+	if (countPlural === "one") return /** @type {LocalizedString} */ (`${__paraglideRegistry.number("en", i?.count, {}, true)} entry is stored.`);
+	return /** @type {LocalizedString} */ (`${__paraglideRegistry.number("en", i?.count, {}, true)} entries are stored.`)
+};
+
 export const manytabs1 = /** @type {(inputs: Manytabs1Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Many tabs`)
 };
@@ -914,6 +983,10 @@ export const nochanges1 = /** @type {(inputs: Nochanges1Inputs) => LocalizedStri
 
 export const nocopiesstored2 = /** @type {(inputs: Nocopiesstored2Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`No copies are stored.`)
+};
+
+export const nologstored2 = /** @type {(inputs: Nologstored2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`The log is empty.`)
 };
 
 export const nomatches1 = /** @type {(inputs: Nomatches1Inputs) => LocalizedString} */ () => {
@@ -1231,6 +1304,10 @@ export const statushint1 = /** @type {(inputs: Statushint1Inputs) => LocalizedSt
 
 export const storedcopies1 = /** @type {(inputs: Storedcopies1Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Stored copies`)
+};
+
+export const storedlog1 = /** @type {(inputs: Storedlog1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Stored log`)
 };
 
 export const swapsides1 = /** @type {(inputs: Swapsides1Inputs) => LocalizedString} */ () => {

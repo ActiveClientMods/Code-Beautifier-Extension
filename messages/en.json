@@ -474,6 +474,30 @@
   "sizeMegabytes": "{size: number minimumFractionDigits=1 maximumFractionDigits=1} MB",
   "clearCopies": "Clear copies",
   "copiesCleared": "Copies cleared",
+  "groupLog": "Log",
+  "logLevel": "Log level",
+  "logLevelDescription": "How much the extension writes to its log, to find out what went wrong. Each level also keeps the more severe ones: Debug adds every click, Trace every key and step. The log stays on this device and keeps the last 7 days, at most 20,000 entries. It holds the names and addresses of files, never their contents or what you type.",
+  "logLevelOff": "Off",
+  "logLevelError": "Errors",
+  "logLevelWarning": "Warnings",
+  "logLevelInfo": "Info",
+  "logLevelDebug": "Debug",
+  "logLevelTrace": "Trace",
+  "storedLog": "Stored log",
+  "noLogStored": "The log is empty.",
+  "logStored": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count: number} entry is stored.",
+        "countPlural=*": "{count: number} entries are stored."
+      }
+    }
+  ],
+  "downloadLog": "Download",
+  "clearLog": "Clear log",
+  "logCleared": "Log cleared",
   "copyChangedTitle": "{name} changed since it was stored",
   "copyChangedHint": "You see the copy stored on {date}. The file in its place has other content now, such as another file a program put there.",
   "copyGoneHint": "You see the copy stored on {date}. The file may have been moved, renamed or deleted.",
