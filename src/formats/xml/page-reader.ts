@@ -18,7 +18,7 @@ export interface PageContent {
  * @remarks
  * There is one reader for each way a browser presents a file.
  */
-export interface PageReader {
+interface PageReader {
   /**
    * Returns whether this reader understands the page.
    *
@@ -46,7 +46,7 @@ const DECLARATION_PATTERN = /^\s*(<\?xml\s[^?]*\?>)/
  * Only happens for file types the browser does not treat as XML, when they are added to
  * the `matches` in manifest.json.
  */
-export class PlainTextReader implements PageReader {
+class PlainTextReader implements PageReader {
   /**
    * Returns whether the browser shows the page as plain text.
    *
@@ -79,7 +79,7 @@ export class PlainTextReader implements PageReader {
  * of the file is read again and parsed, which gives a report with the message and where the
  * error is. The part before the error is parsed on its own, so the view shows it as in Chromium.
  */
-export class FirefoxErrorReader implements PageReader {
+class FirefoxErrorReader implements PageReader {
   /**
    * Returns whether the page is Firefox's report on a file that is not well-formed.
    *
@@ -117,7 +117,7 @@ export class FirefoxErrorReader implements PageReader {
  * a hidden element. Files the viewer skips (broken ones, or ones containing XHTML or SVG)
  * keep their nodes in the document itself, as Firefox keeps them in every file.
  */
-export class ParsedXmlReader implements PageReader {
+class ParsedXmlReader implements PageReader {
   static readonly #VIEWER_SOURCE_ID = "webkit-xml-viewer-source-xml"
 
   /**

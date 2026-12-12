@@ -53,7 +53,7 @@ export function isTextOrCData(node: Node): node is Text {
  * @param node - Any node.
  * @returns Whether it is a comment.
  */
-export function isComment(node: Node): node is Comment {
+function isComment(node: Node): node is Comment {
   return node.nodeType === Node.COMMENT_NODE
 }
 
@@ -73,7 +73,7 @@ export function isProcessingInstruction(node: Node): node is ProcessingInstructi
  * @param node - Any node.
  * @returns Whether it is a document type declaration.
  */
-export function isDocumentType(node: Node): node is DocumentType {
+function isDocumentType(node: Node): node is DocumentType {
   return node.nodeType === Node.DOCUMENT_TYPE_NODE
 }
 

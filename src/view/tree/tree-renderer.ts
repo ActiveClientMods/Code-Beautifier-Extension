@@ -428,7 +428,7 @@ const SHOWN_PLACEHOLDERS = `.${CLASS.placeholder}${NOT_FOLDED_AWAY}`
  * @param line - The line, already written.
  * @param number - The number of its first line, if it has one.
  */
-export function setLineNumber(line: HTMLElement, number: number | undefined): void {
+function setLineNumber(line: HTMLElement, number: number | undefined): void {
   if (number === undefined) return
   line.dataset["line"] = String(number)
   let next = number

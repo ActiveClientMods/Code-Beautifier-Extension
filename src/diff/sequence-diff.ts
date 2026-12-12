@@ -22,7 +22,7 @@ export interface Diff {
 }
 
 /** How many removed and added items a comparison looks for at most, so very different sequences can't take long. */
-export const DEFAULT_MAX_COST = 2000
+const DEFAULT_MAX_COST = 2000
 
 /** One step of the edit script: an item kept, removed from the first sequence or added from the second. */
 type Step = "same" | "removed" | "added"

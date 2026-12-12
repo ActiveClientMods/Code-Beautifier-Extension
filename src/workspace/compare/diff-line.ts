@@ -16,7 +16,7 @@ import { appendMoreBadge, type LongValueSettings, shortenValue } from "../../vie
 export type LineChange = "removed" | "added"
 
 /** How the rows of each kind are marked. */
-export const ROW_CLASSES = { removed: CLASS.diffRemoved, added: CLASS.diffAdded } as const
+const ROW_CLASSES = { removed: CLASS.diffRemoved, added: CLASS.diffAdded } as const
 
 /** How many columns a tab takes, as `tab-size` in base.css. */
 const TAB_SIZE = 4

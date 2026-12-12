@@ -127,7 +127,7 @@ export function createChoiceRow<T>(
  * @param options - The choices, what they are called, and what choosing one does.
  * @returns The switch.
  */
-export function createChoices<T>(options: Choices<T>): HTMLElement {
+function createChoices<T>(options: Choices<T>): HTMLElement {
   const { label, action, choices, keyOf = String, labelOf, current, onChoose } = options
   const group = createElement("span", CLASS.segmented)
   group.setAttribute("role", "group")
