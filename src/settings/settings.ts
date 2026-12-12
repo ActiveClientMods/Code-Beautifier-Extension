@@ -85,6 +85,11 @@ export interface Settings {
    * one. The log stays on this device, see `log/logging.ts`.
    */
   readonly logLevel: LogThreshold;
+  /**
+   * Whether the log writes the whole addresses and paths of files. Off, it writes only the
+   * file's name, so a log that is shared doesn't show the folders, which may name the user.
+   */
+  readonly logFullAddresses: boolean;
 }
 
 /**
@@ -112,4 +117,5 @@ export const DEFAULT_SETTINGS = {
   rememberSearches: true,
   searchesPerFile: 20,
   logLevel: "warning",
+  logFullAddresses: false,
 } as const satisfies Settings;

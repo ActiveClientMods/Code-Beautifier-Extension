@@ -105,6 +105,7 @@ export const CHOICE_ROW = {
   indent: "indent",
   rememberSearches: "remember-searches",
   logLevel: "log-level",
+  logFullAddresses: "log-full-addresses",
 } as const satisfies Record<string, string>;
 
 /** A row of choices on the settings page. */

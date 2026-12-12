@@ -1138,6 +1138,22 @@ export { logcleared1 as "logCleared" };
 /**
 * | output |
 * | --- |
+* | "Full file addresses" |
+*
+*/
+declare const logfulladdresses2: ((inputs?: Logfulladdresses2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Logfulladdresses2Inputs, { locale?: "en" | "de" }, {}>;
+export { logfulladdresses2 as "logFullAddresses" };
+/**
+* | output |
+* | --- |
+* | "Off writes only the name of a file to the log, such as invoice.xml, so a log you share doesn't show your folders or your user name." |
+*
+*/
+declare const logfulladdressesdescription3: ((inputs?: Logfulladdressesdescription3Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Logfulladdressesdescription3Inputs, { locale?: "en" | "de" }, {}>;
+export { logfulladdressesdescription3 as "logFullAddressesDescription" };
+/**
+* | output |
+* | --- |
 * | "Log level" |
 *
 */
@@ -2391,6 +2407,8 @@ export type Languagedescription1Inputs = {};
 export type Lineschangedtitle2Inputs = { added: NonNullable<unknown>, removed: NonNullable<unknown> };
 export type Loadingfile1Inputs = { name: NonNullable<unknown> };
 export type Logcleared1Inputs = {};
+export type Logfulladdresses2Inputs = {};
+export type Logfulladdressesdescription3Inputs = {};
 export type Loglevel1Inputs = {};
 export type Logleveldebug2Inputs = {};
 export type Logleveldescription2Inputs = {};

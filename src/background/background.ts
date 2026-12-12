@@ -142,5 +142,5 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 });
 
 void loadSettings().then((settings) => {
-  startLogging({ script: SCRIPT.background, level: settings.logLevel, keeping: "store" });
+  startLogging({ script: SCRIPT.background, settings, keeping: "store" });
 });

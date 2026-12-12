@@ -81,12 +81,13 @@ async function moveToWorkspace(file: OpenedFile<object>): Promise<boolean> {
 async function start(language: Language): Promise<void> {
   const settings = await loadSettings();
   const isPrivate = chrome.extension?.inIncognitoContext === true;
-  startLogging({ script: SCRIPT.content, level: settings.logLevel, keeping: isPrivate ? "none" : "send" });
+  startLogging({ script: SCRIPT.content, settings, keeping: isPrivate ? "none" : "send" });
   useLanguage(settings.language);
   const started = performance.now();
   const file = language.open(document, settings);
   log.info("Opened {name} as {language}", {
     name: file.fileName,
+    url: fileUrl,
     language: language.name,
     characters: file.sourceText.length,
     ...file.stats,

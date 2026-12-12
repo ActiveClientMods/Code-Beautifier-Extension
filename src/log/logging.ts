@@ -21,7 +21,8 @@
  *
  * @packageDocumentation
  */
-import { configureSync, getLogger, type Logger, type LogLevel, type Sink } from "@logtape/logtape";
+import { configureSync, getLogger, type Logger, type LogLevel, type LogRecord, type Sink } from "@logtape/logtape";
+import type { Settings } from "../settings/settings";
 import { watchSettings } from "../settings/stored-settings";
 import { LOG_ENTRIES, type LogEntriesMessage } from "../shared/messages";
 import { EntryBatch } from "./batch";
@@ -47,12 +48,15 @@ const CONSOLE_METHODS: Readonly<Record<LogLevel, "debug" | "info" | "warn" | "er
 /** Where a script keeps its records besides the console. */
 export type Keeping = "store" | "send" | "none";
 
+/** The settings of the log: how much it logs, and whether it writes the whole addresses of files. */
+export type LogSettings = Pick<Settings, "logLevel" | "logFullAddresses">;
+
 /** How a script starts its log. */
 export interface LoggingOptions {
   /** The script. */
   readonly script: Script;
-  /** How much it logs, as the settings page chose. */
-  readonly level: LogThreshold;
+  /** The settings of the log, as the settings page chose them. */
+  readonly settings: LogSettings;
   /**
    * Where it keeps its records besides the console: in the log on this device, sent to the
    * background script to keep there, as the content script does, or nowhere, as in private windows.
@@ -70,6 +74,8 @@ interface RunningLog {
   readonly batch: EntryBatch | undefined;
   /** How much it logs now. */
   level: LogThreshold;
+  /** Whether it writes the whole addresses of files, or only their names. */
+  fullAddresses: boolean;
 }
 
 /** The log of this script, once {@link startLogging} was called. */
@@ -100,6 +106,18 @@ async function sendEntries(entries: readonly LogEntry[]): Promise<void> {
 }
 
 /**
+ * Turns a record of this script into an entry, with the addresses of files shortened unless
+ * the settings keep them whole.
+ *
+ * @param record - The record.
+ * @param source - The script and page load.
+ * @returns The entry.
+ */
+function entryOf(record: LogRecord, source: LogSource): LogEntry {
+  return toEntry(record, source, { root: ROOT_CATEGORY, shortenAddresses: running?.fullAddresses !== true });
+}
+
+/**
  * Creates the places records go: the console, and the batch that keeps them, if there is one.
  *
  * @param source - The script and page load.
@@ -109,12 +127,12 @@ async function sendEntries(entries: readonly LogEntry[]): Promise<void> {
 function createSinks(source: LogSource, batch: EntryBatch | undefined): Record<string, Sink> {
   const sinks: Record<string, Sink> = {
     console: (record) => {
-      console[CONSOLE_METHODS[record.level]](formatEntry(toEntry(record, source, ROOT_CATEGORY)));
+      console[CONSOLE_METHODS[record.level]](formatEntry(entryOf(record, source)));
     },
   };
   if (batch) {
     sinks["kept"] = (record) => {
-      batch.add(toEntry(record, source, ROOT_CATEGORY));
+      batch.add(entryOf(record, source));
     };
   }
   return sinks;
@@ -154,27 +172,26 @@ function watchErrors(log: Logger): void {
 
 /**
  * Starts the log of this script: configures LogTape, logs uncaught errors and, on a page, what
- * the user does there, and follows the level the settings page chooses.
+ * the user does there, and follows the settings of the log the settings page chooses.
  *
- * @param options - The script, its level, and where it keeps its records.
+ * @param options - The script, the settings of the log, and where it keeps its records.
  */
 export function startLogging(options: LoggingOptions): void {
   if (running) {
-    setLogLevel(options.level);
+    applyLogSettings(options.settings);
     return;
   }
+  const { logLevel: level, logFullAddresses: fullAddresses } = options.settings;
   const source: LogSource = { script: options.script, session: createSession() };
   const batch =
     options.keeping === "none"
       ? undefined
       : new EntryBatch(options.keeping === "store" ? indexedLogStore.add : sendEntries);
-  const log: RunningLog = { source, sinks: createSinks(source, batch), batch, level: options.level };
+  const log: RunningLog = { source, sinks: createSinks(source, batch), batch, level, fullAddresses };
   running = log;
   configure(log);
   watchErrors(getLog("errors"));
-  watchSettings(({ logLevel }) => {
-    setLogLevel(logLevel);
-  });
+  watchSettings(applyLogSettings);
   if (typeof document !== "undefined") {
     watchInteractions(document, getLog("ui"));
     // The batch is handed on before the page goes, as its timer may not run again
@@ -183,23 +200,30 @@ export function startLogging(options: LoggingOptions): void {
   getLog(options.script).info("Started {script} {version} with level {level}", {
     script: options.script,
     version: chrome.runtime.getManifest().version,
-    level: options.level,
+    level,
+    fullAddresses,
     keeping: options.keeping,
     browser: navigator.userAgent,
   });
 }
 
 /**
- * Changes how much this script logs.
+ * Changes how much this script logs, and whether it writes the whole addresses of files.
  *
- * @param level - The new level.
+ * @param settings - The new settings of the log.
  */
-export function setLogLevel(level: LogThreshold): void {
-  if (!running || running.level === level) return;
+export function applyLogSettings(settings: LogSettings): void {
+  if (!running) return;
+  const log = getLog(running.source.script);
+  if (running.fullAddresses !== settings.logFullAddresses) {
+    running.fullAddresses = settings.logFullAddresses;
+    log.info("Full addresses of files in the log: {fullAddresses}", { fullAddresses: settings.logFullAddresses });
+  }
+  if (running.level === settings.logLevel) return;
   const before = running.level;
-  running.level = level;
+  running.level = settings.logLevel;
   configure(running);
-  getLog(running.source.script).info("Log level changed from {before} to {level}", { before, level });
+  log.info("Log level changed from {before} to {level}", { before, level: settings.logLevel });
 }
 
 /**

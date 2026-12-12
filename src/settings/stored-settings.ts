@@ -41,6 +41,7 @@ const USER_SETTINGS = {
   rememberSearches: isBoolean,
   searchesPerFile: wholeNumberIn(SEARCHES_PER_FILE_RANGE),
   logLevel: oneOf(LOG_LEVEL_CHOICES),
+  logFullAddresses: isBoolean,
 } satisfies Partial<Schema<Settings>>;
 
 /** The settings the settings page changes. */

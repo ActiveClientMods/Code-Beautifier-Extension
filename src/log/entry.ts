@@ -77,28 +77,76 @@ function cut(text: string): string {
   return `${text.slice(0, MAX_TEXT_LENGTH)}… (${String(text.length - MAX_TEXT_LENGTH)} more)`;
 }
 
+/** The addresses of local files, such as `file:///C:/Users/anna/invoice.xml`. */
+const FILE_URL = /\bfile:\/\/[^\s"'<>]*/gi;
+
+/** Paths of Windows, such as `C:\Users\anna\invoice.xml` or `\\server\share\invoice.xml`. */
+const WINDOWS_PATH = /(?:\b[A-Za-z]:|\\\\[^\s"'<>\\]+)\\[^\s"'<>]*/g;
+
+/**
+ * Returns what follows the last separator of an address or a path: the file's name.
+ *
+ * @param address - The address or path.
+ * @param separator - The separator, `/` or `\`.
+ * @returns The name, or an empty text for a folder.
+ */
+function lastPart(address: string, separator: string): string {
+  return address.slice(address.lastIndexOf(separator) + 1);
+}
+
+/**
+ * Shortens the addresses and paths of local files in a text to the file's name, so the folders
+ * they are in, which may name the user, stay out of the log.
+ *
+ * @param text - The text.
+ * @returns The text, with `file:///C:/Users/anna/invoice.xml` written as `file:///…/invoice.xml`
+ *   and `C:\Users\anna\invoice.xml` as `…\invoice.xml`.
+ */
+export function shortenAddresses(text: string): string {
+  return text
+    .replace(FILE_URL, (url) => `file:///…/${lastPart(url, "/")}`)
+    .replace(WINDOWS_PATH, (path) => `…\\${lastPart(path, "\\")}`);
+}
+
+/** How the texts of an entry are written. */
+export interface EntryOptions {
+  /** The first part of every category of the extension, which the entry leaves out. */
+  readonly root: string;
+  /** Whether addresses and paths of local files are shortened to the file's name, see {@link shortenAddresses}. */
+  readonly shortenAddresses: boolean;
+}
+
+/**
+ * Writes a text as it is, but cut to {@link MAX_TEXT_LENGTH} characters.
+ *
+ * @param text - The text.
+ * @returns The cut text.
+ */
+const AS_THEY_ARE = (text: string): string => cut(text);
+
 /**
  * Turns a value into plain JSON values that can be stored and sent: errors become their name,
  * message and stack, long texts are cut, and what JSON can't hold is left out.
  *
  * @param value - The value.
+ * @param write - Writes each text, such as by cutting it. Texts are cut to {@link MAX_TEXT_LENGTH} characters by default.
  * @param depth - How deep the value is within the properties.
  * @returns The plain value, or undefined to leave it out.
  */
-export function toPlain(value: unknown, depth = 0): unknown {
+export function toPlain(value: unknown, write: (text: string) => string = AS_THEY_ARE, depth = 0): unknown {
   if (value === null || typeof value === "boolean") return value;
   if (typeof value === "number") return Number.isFinite(value) ? value : String(value);
-  if (typeof value === "string") return cut(value);
+  if (typeof value === "string") return write(value);
   if (typeof value === "bigint") return value.toString();
   if (value instanceof Error) {
-    return { name: value.name, message: cut(value.message), ...(value.stack ? { stack: cut(value.stack) } : {}) };
+    return { name: value.name, message: write(value.message), ...(value.stack ? { stack: write(value.stack) } : {}) };
   }
   if (typeof value !== "object" || depth >= MAX_DEPTH) return undefined;
   if (typeof Element !== "undefined" && value instanceof Element) return `<${value.localName}>`;
-  if (Array.isArray(value)) return value.map((item: unknown) => toPlain(item, depth + 1) ?? null);
+  if (Array.isArray(value)) return value.map((item: unknown) => toPlain(item, write, depth + 1) ?? null);
   const plain: Record<string, unknown> = {};
   for (const [key, item] of Object.entries(value)) {
-    const kept = toPlain(item, depth + 1);
+    const kept = toPlain(item, write, depth + 1);
     if (kept !== undefined) plain[key] = kept;
   }
   return plain;
@@ -114,17 +162,18 @@ export function toPlain(value: unknown, depth = 0): unknown {
 function valueText(value: unknown): string {
   if (typeof value === "string") return value;
   if (value instanceof Error) return `${value.name}: ${value.message}`;
-  return JSON.stringify(toPlain(value) ?? null);
+  return JSON.stringify(toPlain(value, String) ?? null);
 }
 
 /**
  * Writes the message of a record with its values in place.
  *
  * @param parts - The parts of the message: texts, with a value between each two.
- * @returns The message, cut to {@link MAX_TEXT_LENGTH} characters.
+ * @param write - Writes the message, such as by cutting it.
+ * @returns The message.
  */
-function messageText(parts: readonly unknown[]): string {
-  return cut(parts.map((part, index) => (index % 2 === 0 ? String(part) : valueText(part))).join(""));
+function messageText(parts: readonly unknown[], write: (text: string) => string): string {
+  return write(parts.map((part, index) => (index % 2 === 0 ? String(part) : valueText(part))).join(""));
 }
 
 /**
@@ -132,19 +181,20 @@ function messageText(parts: readonly unknown[]): string {
  *
  * @param record - The record.
  * @param source - The script and page load that wrote it.
- * @param root - The first part of every category of the extension, which the entry leaves out.
+ * @param options - The root of the categories, and whether addresses of files are shortened.
  * @returns The entry.
  */
-export function toEntry(record: LogRecord, source: LogSource, root: string): LogEntry {
-  const category = record.category[0] === root ? record.category.slice(1) : record.category;
-  const properties = toPlain(record.properties);
+export function toEntry(record: LogRecord, source: LogSource, options: EntryOptions): LogEntry {
+  const category = record.category[0] === options.root ? record.category.slice(1) : record.category;
+  const write = options.shortenAddresses ? (text: string) => cut(shortenAddresses(text)) : AS_THEY_ARE;
+  const properties = toPlain(record.properties, write);
   return {
     time: record.timestamp,
     level: record.level,
     script: source.script,
     session: source.session,
     category: category.join("."),
-    message: messageText(record.message),
+    message: messageText(record.message, write),
     properties: isObject(properties) ? properties : {},
   };
 }
