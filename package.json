@@ -21,6 +21,7 @@
     "screenshots": "bun run build && node tests/tools/screenshots.ts",
     "icons": "bun scripts/render-icons.ts",
     "samples": "bun scripts/generate-samples.ts",
+    "size": "bun scripts/code-size.ts",
     "prepare": "husky"
   },
   "devDependencies": {

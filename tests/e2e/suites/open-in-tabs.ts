@@ -3,7 +3,7 @@
  *
  * @packageDocumentation
  */
-import type { Browser, Page } from "puppeteer-core"
+import { type Browser, type Page, TargetType } from "puppeteer-core"
 import { clickAction, SELECTOR, waitForClose, waitForElement, waitForStored } from "../page.ts"
 import { sampleUrl } from "../paths.ts"
 import type { Check, Report } from "../report.ts"
@@ -173,6 +173,31 @@ async function checkButton(tabs: BrowserTabs, check: Check): Promise<Page | unde
 }
 
 /**
+ * Opens a page and returns it once it is at an address.
+ *
+ * @remarks
+ * The wait starts before the page is opened, so the page is seen however soon it is created
+ * and reaches the address.
+ *
+ * @param browser - The browser.
+ * @param url - The address the page goes to.
+ * @param open - Opens the page.
+ * @returns The page, or null if no new page came to the address in time.
+ */
+async function findNewPage(browser: Browser, url: string, open: () => Promise<void>): Promise<Page | null> {
+  const before = new Set(browser.targets())
+  const [target] = await Promise.all([
+    browser
+      .waitForTarget((each) => each.type() === TargetType.PAGE && !before.has(each) && each.url() === url, {
+        timeout: 5000,
+      })
+      .catch(() => null),
+    open(),
+  ])
+  return target ? await target.page() : null
+}
+
+/**
  * Checks that a file the workspace opens in its own browser tab stays there, even with files opening in tabs.
  *
  * @param browser - The browser with the extension.
@@ -182,21 +207,21 @@ async function checkButton(tabs: BrowserTabs, check: Check): Promise<Page | unde
 async function checkOwnTab(browser: Browser, workspace: Page, check: Check): Promise<void> {
   await workspace.click(`${SELECTOR.tab}:first-child`, { button: "right" })
   await waitForElement(workspace, OPEN_MENU)
-  await workspace.click('[data-action="open-in-own-tab"]')
   const standalone = `${sampleUrl("sample.xml")}#standalone`
-  const ownTab = await browser
-    .waitForTarget((target) => target.url() === standalone, { timeout: 5000 })
-    .then(
-      (target) => target.page(),
-      () => null,
-    )
-  const stays = ownTab
+  const ownTab = await findNewPage(browser, standalone, async () => {
+    await workspace.click('[data-action="open-in-own-tab"]')
+  })
+  const hasTree = ownTab
     ? await waitForElement(ownTab, SELECTOR.tree, 5000).then(
         () => true,
         () => false,
       )
     : false
-  check("Open in its own browser tab shows the file there, even with files opening in tabs", stays, ownTab?.url())
+  check(
+    "Open in its own browser tab shows the file there, even with files opening in tabs",
+    hasTree,
+    ownTab?.url() ?? `no new tab, open: ${(await browser.pages()).map((page) => page.url()).join(", ")}`,
+  )
   check(
     "a file in its own tab offers to move to the workspace",
     (await ownTab?.$('[data-action="open-in-tabs"]')) != null,

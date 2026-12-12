@@ -1,6 +1,7 @@
 import { CST } from "yaml"
 import { OutlineNode } from "../core/outline-node"
 import type { TokenKind } from "../core/token-sink"
+import { writeFlow, writeSourceTokens } from "./yaml-inline"
 import { type Comments, LineBuilder } from "./yaml-line"
 import {
   blockScalarBody,
@@ -97,14 +98,14 @@ class OutlineBuilder {
     const comments: Comments = { before: [], inside: [] }
     const hasStart = document.start.some((token) => token.type === "doc-start")
     if (isMultiDocument && !hasStart) line.word("punctuation", "---")
-    this.#sourceTokens(document.start, line, comments)
+    writeSourceTokens(document.start, line, comments)
     const holder = isMultiDocument ? new OutlineNode("document", null) : null
     if (holder) holder.key = index
     const children: OutlineNode[] = []
     let value: string | null = null
     const content = document.value
     const isBlock = content?.type === "block-map" || content?.type === "block-seq"
-    if (content?.type === "block-map" || content?.type === "block-seq") {
+    if (isBlock) {
       children.push(...this.#collection(content, holder, 1))
     } else if (content) {
       value = this.#inlineValue(content, line, comments)
@@ -112,8 +113,7 @@ class OutlineBuilder {
     }
     const after = (document.end ?? []).filter((token) => token.type === "comment").map((token) => token.source)
     const top: OutlineNode[] = linesOf(null, comments.before)
-    let node: OutlineNode | null = holder
-    if (!node && (hasStart || !line.isEmpty)) node = new OutlineNode(content && !isBlock ? "entry" : "line", null)
+    const node = holder ?? startLine(hasStart || !line.isEmpty, content !== undefined && !isBlock)
     if (node) {
       node.pieces.push(...line.finish())
       node.value = value
@@ -135,7 +135,7 @@ class OutlineBuilder {
     const line = new LineBuilder(this.#dashGap)
     const comments: Comments = { before: [], inside: [] }
     line.word("punctuation", token.source)
-    this.#sourceTokens(token.end ?? [], line, comments)
+    writeSourceTokens(token.end ?? [], line, comments)
     const node = new OutlineNode("line", null)
     node.pieces.push(...line.finish())
     return [node, ...linesOf(null, comments.inside)]
@@ -150,31 +150,43 @@ class OutlineBuilder {
    * @returns The entries and the comment lines among them.
    */
   #collection(token: CST.BlockMap | CST.BlockSequence, parent: OutlineNode | null, level: number): OutlineNode[] {
+    if (token.type === "block-map") return this.#mapItems(token.items, parent, level)
     const nodes: OutlineNode[] = []
-    if (token.type === "block-map") {
-      for (const item of token.items) this.#mapItem(item, parent, level, nodes)
-      return nodes
-    }
     let index = 0
     for (const item of token.items) {
-      if (this.#sequenceItem(item, index, parent, level, nodes)) index++
+      // Comments after the last item come as an item without a dash
+      if (item.value || item.start.some((each) => each.type === "seq-item-ind")) {
+        nodes.push(...this.#sequenceItem(item, index++, parent, level))
+      } else {
+        nodes.push(...linesOf(parent, commentsIn(item.start)))
+      }
     }
     return nodes
   }
 
   /**
+   * Builds the keys of a block map with their values.
+   *
+   * @param items - The items of the map.
+   * @param parent - The node they are nested in.
+   * @param level - Their level.
+   * @returns The entries and the comment lines among them.
+   */
+  #mapItems(items: readonly CST.BlockMap["items"][number][], parent: OutlineNode | null, level: number): OutlineNode[] {
+    return items.flatMap((item) =>
+      item.sep === undefined ? linesOf(parent, commentsIn(item.start)) : this.#mapItem(item, parent, level),
+    )
+  }
+
+  /**
    * Builds a key with its value.
    *
-   * @param item - The item of the block map.
+   * @param item - The item of the block map, which has a key.
    * @param parent - The node it is nested in.
    * @param level - Its level.
-   * @param nodes - Where it and the comments around it go.
+   * @returns It and the comments around it.
    */
-  #mapItem(item: CST.BlockMap["items"][number], parent: OutlineNode | null, level: number, nodes: OutlineNode[]): void {
-    if (item.sep === undefined) {
-      nodes.push(...linesOf(parent, commentsIn(item.start)))
-      return
-    }
+  #mapItem(item: Pair, parent: OutlineNode | null, level: number): OutlineNode[] {
     const line = new LineBuilder(this.#dashGap)
     const comments: Comments = { before: [], inside: [] }
     const entry = new OutlineNode("entry", parent)
@@ -184,7 +196,7 @@ class OutlineBuilder {
     let children: OutlineNode[] = []
     if (value?.type === "block-map" || value?.type === "block-seq") children = this.#collection(value, entry, level + 1)
     else if (value) entry.value = this.#inlineValue(value, line, comments)
-    this.#place(entry, line, comments, children, nodes)
+    return placed(entry, line, comments, children)
   }
 
   /**
@@ -198,26 +210,20 @@ class OutlineBuilder {
    * @param index - Its index in the list.
    * @param parent - The node it is nested in.
    * @param level - Its level.
-   * @param nodes - Where it and the comments around it go.
-   * @returns Whether it is an item, rather than comments at the end of the list.
+   * @returns It and the comments around it.
    */
   #sequenceItem(
     item: CST.BlockSequence["items"][number],
     index: number,
     parent: OutlineNode | null,
     level: number,
-    nodes: OutlineNode[],
-  ): boolean {
-    if (!item.value && !item.start.some((token) => token.type === "seq-item-ind")) {
-      nodes.push(...linesOf(parent, commentsIn(item.start)))
-      return false
-    }
+  ): OutlineNode[] {
     const line = new LineBuilder(this.#dashGap)
     const comments: Comments = { before: [], inside: [] }
     const entry = new OutlineNode("entry", parent)
     entry.key = index
     this.#count(level)
-    this.#sourceTokens(item.start, line, comments)
+    writeSourceTokens(item.start, line, comments)
     const { value } = item
     let children: OutlineNode[] = []
     const [first, ...rest] = value?.type === "block-map" ? value.items : []
@@ -225,14 +231,13 @@ class OutlineBuilder {
       this.#count(level + 1)
       entry.mergedKey = this.#pairInto(first, line, comments)
       if (first.value) entry.value = this.#inlineValue(first.value, line, comments)
-      for (const pair of rest) this.#mapItem(pair, entry, level + 1, children)
+      children = this.#mapItems(rest, entry, level + 1)
     } else if (value?.type === "block-map" || value?.type === "block-seq") {
       children = this.#collection(value, entry, level + 1)
     } else if (value) {
       entry.value = this.#inlineValue(value, line, comments)
     }
-    this.#place(entry, line, comments, children, nodes)
-    return true
+    return placed(entry, line, comments, children)
   }
 
   /**
@@ -244,10 +249,10 @@ class OutlineBuilder {
    * @returns The key, as paths name it.
    */
   #pairInto(item: Pair, line: LineBuilder, comments: Comments): string {
-    this.#sourceTokens(item.start, line, comments)
+    writeSourceTokens(item.start, line, comments)
     const { key } = item
     if (key) this.#key(key, line, comments)
-    this.#sourceTokens(item.sep, line, comments, item.explicitKey === true)
+    writeSourceTokens(item.sep, line, comments, item.explicitKey === true)
     return key ? keyText(key) : ""
   }
 
@@ -263,7 +268,7 @@ class OutlineBuilder {
       line.word("plain", dedentRest(CST.stringify(key).trimEnd()), "deeper")
     } else if (isFlowScalar(key)) {
       line.word(key.type === "alias" ? "anchor" : "key", reflow(key.source), "deeper")
-      this.#sourceTokens(key.end ?? [], line, comments)
+      writeSourceTokens(key.end ?? [], line, comments)
     } else {
       this.#inlineValue(key, line, comments)
     }
@@ -281,7 +286,7 @@ class OutlineBuilder {
     if (isFlowScalar(value)) {
       const text = reflow(value.source)
       line.word(scalarKind(value), text, "deeper")
-      this.#sourceTokens(value.end ?? [], line, comments)
+      writeSourceTokens(value.end ?? [], line, comments)
       return value.type === "alias" ? null : text
     }
     if (value.type === "block-scalar") {
@@ -289,7 +294,7 @@ class OutlineBuilder {
       const header = props.find((token) => token.type === "block-scalar-header")?.source ?? "|"
       // An indentation indicator counts from the parent's indentation, which Copy changes.
       line.word("punctuation", header.replace(/[1-9]/, String(this.#stepLength)))
-      this.#sourceTokens(
+      writeSourceTokens(
         props.filter((token) => token.type !== "block-scalar-header"),
         line,
         comments,
@@ -297,153 +302,8 @@ class OutlineBuilder {
       line.body(blockScalarBody(value, header))
       return null
     }
-    if (value.type === "flow-collection") this.#flow(value, line, comments)
+    if (value.type === "flow-collection") writeFlow(value, line, comments)
     return null
-  }
-
-  /**
-   * Writes a flow collection, such as `[a, b]` or `{x: 1}`, on one line.
-   *
-   * @param collection - Its token.
-   * @param line - The line it goes on.
-   * @param comments - Where comments go.
-   */
-  #flow(collection: CST.FlowCollection, line: LineBuilder, comments: Comments): void {
-    line.open("punctuation", collection.start.source)
-    for (const item of collection.items) {
-      this.#flowTokens(item.start, line)
-      if (item.key) this.#flowNode(item.key, "key", line, comments)
-      if (item.sep) this.#flowTokens(item.sep, line)
-      if (item.value) this.#flowNode(item.value, "value", line, comments)
-    }
-    for (const token of collection.end) {
-      if (token.type === "flow-map-end" || token.type === "flow-seq-end") line.glue("punctuation", token.source)
-      else if (token.type === "comment") line.comment(token.source, comments)
-    }
-  }
-
-  /**
-   * Writes a key or value inside a flow collection.
-   *
-   * @param token - Its token.
-   * @param role - Whether it is a key or a value.
-   * @param line - The line it goes on.
-   * @param comments - Where comments go.
-   */
-  #flowNode(token: CST.Token, role: "key" | "value", line: LineBuilder, comments: Comments): void {
-    if (token.type === "flow-collection") {
-      this.#flow(token, line, comments)
-    } else if (isFlowScalar(token)) {
-      const kind = role === "key" && token.type !== "alias" ? "key" : scalarKind(token)
-      line.word(kind, reflow(token.source), "deeper")
-      this.#flowTokens(token.end ?? [], line)
-    }
-  }
-
-  /**
-   * Writes the punctuation, properties and comments between the parts of a flow collection.
-   *
-   * @remarks
-   * A comment ends its line, so the collection goes on on the next one.
-   *
-   * @param tokens - The tokens.
-   * @param line - The line they go on.
-   */
-  #flowTokens(tokens: readonly CST.SourceToken[], line: LineBuilder): void {
-    for (const token of tokens) {
-      switch (token.type) {
-        case "comma":
-        case "map-value-ind":
-          line.glue("punctuation", token.source)
-          break
-        case "explicit-key-ind":
-          line.word("punctuation", token.source)
-          break
-        case "anchor":
-          line.word("anchor", token.source)
-          break
-        case "tag":
-          line.word("typeTag", token.source)
-          break
-        case "comment":
-          line.word("comment", token.source)
-          line.lineBreak("deeper")
-          break
-        default:
-          break
-      }
-    }
-  }
-
-  /**
-   * Writes the indicators, properties and comments around the parts of a block entry.
-   *
-   * @param tokens - The tokens.
-   * @param line - The line they go on.
-   * @param comments - Where comments go.
-   * @param isExplicitKey - Whether the `:` starts a line of its own, after a `?` key.
-   */
-  #sourceTokens(
-    tokens: readonly CST.SourceToken[],
-    line: LineBuilder,
-    comments: Comments,
-    isExplicitKey = false,
-  ): void {
-    for (const token of tokens) {
-      switch (token.type) {
-        case "comment":
-          line.comment(token.source, comments)
-          break
-        case "newline":
-          line.newline()
-          break
-        case "anchor":
-          line.word("anchor", token.source)
-          break
-        case "tag":
-          line.word("typeTag", token.source)
-          break
-        case "seq-item-ind":
-          line.dash()
-          break
-        case "explicit-key-ind":
-        case "doc-start":
-          line.word("punctuation", token.source)
-          break
-        case "map-value-ind":
-          if (isExplicitKey) {
-            line.lineBreak("same")
-            line.word("punctuation", ":")
-          } else {
-            line.glue("punctuation", ":")
-          }
-          break
-        default:
-          break
-      }
-    }
-  }
-
-  /**
-   * Puts an entry and the comments around it in their places.
-   *
-   * @param entry - The entry.
-   * @param line - Its line.
-   * @param comments - The comments found while its line was built.
-   * @param children - Its children.
-   * @param nodes - Where it goes.
-   */
-  #place(
-    entry: OutlineNode,
-    line: LineBuilder,
-    comments: Comments,
-    children: OutlineNode[],
-    nodes: OutlineNode[],
-  ): void {
-    entry.pieces.push(...line.finish())
-    nodes.push(...linesOf(entry.parent, comments.before), entry)
-    if (children.length > 0) entry.children.push(...linesOf(entry, comments.inside), ...children)
-    else nodes.push(...linesOf(entry.parent, comments.inside))
   }
 
   /**
@@ -455,6 +315,35 @@ class OutlineBuilder {
     this.#entries++
     this.#depth = Math.max(this.#depth, level)
   }
+}
+
+/**
+ * Creates the line a document of a file with one document starts with, if it has one.
+ *
+ * @param hasText - Whether there is something on it, such as `---` or a value.
+ * @param isValue - Whether the document is a value on that line, such as a lone scalar.
+ * @returns The line, or null if there is nothing on it.
+ */
+function startLine(hasText: boolean, isValue: boolean): OutlineNode | null {
+  if (!hasText) return null
+  return new OutlineNode(isValue ? "entry" : "line", null)
+}
+
+/**
+ * Puts an entry in its place among the comments around it.
+ *
+ * @param entry - The entry.
+ * @param line - Its line.
+ * @param comments - The comments found while its line was built.
+ * @param children - Its children.
+ * @returns The comments before it, the entry, and its comments inside if it has no children to go before.
+ */
+function placed(entry: OutlineNode, line: LineBuilder, comments: Comments, children: OutlineNode[]): OutlineNode[] {
+  entry.pieces.push(...line.finish())
+  const nodes = [...linesOf(entry.parent, comments.before), entry]
+  if (children.length > 0) entry.children.push(...linesOf(entry, comments.inside), ...children)
+  else nodes.push(...linesOf(entry.parent, comments.inside))
+  return nodes
 }
 
 /**
