@@ -108,16 +108,26 @@ export async function restoreWorkspace(page: Page, stored: Record<string, unknow
  * Reloads the workspace and waits until it shows the tree of the file in front.
  *
  * @param page - The workspace.
- * @throws When no tree shows, with what the workspace shows instead. A screenshot of it is
- * written to `tests/out/workspace-without-tree.png`.
+ * @throws When no tree shows, with what the workspace shows instead and the script errors it
+ * raised. A screenshot of it is written to `tests/out/workspace-without-tree.png`.
  */
 export async function reloadWorkspace(page: Page): Promise<void> {
-  await page.reload()
+  const errors: string[] = []
+  const onError = (error: unknown): void => {
+    errors.push(String(error))
+  }
+  page.on("pageerror", onError)
   try {
+    await page.reload()
     await page.waitForSelector(`${SELECTOR.view}:not([hidden]) ${SELECTOR.tree}`)
   } catch (error) {
     await page.screenshot({ path: path.join(OUT_DIR, "workspace-without-tree.png") }).catch(() => undefined)
-    throw new Error(`After a reload the workspace shows no tree: ${await describeWorkspace(page)}`, { cause: error })
+    const shown = await describeWorkspace(page)
+    throw new Error(`After a reload the workspace shows no tree: ${shown}, script errors: ${JSON.stringify(errors)}`, {
+      cause: error,
+    })
+  } finally {
+    page.off("pageerror", onError)
   }
 }
 
