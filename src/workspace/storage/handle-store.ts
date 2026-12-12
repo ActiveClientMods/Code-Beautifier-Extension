@@ -1,5 +1,9 @@
+import { getLog } from "../../log/logging";
 import { inStore, STORE } from "./database";
 import type { FileHandle } from "./file-access";
+
+/** The logger of what the workspace stores. */
+const log = getLog("workspace", "storage");
 
 /**
  * Keeps the handle of a file, so it can be read again when the workspace opens next time.
@@ -22,7 +26,8 @@ export async function loadHandle(key: string): Promise<FileHandle | undefined> {
   try {
     const handle: unknown = await inStore(STORE.handles, "readonly", (store) => store.get(key));
     return handle instanceof Object && "getFile" in handle ? (handle as FileHandle) : undefined;
-  } catch {
+  } catch (error) {
+    log.warning("Could not read the handle of a file {error}", { key, error });
     return undefined;
   }
 }
@@ -42,7 +47,9 @@ export async function forgetHandles(keep: (key: string) => boolean): Promise<voi
       for (const key of unused.slice(1)) store.delete(key);
       return store.delete(unused[0] ?? "");
     });
-  } catch {
+    log.debug("Forgot {count} handles of closed tabs", { count: unused.length });
+  } catch (error) {
     // Handles that stay behind are only a few bytes each, and go with the next clean-up
+    log.debug("Could not forget the handles of closed tabs {error}", { error });
   }
 }

@@ -1,6 +1,10 @@
+import { getLog } from "../../log/logging";
 import { isFiniteNumber, isObject, isString } from "../../shared/guards";
 import { inStore, STORE } from "./database";
 import type { ReadFailure, ReadResult } from "./file-access";
+
+/** The logger of what the workspace stores. */
+const log = getLog("workspace", "storage");
 
 /** A stored copy of the text of a tab's file, and when it was stored. */
 export interface StoredCopy {
@@ -103,7 +107,8 @@ export async function copyUsage(store: CopyStore = indexedCopyStore): Promise<{ 
     const copies = (await store.all()).flatMap((each) => readStoredCopy(each) ?? []);
     const encoder = new TextEncoder();
     return { files: copies.length, bytes: copies.reduce((sum, { text }) => sum + encoder.encode(text).length, 0) };
-  } catch {
+  } catch (error) {
+    log.warning("Could not count the stored copies {error}", { error });
     return { files: 0, bytes: 0 };
   }
 }
@@ -117,8 +122,10 @@ export async function copyUsage(store: CopyStore = indexedCopyStore): Promise<{ 
 export async function clearCopies(store: CopyStore = indexedCopyStore): Promise<void> {
   try {
     await store.clear();
-  } catch {
+    log.info("Deleted every stored copy");
+  } catch (error) {
     // A store that can't be opened holds no copies
+    log.debug("Could not open the stored copies to delete them {error}", { error });
   }
 }
 
@@ -168,8 +175,10 @@ export class FileCopies {
     if (!this.#enabled) return "off";
     try {
       await this.#store.put(id, { text, savedAt: this.#now() });
+      log.debug("Stored a copy of tab {tab}", { tab: id, characters: text.length });
       return "kept";
     } catch (error) {
+      log.warning("Could not store a copy of tab {tab} {error}", { tab: id, characters: text.length, error });
       return isQuotaError(error) ? "no-room" : "failed";
     }
   }
@@ -184,7 +193,8 @@ export class FileCopies {
     if (!this.#enabled) return undefined;
     try {
       return readStoredCopy(await this.#store.get(id));
-    } catch {
+    } catch (error) {
+      log.warning("Could not read the stored copy of tab {tab} {error}", { tab: id, error });
       return undefined;
     }
   }
@@ -199,8 +209,9 @@ export class FileCopies {
     if (ids.length === 0) return;
     try {
       await this.#store.remove(ids);
-    } catch {
+    } catch (error) {
       // A copy that stays behind goes with the next clean-up
+      log.warning("Could not delete the copies of closed tabs {error}", { tabs: ids, error });
     }
   }
 
@@ -219,8 +230,10 @@ export class FileCopies {
     try {
       const unused = (await this.#store.ids()).filter((id) => !ids.has(id));
       if (unused.length > 0) await this.#store.remove(unused);
-    } catch {
+      log.debug("Deleted {count} copies of tabs that are gone", { count: unused.length });
+    } catch (error) {
       // Copies that stay behind go with the next clean-up
+      log.warning("Could not delete the copies of tabs that are gone {error}", { error });
     }
   }
 

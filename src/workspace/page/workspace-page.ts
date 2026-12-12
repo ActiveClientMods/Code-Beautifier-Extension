@@ -1,5 +1,6 @@
 import type { OpenedFile } from "../../formats/core/language";
 import { languageOf } from "../../formats/languages";
+import { getLog } from "../../log/logging";
 import { m } from "../../paraglide/messages";
 import type { ManyTabs, Settings } from "../../settings/settings";
 import type { OpenRequest } from "../../shared/messages";
@@ -39,6 +40,35 @@ import {
 } from "./tab-messages";
 import { type TabContent, TabPanels } from "./tab-panels";
 import { WorkspaceMenus } from "./workspace-menus";
+
+/** The logger of the tabs of the workspace. */
+const log = getLog("workspace", "tabs");
+
+/**
+ * Logs how the tabs changed: which opened and closed, which came to the front, and how many
+ * tabs and groups there are now. Changes within a tab, such as a new name, are logged as one line.
+ *
+ * @param before - The tabs before.
+ * @param after - The tabs after.
+ * @param closed - The tabs that closed.
+ */
+function logChange(before: Workspace, after: Workspace, closed: readonly Tab[]): void {
+  for (const tab of after.tabs) {
+    if (!tabById(before, tab.id))
+      log.info("Opened tab {name}", { name: tab.name, tab: tab.id, location: tab.location.kind });
+  }
+  for (const tab of closed) log.info("Closed tab {name}", { name: tab.name, tab: tab.id });
+  if (before.activeId !== after.activeId) {
+    const active = after.activeId === null ? undefined : tabById(after, after.activeId);
+    log.debug("Brought tab {name} to the front", { name: active?.name ?? null, tab: after.activeId });
+  }
+  log.trace("The tabs changed", {
+    tabs: after.tabs.length,
+    pinned: after.tabs.filter(({ pinned }) => pinned).length,
+    groups: after.groups.length,
+    order: after.tabs.map(({ id }) => id),
+  });
+}
 
 /**
  * The workspace: local files in tabs on one page.
@@ -149,6 +179,12 @@ export class WorkspacePage implements Component {
       if (tab) added.push(tab);
       last = open ?? tab?.id ?? last;
     }
+    log.info("Opening {count} files, {added} in new tabs", {
+      count: files.length,
+      added: added.length,
+      rejected,
+      viaHandle: files.filter(({ handle }) => handle !== undefined).length,
+    });
     this.#openTabs(added, last);
     if (rejected.length > 0) this.#notice.show(rejected.map((name) => m.notAFileType({ name })).join(" "));
   }
@@ -172,6 +208,11 @@ export class WorkspacePage implements Component {
     for (const request of requests) {
       const result = await readUrl(request.url);
       const text = result.ok ? result.text : request.text;
+      log.debug("Read {name} by its address: {isRead}", {
+        name: request.name,
+        isRead: result.ok,
+        withText: request.text !== undefined,
+      });
       if (text === undefined || !languageOf(request.name)) {
         unreadable.push(request.name);
         continue;
@@ -188,6 +229,11 @@ export class WorkspacePage implements Component {
       added.push({ id, name: request.name, location, pinned: false });
       last = id;
     }
+    log.info("Took {count} files from their own tabs, {added} in new tabs", {
+      count: requests.length,
+      added: added.length,
+    });
+    if (unreadable.length > 0) log.warning("Could not open {unreadable}", { unreadable });
     this.#openTabs(added, last);
     if (unreadable.length > 0) this.#notice.show(unreadable.map((name) => m.fileUnreadableTitle({ name })).join(" "));
   }
@@ -200,6 +246,7 @@ export class WorkspacePage implements Component {
    */
   async setKeepCopies(on: boolean): Promise<void> {
     if (on === this.#copies.enabled) return;
+    log.info("Keeping copies of files: {on}", { on });
     await this.#copies.setEnabled(on);
     if (!on) return;
     for (const tab of this.#workspace.tabs) {
@@ -261,6 +308,7 @@ export class WorkspacePage implements Component {
   #update(next: Workspace): void {
     if (next === this.#workspace) return;
     const closed = this.#workspace.tabs.filter((tab) => !tabById(next, tab.id));
+    logChange(this.#workspace, next, closed);
     this.#workspace = next;
     for (const { id } of closed) {
       this.#panels.forget(id);
@@ -347,6 +395,15 @@ export class WorkspacePage implements Component {
    */
   #showRead(tab: Tab, result: ReadResult, copy: StoredCopy | undefined, preferFile: boolean): void {
     const status = compareWithCopy(preferFile && result.ok ? undefined : copy?.text, result);
+    const properties = {
+      name: tab.name,
+      tab: tab.id,
+      location: tab.location.kind,
+      status,
+      hasCopy: copy !== undefined,
+    };
+    if (result.ok) log.debug("Read {name}", { ...properties, characters: result.text.length });
+    else log.warning("Could not read {name}: {reason}", { ...properties, reason: result.reason });
     if (result.ok && status === "file") {
       if (copy?.text !== result.text) void this.#keepCopy(tab, result.text);
       this.#showText(tab, result.text, null);
@@ -453,6 +510,7 @@ export class WorkspacePage implements Component {
     const current = this.#panels.get(id);
     const isSame = current?.kind === "compare" && current.left === left && current.right === right;
     if (isSame && current.names === names) return;
+    const started = performance.now();
     const viewer = new CompareView({
       left: { file: left, label: leftLabel },
       right: { file: right, label: rightLabel },
@@ -464,6 +522,14 @@ export class WorkspacePage implements Component {
       },
     });
     this.#setContent(id, { kind: "compare", viewer, left, right, names });
+    log.debug("Compared {left} with {right}", {
+      left: left.fileName,
+      right: right.fileName,
+      tab: id,
+      layout: comparison.layout,
+      text: comparison.text,
+      ms: Math.round(performance.now() - started),
+    });
   }
 
   /**
