@@ -88,6 +88,8 @@ export const ACTION = {
   resetSettings: "reset-settings",
   clearSearchHistory: "clear-search-history",
   clearFileCopies: "clear-file-copies",
+  downloadLog: "download-log",
+  clearLog: "clear-log",
 } as const satisfies Record<string, string>;
 
 /** The rows of choices on the settings page. Each button of a row is named by the row and its choice's key. */
@@ -102,6 +104,7 @@ export const CHOICE_ROW = {
   keepFileCopies: "keep-file-copies",
   indent: "indent",
   rememberSearches: "remember-searches",
+  logLevel: "log-level",
 } as const satisfies Record<string, string>;
 
 /** A row of choices on the settings page. */

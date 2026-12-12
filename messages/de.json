@@ -474,6 +474,30 @@
   "sizeMegabytes": "{size: number minimumFractionDigits=1 maximumFractionDigits=1} MB",
   "clearCopies": "Kopien löschen",
   "copiesCleared": "Kopien gelöscht",
+  "groupLog": "Protokoll",
+  "logLevel": "Protokollstufe",
+  "logLevelDescription": "Wie viel die Erweiterung in ihr Protokoll schreibt, um Fehlern auf die Spur zu kommen. Jede Stufe behält auch die schwereren: Debug fügt jeden Klick hinzu, Trace jede Taste und jeden Schritt. Das Protokoll bleibt auf diesem Gerät und behält die letzten 7 Tage, höchstens 20.000 Einträge. Es enthält Namen und Adressen von Dateien, nie ihren Inhalt oder was du eingibst.",
+  "logLevelOff": "Aus",
+  "logLevelError": "Fehler",
+  "logLevelWarning": "Warnungen",
+  "logLevelInfo": "Info",
+  "logLevelDebug": "Debug",
+  "logLevelTrace": "Trace",
+  "storedLog": "Gespeichertes Protokoll",
+  "noLogStored": "Das Protokoll ist leer.",
+  "logStored": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count: number} Eintrag ist gespeichert.",
+        "countPlural=*": "{count: number} Einträge sind gespeichert."
+      }
+    }
+  ],
+  "downloadLog": "Herunterladen",
+  "clearLog": "Protokoll löschen",
+  "logCleared": "Protokoll gelöscht",
   "copyChangedTitle": "{name} hat sich geändert, seit es gespeichert wurde",
   "copyChangedHint": "Du siehst die Kopie vom {date}. Die Datei an ihrem Platz hat jetzt einen anderen Inhalt, etwa eine andere Datei, die ein Programm dort abgelegt hat.",
   "copyGoneHint": "Du siehst die Kopie vom {date}. Die Datei wurde vielleicht verschoben, umbenannt oder gelöscht.",
