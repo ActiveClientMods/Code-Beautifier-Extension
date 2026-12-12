@@ -6,7 +6,7 @@
 import fs from "node:fs"
 import path from "node:path"
 import type { Browser, Page } from "puppeteer-core"
-import { animationsDone, clickAction, SELECTOR, waitForStored, waitUntil } from "../page.ts"
+import { animationsDone, clickAction, SELECTOR, waitForElement, waitForStored, waitUntil } from "../page.ts"
 import { OUT_DIR } from "../paths.ts"
 import type { Check, Report } from "../report.ts"
 import {
@@ -48,7 +48,7 @@ export async function testComparisons(browser: Browser, report: Report): Promise
   await checkChanges(page, check)
   await checkLayouts(page, check)
   await page.reload()
-  await page.waitForSelector(`${SHOWN} ${SELECTOR.diffRow}`)
+  await waitForElement(page, `${SHOWN} ${SELECTOR.diffRow}`)
   const pressed = await page.$$eval(`${SHOWN} [aria-pressed="true"]`, (buttons) =>
     buttons.map((button) => (button as HTMLElement).dataset["action"]).join(),
   )
@@ -104,7 +104,7 @@ function writeInvoices(): [string, string] {
  */
 async function checkOpening(page: Page, check: Check): Promise<void> {
   await page.click(`${SELECTOR.tab}:nth-child(1)`, { button: "right" })
-  await page.waitForSelector(OPEN_MENU)
+  await waitForElement(page, OPEN_MENU)
   await chooseInMenu(page, "compare-with")
   await waitUntil(
     page,
@@ -118,7 +118,7 @@ async function checkOpening(page: Page, check: Check): Promise<void> {
     entries.map((entry) => entry.textContent),
   )
   await chooseInMenu(page, "compare-new.xml")
-  await page.waitForSelector(`${SHOWN} ${SELECTOR.diffRow}`)
+  await waitForElement(page, `${SHOWN} ${SELECTOR.diffRow}`)
   check(
     "Compare with offers the other files and opens a tab that compares them",
     offered.join() === "compare-new.xml" &&

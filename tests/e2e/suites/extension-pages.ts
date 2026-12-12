@@ -7,7 +7,7 @@ import path from "node:path"
 import { pathToFileURL } from "node:url"
 import type { Browser, Page } from "puppeteer-core"
 import { openExtensionPage } from "../../tools/browser.ts"
-import { SELECTOR, waitUntil } from "../page.ts"
+import { SELECTOR, waitForElement, waitUntil } from "../page.ts"
 import { OUT_DIR, sampleUrl } from "../paths.ts"
 
 /** A page of the extension that a suite works on, and the script errors raised on it. */
@@ -61,7 +61,7 @@ export async function openSample(browser: Browser, errors: string[], file: strin
   const page = await browser.newPage()
   page.on("pageerror", (error) => errors.push(String(error)))
   await page.goto(sampleUrl(file))
-  await page.waitForSelector(SELECTOR.tree)
+  await waitForElement(page, SELECTOR.tree)
   return page
 }
 
@@ -119,7 +119,7 @@ export async function reloadWorkspace(page: Page): Promise<void> {
   page.on("pageerror", onError)
   try {
     await page.reload()
-    await page.waitForSelector(`${SELECTOR.view}:not([hidden]) ${SELECTOR.tree}`)
+    await waitForElement(page, `${SELECTOR.view}:not([hidden]) ${SELECTOR.tree}`)
   } catch (error) {
     await page.screenshot({ path: path.join(OUT_DIR, "workspace-without-tree.png") }).catch(() => undefined)
     const shown = await describeWorkspace(page)

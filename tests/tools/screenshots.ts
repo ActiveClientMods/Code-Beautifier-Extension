@@ -21,7 +21,7 @@ import { parseArgs } from "node:util"
 import type { Browser, Page } from "puppeteer-core"
 import type { BrowserName } from "../../scripts/browsers.ts"
 import { CLASS } from "../../src/view/classes.ts"
-import { afterFrames, animationsDone } from "../e2e/page.ts"
+import { afterFrames, animationsDone, waitForElement } from "../e2e/page.ts"
 import { closeBrowser, launch, openExtensionPage } from "./browser.ts"
 
 const ROOT = path.resolve(import.meta.dirname, "..", "..")
@@ -118,7 +118,7 @@ async function settle(page: Page): Promise<void> {
  * @param view - The selector of the shown view.
  */
 async function waitForSelection(page: Page, view = ""): Promise<void> {
-  await page.waitForSelector(`${view} .${CLASS.selected}`.trim())
+  await waitForElement(page, `${view} .${CLASS.selected}`.trim())
 }
 
 /**
@@ -165,7 +165,7 @@ async function shootSample(browser: Browser, shot: SampleShot): Promise<void> {
   const page = await browser.newPage()
   await useScheme(page, "light")
   await page.goto(pathToFileURL(path.join(ROOT, "samples", shot.sample)).href)
-  await page.waitForSelector(`.${CLASS.tree}`)
+  await waitForElement(page, `.${CLASS.tree}`)
   await page.click(`.${CLASS.searchInput}`)
   await page.keyboard.type(shot.query)
   await page.keyboard.press("Enter")
@@ -243,7 +243,7 @@ async function shootTabs(browser: Browser): Promise<void> {
     activeId: "xrechnung",
   })
   const view = `.${CLASS.view}:not([hidden])`
-  await page.waitForSelector(`${view} .${CLASS.tree}`)
+  await waitForElement(page, `${view} .${CLASS.tree}`)
   await page.click(`${view} [data-action="hide-long-values"]`)
   await page.click(`${view} .${CLASS.searchInput}`)
   await page.keyboard.type("//cbc:EmbeddedDocumentBinaryObject[@mimeCode='application/pdf']")
@@ -258,7 +258,7 @@ async function shootTabs(browser: Browser): Promise<void> {
     `${view} .${CLASS.selected}`,
     `.${CLASS.foldToggle}`,
   )
-  await page.waitForSelector(`${view} .${CLASS.selected} .${CLASS.attachment}`)
+  await waitForElement(page, `${view} .${CLASS.selected} .${CLASS.attachment}`)
   await settle(page)
   await alignUnderPinnedTags(page)
   await shootBothSchemes(page, "tabs")
@@ -291,9 +291,9 @@ async function shootComparison(browser: Browser): Promise<void> {
     ],
     activeId: "comparison",
   })
-  await page.waitForSelector(`.${CLASS.compare}:not([hidden]) .${CLASS.diffRow}`)
+  await waitForElement(page, `.${CLASS.compare}:not([hidden]) .${CLASS.diffRow}`)
   await page.keyboard.press("F7")
-  await page.waitForSelector(`.${CLASS.compare}:not([hidden]) .${CLASS.currentChange}`)
+  await waitForElement(page, `.${CLASS.compare}:not([hidden]) .${CLASS.currentChange}`)
   await settle(page)
   await page.evaluate(() => {
     window.scrollTo({ top: 0, behavior: "instant" })
@@ -310,7 +310,7 @@ async function shootComparison(browser: Browser): Promise<void> {
 async function shootSettings(browser: Browser): Promise<void> {
   const page = await browser.newPage()
   if (!(await openExtensionPage(page, "options.html"))) throw new Error("The settings page could not be opened")
-  await page.waitForSelector(`.${CLASS.option}`)
+  await waitForElement(page, `.${CLASS.option}`)
   for (const scheme of SCHEMES) {
     await useScheme(page, scheme)
     await settle(page)

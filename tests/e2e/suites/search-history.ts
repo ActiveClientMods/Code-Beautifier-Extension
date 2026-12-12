@@ -6,7 +6,7 @@
 import path from "node:path"
 import type { Browser, Page } from "puppeteer-core"
 import { openExtensionPage } from "../../tools/browser.ts"
-import { clickAction, SELECTOR, waitForStored, waitUntil } from "../page.ts"
+import { clickAction, SELECTOR, waitForElement, waitForStored, waitUntil } from "../page.ts"
 import { OUT_DIR } from "../paths.ts"
 import type { Check, Report } from "../report.ts"
 import { openPage, openSample } from "./extension-pages.ts"
@@ -35,7 +35,7 @@ export async function testSearchHistory(browser: Browser, report: Report): Promi
   if (!opened) return
   const { page: options, errors } = opened
   const check = report.checksOf(name)
-  await options.waitForSelector(SELECTOR.option)
+  await waitForElement(options, SELECTOR.option)
   await clickAction(options, "clear-search-history")
   const open: OpenFile = async (file) => {
     const page = await openSample(browser, errors, file)
@@ -71,7 +71,7 @@ async function checkOwnSearches(options: Page, open: OpenFile, check: Check): Pr
     [first.url()]: { searches: [{ text: "cbc:I[D]" }, { text: "Seller" }] },
   })
   await first.reload()
-  await first.waitForSelector(SELECTOR.tree)
+  await waitForElement(first, SELECTOR.tree)
   await historyRead(first)
   const own = await offered(first)
   check(
@@ -200,7 +200,7 @@ async function offered(page: Page): Promise<Offered> {
  */
 async function historyUsage(options: Page): Promise<string> {
   await openExtensionPage(options, "options.html")
-  await options.waitForSelector(SELECTOR.option)
+  await waitForElement(options, SELECTOR.option)
   // The row says how many searches are stored once it has read them
   await waitUntil(
     options,

@@ -7,7 +7,7 @@ import fs from "node:fs"
 import path from "node:path"
 import type { Browser, Page } from "puppeteer-core"
 import { openExtensionPage } from "../../tools/browser.ts"
-import { animationsDone, clickAction, SELECTOR, waitForStored, waitUntil } from "../page.ts"
+import { animationsDone, clickAction, SELECTOR, waitForElement, waitForStored, waitUntil } from "../page.ts"
 import { OUT_DIR } from "../paths.ts"
 import type { Check, Report } from "../report.ts"
 import { forgetStored, openWorkspace, restoreWorkspace, storedTab } from "./extension-pages.ts"
@@ -66,7 +66,7 @@ export async function testStoredCopies(browser: Browser, report: Report): Promis
 async function checkChangedFile(page: Page, check: Check, file: string): Promise<void> {
   fs.writeFileSync(file, "<Invoice><ID>B-2</ID></Invoice>\n")
   await page.reload()
-  await page.waitForSelector(SHOWN_NOTE)
+  await waitForElement(page, SHOWN_NOTE)
   check(
     "a file that changed shows its stored copy, says so and marks its tab",
     (await noteTitle(page)) === "invoice.xml changed since it was stored" &&
@@ -108,7 +108,7 @@ async function checkChangedFile(page: Page, check: Check, file: string): Promise
 async function checkGoneFile(page: Page, check: Check, file: string): Promise<void> {
   fs.unlinkSync(file)
   await page.reload()
-  await page.waitForSelector(SHOWN_NOTE)
+  await waitForElement(page, SHOWN_NOTE)
   check(
     "a file that is gone shows its stored copy and says so",
     (await noteTitle(page)) === "invoice.xml can't be read" && (await shownText(page)).includes("B-2"),
@@ -150,7 +150,7 @@ async function checkSettingsPage(browser: Browser, page: Page, check: Check, err
       SELECTOR.option,
       SELECTOR.optionDescription,
     )
-  await options.waitForSelector('[data-action="clear-file-copies"]:not(:disabled)')
+  await waitForElement(options, '[data-action="clear-file-copies"]:not(:disabled)')
   const counted = await usage()
   check("the settings page counts the stored copies", counted === "1 file is stored, 1 KB.", counted)
   await clickAction(options, "clear-file-copies")

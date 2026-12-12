@@ -174,6 +174,8 @@ Rebuild and reload the extension after a change.
 
 When the page of tabs shows no file after a reload, the end-to-end test stops and says what it shows instead: the note that the tabs are open in another browser tab, the tabs and the message of the one in front, the stored tabs and the held locks. A screenshot of it goes to `tests/out/workspace-without-tree.png`, which CI attaches to the run.
 
+The tests wait for what a page shows, never for a fixed time. `waitForElement` waits for an element and `waitUntil` for any condition of the page. Both check again after each change of the page's elements, so they also work for a page in a background tab, which draws no frames. Puppeteer's `waitForSelector` does not: for a selector with a pseudo-class, such as `:not([hidden])`, it checks again only when the page draws a frame, and so misses an element that comes later in a background tab. ESLint keeps it out of the tests. Waits for a frame, such as `afterFrames` and `animationsDone`, need the page in front.
+
 The end-to-end test runs on Node.js 22.18 or later, because bun can't yet drive the browser over a pipe on Windows. It needs Edge, Chrome or Firefox. Pass options after `--`:
 
 - `bun run test:e2e -- soap` tests only files whose name contains "soap"

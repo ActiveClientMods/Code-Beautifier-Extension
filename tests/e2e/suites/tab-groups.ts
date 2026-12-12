@@ -5,7 +5,7 @@
  */
 import path from "node:path"
 import type { Browser, Page } from "puppeteer-core"
-import { listenFor, SELECTOR, waitForStored, waitUntil } from "../page.ts"
+import { listenFor, SELECTOR, waitForElement, waitForStored, waitUntil } from "../page.ts"
 import { OUT_DIR, SAMPLES_DIR } from "../paths.ts"
 import type { Check, Report } from "../report.ts"
 import {
@@ -54,7 +54,7 @@ export async function testTabGroups(browser: Browser, report: Report): Promise<v
   await checkColorAndPin(page, check)
   await checkStoring(page, check)
   await page.click(SELECTOR.groupChip, { button: "right" })
-  await page.waitForSelector(OPEN_MENU)
+  await waitForElement(page, OPEN_MENU)
   await chooseInMenu(page, "close-group")
   await waitForLayout(page, "api-response.json*, yaml-features.yaml")
   await waitForStored(page, "workspace", { groups: [] })
@@ -78,9 +78,9 @@ export async function testTabGroups(browser: Browser, report: Report): Promise<v
  */
 async function checkMakingGroup(page: Page, check: Check): Promise<void> {
   await page.click(await tabNamed(page, "sample.xml"), { button: "right" })
-  await page.waitForSelector(OPEN_MENU)
+  await waitForElement(page, OPEN_MENU)
   await chooseInMenu(page, "add-to-new-group")
-  await page.waitForSelector(SELECTOR.tabRename)
+  await waitForElement(page, SELECTOR.tabRename)
   const startName = await page.$eval(SELECTOR.tabRename, (input) => (input as HTMLInputElement).value)
   await page.keyboard.down("Control")
   await page.keyboard.press("a")
@@ -96,7 +96,7 @@ async function checkMakingGroup(page: Page, check: Check): Promise<void> {
   )
 
   await page.click(await tabNamed(page, "kubernetes-app.yaml"), { button: "right" })
-  await page.waitForSelector(OPEN_MENU)
+  await waitForElement(page, OPEN_MENU)
   await chooseInMenu(page, "Add to Orders")
   await waitForLayout(page, "api-response.json*, sample.xml@Orders, kubernetes-app.yaml@Orders, yaml-features.yaml")
   check(
@@ -131,7 +131,7 @@ async function checkCollapsing(page: Page, check: Check): Promise<void> {
   await page.keyboard.down("Shift")
   await page.keyboard.press("F10")
   await page.keyboard.up("Shift")
-  await page.waitForSelector(OPEN_MENU)
+  await waitForElement(page, OPEN_MENU)
   const menuItems = await page.$$eval(`${OPEN_MENU} [role^="menuitem"]`, (items) =>
     items.map((item) => (item as HTMLElement).dataset["action"]),
   )
@@ -163,7 +163,7 @@ async function checkCollapsing(page: Page, check: Check): Promise<void> {
  */
 async function checkColorAndPin(page: Page, check: Check): Promise<void> {
   await page.click(SELECTOR.groupChip, { button: "right" })
-  await page.waitForSelector(OPEN_MENU)
+  await waitForElement(page, OPEN_MENU)
   await chooseInMenu(page, "group-color-red")
   await waitUntil(
     page,
@@ -174,7 +174,7 @@ async function checkColorAndPin(page: Page, check: Check): Promise<void> {
   check("the group's menu gives it another colour", color === "red", color)
 
   await page.click(SELECTOR.groupChip, { button: "right" })
-  await page.waitForSelector(OPEN_MENU)
+  await waitForElement(page, OPEN_MENU)
   await chooseInMenu(page, "pin-group")
   await waitForLayout(page, "api-response.json*, sample.xml*@Orders, kubernetes-app.yaml*@Orders, yaml-features.yaml")
   check(

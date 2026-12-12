@@ -6,7 +6,7 @@
 import path from "node:path"
 import type { Browser, Page } from "puppeteer-core"
 import { openExtensionPage } from "../../tools/browser.ts"
-import { clickAction, countVisible, SELECTOR, waitForClose, waitForStored, waitUntil } from "../page.ts"
+import { clickAction, countVisible, SELECTOR, waitForClose, waitForElement, waitForStored, waitUntil } from "../page.ts"
 import { OUT_DIR, SAMPLES_DIR } from "../paths.ts"
 import type { Check, Report } from "../report.ts"
 import {
@@ -46,7 +46,7 @@ export async function testWorkspace(browser: Browser, report: Report): Promise<v
   const { page, errors } = opened
   const check = report.checksOf(name)
 
-  await page.waitForSelector(SELECTOR.workspaceEmpty)
+  await waitForElement(page, SELECTOR.workspaceEmpty)
   check("an empty workspace says how to open files", (await countVisible(page, SELECTOR.workspaceEmpty)) === 1)
   await checkRestoring(page, check)
   await checkSwitching(page, check)
@@ -135,7 +135,7 @@ async function checkSwitching(page: Page, check: Check): Promise<void> {
  */
 async function checkMissingFile(page: Page, check: Check): Promise<void> {
   await page.click(await tabNamed(page, "missing-file.xml"))
-  await page.waitForSelector(`${SELECTOR.tabMessage}:not([hidden]) h2`)
+  await waitForElement(page, `${SELECTOR.tabMessage}:not([hidden]) h2`)
   const problem = await page.$eval(`${SELECTOR.tabMessage}:not([hidden]) h2`, (title) => title.textContent)
   const missing = (await readTabs(page)).find(({ label }) => label === "missing-file.xml")
   check(
@@ -162,7 +162,7 @@ async function checkMissingFile(page: Page, check: Check): Promise<void> {
  */
 async function checkPinningRenamingAndMoving(page: Page, check: Check): Promise<void> {
   await page.click(await tabNamed(page, "sample.xml"), { button: "right" })
-  await page.waitForSelector(OPEN_MENU)
+  await waitForElement(page, OPEN_MENU)
   check("a right click opens the tab's menu", (await page.$$(OPEN_MENU)).length === 1)
   await clickAction(page, "pin-tab")
   await waitUntil(
@@ -184,7 +184,7 @@ async function checkPinningRenamingAndMoving(page: Page, check: Check): Promise<
 
   await page.focus(await tabNamed(page, "sample.xml"))
   await page.keyboard.press("F2")
-  await page.waitForSelector(SELECTOR.tabRename)
+  await waitForElement(page, SELECTOR.tabRename)
   await page.keyboard.down("Control")
   await page.keyboard.press("a")
   await page.keyboard.up("Control")
@@ -274,7 +274,7 @@ async function checkStoring(page: Page, check: Check): Promise<void> {
 async function checkSecondWorkspace(browser: Browser, check: Check): Promise<void> {
   const second = await browser.newPage()
   await openExtensionPage(second, "workspace.html")
-  await second.waitForSelector('[data-action="go-to-workspace"]')
+  await waitForElement(second, '[data-action="go-to-workspace"]')
   check("a second workspace offers to go to the first", true)
   const closed = waitForClose(second)
   await second.click('[data-action="go-to-workspace"]')

@@ -16,6 +16,28 @@ export const SELECTOR = Object.fromEntries(Object.entries(CLASS).map(([key, name
 const WAIT_MS = 5000
 
 /**
+ * Waits until an element matches a selector, such as the tree of a page just loaded.
+ *
+ * @remarks
+ * Puppeteer's `waitForSelector` checks a selector with a pseudo-class, such as
+ * `:not([hidden])`, once and then only when the page draws a frame. A page in a background tab
+ * draws none, so an element that comes after the first check is never seen. This checks again
+ * after each change of the page's elements, in the front or not.
+ *
+ * @param page - The page.
+ * @param selector - The element.
+ * @param timeout - How long it may take, in milliseconds, or 0 for as long as it takes.
+ * @throws When no element matches in time.
+ */
+export async function waitForElement(page: Page, selector: string, timeout = 30_000): Promise<void> {
+  await page.waitForFunction(
+    (selector) => document.querySelector(selector) !== null,
+    { polling: "mutation", timeout },
+    selector,
+  )
+}
+
+/**
  * Waits until a condition holds in the page. It is checked at once and again after each
  * change of the page's elements, so it suits what the page shows, not where it is scrolled.
  *
@@ -104,7 +126,7 @@ export function waitForStored(page: Page, key: string, expected: unknown): Promi
  * they end. Animations that run without end are left out, and so are those that follow the
  * scrolling instead of the time, as they end only where the page is scrolled to its end.
  *
- * @param page - The page.
+ * @param page - The page, which must be in front, as pages behind draw no frames to run them in.
  */
 export async function animationsDone(page: Page): Promise<void> {
   await page.evaluate(() =>

@@ -18,7 +18,7 @@ export async function checkMarkPlacement(sample: OpenedSample): Promise<void> {
       (s) =>
         document.querySelector(s.searchMarkCurrent) !== null ||
         document.querySelector<HTMLElement>(s.searchMarks)?.hidden,
-      { timeout: 3000 },
+      { polling: "mutation", timeout: 3000 },
       SELECTOR,
     )
     .then(() =>
@@ -48,7 +48,10 @@ export async function checkMarkPlacement(sample: OpenedSample): Promise<void> {
 export async function checkWrittenLines(sample: OpenedSample): Promise<void> {
   const { page, check } = sample
   const allWritten = await page
-    .waitForFunction(() => document.querySelector(".xb-tree .xb-unwritten") === null, { timeout: 10_000 })
+    .waitForFunction(() => document.querySelector(".xb-tree .xb-unwritten") === null, {
+      polling: "mutation",
+      timeout: 10_000,
+    })
     .then(
       () => true,
       () => false,

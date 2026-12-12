@@ -4,7 +4,7 @@
  * @packageDocumentation
  */
 import type { Browser, Page } from "puppeteer-core"
-import { clickAction, SELECTOR, waitForClose, waitForStored } from "../page.ts"
+import { clickAction, SELECTOR, waitForClose, waitForElement, waitForStored } from "../page.ts"
 import { sampleUrl } from "../paths.ts"
 import type { Check, Report } from "../report.ts"
 import { forgetStored, isFirefox, OPEN_MENU, openPage, tabLabels, waitForShownFile } from "./extension-pages.ts"
@@ -47,7 +47,7 @@ class BrowserTabs {
    */
   async moveWithButton(file: string): Promise<Page> {
     const page = await this.open(file)
-    await page.waitForSelector(SELECTOR.tree)
+    await waitForElement(page, SELECTOR.tree)
     const closed = waitForClose(page)
     await page.click('[data-action="open-in-tabs"]')
     await closed
@@ -107,7 +107,7 @@ export async function testOpenInTabs(browser: Browser, report: Report): Promise<
     await options.close()
     return
   }
-  await options.waitForSelector(SELECTOR.option)
+  await waitForElement(options, SELECTOR.option)
   await clickAction(options, "open-files-in-workspace")
   // A file reads the setting when it opens
   await waitForStored(options, "settings", { openFilesIn: "workspace" })
@@ -181,7 +181,7 @@ async function checkButton(tabs: BrowserTabs, check: Check): Promise<Page | unde
  */
 async function checkOwnTab(browser: Browser, workspace: Page, check: Check): Promise<void> {
   await workspace.click(`${SELECTOR.tab}:first-child`, { button: "right" })
-  await workspace.waitForSelector(OPEN_MENU)
+  await waitForElement(workspace, OPEN_MENU)
   await workspace.click('[data-action="open-in-own-tab"]')
   const standalone = `${sampleUrl("sample.xml")}#standalone`
   const ownTab = await browser
@@ -191,7 +191,7 @@ async function checkOwnTab(browser: Browser, workspace: Page, check: Check): Pro
       () => null,
     )
   const stays = ownTab
-    ? await ownTab.waitForSelector(SELECTOR.tree, { timeout: 5000 }).then(
+    ? await waitForElement(ownTab, SELECTOR.tree, 5000).then(
         () => true,
         () => false,
       )

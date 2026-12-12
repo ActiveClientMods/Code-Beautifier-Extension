@@ -8,7 +8,7 @@ import path from "node:path"
 import type { Browser, Page } from "puppeteer-core"
 import type { BrowserName } from "../../../scripts/browsers.ts"
 import { decode, type Format } from "../formats.ts"
-import { SELECTOR } from "../page.ts"
+import { SELECTOR, waitForElement } from "../page.ts"
 import { OUT_DIR, SAMPLES_DIR, sampleUrl } from "../paths.ts"
 import type { Report } from "../report.ts"
 import { checkCopy, checkCopyElement, checkRows } from "./copying.ts"
@@ -165,8 +165,7 @@ async function open(page: Page, file: string, isLimitation: boolean): Promise<bo
     .catch((error: unknown) => {
       if (!isLimitation) throw error
     })
-  return page
-    .waitForSelector(`html${SELECTOR.root} ${SELECTOR.tree}`, { timeout: isLimitation ? 1500 : 15_000 })
+  return waitForElement(page, `html${SELECTOR.root} ${SELECTOR.tree}`, isLimitation ? 1500 : 15_000)
     .then(() => true)
     .catch(() => false)
 }

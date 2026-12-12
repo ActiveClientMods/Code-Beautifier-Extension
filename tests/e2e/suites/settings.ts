@@ -6,7 +6,15 @@
 import path from "node:path"
 import type { Browser, Page } from "puppeteer-core"
 import { CLASS } from "../../../src/view/classes.ts"
-import { clickAction, copyToClipboard, countVisible, SELECTOR, waitForStored, waitUntil } from "../page.ts"
+import {
+  clickAction,
+  copyToClipboard,
+  countVisible,
+  SELECTOR,
+  waitForElement,
+  waitForStored,
+  waitUntil,
+} from "../page.ts"
 import { OUT_DIR } from "../paths.ts"
 import type { Check, Report } from "../report.ts"
 import { openPage, openSample } from "./extension-pages.ts"
@@ -51,7 +59,7 @@ export async function testSettings(browser: Browser, report: Report): Promise<vo
  * @param check - Records the checks.
  */
 async function changeSettings(options: Page, check: Check): Promise<void> {
-  await options.waitForSelector(SELECTOR.option)
+  await waitForElement(options, SELECTOR.option)
   await clickAction(options, "indent-4-spaces")
   await clickAction(options, "open-depth-1")
   await options.$eval(`[data-action="long-value-length"]`, (input) => {
