@@ -3,6 +3,7 @@
  *
  * @packageDocumentation
  */
+import { once } from "node:events"
 import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
@@ -66,6 +67,25 @@ export async function openExtensionPage(tab: Page, file: string): Promise<boolea
 }
 
 /**
+ * Ends a browser that {@link launch} started and waits until its process has exited, which
+ * also removes its profile.
+ *
+ * @remarks
+ * It stops the process instead of asking the browser to close, which can go unanswered once
+ * the extension's pages were used. The test has read everything it needs by then.
+ *
+ * @param browser - The browser.
+ */
+export async function closeBrowser(browser: Browser): Promise<void> {
+  const child = browser.process()
+  if (child === null) return
+  if (child.exitCode !== null || child.signalCode !== null) return
+  const exited = once(child, "exit")
+  child.kill()
+  await exited
+}
+
+/**
  * Starts the browser with the extension and lets it read local files.
  *
  * @param name - Which browser.
@@ -112,7 +132,6 @@ async function launchChromium(name: Exclude<BrowserName, "firefox">, viewport: V
   }, extensionId)
   await page.close()
   if (!fileAccess) throw new Error("Could not switch on file access for the extension")
-  await new Promise((resolve) => setTimeout(resolve, 500))
   await browser
     .defaultBrowserContext()
     .setPermission(
