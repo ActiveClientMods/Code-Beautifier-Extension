@@ -32,6 +32,7 @@ import { Report } from "./report.ts";
 import { testSample } from "./sample/sample.ts";
 import { testComparisons } from "./suites/comparisons.ts";
 import { testCopyText } from "./suites/copy-text.ts";
+import { testLog } from "./suites/log.ts";
 import { testManyTabs } from "./suites/many-tabs.ts";
 import { testOpenInTabs } from "./suites/open-in-tabs.ts";
 import { testSearchHistory } from "./suites/search-history.ts";
@@ -77,6 +78,7 @@ try {
   if ("stored copies".includes(filter)) await testStoredCopies(browser, report);
   if ("comparisons".includes(filter)) await testComparisons(browser, report);
   if ("open in tabs".includes(filter)) await testOpenInTabs(browser, report);
+  if ("log".includes(filter)) await testLog(browser, report);
   passed = report.summarize();
 } catch (error) {
   console.error(error);
