@@ -1,6 +1,5 @@
 import type { Settings } from "../../settings/settings"
-import { findMatches, type SearchMatch } from "../../formats/core/find"
-import { DEFAULT_SEARCH_OPTIONS, type SearchOptions, TextQuery, wildcardPattern } from "../../formats/core/query"
+import { DEFAULT_SEARCH_OPTIONS, type SearchOptions } from "../../formats/core/query"
 import type { PathSyntax } from "../../formats/core/syntax"
 import { m } from "../../paraglide/messages"
 import type { SavedSearch, SearchHistory } from "./search-history"
@@ -16,6 +15,7 @@ import type { TreeView } from "../tree/tree-view"
 import { SearchHint } from "./search-hint"
 import { SearchHistoryList } from "./search-history-list"
 import { SearchMarks } from "./search-marks"
+import { SearchResults } from "./search-results"
 
 /** The rest of a shortened value is shown for a match in it up to this many characters. */
 const EXPAND_FOR_SEARCH_LIMIT = 50_000
@@ -87,20 +87,11 @@ export class SearchBox<N extends object> implements Component {
 
   readonly #options: SearchBoxOptions<N>
   readonly #paths: PathSyntax<N>
+  readonly #results: SearchResults<N>
   readonly #input = createElement("input", CLASS.searchInput)
   readonly #counter = createElement("span", CLASS.searchCounter)
   readonly #switches = new Map<keyof SearchOptions, HTMLButtonElement>()
   #searchOptions: SearchOptions = DEFAULT_SEARCH_OPTIONS
-  /** The text searched for, as typed but without surrounding spaces. */
-  #text = ""
-  #query: TextQuery | null = null
-  /** Whether the text is not a valid regular expression, or the path cannot be read. */
-  #isInvalid = false
-  /** The path in the input, or an empty string while it holds a search. */
-  #path = ""
-  /** The lines with a hit, or the entries the path selects. */
-  #matches: SearchMatch<N>[] = []
-  #index = -1
   #currentLine: HTMLElement | null = null
   /** Whether the page's highlights show this box's hits, which they do while its view is in front. */
   #ownsHighlights = true
@@ -118,6 +109,7 @@ export class SearchBox<N extends object> implements Component {
   constructor(options: SearchBoxOptions<N>) {
     this.#options = options
     this.#paths = options.tree.syntax.paths
+    this.#results = new SearchResults(options.nodes, options.tree.syntax)
     this.marks = new SearchMarks(
       options.tree,
       (index) => {
@@ -221,7 +213,7 @@ export class SearchBox<N extends object> implements Component {
       if (!(event.relatedTarget instanceof Node && this.element.contains(event.relatedTarget))) this.#hint.hide()
     })
     this.#input.addEventListener("input", () => {
-      if (this.#hasSearched() && !this.#isSearched(this.#input.value)) this.#run("")
+      if (this.#results.hasRun && !this.#results.ranWith(this.#input.value)) this.#run("")
       if (this.#input.value === "") this.#historyList?.open("")
       else this.#historyList?.close()
     })
@@ -278,26 +270,7 @@ export class SearchBox<N extends object> implements Component {
     this.#searchOptions = { ...this.#searchOptions, [option]: !this.#searchOptions[option] }
     const button = this.#switches.get(option)
     if (button) setPressed(button, this.#searchOptions[option])
-    if (this.#hasSearched()) this.#run(this.#input.value)
-  }
-
-  /**
-   * Returns whether a search or path was run and its results are shown.
-   *
-   * @returns True after Enter, until the text changes or is cleared.
-   */
-  #hasSearched(): boolean {
-    return this.#text !== "" || this.#path !== ""
-  }
-
-  /**
-   * Returns whether some text is what the last search ran with.
-   *
-   * @param value - The text in the input.
-   * @returns True if it is the same apart from surrounding spaces.
-   */
-  #isSearched(value: string): boolean {
-    return value.trim() === (this.#path || this.#text)
+    if (this.#results.hasRun) this.#run(this.#input.value)
   }
 
   /**
@@ -306,8 +279,8 @@ export class SearchBox<N extends object> implements Component {
    * @param direction - 1 for the next match, -1 for the previous one.
    */
   step(direction: SearchDirection): void {
-    const count = this.#matches.length
-    if (count > 0) this.#showMatch((this.#index + direction + count) % count)
+    const index = this.#results.next(direction)
+    if (index !== null) this.#showMatch(index)
   }
 
   /**
@@ -316,11 +289,12 @@ export class SearchBox<N extends object> implements Component {
    * @param index - The match's place in the list of matches.
    */
   #showMatch(index: number): void {
-    this.#index = index
-    const match = this.#matches[index]
+    this.#results.moveTo(index)
+    const match = this.#results.current
+    const { path } = this.#results
     const { tree } = this.#options
-    if (match && this.#path) tree.goTo(match.node)
-    if (!match || this.#path) this.#showCurrent(null)
+    if (match && path) tree.goTo(match.node)
+    if (!match || path) this.#showCurrent(null)
     else if (match.isClosingLine) this.#showCurrent(tree.revealClosingLine(match.node))
     else this.#showCurrent(tree.reveal(match.node))
   }
@@ -334,6 +308,7 @@ export class SearchBox<N extends object> implements Component {
    */
   #onKeyDown(event: KeyboardEvent): void {
     const list = this.#historyList
+    const optionSwitch = event.altKey ? OPTION_SWITCHES.find(({ key }) => key === event.key.toLowerCase()) : undefined
     if (list?.onKey(event)) {
       event.preventDefault()
     } else if (event.key === "ArrowDown" && list && !list.isOpen) {
@@ -345,23 +320,33 @@ export class SearchBox<N extends object> implements Component {
     } else if (event.key === "Enter") {
       event.preventDefault()
       list?.close()
-      const { value } = this.#input
-      const isSame = this.#hasSearched() && this.#isSearched(value)
-      if (isSame && (this.#index >= 0 || !this.#path)) {
-        this.step(event.shiftKey ? -1 : 1)
-      } else {
-        this.#run(value, true)
-        this.#remember()
-      }
-    } else if (event.altKey && OPTION_SWITCHES.some(({ key }) => key === event.key.toLowerCase())) {
+      this.#onEnter(event.shiftKey ? -1 : 1)
+    } else if (optionSwitch) {
       event.preventDefault()
-      const found = OPTION_SWITCHES.find(({ key }) => key === event.key.toLowerCase())
-      if (found) this.#toggleOption(found.option)
+      this.#toggleOption(optionSwitch.option)
     } else if (event.key === "Escape") {
       event.stopPropagation()
       this.#input.value = ""
       this.#run("")
       this.#input.blur()
+    }
+  }
+
+  /**
+   * Goes to the next or previous match when the input holds what ran, and runs it otherwise.
+   * A path that selects one entry runs again, so Enter goes back to it.
+   *
+   * @param direction - 1 for the next match, -1 for the previous one, as with Shift.
+   */
+  #onEnter(direction: SearchDirection): void {
+    const { value } = this.#input
+    const results = this.#results
+    const isSame = results.hasRun && results.ranWith(value)
+    if (isSame && (results.index >= 0 || !results.path)) {
+      this.step(direction)
+    } else {
+      this.#run(value, true)
+      this.#remember()
     }
   }
 
@@ -380,8 +365,8 @@ export class SearchBox<N extends object> implements Component {
 
   /** Adds the search that just ran to the history, unless it is empty or not valid. */
   #remember(): void {
-    const text = this.#path || this.#text
-    if (text && !this.#isInvalid) void this.#history?.add({ text, options: this.#searchOptions })
+    const text = this.#results.remembered()
+    if (text !== null) void this.#history?.add({ text, options: this.#searchOptions })
   }
 
   /**
@@ -391,48 +376,13 @@ export class SearchBox<N extends object> implements Component {
    * @param goToPath - Whether to go to the first entry if the input is a path that is found.
    */
   #run(value: string, goToPath = false): void {
-    const { nodes, tree } = this.#options
-    const text = value.trim()
-    const path = !this.#searchOptions.regex && this.#paths.isPath(value) ? text : ""
-    this.#path = path
-    this.#text = path ? "" : text
-    this.#query = null
-    this.#isInvalid = false
-    this.#matches = []
-    if (path) {
-      const found = this.#paths.findAll(path)
-      this.#isInvalid = found === null
-      this.#matches = (found ?? []).map((node) => ({ node, isClosingLine: false }))
-    } else if (this.#text) {
-      try {
-        this.#query = new TextQuery(this.#text, this.#searchOptions)
-        this.#matches = findMatches(nodes, this.#query, tree.syntax)
-      } catch {
-        this.#isInvalid = true
-      }
-    }
-    this.#index = -1
+    const results = this.#results
+    results.run(value, this.#searchOptions)
     this.#hint.hide()
-    if (this.#matches.length > 0 && (goToPath || !path)) this.step(1)
+    if (results.matches.length > 0 && (goToPath || !results.path)) this.step(1)
     else this.#showCurrent(null)
-    if (this.#text && this.#matches.length === 0) this.#suggestWildcard()
-  }
-
-  /**
-   * Offers the search with `*` read as any text, when a search with `*` found nothing and
-   * that one finds something.
-   */
-  #suggestWildcard(): void {
-    const pattern = wildcardPattern(this.#text, this.#searchOptions)
-    if (!pattern) return
-    const { nodes, tree } = this.#options
-    let count = 0
-    try {
-      count = findMatches(nodes, new TextQuery(pattern, { ...this.#searchOptions, regex: true }), tree.syntax).length
-    } catch {
-      // Still not a valid regular expression, such as `(a*`
-    }
-    if (count > 0) this.#hint.show(pattern, this.#searchOptions.regex, count)
+    const suggestion = results.wildcardSuggestion(this.#searchOptions)
+    if (suggestion) this.#hint.show(suggestion.pattern, this.#searchOptions.regex, suggestion.count)
   }
 
   /**
@@ -451,11 +401,11 @@ export class SearchBox<N extends object> implements Component {
       line.classList.add(CLASS.currentMatch)
       this.#showHiddenHits(line)
     }
-    this.#counter.textContent = this.#counterText()
-    const notFound = (this.#path !== "" || this.#text !== "") && this.#matches.length === 0
-    this.element.classList.toggle(CLASS.searchNoMatch, notFound)
+    const results = this.#results
+    this.#counter.textContent = results.counterText()
+    this.element.classList.toggle(CLASS.searchNoMatch, results.hasRun && results.matches.length === 0)
     const currentHits = this.#highlight()
-    this.marks.show(this.#matches, this.#index)
+    this.marks.show(results.matches, results.index)
     if (line) arriveAt(line, "--glow-match", currentHits[0])
   }
 
@@ -466,7 +416,7 @@ export class SearchBox<N extends object> implements Component {
    * @param line - The line of the current match.
    */
   #showHiddenHits(line: HTMLElement): void {
-    const query = this.#query
+    const { query } = this.#results
     if (!query) return
     for (const badge of line.querySelectorAll(`.${CLASS.more}`)) {
       const { shown = "", hidden = "" } = shortenedValueOf(badge) ?? {}
@@ -478,26 +428,6 @@ export class SearchBox<N extends object> implements Component {
   }
 
   /**
-   * Returns what the counter shows.
-   *
-   * @returns For example "3 of 14", "No matches", "Found" or "12 found" for a path, or nothing
-   *   without a query.
-   */
-  #counterText(): string {
-    const count = this.#matches.length
-    if (this.#isInvalid) return this.#path ? m.invalidPath() : m.invalidPattern()
-    const position = m.matchPosition({ position: this.#index + 1, count })
-    if (this.#path) {
-      if (count === 0) return m.notFound()
-      if (count === 1) return m.found()
-      return this.#index < 0 ? m.foundCount({ count }) : position
-    }
-    if (!this.#query) return ""
-    if (count === 0) return m.noMatches()
-    return position
-  }
-
-  /**
    * Highlights every hit that is drawn, and the hits on the current line more strongly.
    *
    * @returns The hits on the current line.
@@ -506,16 +436,17 @@ export class SearchBox<N extends object> implements Component {
     if (!this.#ownsHighlights) return []
     CSS.highlights.delete(HIGHLIGHT.hit)
     CSS.highlights.delete(HIGHLIGHT.currentHit)
-    if (this.#path) {
+    const { path, query } = this.#results
+    if (path) {
       this.#highlightNames()
       return []
     }
-    if (!this.#query) return []
+    if (!query) return []
     const limit = this.#options.settings.maxSearchHighlights
-    const hits = findTextRanges(this.#options.tree.element, this.#query, limit)
+    const hits = findTextRanges(this.#options.tree.element, query, limit)
     CSS.highlights.set(HIGHLIGHT.hit, new Highlight(...hits))
     if (!this.#currentLine) return []
-    const currentHits = findTextRanges(this.#currentLine, this.#query, limit)
+    const currentHits = findTextRanges(this.#currentLine, query, limit)
     CSS.highlights.set(HIGHLIGHT.currentHit, new Highlight(...currentHits))
     return currentHits
   }
@@ -527,11 +458,12 @@ export class SearchBox<N extends object> implements Component {
    */
   #highlightWritten(views: readonly Element[]): void {
     const highlight = CSS.highlights.get(HIGHLIGHT.hit)
-    if (!highlight || !this.#ownsHighlights || !this.#query || this.#path) return
+    const { path, query } = this.#results
+    if (!highlight || !this.#ownsHighlights || !query || path) return
     const limit = this.#options.settings.maxSearchHighlights
     for (const view of views) {
       if (highlight.size >= limit) return
-      for (const range of findTextRanges(view, this.#query, limit - highlight.size)) highlight.add(range)
+      for (const range of findTextRanges(view, query, limit - highlight.size)) highlight.add(range)
     }
   }
 
@@ -542,16 +474,16 @@ export class SearchBox<N extends object> implements Component {
    * A path to one entry selects it instead, so nothing is highlighted.
    */
   #highlightNames(): void {
-    if (this.#matches.length < 2) return
+    const { matches, current } = this.#results
+    if (matches.length < 2) return
     const { tree, settings } = this.#options
     const ranges: Range[] = []
-    for (const { node } of this.#matches) {
+    for (const { node } of matches) {
       const line = tree.drawnLineOf(node)
       if (line) ranges.push(nameRangeOf(line))
       if (ranges.length >= settings.maxSearchHighlights) break
     }
     CSS.highlights.set(HIGHLIGHT.hit, new Highlight(...ranges))
-    const current = this.#matches[this.#index]
     const line = current && tree.drawnLineOf(current.node)
     if (line) CSS.highlights.set(HIGHLIGHT.currentHit, new Highlight(nameRangeOf(line)))
   }
