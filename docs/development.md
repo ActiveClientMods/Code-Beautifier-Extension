@@ -42,6 +42,8 @@ src/
       tab-panels.ts       what each tab shows, of which only the one in front is on the page
       tab-files.ts        where the file of each tab is read from: its address, its handle or this session
       tab-menus.ts        the menus of a tab, a group and the files to compare with
+      workspace-menus.ts  opens those menus and gives the tab strip its actions
+      page-notice.ts      the short notice at the bottom of the page, such as that a file type can't be opened
       tab-messages.ts     what a tab shows in place of its file: loading, problems and the note over a stored copy
       file-drops.ts       files dropped anywhere on the page
   settings/
@@ -61,8 +63,10 @@ src/
       syntax.ts           the interface that tells the view how a language's lines look
       token-sink.ts       where lines are written to, and the sinks that join them into text or keep them in lines
       formatter.ts        formatted text for the Copy buttons and comparisons, and the line numbers
+      convert.ts          reads JSON keeping large integers exact, and writes data as JSON or YAML
       find.ts             which lines match a search
       outline-node.ts     the lines and entries of an outline, as YAML builds it
+      outline-data.ts     the data of an entry of an outline, out of the data of the whole file
       json-path.ts        paths of outline entries, and JSONPath with wildcards and filters
     xml/                  XML
       xml-document.ts     the parsed file, its statistics and its source text
@@ -79,6 +83,7 @@ src/
     yaml/                 YAML
       yaml-file.ts        reads the file, with the first error
       yaml-outline.ts     turns the parser's syntax tree into lines
+      yaml-inline.ts      writes the indicators, properties and comments around entries, and flow collections
       yaml-line.ts        one line while it is built, with its words and comments
       yaml-tokens.ts      what the parser's tokens hold: kinds of scalars, keys, comments and block text
       yaml-syntax.ts      the syntax of YAML
@@ -94,9 +99,12 @@ src/
     viewer.ts             puts the view of one file together, handles the keyboard, goes to the background and back
     page.ts               builds the page of a local file around its view
     tree/                 the foldable tree: blocks, drawing, hover, selection, long values, attachments, pinned tags, hints
-    search/               the search box with its history list, hint and marks, and the stored searches of each file
+    search/               the search box with what it found, its history list, hint and marks, and the stored searches of each file
     components/           toolbar, Source view, status bar, error banner, copy button, menu
+    component.ts          a part of the page that owns one element
     observable.ts         a value that tells listeners when it changes
+    motion.ts             scrolling to a line and the glow when it arrives, and view transitions
+    theme.ts              makes a page light or dark, or lets it follow the system
     icons.ts              inline SVG icons
     classes.ts            CSS class names used by the stylesheets
     dom.ts                small helpers
