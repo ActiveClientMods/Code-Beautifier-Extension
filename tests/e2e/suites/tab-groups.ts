@@ -13,6 +13,7 @@ import {
   forgetStored,
   OPEN_MENU,
   openWorkspace,
+  reloadWorkspace,
   restoreWorkspace,
   shownFile,
   storedTab,
@@ -197,8 +198,7 @@ async function checkStoring(page: Page, check: Check): Promise<void> {
     name === "Orders" && color === "red" && pinned === true && collapsed === true,
     JSON.stringify(groups),
   )
-  await page.reload()
-  await page.waitForSelector(`${SELECTOR.view}:not([hidden]) ${SELECTOR.tree}`)
+  await reloadWorkspace(page)
   check(
     "after a reload the group comes back as it was left",
     (await layout(page)) ===

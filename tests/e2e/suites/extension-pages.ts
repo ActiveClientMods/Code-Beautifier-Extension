@@ -8,7 +8,7 @@ import { pathToFileURL } from "node:url"
 import type { Browser, Page } from "puppeteer-core"
 import { openExtensionPage } from "../../tools/browser.ts"
 import { SELECTOR } from "../page.ts"
-import { sampleUrl } from "../paths.ts"
+import { OUT_DIR, sampleUrl } from "../paths.ts"
 
 /** A page of the extension that a suite works on, and the script errors raised on it. */
 export interface ExtensionPage {
@@ -101,8 +101,54 @@ export async function restoreWorkspace(page: Page, stored: Record<string, unknow
   await page.evaluate(async (values) => {
     await chrome.storage.local.set(values)
   }, stored)
+  await reloadWorkspace(page)
+}
+
+/**
+ * Reloads the workspace and waits until it shows the tree of the file in front.
+ *
+ * @param page - The workspace.
+ * @throws When no tree shows, with what the workspace shows instead. A screenshot of it is
+ * written to `tests/out/workspace-without-tree.png`.
+ */
+export async function reloadWorkspace(page: Page): Promise<void> {
   await page.reload()
-  await page.waitForSelector(`${SELECTOR.view}:not([hidden]) ${SELECTOR.tree}`)
+  try {
+    await page.waitForSelector(`${SELECTOR.view}:not([hidden]) ${SELECTOR.tree}`)
+  } catch (error) {
+    await page.screenshot({ path: path.join(OUT_DIR, "workspace-without-tree.png") }).catch(() => undefined)
+    throw new Error(`After a reload the workspace shows no tree: ${await describeWorkspace(page)}`, { cause: error })
+  }
+}
+
+/**
+ * Describes what the workspace shows: the note that it runs elsewhere, its tabs, the message of
+ * the tab in front such as that its file is loading, the trees, the stored tabs and the held locks.
+ *
+ * @param page - The workspace.
+ * @returns The description.
+ */
+function describeWorkspace(page: Page): Promise<string> {
+  return page
+    .evaluate(async (s) => {
+      const front = document.querySelector<HTMLElement>(`${s.tab}[aria-selected="true"]`)
+      const message = Array.from(document.querySelectorAll(s.tabMessage)).find(
+        (element) => !element.closest("[hidden]"),
+      )
+      const stored = (await chrome.storage.local.get("workspace"))["workspace"] as { tabs?: unknown[] } | undefined
+      const { held = [] } = await navigator.locks.query()
+      return JSON.stringify({
+        elsewhereNotice: document.querySelector('[data-action="go-to-workspace"]') !== null,
+        tabs: document.querySelectorAll(s.tab).length,
+        front: front && `${front.querySelector(s.tabLabel)?.textContent ?? ""} (${front.dataset["mark"] ?? "no mark"})`,
+        message: message?.textContent ?? null,
+        trees: document.querySelectorAll(s.tree).length,
+        shownTree: document.querySelector(`${s.view}:not([hidden]) ${s.tree}`) !== null,
+        storedTabs: stored?.tabs?.length ?? 0,
+        heldLocks: held.map((lock) => lock.name),
+      })
+    }, SELECTOR)
+    .catch((error: unknown) => `it could not be read (${String(error)})`)
 }
 
 /**

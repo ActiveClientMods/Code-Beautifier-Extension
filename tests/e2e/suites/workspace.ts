@@ -13,6 +13,7 @@ import {
   forgetStored,
   OPEN_MENU,
   openWorkspace,
+  reloadWorkspace,
   restoreWorkspace,
   shownFile,
   storedTab,
@@ -242,8 +243,7 @@ async function checkStoring(page: Page, check: Check): Promise<void> {
   )
 
   await page.click(await tabNamed(page, "Order"))
-  await page.reload()
-  await page.waitForSelector(`${SELECTOR.view}:not([hidden]) ${SELECTOR.tree}`)
+  await reloadWorkspace(page)
   check(
     "after a reload the tabs come back as they were left",
     (await tabLabels(page)) === "Order, api-response.json" && (await shownFile(page)) === "sample.xml",
