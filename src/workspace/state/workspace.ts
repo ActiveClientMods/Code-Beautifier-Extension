@@ -12,28 +12,45 @@ export type CompareText = "formatted" | "source"
 
 /** A tab that compares the files of two other tabs, and how it shows them. */
 export interface Comparison {
+  /** Tells this kind of location apart from the others: the tab has no file, it compares two. */
   readonly kind: "compare"
   /** The tab whose file is shown on the left, or as removed lines. */
   readonly leftId: string
   /** The tab whose file is shown on the right, or as added lines. */
   readonly rightId: string
+  /** Whether the files are shown side by side or in one column. */
   readonly layout: CompareLayout
+  /** Whether the formatted text of the files is compared or their source text. */
   readonly text: CompareText
 }
 
+/** A local file, read again by its address whenever the workspace opens. */
+export interface UrlLocation {
+  /** Tells this kind of location apart from the others: the file is read by its address. */
+  readonly kind: "url"
+  /** The address of the file, a `file:` URL. */
+  readonly url: string
+}
+
+/** A file picked or dropped in Edge or Chrome, read again through the handle the browser gave for it. */
+export interface HandleLocation {
+  /** Tells this kind of location apart from the others: the file is read through its handle. */
+  readonly kind: "handle"
+  /** The key its handle is kept under in the browser (see `handle-store.ts`). */
+  readonly key: string
+}
+
+/** A file picked or dropped where its handle can't be kept, as in Firefox. It lasts until the page closes. */
+export interface SessionLocation {
+  /** Tells this kind of location apart from the others: the file's text is kept only while the page is open. */
+  readonly kind: "session"
+}
+
 /**
- * Where the file of a tab is read from.
- *
- * - `url`: the address of a local file, read again whenever the workspace opens.
- * - `handle`: a file picked or dropped in Edge or Chrome. Its handle is kept in the browser under the key.
- * - `session`: a file picked or dropped where neither is possible. It lasts until the page closes.
- * - `compare`: no file of its own. The tab compares the files of two other tabs.
+ * Where the file of a tab is read from, or the two tabs it compares. Its `kind` tells which of
+ * these it is, and checking it narrows the type to that one.
  */
-export type TabLocation =
-  | { readonly kind: "url"; readonly url: string }
-  | { readonly kind: "handle"; readonly key: string }
-  | { readonly kind: "session" }
-  | Comparison
+export type TabLocation = UrlLocation | HandleLocation | SessionLocation | Comparison
 
 /** A tab of the workspace, which shows one file or compares two. */
 export interface Tab {
@@ -43,6 +60,7 @@ export interface Tab {
   readonly name: string
   /** The name the tab was given instead, if it was renamed. */
   readonly label?: string
+  /** Where its file is read from, or the two tabs it compares. */
   readonly location: TabLocation
   /** Whether the tab is pinned. Pinned tabs come first. */
   readonly pinned: boolean
@@ -58,8 +76,11 @@ export type GroupColor = (typeof GROUP_COLORS)[number]
 
 /** A named group of tabs, which stay next to each other. */
 export interface TabGroup {
+  /** Tells the group apart from the others, also when two have the same name. */
   readonly id: string
+  /** The name its chip shows. */
   readonly name: string
+  /** The colour of its chip and its tabs. */
   readonly color: GroupColor
   /** Whether the group is pinned, and so are its tabs. */
   readonly pinned: boolean
@@ -129,7 +150,18 @@ export function tabsOfGroup(workspace: Workspace, id: string): Tab[] {
  * @returns The tabs, in order.
  */
 export function tabsAt(workspace: Workspace, url: string): Tab[] {
-  return workspace.tabs.filter(({ location }) => location.kind === "url" && location.url === url)
+  return workspace.tabs.filter((tab) => isAt(tab, url))
+}
+
+/**
+ * Tells whether a tab shows the file at an address.
+ *
+ * @param tab - The tab.
+ * @param url - The address of the file.
+ * @returns Whether it does.
+ */
+export function isAt(tab: Tab, url: string): boolean {
+  return tab.location.kind === "url" && tab.location.url === url
 }
 
 /**

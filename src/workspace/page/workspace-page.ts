@@ -16,6 +16,7 @@ import {
   type Comparison,
   comparisonOf,
   EMPTY_WORKSPACE,
+  isAt,
   type Tab,
   tabById,
   type TabLocation,
@@ -175,9 +176,7 @@ export class WorkspacePage implements Component {
         unreadable.push(request.name)
         continue
       }
-      const open =
-        this.#tabWithText(request.url, text) ??
-        added.find(({ location }) => location.kind === "url" && location.url === request.url)?.id
+      const open = this.#tabWithText(request.url, text) ?? added.find((tab) => isAt(tab, request.url))?.id
       if (open !== undefined) {
         if (this.#panels.get(open)?.kind === "problem") void this.#read(open, false)
         last = open
