@@ -3,6 +3,7 @@
  *
  * @packageDocumentation
  */
+import { once } from "node:events"
 import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
@@ -23,6 +24,8 @@ interface DeveloperPrivate {
 
 /** Where the pages of the extension are, in each browser that {@link launch} started. */
 const EXTENSION_ORIGINS = new WeakMap<Browser, string>()
+/** The browsers that close when asked to, as Firefox does, so its other processes end with it. */
+const CLOSE_WHEN_ASKED = new WeakSet<Browser>()
 
 /**
  * Returns the address of a page of the extension, such as its settings page.
@@ -63,6 +66,31 @@ export async function openExtensionPage(tab: Page, file: string): Promise<boolea
   if (refused) return false
   await tab.waitForFunction((address) => location.href === address && document.readyState === "complete", {}, url)
   return true
+}
+
+/**
+ * Ends a browser that {@link launch} started and waits until its process has exited, which
+ * also removes its profile.
+ *
+ * @remarks
+ * Firefox is asked to close, so the processes of its pages end too and let go of its profile.
+ * Chromium's process is stopped instead, as Chromium can leave the request unanswered once
+ * the extension's pages were used, and its pages end with it. The test has read everything it
+ * needs by then.
+ *
+ * @param browser - The browser.
+ */
+export async function closeBrowser(browser: Browser): Promise<void> {
+  if (CLOSE_WHEN_ASKED.has(browser)) {
+    await browser.close()
+    return
+  }
+  const child = browser.process()
+  if (child === null) return
+  if (child.exitCode !== null || child.signalCode !== null) return
+  const exited = once(child, "exit")
+  child.kill()
+  await exited
 }
 
 /**
@@ -112,7 +140,6 @@ async function launchChromium(name: Exclude<BrowserName, "firefox">, viewport: V
   }, extensionId)
   await page.close()
   if (!fileAccess) throw new Error("Could not switch on file access for the extension")
-  await new Promise((resolve) => setTimeout(resolve, 500))
   await browser
     .defaultBrowserContext()
     .setPermission(
@@ -166,6 +193,7 @@ async function launchFirefox(viewport: Viewport): Promise<Browser> {
   })
   await browser.installExtension(EXTENSION_DIR)
   EXTENSION_ORIGINS.set(browser, `moz-extension://${FIREFOX_EXTENSION_UUID}`)
+  CLOSE_WHEN_ASKED.add(browser)
   return browser
 }
 

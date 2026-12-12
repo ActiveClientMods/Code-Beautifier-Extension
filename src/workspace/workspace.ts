@@ -34,6 +34,11 @@ const LOCK = "code-language-beautifier-workspace"
 /**
  * Takes the workspace's lock and holds it while the page is open.
  *
+ * @remarks
+ * It takes the lock only if it is free, without waiting. A reload still gets it: Chromium frees
+ * the old page's locks before the new page runs its first script, and so it does when a
+ * workspace closes and another opens.
+ *
  * @returns Whether this page got it, which it does unless another workspace runs.
  */
 function holdLock(): Promise<boolean> {

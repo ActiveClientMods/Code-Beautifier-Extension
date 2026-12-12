@@ -20,7 +20,8 @@ import { pathToFileURL } from "node:url"
 import { parseArgs } from "node:util"
 import type { CDPSession, Page } from "puppeteer-core"
 import type { BrowserName } from "../../scripts/browsers.ts"
-import { launch } from "./browser.ts"
+import { waitForElement } from "../e2e/page.ts"
+import { closeBrowser, launch } from "./browser.ts"
 
 const SAMPLES_DIR = path.resolve(import.meta.dirname, "..", "..", "samples")
 const SCROLL_STEPS = 120
@@ -120,19 +121,19 @@ const client = await page.createCDPSession()
 await client.send("Performance.enable")
 await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }])
 await page.evaluateOnNewDocument(() => {
-  // Notes when the first frame with the view is painted
+  // Notes when the first frame with the view is painted: the next frame starts after it
   new MutationObserver((_, observer) => {
     if (!document.querySelector(".xb-tree")) return
     observer.disconnect()
     requestAnimationFrame(() =>
-      setTimeout(() => {
-        document.documentElement.dataset["painted"] = String(performance.now())
+      requestAnimationFrame((nextFrame) => {
+        document.documentElement.dataset["painted"] = String(nextFrame)
       }),
     )
   }).observe(document, { childList: true, subtree: true })
 })
 await page.goto(pathToFileURL(file).href, { timeout: 0 })
-await page.waitForSelector("html.xb-root[data-painted]", { timeout: 0 })
+await waitForElement(page, "html.xb-root[data-painted]", 0)
 const opening = await page.evaluate(() => {
   const [navigation] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[]
   return { read: navigation?.domInteractive ?? 0, painted: Number(document.documentElement.dataset["painted"]) }
@@ -142,7 +143,10 @@ console.log(
     `view painted after ${opening.painted.toFixed(0)} ms`,
 )
 // Lines far down long lists are written in the background. Scrolling is measured once they all are
-await page.waitForFunction(() => document.querySelector(".xb-tree .xb-unwritten") === null, { timeout: 0 })
+await page.waitForFunction(() => document.querySelector(".xb-tree .xb-unwritten") === null, {
+  polling: "mutation",
+  timeout: 0,
+})
 const written = await page.evaluate(() => performance.now())
 console.log(`  every line written after ${written.toFixed(0)} ms`)
 await profileScrollAndHover(page, client, `${path.basename(file)} as it opens`)
@@ -153,7 +157,10 @@ await page.evaluate(() => {
 })
 await nextFrames(page)
 const answered = Date.now() - started
-await page.waitForFunction(() => document.querySelector(".xb-tree .xb-placeholder") === null, { timeout: 120_000 })
+await page.waitForFunction(() => document.querySelector(".xb-tree .xb-placeholder") === null, {
+  polling: "mutation",
+  timeout: 120_000,
+})
 console.log(`Expand all: answered in ${answered} ms, everything drawn after ${Date.now() - started} ms`)
 await profileScrollAndHover(page, client, "after Expand all")
-await browser.close()
+await closeBrowser(browser)

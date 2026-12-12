@@ -25,9 +25,8 @@
 import fs from "node:fs"
 import { parseArgs } from "node:util"
 import { BROWSERS, type BrowserName } from "../../scripts/browsers.ts"
-import { launch } from "../tools/browser.ts"
+import { closeBrowser, launch } from "../tools/browser.ts"
 import { createFormats } from "./formats.ts"
-import { sleep } from "./page.ts"
 import { OUT_DIR, SAMPLES_DIR } from "./paths.ts"
 import { Report } from "./report.ts"
 import { testSample } from "./sample/sample.ts"
@@ -82,8 +81,6 @@ try {
 } catch (error) {
   console.error(error)
 } finally {
-  // browser.close() can hang once the extension's pages were used, so it is not awaited forever.
-  await Promise.race([browser.close().catch(() => undefined), sleep(3000)])
-  browser.process()?.kill()
+  await closeBrowser(browser)
 }
 process.exit(passed ? 0 : 1)

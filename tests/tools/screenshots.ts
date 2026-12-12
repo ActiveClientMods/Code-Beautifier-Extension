@@ -21,7 +21,8 @@ import { parseArgs } from "node:util"
 import type { Browser, Page } from "puppeteer-core"
 import type { BrowserName } from "../../scripts/browsers.ts"
 import { CLASS } from "../../src/view/classes.ts"
-import { launch, openExtensionPage } from "./browser.ts"
+import { afterFrames, animationsDone, waitForElement } from "../e2e/page.ts"
+import { closeBrowser, launch, openExtensionPage } from "./browser.ts"
 
 const ROOT = path.resolve(import.meta.dirname, "..", "..")
 const OUT_DIR = path.join(ROOT, "docs", "images")
@@ -29,8 +30,6 @@ const SAMPLES_DIR = path.join(ROOT, "samples")
 /** Where the two invoices of the comparison are written, in the test output that git ignores. */
 const COMPARE_DIR = path.join(ROOT, "tests", "out", "screenshots")
 const VIEWPORT = { width: 1280, height: 800 }
-/** How long the view gets to settle after a query, in milliseconds. */
-const SETTLE_MS = 600
 const SCHEMES = ["light", "dark"] as const
 
 /** A shot of a sample, with the query that selects something in it. */
@@ -92,13 +91,34 @@ function fileTab(id: string, file: string, more: Partial<StoredTab> = {}): Store
 }
 
 /**
- * Waits a moment.
+ * Waits until the page is still: its fonts are loaded, every line on screen is written, no
+ * animation runs and the pinned opening tags are drawn for where the page is scrolled.
  *
- * @param ms - How long, in milliseconds.
- * @returns A promise that settles after that time.
+ * @param page - The page.
  */
-function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms))
+async function settle(page: Page): Promise<void> {
+  await page.evaluate(() => document.fonts.ready.then(() => undefined))
+  await page.waitForFunction(
+    (unwritten) =>
+      Array.from(document.querySelectorAll(`.${unwritten}`)).every((element) => {
+        const box = element.getBoundingClientRect()
+        return box.height === 0 || box.bottom < 0 || box.top > innerHeight
+      }),
+    { polling: "raf" },
+    CLASS.unwritten,
+  )
+  await animationsDone(page)
+  await afterFrames(page)
+}
+
+/**
+ * Waits until the shown view has a selected line, which a query selects once it runs.
+ *
+ * @param page - The page.
+ * @param view - The selector of the shown view.
+ */
+async function waitForSelection(page: Page, view = ""): Promise<void> {
+  await waitForElement(page, `${view} .${CLASS.selected}`.trim())
 }
 
 /**
@@ -132,7 +152,7 @@ async function alignUnderPinnedTags(page: Page): Promise<void> {
     CLASS.stickyHeaders,
     CLASS.line,
   )
-  await sleep(SETTLE_MS)
+  await settle(page)
 }
 
 /**
@@ -145,7 +165,7 @@ async function shootSample(browser: Browser, shot: SampleShot): Promise<void> {
   const page = await browser.newPage()
   await useScheme(page, "light")
   await page.goto(pathToFileURL(path.join(ROOT, "samples", shot.sample)).href)
-  await page.waitForSelector(`.${CLASS.tree}`)
+  await waitForElement(page, `.${CLASS.tree}`)
   await page.click(`.${CLASS.searchInput}`)
   await page.keyboard.type(shot.query)
   await page.keyboard.press("Enter")
@@ -154,11 +174,12 @@ async function shootSample(browser: Browser, shot: SampleShot): Promise<void> {
   await page.evaluate(() => {
     ;(document.activeElement as HTMLElement | null)?.blur()
   })
-  await sleep(SETTLE_MS)
+  await waitForSelection(page)
+  await settle(page)
   await alignUnderPinnedTags(page)
   for (const scheme of SCHEMES) {
     await useScheme(page, scheme)
-    await sleep(SETTLE_MS)
+    await settle(page)
     await page.screenshot({ path: path.join(OUT_DIR, `${shot.name}-${scheme}.png`) })
   }
   await page.close()
@@ -196,7 +217,7 @@ async function shootBothSchemes(page: Page, name: string): Promise<void> {
   })
   for (const scheme of SCHEMES) {
     await useScheme(page, scheme)
-    await sleep(SETTLE_MS)
+    await settle(page)
     await page.screenshot({ path: path.join(OUT_DIR, `${name}-${scheme}.png`) })
   }
 }
@@ -222,12 +243,13 @@ async function shootTabs(browser: Browser): Promise<void> {
     activeId: "xrechnung",
   })
   const view = `.${CLASS.view}:not([hidden])`
-  await page.waitForSelector(`${view} .${CLASS.tree}`)
+  await waitForElement(page, `${view} .${CLASS.tree}`)
   await page.click(`${view} [data-action="hide-long-values"]`)
   await page.click(`${view} .${CLASS.searchInput}`)
   await page.keyboard.type("//cbc:EmbeddedDocumentBinaryObject[@mimeCode='application/pdf']")
   await page.keyboard.press("Enter")
-  await sleep(SETTLE_MS)
+  await waitForSelection(page, view)
+  await settle(page)
   // The PDF opens folded, so its badge shows once the element is unfolded
   await page.evaluate(
     (selected, toggle) => {
@@ -236,7 +258,8 @@ async function shootTabs(browser: Browser): Promise<void> {
     `${view} .${CLASS.selected}`,
     `.${CLASS.foldToggle}`,
   )
-  await sleep(SETTLE_MS)
+  await waitForElement(page, `${view} .${CLASS.selected} .${CLASS.attachment}`)
+  await settle(page)
   await alignUnderPinnedTags(page)
   await shootBothSchemes(page, "tabs")
   await page.close()
@@ -268,9 +291,10 @@ async function shootComparison(browser: Browser): Promise<void> {
     ],
     activeId: "comparison",
   })
-  await page.waitForSelector(`.${CLASS.compare}:not([hidden]) .${CLASS.diffRow}`)
+  await waitForElement(page, `.${CLASS.compare}:not([hidden]) .${CLASS.diffRow}`)
   await page.keyboard.press("F7")
-  await sleep(SETTLE_MS)
+  await waitForElement(page, `.${CLASS.compare}:not([hidden]) .${CLASS.currentChange}`)
+  await settle(page)
   await page.evaluate(() => {
     window.scrollTo({ top: 0, behavior: "instant" })
   })
@@ -286,10 +310,10 @@ async function shootComparison(browser: Browser): Promise<void> {
 async function shootSettings(browser: Browser): Promise<void> {
   const page = await browser.newPage()
   if (!(await openExtensionPage(page, "options.html"))) throw new Error("The settings page could not be opened")
-  await page.waitForSelector(`.${CLASS.option}`)
+  await waitForElement(page, `.${CLASS.option}`)
   for (const scheme of SCHEMES) {
     await useScheme(page, scheme)
-    await sleep(SETTLE_MS)
+    await settle(page)
     await page.screenshot({ path: path.join(OUT_DIR, `settings-${scheme}.png`) })
   }
   await page.close()
@@ -305,5 +329,5 @@ try {
   await shootSettings(browser)
   console.log(`Screenshots written to ${path.relative(ROOT, OUT_DIR)}`)
 } finally {
-  await browser.close()
+  await closeBrowser(browser)
 }

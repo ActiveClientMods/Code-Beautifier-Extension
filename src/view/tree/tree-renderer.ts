@@ -3,7 +3,7 @@ import type { Shape, Syntax } from "../../formats/core/syntax"
 import { CLASS } from "../classes"
 import { appendSpan, createElement } from "../dom"
 import { m } from "../../paraglide/messages"
-import { createAttachmentButtons } from "./attachment"
+import { AttachmentUrls, createAttachmentButtons } from "./attachment"
 import { type Block, type BlockParts, type ChildRenderer, FoldableBlock, LeafBlock } from "./block"
 import { DomTokenSink } from "./dom-token-sink"
 import { LazyDrawing } from "./lazy-drawing"
@@ -60,6 +60,8 @@ export class TreeRenderer<N extends object> implements ChildRenderer<N> {
   readonly #shortenedViews = new Map<HTMLElement, () => void>()
   /** How many values were shortened so far, which tells whether writing a view shortened any. */
   #shortenedCount = 0
+  /** The object URLs of the attachments, released with the view. */
+  readonly #attachmentUrls: AttachmentUrls
 
   /**
    * Creates a renderer.
@@ -76,6 +78,7 @@ export class TreeRenderer<N extends object> implements ChildRenderer<N> {
     this.#hideLongValues = hideLongValues
     this.#lineNumbers = lineNumbers
     this.#lazy = new LazyDrawing(tree, signal)
+    this.#attachmentUrls = new AttachmentUrls(signal)
   }
 
   /**
@@ -223,7 +226,7 @@ export class TreeRenderer<N extends object> implements ChildRenderer<N> {
     write(line, [line], () => {
       this.#syntax.writeLine(node, this.#sink(line))
       const attachment = this.#syntax.attachmentOf?.(node)
-      if (attachment) line.appendChild(createAttachmentButtons(attachment))
+      if (attachment) line.appendChild(createAttachmentButtons(attachment, this.#attachmentUrls))
       setLineNumber(line, number)
     })
     return line

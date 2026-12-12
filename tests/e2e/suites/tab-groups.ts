@@ -5,7 +5,7 @@
  */
 import path from "node:path"
 import type { Browser, Page } from "puppeteer-core"
-import { SELECTOR, sleep } from "../page.ts"
+import { listenFor, SELECTOR, waitForElement, waitForStored, waitUntil } from "../page.ts"
 import { OUT_DIR, SAMPLES_DIR } from "../paths.ts"
 import type { Check, Report } from "../report.ts"
 import {
@@ -13,10 +13,12 @@ import {
   forgetStored,
   OPEN_MENU,
   openWorkspace,
+  reloadWorkspace,
   restoreWorkspace,
   shownFile,
   storedTab,
   tabNamed,
+  waitForShownFile,
 } from "./extension-pages.ts"
 
 /**
@@ -52,9 +54,10 @@ export async function testTabGroups(browser: Browser, report: Report): Promise<v
   await checkColorAndPin(page, check)
   await checkStoring(page, check)
   await page.click(SELECTOR.groupChip, { button: "right" })
-  await page.waitForSelector(OPEN_MENU)
+  await waitForElement(page, OPEN_MENU)
   await chooseInMenu(page, "close-group")
-  await sleep(200)
+  await waitForLayout(page, "api-response.json*, yaml-features.yaml")
+  await waitForStored(page, "workspace", { groups: [] })
   check(
     "Close group closes its tabs",
     (await layout(page)) === "api-response.json*, yaml-features.yaml",
@@ -75,16 +78,16 @@ export async function testTabGroups(browser: Browser, report: Report): Promise<v
  */
 async function checkMakingGroup(page: Page, check: Check): Promise<void> {
   await page.click(await tabNamed(page, "sample.xml"), { button: "right" })
-  await page.waitForSelector(OPEN_MENU)
+  await waitForElement(page, OPEN_MENU)
   await chooseInMenu(page, "add-to-new-group")
-  await page.waitForSelector(SELECTOR.tabRename)
+  await waitForElement(page, SELECTOR.tabRename)
   const startName = await page.$eval(SELECTOR.tabRename, (input) => (input as HTMLInputElement).value)
   await page.keyboard.down("Control")
   await page.keyboard.press("a")
   await page.keyboard.up("Control")
   await page.keyboard.type("Orders")
   await page.keyboard.press("Enter")
-  await sleep(200)
+  await waitForLayout(page, "api-response.json*, sample.xml@Orders, yaml-features.yaml, kubernetes-app.yaml")
   check(
     "New group puts the tab in a group, whose name is ready to change",
     startName === "Group 1" &&
@@ -93,9 +96,9 @@ async function checkMakingGroup(page: Page, check: Check): Promise<void> {
   )
 
   await page.click(await tabNamed(page, "kubernetes-app.yaml"), { button: "right" })
-  await page.waitForSelector(OPEN_MENU)
+  await waitForElement(page, OPEN_MENU)
   await chooseInMenu(page, "Add to Orders")
-  await sleep(200)
+  await waitForLayout(page, "api-response.json*, sample.xml@Orders, kubernetes-app.yaml@Orders, yaml-features.yaml")
   check(
     "Add to a group puts the tab after the group's tabs",
     (await layout(page)) === "api-response.json*, sample.xml@Orders, kubernetes-app.yaml@Orders, yaml-features.yaml",
@@ -111,7 +114,8 @@ async function checkMakingGroup(page: Page, check: Check): Promise<void> {
  */
 async function checkCollapsing(page: Page, check: Check): Promise<void> {
   await page.click(SELECTOR.groupChip)
-  await sleep(300)
+  await waitForLayout(page, "api-response.json*, (chip)@Orders, kubernetes-app.yaml@Orders hidden, yaml-features.yaml")
+  await waitForShownFile(page, "yaml-features.yaml")
   check(
     "a click on the chip collapses the group, and a tab outside it comes to the front",
     (await layout(page)) ===
@@ -127,12 +131,14 @@ async function checkCollapsing(page: Page, check: Check): Promise<void> {
   await page.keyboard.down("Shift")
   await page.keyboard.press("F10")
   await page.keyboard.up("Shift")
-  await page.waitForSelector(OPEN_MENU)
+  await waitForElement(page, OPEN_MENU)
   const menuItems = await page.$$eval(`${OPEN_MENU} [role^="menuitem"]`, (items) =>
     items.map((item) => (item as HTMLElement).dataset["action"]),
   )
+  const menuClosed = await listenFor(page, OPEN_MENU, "toggle")
   await page.keyboard.press("Escape")
-  await sleep(200)
+  // The menu gives the focus back once it has closed, which it says in a later task
+  await menuClosed()
   const focusBack = await page.evaluate((selector) => document.activeElement?.matches(selector) === true, header)
   check(
     "Shift+F10 on a collapsed group opens the group's menu, and Escape goes back to the group",
@@ -141,7 +147,7 @@ async function checkCollapsing(page: Page, check: Check): Promise<void> {
   )
   await page.focus(header)
   await page.keyboard.press("Enter")
-  await sleep(200)
+  await waitForLayout(page, "api-response.json*, sample.xml@Orders, kubernetes-app.yaml@Orders, yaml-features.yaml")
   check(
     "Enter opens a collapsed group",
     (await layout(page)) === "api-response.json*, sample.xml@Orders, kubernetes-app.yaml@Orders, yaml-features.yaml",
@@ -157,16 +163,20 @@ async function checkCollapsing(page: Page, check: Check): Promise<void> {
  */
 async function checkColorAndPin(page: Page, check: Check): Promise<void> {
   await page.click(SELECTOR.groupChip, { button: "right" })
-  await page.waitForSelector(OPEN_MENU)
+  await waitForElement(page, OPEN_MENU)
   await chooseInMenu(page, "group-color-red")
-  await sleep(200)
+  await waitUntil(
+    page,
+    (selector) => document.querySelector<HTMLElement>(selector)?.dataset["color"] === "red",
+    SELECTOR.groupChip,
+  )
   const color = await page.$eval(SELECTOR.groupChip, (chip) => (chip as HTMLElement).dataset["color"])
   check("the group's menu gives it another colour", color === "red", color)
 
   await page.click(SELECTOR.groupChip, { button: "right" })
-  await page.waitForSelector(OPEN_MENU)
+  await waitForElement(page, OPEN_MENU)
   await chooseInMenu(page, "pin-group")
-  await sleep(200)
+  await waitForLayout(page, "api-response.json*, sample.xml*@Orders, kubernetes-app.yaml*@Orders, yaml-features.yaml")
   check(
     "Pin group pins its tabs and moves them to the end of the pinned tabs",
     (await layout(page)) === "api-response.json*, sample.xml*@Orders, kubernetes-app.yaml*@Orders, yaml-features.yaml",
@@ -189,6 +199,9 @@ async function checkColorAndPin(page: Page, check: Check): Promise<void> {
  * @param check - Records the checks.
  */
 async function checkStoring(page: Page, check: Check): Promise<void> {
+  await waitForStored(page, "workspace", {
+    groups: [{ name: "Orders", color: "red", pinned: true, collapsed: true }],
+  })
   const groups = await storedGroups(page)
   const group: unknown = Array.isArray(groups) && groups.length === 1 ? groups[0] : null
   const { name, color, pinned, collapsed } = (group ?? {}) as Record<string, unknown>
@@ -197,8 +210,7 @@ async function checkStoring(page: Page, check: Check): Promise<void> {
     name === "Orders" && color === "red" && pinned === true && collapsed === true,
     JSON.stringify(groups),
   )
-  await page.reload()
-  await page.waitForSelector(`${SELECTOR.view}:not([hidden]) ${SELECTOR.tree}`)
+  await reloadWorkspace(page)
   check(
     "after a reload the group comes back as it was left",
     (await layout(page)) ===
@@ -209,40 +221,59 @@ async function checkStoring(page: Page, check: Check): Promise<void> {
 }
 
 /**
- * Reads the row of tabs: each tab as its name, with `*` when pinned, `@group` when in a group and
- * ` hidden` when hidden. The tab that stands for a collapsed group is named `(chip)`.
+ * Reads the row of tabs in the page: each tab as its name, with `*` when pinned, `@group` when
+ * in a group and ` hidden` when hidden. The tab that stands for a collapsed group is named
+ * `(chip)`. Given the row that is expected, it tells whether the row is so instead.
+ *
+ * @param tabSelector - Selects the tabs.
+ * @param chipSelector - Selects the chips of the groups.
+ * @param labelSelector - Selects the name in a tab.
+ * @param expected - The row that is expected, if it is to be compared.
+ * @returns The tabs joined by commas, or whether they are as expected.
+ */
+function readLayout(
+  tabSelector: string,
+  chipSelector: string,
+  labelSelector: string,
+  expected?: string,
+): string | boolean {
+  const chips = Array.from(document.querySelectorAll<HTMLElement>(chipSelector))
+  const names = new Map(chips.map((chip) => [chip.dataset["groupId"], chip.firstElementChild?.textContent]))
+  const row = Array.from(document.querySelectorAll<HTMLElement>(tabSelector), (tab) => {
+    const label = tab.querySelector(labelSelector)?.textContent ?? "(chip)"
+    const group = tab.dataset["groupId"] ? `@${names.get(tab.dataset["groupId"]) ?? "?"}` : ""
+    return `${label}${tab.dataset["pinned"] === "true" ? "*" : ""}${group}${tab.hidden ? " hidden" : ""}`
+  }).join(", ")
+  return expected === undefined ? row : row === expected
+}
+
+/**
+ * Reads the row of tabs, as {@link readLayout} describes it.
  *
  * @param page - The workspace.
  * @returns The tabs, joined by commas.
  */
-function layout(page: Page): Promise<string> {
-  return page.$$eval(
-    SELECTOR.tab,
-    (elements, chipSelector, labelSelector) => {
-      const chips = Array.from(document.querySelectorAll<HTMLElement>(chipSelector))
-      const names = new Map(chips.map((chip) => [chip.dataset["groupId"], chip.firstElementChild?.textContent]))
-      return elements
-        .map((element) => {
-          const tab = element as HTMLElement
-          const label = tab.querySelector(labelSelector)?.textContent ?? "(chip)"
-          const group = tab.dataset["groupId"] ? `@${names.get(tab.dataset["groupId"]) ?? "?"}` : ""
-          return `${label}${tab.dataset["pinned"] === "true" ? "*" : ""}${group}${tab.hidden ? " hidden" : ""}`
-        })
-        .join(", ")
-    },
-    SELECTOR.groupChip,
-    SELECTOR.tabLabel,
-  )
+async function layout(page: Page): Promise<string> {
+  return String(await page.evaluate(readLayout, SELECTOR.tab, SELECTOR.groupChip, SELECTOR.tabLabel))
 }
 
 /**
- * Reads the stored groups, once the workspace had time to store them.
+ * Waits until the row of tabs is as expected.
+ *
+ * @param page - The workspace.
+ * @param expected - The row, as {@link readLayout} describes it.
+ */
+async function waitForLayout(page: Page, expected: string): Promise<void> {
+  await waitUntil(page, readLayout, SELECTOR.tab, SELECTOR.groupChip, SELECTOR.tabLabel, expected)
+}
+
+/**
+ * Reads the stored groups.
  *
  * @param page - The workspace.
  * @returns The groups as stored.
  */
 async function storedGroups(page: Page): Promise<unknown> {
-  await sleep(300)
   return page.evaluate(async () => {
     const stored = (await chrome.storage.local.get("workspace"))["workspace"] as { groups?: unknown } | undefined
     return stored?.groups

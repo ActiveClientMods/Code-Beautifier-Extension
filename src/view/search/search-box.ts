@@ -131,7 +131,7 @@ export class SearchBox<N extends object> implements Component {
           this.#runSaved(search)
         })
       : null
-    void this.#history?.load()
+    void this.#historyList?.load()
     this.#setUpInput()
     this.element.append(
       createIcon("search"),

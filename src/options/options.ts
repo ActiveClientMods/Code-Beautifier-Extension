@@ -404,12 +404,10 @@ class OptionsPage {
    */
   #confirm(text: string): void {
     clearTimeout(this.#timer)
-    this.#saved.textContent = ""
-    requestAnimationFrame(() => {
-      this.#saved.textContent = text
-    })
+    // A new element fades in and is read out again, also when it says the same as the last one
+    this.#saved.replaceChildren(createElement("span", undefined, text))
     this.#timer = setTimeout(() => {
-      this.#saved.textContent = ""
+      this.#saved.replaceChildren()
     }, DEFAULT_SETTINGS.copyFeedbackMs * 2)
   }
 }

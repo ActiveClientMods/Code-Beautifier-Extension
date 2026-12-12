@@ -7,8 +7,8 @@ import path from "node:path"
 import { pathToFileURL } from "node:url"
 import type { Browser, Page } from "puppeteer-core"
 import { openExtensionPage } from "../../tools/browser.ts"
-import { SELECTOR } from "../page.ts"
-import { sampleUrl } from "../paths.ts"
+import { SELECTOR, waitForElement, waitUntil } from "../page.ts"
+import { OUT_DIR, sampleUrl } from "../paths.ts"
 
 /** A page of the extension that a suite works on, and the script errors raised on it. */
 export interface ExtensionPage {
@@ -61,7 +61,7 @@ export async function openSample(browser: Browser, errors: string[], file: strin
   const page = await browser.newPage()
   page.on("pageerror", (error) => errors.push(String(error)))
   await page.goto(sampleUrl(file))
-  await page.waitForSelector(SELECTOR.tree)
+  await waitForElement(page, SELECTOR.tree)
   return page
 }
 
@@ -101,8 +101,68 @@ export async function restoreWorkspace(page: Page, stored: Record<string, unknow
   await page.evaluate(async (values) => {
     await chrome.storage.local.set(values)
   }, stored)
-  await page.reload()
-  await page.waitForSelector(`${SELECTOR.view}:not([hidden]) ${SELECTOR.tree}`)
+  await reloadWorkspace(page)
+}
+
+/**
+ * Reloads the workspace and waits until it shows the tree of the file in front.
+ *
+ * @param page - The workspace.
+ * @throws When no tree shows, with what the workspace shows instead and the script errors it
+ * raised. A screenshot of it is written to `tests/out/workspace-without-tree.png`.
+ */
+export async function reloadWorkspace(page: Page): Promise<void> {
+  const errors: string[] = []
+  const onError = (error: unknown): void => {
+    errors.push(String(error))
+  }
+  page.on("pageerror", onError)
+  try {
+    await page.reload()
+    await waitForElement(page, `${SELECTOR.view}:not([hidden]) ${SELECTOR.tree}`)
+  } catch (error) {
+    await page.screenshot({ path: path.join(OUT_DIR, "workspace-without-tree.png") }).catch(() => undefined)
+    const shown = await describeWorkspace(page)
+    throw new Error(
+      `After a reload the workspace shows no tree: ${shown}, script errors: ${JSON.stringify(errors)}, ${String(error)}`,
+      { cause: error },
+    )
+  } finally {
+    page.off("pageerror", onError)
+  }
+}
+
+/**
+ * Describes what the workspace shows: the note that it runs elsewhere, its tabs, the message of
+ * the tab in front such as that its file is loading, the trees, the stored tabs, the held locks,
+ * whether the page has loaded and whether it is in front.
+ *
+ * @param page - The workspace.
+ * @returns The description.
+ */
+function describeWorkspace(page: Page): Promise<string> {
+  return page
+    .evaluate(async (s) => {
+      const front = document.querySelector<HTMLElement>(`${s.tab}[aria-selected="true"]`)
+      const message = Array.from(document.querySelectorAll(s.tabMessage)).find(
+        (element) => !element.closest("[hidden]"),
+      )
+      const stored = (await chrome.storage.local.get("workspace"))["workspace"] as { tabs?: unknown[] } | undefined
+      const { held = [] } = await navigator.locks.query()
+      return JSON.stringify({
+        elsewhereNotice: document.querySelector('[data-action="go-to-workspace"]') !== null,
+        tabs: document.querySelectorAll(s.tab).length,
+        front: front && `${front.querySelector(s.tabLabel)?.textContent ?? ""} (${front.dataset["mark"] ?? "no mark"})`,
+        message: message?.textContent ?? null,
+        trees: document.querySelectorAll(s.tree).length,
+        shownTree: document.querySelector(`${s.view}:not([hidden]) ${s.tree}`) !== null,
+        storedTabs: stored?.tabs?.length ?? 0,
+        heldLocks: held.map((lock) => lock.name),
+        readyState: document.readyState,
+        visibility: document.visibilityState,
+      })
+    }, SELECTOR)
+    .catch((error: unknown) => `it could not be read (${String(error)})`)
 }
 
 /**
@@ -136,6 +196,41 @@ export function tabLabels(page: Page): Promise<string> {
     SELECTOR.tab,
     (tabs, labelSelector) => tabs.map((tab) => tab.querySelector(labelSelector)?.textContent ?? "").join(", "),
     SELECTOR.tabLabel,
+  )
+}
+
+/**
+ * Waits until the tabs have the given names.
+ *
+ * @param page - The workspace.
+ * @param expected - The names, joined by commas as {@link tabLabels} gives them.
+ * @returns Whether they had them in time.
+ */
+export function waitForTabLabels(page: Page, expected: string): Promise<boolean> {
+  return waitUntil(
+    page,
+    (tab, label, expected) =>
+      Array.from(document.querySelectorAll(tab), (each) => each.querySelector(label)?.textContent ?? "").join(", ") ===
+      expected,
+    SELECTOR.tab,
+    SELECTOR.tabLabel,
+    expected,
+  )
+}
+
+/**
+ * Waits until the tab in front shows a file.
+ *
+ * @param page - The workspace.
+ * @param file - The name of the file.
+ * @returns Whether it showed it in time.
+ */
+export function waitForShownFile(page: Page, file: string): Promise<boolean> {
+  return waitUntil(
+    page,
+    (selector, expected) => document.querySelector(selector)?.textContent === expected,
+    `${SELECTOR.view}:not([hidden]) ${SELECTOR.fileName}`,
+    file,
   )
 }
 

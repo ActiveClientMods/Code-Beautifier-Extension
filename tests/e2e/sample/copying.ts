@@ -5,7 +5,7 @@
  */
 import fs from "node:fs"
 import { firstDifference } from "../formats.ts"
-import { clickAction, copyToClipboard, readClipboard, SELECTOR, sleep } from "../page.ts"
+import { copyToClipboard, SELECTOR } from "../page.ts"
 import type { ExpectedContent, OpenedSample } from "./opened-sample.ts"
 
 /**
@@ -93,8 +93,6 @@ export async function checkCopyElement(sample: OpenedSample): Promise<void> {
     opening?.click()
     if (!root?.classList.contains(s.selected.slice(1))) opening?.click()
   }, SELECTOR)
-  await clickAction(page, "copy-element")
-  await sleep(150)
-  const element = await format.describe(await readClipboard(page))
+  const element = await format.describe(await copyToClipboard(page, "copy-element"))
   check("Copy element output is well-formed", element.ok, element.ok ? "" : element.error)
 }

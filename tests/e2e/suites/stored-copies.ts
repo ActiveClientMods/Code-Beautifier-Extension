@@ -7,7 +7,7 @@ import fs from "node:fs"
 import path from "node:path"
 import type { Browser, Page } from "puppeteer-core"
 import { openExtensionPage } from "../../tools/browser.ts"
-import { clickAction, SELECTOR, sleep } from "../page.ts"
+import { animationsDone, clickAction, SELECTOR, waitForElement, waitForStored, waitUntil } from "../page.ts"
 import { OUT_DIR } from "../paths.ts"
 import type { Check, Report } from "../report.ts"
 import { forgetStored, openWorkspace, restoreWorkspace, storedTab } from "./extension-pages.ts"
@@ -43,7 +43,6 @@ export async function testStoredCopies(browser: Browser, report: Report): Promis
     workspace: { tabs: [{ ...storedTab("a", file), name: "invoice.xml" }], activeId: "a" },
   })
   await waitForText(page, "A-1")
-  await sleep(300)
   const first = await storedCopies(page)
   check("the file a tab shows is stored", first["a"]?.includes("A-1") === true, JSON.stringify(first))
 
@@ -67,7 +66,7 @@ export async function testStoredCopies(browser: Browser, report: Report): Promis
 async function checkChangedFile(page: Page, check: Check, file: string): Promise<void> {
   fs.writeFileSync(file, "<Invoice><ID>B-2</ID></Invoice>\n")
   await page.reload()
-  await page.waitForSelector(SHOWN_NOTE)
+  await waitForElement(page, SHOWN_NOTE)
   check(
     "a file that changed shows its stored copy, says so and marks its tab",
     (await noteTitle(page)) === "invoice.xml changed since it was stored" &&
@@ -75,7 +74,7 @@ async function checkChangedFile(page: Page, check: Check, file: string): Promise
       (await marks(page)) === "stored-copy",
     `${await noteTitle(page)} · ${await marks(page)}`,
   )
-  await sleep(500)
+  await animationsDone(page)
   await page.screenshot({ path: path.join(OUT_DIR, "stored-copy.png") })
 
   await page.click(`${SHOWN_NOTE} [data-action="open-file-now-in-new-tab"]`)
@@ -90,7 +89,6 @@ async function checkChangedFile(page: Page, check: Check, file: string): Promise
   await waitForText(page, "A-1")
   await page.click(`${SHOWN_NOTE} [data-action="show-file-now"]`)
   await waitForText(page, "B-2")
-  await sleep(300)
   const replaced = await storedCopies(page)
   check(
     "Show the file as it is now takes the place of the copy, which is stored again",
@@ -110,7 +108,7 @@ async function checkChangedFile(page: Page, check: Check, file: string): Promise
 async function checkGoneFile(page: Page, check: Check, file: string): Promise<void> {
   fs.unlinkSync(file)
   await page.reload()
-  await page.waitForSelector(SHOWN_NOTE)
+  await waitForElement(page, SHOWN_NOTE)
   check(
     "a file that is gone shows its stored copy and says so",
     (await noteTitle(page)) === "invoice.xml can't be read" && (await shownText(page)).includes("B-2"),
@@ -124,7 +122,7 @@ async function checkGoneFile(page: Page, check: Check, file: string): Promise<vo
   )
 
   await page.click(`${SELECTOR.tab}:nth-child(1) ${SELECTOR.tabClose}`)
-  await sleep(300)
+  await waitUntil(page, (selector) => document.querySelectorAll(selector).length === 1, SELECTOR.tab)
   const afterClose = Object.keys(await storedCopies(page))
   check("closing a tab deletes its copy", afterClose.length === 1 && !afterClose.includes("a"), afterClose.join())
 }
@@ -152,11 +150,18 @@ async function checkSettingsPage(browser: Browser, page: Page, check: Check, err
       SELECTOR.option,
       SELECTOR.optionDescription,
     )
-  await options.waitForSelector('[data-action="clear-file-copies"]:not(:disabled)')
+  await waitForElement(options, '[data-action="clear-file-copies"]:not(:disabled)')
   const counted = await usage()
   check("the settings page counts the stored copies", counted === "1 file is stored, 1 KB.", counted)
   await clickAction(options, "clear-file-copies")
-  await sleep(300)
+  await waitUntil(
+    options,
+    (row, description) =>
+      document.querySelector('[data-action="clear-file-copies"]')?.closest(row)?.querySelector(description)
+        ?.textContent === "No copies are stored.",
+    SELECTOR.option,
+    SELECTOR.optionDescription,
+  )
   const cleared = await usage()
   check(
     "Clear copies deletes them all",
@@ -164,7 +169,7 @@ async function checkSettingsPage(browser: Browser, page: Page, check: Check, err
     cleared,
   )
   await clickAction(options, "keep-file-copies-off")
-  await sleep(300)
+  await waitForStored(options, "settings", { keepFileCopies: false })
   const setting = await options.evaluate(async () => {
     const stored = (await chrome.storage.local.get("settings"))["settings"] as { keepFileCopies?: unknown } | undefined
     return stored?.keepFileCopies
@@ -175,6 +180,10 @@ async function checkSettingsPage(browser: Browser, page: Page, check: Check, err
 
 /**
  * Reads the text of each stored copy, the way the workspace stores them.
+ *
+ * @remarks
+ * IndexedDB runs a transaction that reads after the transactions that write the same store and
+ * started before it, so a copy the workspace began to store or delete before is read as it ends.
  *
  * @param page - The workspace.
  * @returns The text of each copy, by the id of its tab.
@@ -228,9 +237,9 @@ function shownText(page: Page): Promise<string> {
  * @param text - The text.
  */
 async function waitForText(page: Page, text: string): Promise<void> {
-  await page.waitForFunction(
+  await waitUntil(
+    page,
     (selector, expected) => document.querySelector(selector)?.textContent.includes(expected) === true,
-    {},
     SHOWN_TREE,
     text,
   )

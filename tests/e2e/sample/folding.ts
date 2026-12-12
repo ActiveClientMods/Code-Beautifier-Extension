@@ -19,7 +19,7 @@ export async function checkExpandAll(sample: OpenedSample): Promise<void> {
   const drawnAll = await page
     .waitForFunction(
       (s) => document.querySelector(`${s.tree} ${s.placeholder}`) === null,
-      { timeout: 30_000 },
+      { polling: "mutation", timeout: 30_000 },
       SELECTOR,
     )
     .then(() => true)

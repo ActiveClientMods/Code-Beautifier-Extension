@@ -62,6 +62,19 @@ export default defineConfig(
     },
   },
   {
+    files: ["tests/**/*.ts"],
+    rules: {
+      "no-restricted-properties": [
+        "error",
+        {
+          property: "waitForSelector",
+          message:
+            "Use waitForElement: waitForSelector misses an element in a background tab when its selector has a pseudo-class.",
+        },
+      ],
+    },
+  },
+  {
     files: ["**/*.js"],
     extends: [js.configs.recommended],
   },
