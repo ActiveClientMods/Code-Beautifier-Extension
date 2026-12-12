@@ -123,9 +123,10 @@ export async function reloadWorkspace(page: Page): Promise<void> {
   } catch (error) {
     await page.screenshot({ path: path.join(OUT_DIR, "workspace-without-tree.png") }).catch(() => undefined)
     const shown = await describeWorkspace(page)
-    throw new Error(`After a reload the workspace shows no tree: ${shown}, script errors: ${JSON.stringify(errors)}`, {
-      cause: error,
-    })
+    throw new Error(
+      `After a reload the workspace shows no tree: ${shown}, script errors: ${JSON.stringify(errors)}, ${String(error)}`,
+      { cause: error },
+    )
   } finally {
     page.off("pageerror", onError)
   }
@@ -133,7 +134,8 @@ export async function reloadWorkspace(page: Page): Promise<void> {
 
 /**
  * Describes what the workspace shows: the note that it runs elsewhere, its tabs, the message of
- * the tab in front such as that its file is loading, the trees, the stored tabs and the held locks.
+ * the tab in front such as that its file is loading, the trees, the stored tabs, the held locks,
+ * whether the page has loaded and whether it is in front.
  *
  * @param page - The workspace.
  * @returns The description.
@@ -156,6 +158,8 @@ function describeWorkspace(page: Page): Promise<string> {
         shownTree: document.querySelector(`${s.view}:not([hidden]) ${s.tree}`) !== null,
         storedTabs: stored?.tabs?.length ?? 0,
         heldLocks: held.map((lock) => lock.name),
+        readyState: document.readyState,
+        visibility: document.visibilityState,
       })
     }, SELECTOR)
     .catch((error: unknown) => `it could not be read (${String(error)})`)
