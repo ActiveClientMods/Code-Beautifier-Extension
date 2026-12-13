@@ -166,7 +166,7 @@
      checked invoice. It starts the toolbar of a file and of a comparison, and the header of the
      settings page. In a toolbar its rules run the full height of the bar. It grows from zero,
      so a long file name is cut short before the controls wrap to a second row, and takes most
-     of the free room up to its full width */
+     of the free room up to its full width, the rest going to the search box */
   .xb-stamp {
     display: flex;
     flex: 4 1 0;
@@ -209,12 +209,13 @@
     white-space: nowrap;
   }
 
-  /* A fixed width, so the counter takes room from the input instead of moving the toolbar */
+  /* Grows with the free room of the toolbar, so a pasted path shows whole. Its width never
+     depends on its text, so the counter takes room from the input instead of moving the toolbar */
   .xb-search {
     position: relative;
     display: inline-flex;
-    width: 320px;
-    max-width: 100%;
+    flex: 1 1 280px;
+    max-width: min(30rem, 100%);
     gap: 2px;
     align-items: center;
     box-sizing: border-box;
@@ -277,6 +278,7 @@
     }
   }
 
+  /* Searches are text of the file or paths into it, so they are written like the file */
   .xb-search-input {
     flex: 1;
     appearance: none;
@@ -286,7 +288,7 @@
     outline: none;
     background: transparent;
     color: var(--text);
-    font: inherit;
+    font: var(--text-sm) / var(--leading) var(--font-code);
 
     &::placeholder {
       color: var(--text-faint);
