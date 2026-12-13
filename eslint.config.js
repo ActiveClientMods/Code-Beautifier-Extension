@@ -8,7 +8,7 @@ import tseslint from "typescript-eslint";
 const TSDOC_TAGS = ["remarks", "packageDocumentation", "typeParam", "defaultValue", "privateRemarks"];
 
 export default defineConfig(
-  { ignores: ["dist/", "release/", "tests/out/", "node_modules/", "src/paraglide/"] },
+  { ignores: ["dist/", "release/", "tests/out/", "node_modules/", "src/paraglide/", ".claude/", ".impeccable/"] },
   {
     files: ["**/*.ts"],
     extends: [
