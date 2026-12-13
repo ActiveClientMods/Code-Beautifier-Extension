@@ -20,6 +20,10 @@ interface StripLook {
   readonly scrollLeft: number;
   /** Whether the tabs are wider than the row, so it scrolls. */
   readonly overflows: boolean;
+  /** Whether the tabs are taller than the row, so it scrolls up and down. */
+  readonly scrollsUpAndDown: boolean;
+  /** Whether the tab in front reaches the bottom of the strip, so it runs into the toolbar. */
+  readonly frontRunsIntoToolbar: boolean;
   /** Whether the tab in front is wholly in view. */
   readonly frontInView: boolean;
   /** The width of the narrowest name of a tab behind, in pixels. */
@@ -33,9 +37,9 @@ interface StripLook {
 }
 
 /**
- * Opens the workspace with more tabs than fit in one row and checks each way of the setting Many
- * tabs, chosen on the settings page while the workspace is open: shrinking with the tab in front
- * in view, the mouse wheel, scrolling and wrapping.
+ * Opens the workspace with one tab, whose row must not scroll, and then with more tabs than fit in
+ * one row. Checks each way of the setting Many tabs, chosen on the settings page while the
+ * workspace is open: shrinking with the tab in front in view, the mouse wheel, scrolling and wrapping.
  *
  * @param browser - The browser with the extension.
  * @param report - Collects the results.
@@ -59,8 +63,15 @@ export async function testManyTabs(browser: Browser, report: Report): Promise<vo
     location: { kind: "url", url },
     pinned: false,
   }));
-  await restoreWorkspace(page, { workspace: { tabs, activeId: "t27" } });
   await page.bringToFront();
+  await restoreWorkspace(page, { workspace: { tabs: tabs.slice(0, 1), activeId: "t0" } });
+  const single = await look(page);
+  check(
+    "with one tab the row of tabs does not scroll, and the tab runs into the toolbar",
+    !single.overflows && !single.scrollsUpAndDown && single.frontRunsIntoToolbar,
+    JSON.stringify(single),
+  );
+  await restoreWorkspace(page, { workspace: { tabs, activeId: "t27" } });
 
   await checkShrinking(page, check);
   await checkScrollingAndWrapping(page, settings.page, check);
@@ -82,8 +93,8 @@ export async function testManyTabs(browser: Browser, report: Report): Promise<vo
 async function checkShrinking(page: Page, check: Check): Promise<void> {
   const shrunk = await look(page);
   check(
-    "after a restore the tab in front is in view, at the end of a row that scrolls",
-    shrunk.overflows && shrunk.scrollLeft > 0 && shrunk.frontInView,
+    "after a restore the tab in front is in view, at the end of a row that scrolls sideways only",
+    shrunk.overflows && !shrunk.scrollsUpAndDown && shrunk.scrollLeft > 0 && shrunk.frontInView,
     JSON.stringify(shrunk),
   );
   check("shrunk tabs keep room for a few letters of their names", shrunk.narrowestName >= 30, JSON.stringify(shrunk));
@@ -127,14 +138,18 @@ async function checkScrollingAndWrapping(page: Page, options: Page, check: Check
   const scrolled = await choose("scroll");
   check("a way chosen on the settings page is taken at once", scrolled.mode === "scroll", scrolled.mode);
   check(
-    "with Scroll the names stay whole, the row scrolls and the tab in front is in view",
-    scrolled.cutNames === 0 && scrolled.overflows && scrolled.frontInView,
+    "with Scroll the names stay whole, the row scrolls sideways only and the tab in front is in view",
+    scrolled.cutNames === 0 && scrolled.overflows && !scrolled.scrollsUpAndDown && scrolled.frontInView,
     JSON.stringify(scrolled),
   );
   const wrapped = await choose("wrap");
   check(
     "with Wrap the tabs go on in more rows, with whole names, and nothing scrolls",
-    wrapped.mode === "wrap" && wrapped.rows > 1 && !wrapped.overflows && wrapped.cutNames === 0,
+    wrapped.mode === "wrap" &&
+      wrapped.rows > 1 &&
+      !wrapped.overflows &&
+      !wrapped.scrollsUpAndDown &&
+      wrapped.cutNames === 0,
     JSON.stringify(wrapped),
   );
   check(
@@ -167,6 +182,11 @@ function look(page: Page): Promise<StripLook> {
         .size,
       scrollLeft: list?.scrollLeft ?? 0,
       overflows: list ? list.scrollWidth > list.clientWidth : false,
+      scrollsUpAndDown: list ? list.scrollHeight > list.clientHeight : false,
+      frontRunsIntoToolbar:
+        front !== undefined &&
+        strip !== null &&
+        Math.round(front.bottom) === Math.round(strip.getBoundingClientRect().bottom),
       frontInView:
         front !== undefined && row !== undefined && front.left >= row.left - 1 && front.right <= row.right + 1,
       narrowestName: Math.min(...names.map((label) => label.getBoundingClientRect().width)),
