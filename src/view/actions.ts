@@ -95,6 +95,7 @@ export const ACTION = {
 /** The rows of choices on the settings page. Each button of a row is named by the row and its choice's key. */
 export const CHOICE_ROW = {
   theme: "theme",
+  accent: "accent",
   wrapLines: "wrap-lines",
   pinnedTags: "pinned-tags",
   openFilesIn: "open-files-in",

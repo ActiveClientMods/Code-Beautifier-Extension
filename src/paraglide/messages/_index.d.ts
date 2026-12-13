@@ -2,6 +2,61 @@ type __ParaglideMessageMetadata<Inputs, Options, Markup extends import("../runti
 /**
 * | output |
 * | --- |
+* | "Accent colour" |
+*
+*/
+export const accent: ((inputs?: AccentInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<AccentInputs, { locale?: "en" | "de" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Blue" |
+*
+*/
+declare const accentblue1: ((inputs?: Accentblue1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Accentblue1Inputs, { locale?: "en" | "de" }, {}>;
+export { accentblue1 as "accentBlue" };
+/**
+* | output |
+* | --- |
+* | "Marks what is selected, focused, switched on or in front. Each colour keeps text readable in light and dark mode." |
+*
+*/
+declare const accentdescription1: ((inputs?: Accentdescription1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Accentdescription1Inputs, { locale?: "en" | "de" }, {}>;
+export { accentdescription1 as "accentDescription" };
+/**
+* | output |
+* | --- |
+* | "Green" |
+*
+*/
+declare const accentgreen1: ((inputs?: Accentgreen1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Accentgreen1Inputs, { locale?: "en" | "de" }, {}>;
+export { accentgreen1 as "accentGreen" };
+/**
+* | output |
+* | --- |
+* | "Pink" |
+*
+*/
+declare const accentpink1: ((inputs?: Accentpink1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Accentpink1Inputs, { locale?: "en" | "de" }, {}>;
+export { accentpink1 as "accentPink" };
+/**
+* | output |
+* | --- |
+* | "Teal" |
+*
+*/
+declare const accentteal1: ((inputs?: Accentteal1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Accentteal1Inputs, { locale?: "en" | "de" }, {}>;
+export { accentteal1 as "accentTeal" };
+/**
+* | output |
+* | --- |
+* | "Violet" |
+*
+*/
+declare const accentviolet1: ((inputs?: Accentviolet1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Accentviolet1Inputs, { locale?: "en" | "de" }, {}>;
+export { accentviolet1 as "accentViolet" };
+/**
+* | output |
+* | --- |
 * | "Add to {group}" |
 *
 */
@@ -2321,6 +2376,13 @@ export { wraplines1 as "wrapLines" };
 declare const wraplinestitle2: ((inputs?: Wraplinestitle2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Wraplinestitle2Inputs, { locale?: "en" | "de" }, {}>;
 export { wraplinestitle2 as "wrapLinesTitle" };
 export type LocalizedString = import("../runtime.js").LocalizedString;
+export type AccentInputs = {};
+export type Accentblue1Inputs = {};
+export type Accentdescription1Inputs = {};
+export type Accentgreen1Inputs = {};
+export type Accentpink1Inputs = {};
+export type Accentteal1Inputs = {};
+export type Accentviolet1Inputs = {};
 export type Addtogroup2Inputs = { group: NonNullable<unknown> };
 export type Addtonewgroup3Inputs = {};
 export type Allowreading1Inputs = {};

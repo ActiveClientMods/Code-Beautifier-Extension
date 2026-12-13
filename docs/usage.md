@@ -113,11 +113,11 @@ Right-click the extension's icon and choose **Options**, or open **Details** on 
   <img alt="The settings page" src="images/settings-light.png">
 </picture>
 
-- **Appearance:** the language (the browser's, English or Deutsch), the theme (System, Light or Dark), whether long lines wrap when a file opens, and how many opening lines stay pinned under the toolbar (Off, 3, 5 or 8).
+- **Appearance:** the language (the browser's, English or Deutsch), the theme (System, Light or Dark), the accent colour that marks what is selected, focused, switched on or in front (Violet, Blue, Teal, Green or Pink), whether long lines wrap when a file opens, and how many opening lines stay pinned under the toolbar (Off, 3, 5 or 8).
 - **Opening files:** whether local files open in their own tab or in [Tabs](#tabs), how far files unfold when they open (as much as fits in about 3,000 lines, levels 1 to 3, or everything), from how many characters values are shortened, and whether shortened values start hidden.
 - **Copy:** the copy indentation (2 spaces, 4 spaces or a tab).
 - **Tabs:** what tabs do when they don't fit in one row (Shrink, Scroll or Wrap), and whether copies of the files in [Tabs](#tabs) are stored. It also shows how many copies are stored and their size, and clears them.
 - **Search:** whether searches are remembered and how many per file. It also shows how many searches are stored and clears them.
 - **Log:** how much the extension logs (Off, Errors, Warnings, Info, Debug or Trace), and whether it writes the whole addresses of files or only their names. It also shows how many entries are stored, downloads them as a file and clears them. See [Logging](logging.md).
 
-Every change is saved at once, and the header at the top of the page says so. The page itself takes a new language and theme at once, and an open page of tabs takes **Many tabs** and **Keep copies of files** at once. Files you open or reload afterwards use the settings.
+Every change is saved at once, and the header at the top of the page says so. The page itself takes a new language, theme and accent colour at once, and an open page of tabs takes the theme, the accent colour, **Many tabs** and **Keep copies of files** at once. Files you open or reload afterwards use the settings.

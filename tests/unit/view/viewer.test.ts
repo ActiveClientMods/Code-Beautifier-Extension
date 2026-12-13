@@ -187,20 +187,21 @@ describe("Viewer", () => {
 });
 
 describe("showAsPage", () => {
-  test("builds the page around the view, with the file's title and the theme", () => {
+  test("builds the page around the view, with the file's title, the theme and the accent colour", () => {
     const viewer = new Viewer(JSON_LANGUAGE.read(TEXT, "a.json", DEFAULT_SETTINGS), DEFAULT_SETTINGS);
     const page = document.implementation.createHTMLDocument();
     page.documentElement.remove();
     // The test page already has its root, so the new one goes into a page of its own
     Object.assign(document, { appendChild: (node: Node) => page.appendChild(node) });
     try {
-      showAsPage(viewer.element, "a.json", "dark");
+      showAsPage(viewer.element, "a.json", { theme: "dark", accent: "teal" });
     } finally {
       Reflect.deleteProperty(document, "appendChild");
     }
     const root = page.documentElement;
     expect(root.classList.contains(CLASS.root)).toBe(true);
     expect(root.style.colorScheme).toBe("dark");
+    expect(root.dataset["accent"]).toBe("teal");
     expect(root.querySelector("title")?.textContent).toBe("a.json");
     expect(viewer.element.parentElement?.localName).toBe("body");
     viewer.dispose();

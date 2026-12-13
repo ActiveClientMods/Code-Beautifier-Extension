@@ -5,6 +5,7 @@
  * @packageDocumentation
  */
 import { m } from "../paraglide/messages";
+import type { Accent } from "../settings/settings";
 import { CLASS } from "../view/classes";
 import { createButton, createElement, setPressed } from "../view/dom";
 import { type Action, type ChoiceRow, choiceAction } from "../view/actions";
@@ -22,6 +23,8 @@ export interface Choices<T> {
   readonly keyOf?: (choice: T) => string;
   /** Returns what a choice's button shows, in the language of the page. */
   readonly labelOf: (choice: T) => string;
+  /** Returns what a choice's button shows before its name, such as a swatch of its colour. */
+  readonly markOf?: (choice: T) => HTMLElement;
   /** The choice in use. */
   readonly current: T;
   /** Called with the choice that was clicked. */
@@ -142,7 +145,7 @@ export function createChoiceRow<T>(
  * @returns The switch.
  */
 function createChoices<T>(options: Choices<T>): HTMLElement {
-  const { label, action, choices, keyOf = String, labelOf, current, onChoose } = options;
+  const { label, action, choices, keyOf = String, labelOf, markOf, current, onChoose } = options;
   const group = createElement("span", CLASS.segmented);
   group.setAttribute("role", "group");
   group.setAttribute("aria-label", label);
@@ -153,19 +156,34 @@ function createChoices<T>(options: Choices<T>): HTMLElement {
     });
     group.style.setProperty("--segment-index", String(index));
   };
-  const buttons = choices.map((choice, index) =>
-    createButton({
+  const buttons = choices.map((choice, index) => {
+    const button = createButton({
       label: labelOf(choice),
       action: choiceAction(action, keyOf(choice)),
       onClick: () => {
         select(index);
         onChoose(choice);
       },
-    }),
-  );
+    });
+    if (markOf) button.prepend(markOf(choice));
+    return button;
+  });
   select(Math.max(0, choices.indexOf(current)));
   group.append(...buttons);
   return group;
+}
+
+/**
+ * Creates a dot in an accent colour, whatever the accent colour of the page.
+ *
+ * @param accent - The accent colour.
+ * @returns The dot, hidden from screen readers, which read the colour's name next to it.
+ */
+export function createAccentSwatch(accent: Accent): HTMLElement {
+  const swatch = createElement("span", CLASS.accentSwatch);
+  swatch.dataset["accent"] = accent;
+  swatch.setAttribute("aria-hidden", "true");
+  return swatch;
 }
 
 /**

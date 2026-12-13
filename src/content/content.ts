@@ -150,7 +150,7 @@ async function start(language: Language): Promise<void> {
     : (): void => {
         void moveToWorkspace(file);
       };
-  showAsPage(new Viewer(file, settings, history, openInTabs).element, file.fileName, settings.theme);
+  showAsPage(new Viewer(file, settings, history, openInTabs).element, file.fileName, settings);
   log.debug("Showed {name} in its own tab", { name: file.fileName, ms: Math.round(performance.now() - started) });
 }
 

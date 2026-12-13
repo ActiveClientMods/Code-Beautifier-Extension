@@ -2,6 +2,13 @@
 import { getLocale, experimentalStaticLocale } from "../runtime.js"
 
 /** @typedef {import('../runtime.js').LocalizedString} LocalizedString */
+/** @typedef {{}} AccentInputs */
+/** @typedef {{}} Accentblue1Inputs */
+/** @typedef {{}} Accentdescription1Inputs */
+/** @typedef {{}} Accentgreen1Inputs */
+/** @typedef {{}} Accentpink1Inputs */
+/** @typedef {{}} Accentteal1Inputs */
+/** @typedef {{}} Accentviolet1Inputs */
 /** @typedef {{ group: NonNullable<unknown> }} Addtogroup2Inputs */
 /** @typedef {{}} Addtonewgroup3Inputs */
 /** @typedef {{}} Allowreading1Inputs */
@@ -290,6 +297,110 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Wraplinestitle2Inputs */
 import * as __en from "./en.js"
 import * as __de from "./de.js"
+/**
+* | output |
+* | --- |
+* | "Accent colour" |
+*
+* @param {AccentInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const accent = /** @type {((inputs?: AccentInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<AccentInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.accent(inputs)
+	return __en.accent(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Blue" |
+*
+* @param {Accentblue1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const accentblue1 = /** @type {((inputs?: Accentblue1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Accentblue1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.accentblue1(inputs)
+	return __en.accentblue1(inputs)
+});
+export { accentblue1 as "accentBlue" }
+/**
+* | output |
+* | --- |
+* | "Marks what is selected, focused, switched on or in front. Each colour keeps text readable in light and dark mode." |
+*
+* @param {Accentdescription1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const accentdescription1 = /** @type {((inputs?: Accentdescription1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Accentdescription1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.accentdescription1(inputs)
+	return __en.accentdescription1(inputs)
+});
+export { accentdescription1 as "accentDescription" }
+/**
+* | output |
+* | --- |
+* | "Green" |
+*
+* @param {Accentgreen1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const accentgreen1 = /** @type {((inputs?: Accentgreen1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Accentgreen1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.accentgreen1(inputs)
+	return __en.accentgreen1(inputs)
+});
+export { accentgreen1 as "accentGreen" }
+/**
+* | output |
+* | --- |
+* | "Pink" |
+*
+* @param {Accentpink1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const accentpink1 = /** @type {((inputs?: Accentpink1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Accentpink1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.accentpink1(inputs)
+	return __en.accentpink1(inputs)
+});
+export { accentpink1 as "accentPink" }
+/**
+* | output |
+* | --- |
+* | "Teal" |
+*
+* @param {Accentteal1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const accentteal1 = /** @type {((inputs?: Accentteal1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Accentteal1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.accentteal1(inputs)
+	return __en.accentteal1(inputs)
+});
+export { accentteal1 as "accentTeal" }
+/**
+* | output |
+* | --- |
+* | "Violet" |
+*
+* @param {Accentviolet1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const accentviolet1 = /** @type {((inputs?: Accentviolet1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Accentviolet1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.accentviolet1(inputs)
+	return __en.accentviolet1(inputs)
+});
+export { accentviolet1 as "accentViolet" }
 /**
 * | output |
 * | --- |
