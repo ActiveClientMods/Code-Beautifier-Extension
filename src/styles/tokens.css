@@ -6,8 +6,9 @@
  * setting. Every text colour meets WCAG AA (4.5:1) on each background it can sit on in both modes.
  * Faint text, used only for punctuation and hints, meets 3:1.
  * The pages look like the receipt stamp on a checked invoice: the file lies on paper, the chrome
- * around it is a cool neutral divided by one-pixel rules, and one violet ink marks what is
- * selected, focused, switched on or current. Spacing is a 4px grid.
+ * around it is a cool neutral divided by one-pixel rules, and one ink marks what is selected,
+ * focused, switched on or current. The ink is violet unless the settings choose another.
+ * Spacing is a 4px grid.
  */
 
 @layer tokens, base, components, utilities;
@@ -37,15 +38,6 @@
     --text-muted: light-dark(oklch(46% 0.012 290), oklch(71% 0.012 290));
     --text-faint: light-dark(oklch(55% 0.01 290), oklch(62% 0.012 290));
 
-    /* Stamp ink: the one colour of the chrome, for selection, focus, switched-on controls, the
-       tab in front, the current change and the guide of the hovered or selected element */
-    --accent: light-dark(oklch(50% 0.17 292), oklch(73% 0.13 292));
-    --accent-text: light-dark(oklch(45% 0.17 292), oklch(82% 0.09 292));
-    --accent-subtle: light-dark(oklch(95% 0.026 292), oklch(29.5% 0.055 292));
-    --accent-faint: light-dark(oklch(98.3% 0.01 292), oklch(20.5% 0.02 292));
-    --accent-ring: light-dark(oklch(50% 0.17 292 / 0.2), oklch(73% 0.13 292 / 0.3));
-    --text-selection: light-dark(oklch(88% 0.06 292), oklch(39% 0.1 292));
-
     /* Outcomes */
     --success-text: light-dark(oklch(45% 0.12 155), oklch(80% 0.11 155));
 
@@ -67,9 +59,9 @@
     --search-mark: light-dark(oklch(76% 0.15 80), oklch(66% 0.12 80));
     --search-mark-current: light-dark(oklch(55% 0.16 60), oklch(84% 0.15 85));
 
-    /* Glows that a line starts from when it is jumped to, fading into its own background */
+    /* The glow that a line starts from when a search jumps to it, fading into its own
+       background. A selected line starts from --glow-select, below */
     --glow-match: var(--hit);
-    --glow-select: light-dark(oklch(91% 0.05 292), oklch(33% 0.1 292));
 
     /* Syntax, at one lightness per mode so no colour shouts */
     --syntax-tag: light-dark(oklch(48% 0.125 250), oklch(78% 0.11 245));
@@ -123,6 +115,81 @@
     --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
     --transition-fade:
       opacity var(--duration) var(--ease-in-out), visibility var(--duration) var(--ease-in-out);
+  }
+
+  /* Stamp ink: the one colour of the chrome, for selection, focus, switched-on controls, the
+     tab in front, the current change and the guide of the hovered or selected element. The
+     setting Accent colour picks the ink, named in data-accent on the root. Each ink is a hue and
+     how much colour it holds: in light mode for the ink and its text, in dark mode for the ink,
+     and in dark mode for the washes behind selected text and lines. Hues such as teal hold less
+     within sRGB at the lightness that keeps text readable, so they get less. Every ink sets all
+     four, so a swatch of one ink shows it on a page in another. Violet is the ink by default */
+  :is(.xb-root, [data-accent="violet"]) {
+    --accent-hue: 292;
+    --accent-chroma: 0.17;
+    --accent-chroma-dark: 0.13;
+    --accent-wash-dark: 0.1;
+  }
+
+  [data-accent="blue"] {
+    --accent-hue: 255;
+    --accent-chroma: 0.145;
+    --accent-chroma-dark: 0.13;
+    --accent-wash-dark: 0.1;
+  }
+
+  [data-accent="teal"] {
+    --accent-hue: 200;
+    --accent-chroma: 0.075;
+    --accent-chroma-dark: 0.12;
+    --accent-wash-dark: 0.055;
+  }
+
+  [data-accent="green"] {
+    --accent-hue: 150;
+    --accent-chroma: 0.12;
+    --accent-chroma-dark: 0.13;
+    --accent-wash-dark: 0.09;
+  }
+
+  [data-accent="pink"] {
+    --accent-hue: 350;
+    --accent-chroma: 0.17;
+    --accent-chroma-dark: 0.13;
+    --accent-wash-dark: 0.1;
+  }
+
+  /* The tokens of the ink, worked out where an ink is set: on the page and on each swatch.
+     Lightness stays the same for every ink, so text in it meets AA in both modes */
+  :is(.xb-root, [data-accent]) {
+    --accent: light-dark(
+      oklch(50% var(--accent-chroma) var(--accent-hue)),
+      oklch(73% var(--accent-chroma-dark) var(--accent-hue))
+    );
+    --accent-text: light-dark(
+      oklch(45% var(--accent-chroma) var(--accent-hue)),
+      oklch(82% 0.09 var(--accent-hue))
+    );
+    --accent-subtle: light-dark(
+      oklch(95% 0.026 var(--accent-hue)),
+      oklch(29.5% calc(var(--accent-wash-dark) * 0.55) var(--accent-hue))
+    );
+    --accent-faint: light-dark(
+      oklch(98.3% 0.01 var(--accent-hue)),
+      oklch(20.5% 0.02 var(--accent-hue))
+    );
+    --accent-ring: light-dark(
+      oklch(50% var(--accent-chroma) var(--accent-hue) / 0.2),
+      oklch(73% var(--accent-chroma-dark) var(--accent-hue) / 0.3)
+    );
+    --text-selection: light-dark(
+      oklch(88% 0.06 var(--accent-hue)),
+      oklch(39% var(--accent-wash-dark) var(--accent-hue))
+    );
+    --glow-select: light-dark(
+      oklch(91% 0.05 var(--accent-hue)),
+      oklch(33% var(--accent-wash-dark) var(--accent-hue))
+    );
   }
 
   /* Also switches off the animations started from script, which read these durations */
