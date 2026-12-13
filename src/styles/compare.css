@@ -13,10 +13,6 @@
     padding-bottom: var(--space-6);
   }
 
-  .xb-change-counts {
-    font-variant-numeric: tabular-nums;
-  }
-
   .xb-change-position {
     min-width: 12ch;
     color: var(--text-muted);

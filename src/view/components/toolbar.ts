@@ -4,19 +4,19 @@ import { m } from "../../paraglide/messages";
 import { CLASS } from "../classes";
 import type { Component } from "../component";
 import { createButton, createDivider, createElement, setPressed } from "../dom";
-import { createIcon } from "../icons";
 import { withViewTransition } from "../motion";
 import type { Observable } from "../observable";
 import type { TreeView } from "../tree/tree-view";
 import type { ViewMode } from "../viewer";
 import { CopyButton } from "./copy-button";
+import { createStamp, createStampValue, formatCount } from "./stamp";
 import { ACTION, levelAction } from "../actions";
 
 const LEVELS = [1, 2, 3, 4, 5] as const;
 
 /** What the toolbar shows and controls. */
 export interface ToolbarOptions {
-  /** The name of the file, shown as the title. */
+  /** The name of the file, shown first in the stamp. */
   readonly fileName: string;
   /** How many entries the file has and how deeply they nest. */
   readonly stats: FileStats;
@@ -56,11 +56,12 @@ export interface ConvertedCopy {
  * The bar at the top of the page.
  *
  * @remarks
- * The file name and its counts on the left. On the right: search, then the switch between
- * the formatted view and the source, folding to a depth, line wrapping, hiding long values,
- * Open in tabs where the file's page has it, and Copy, in YAML and JSON also Copy as JSON or YAML. Controls
- * that only apply to the formatted view are hidden in Source view. In a narrow window the
- * buttons move to a second row together, below the title and search.
+ * The stamp on the left: the file name, how many entries it has and how deeply they nest, in
+ * ruled cells. On the right: search, then the switch between the formatted view and the
+ * source, folding to a depth, line wrapping, hiding long values, Open in tabs where the file's
+ * page has it, and Copy, in YAML and JSON also Copy as JSON or YAML. Controls that only apply to
+ * the formatted view are hidden in Source view. In a narrow window the buttons move to a second
+ * row together, below the stamp and search.
  */
 export class Toolbar implements Component {
   readonly element = createElement("div", CLASS.toolbar);
@@ -84,13 +85,15 @@ export class Toolbar implements Component {
     copyConverted,
     openInTabs,
   }: ToolbarOptions) {
-    const title = createElement("div", CLASS.toolbarTitle);
-    const statsText = m.fileStats({ count: stats.entries, depth: stats.depth, kind: entryKind });
-    const name = createElement("span", CLASS.fileName, fileName);
+    const name = createStampValue(CLASS.fileName, fileName);
     name.title = fileName;
-    const statsElement = createElement("span", CLASS.stats, statsText);
-    statsElement.title = m.fileStatsTitle({ kind: entryKind });
-    title.append(createIcon("file"), name, statsElement);
+    const depth = createStampValue(CLASS.depth, formatCount(stats.depth));
+    depth.title = m.depthTitle({ kind: entryKind });
+    const stamp = createStamp([
+      [m.stampFile(), name],
+      [m.stampCount({ kind: entryKind }), createStampValue(CLASS.entryCount, formatCount(stats.entries))],
+      [m.stampDepth(), depth],
+    ]);
 
     const controls = createElement("div", CLASS.toolbarControls);
     controls.append(
@@ -103,7 +106,7 @@ export class Toolbar implements Component {
       ...(openInTabs ? [createOpenInTabsButton(openInTabs)] : []),
       createCopyButtons(copyText, copyConverted, copyFeedbackMs),
     );
-    this.element.append(title, search.element, controls);
+    this.element.append(stamp, search.element, controls);
     mode.subscribe((current) => {
       this.element.classList.toggle(CLASS.toolbarInSource, current === "source");
     });

@@ -1,4 +1,4 @@
-/* Code Language Beautifier: buttons, the segmented switch, dividers and the search field. */
+/* Code Language Beautifier: buttons, the segmented switch, dividers, the stamp and the search field. */
 
 @layer components {
   .xb-button {
@@ -160,6 +160,53 @@
     height: 20px;
     margin: 0 var(--space-1);
     border-left: 1px solid var(--border-subtle);
+  }
+
+  /* The stamp: facts in ruled cells, a small label over each value, like the receipt stamp on a
+     checked invoice. It starts the toolbar of a file and of a comparison, and the header of the
+     settings page. In a toolbar its rules run the full height of the bar. It grows from zero,
+     so a long file name is cut short before the controls wrap to a second row, and takes most
+     of the free room up to its full width */
+  .xb-stamp {
+    display: flex;
+    flex: 4 1 0;
+    align-self: stretch;
+    min-width: min(240px, 100%);
+    max-width: max-content;
+    min-height: var(--toolbar-height);
+    margin: -10px 0 -10px calc(-1 * var(--space-4));
+  }
+
+  .xb-stamp-cell {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    padding: 0 var(--space-4);
+    border-right: 1px solid var(--border-subtle);
+
+    /* The file name gives up its room first */
+    &:first-child {
+      flex: 0 1 auto;
+    }
+  }
+
+  .xb-stamp-label {
+    color: var(--text-muted);
+    font-size: var(--text-xs);
+    line-height: var(--leading-xs);
+    white-space: nowrap;
+  }
+
+  .xb-stamp-value {
+    margin: 0;
+    overflow: hidden;
+    font-weight: 600;
+    line-height: 18px;
+    font-variant-numeric: tabular-nums;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   /* A fixed width, so the counter takes room from the input instead of moving the toolbar */

@@ -21,12 +21,16 @@ export const CLASS = {
   divider: "xb-divider",
 
   toolbar: "xb-toolbar",
-  toolbarTitle: "xb-toolbar-title",
   toolbarControls: "xb-toolbar-controls",
   toolbarInSource: "xb-in-source",
   formattedOnly: "xb-formatted-only",
+  stamp: "xb-stamp",
+  stampCell: "xb-stamp-cell",
+  stampLabel: "xb-stamp-label",
+  stampValue: "xb-stamp-value",
   fileName: "xb-file-name",
-  stats: "xb-stats",
+  entryCount: "xb-entry-count",
+  depth: "xb-depth",
 
   search: "xb-search",
   searchInput: "xb-search-input",

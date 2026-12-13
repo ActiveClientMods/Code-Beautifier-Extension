@@ -548,6 +548,16 @@ export { depthall1 as "depthAll" };
 declare const depthauto1: ((inputs?: Depthauto1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Depthauto1Inputs, { locale?: "en" | "de" }, {}>;
 export { depthauto1 as "depthAuto" };
 /**
+* | kind | output |
+* | --- | --- |
+* | "element" | "How many levels of elements are nested, the top level counted as level 1" |
+* | "entry" | "How many levels of entries are nested, the top level counted as level 1" |
+* | * | "How many levels of values are nested, the top level counted as level 1" |
+*
+*/
+declare const depthtitle1: ((inputs: Depthtitle1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Depthtitle1Inputs, { locale?: "en" | "de" }, {}>;
+export { depthtitle1 as "depthTitle" };
+/**
 * | output |
 * | --- |
 * | "The files differ too much to compare line by line. Everything between their first and last difference is shown as removed and added." |
@@ -659,29 +669,6 @@ export { fileneedspermissionhint3 as "fileNeedsPermissionHint" };
 */
 declare const fileneedspermissiontitle3: ((inputs: Fileneedspermissiontitle3Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Fileneedspermissiontitle3Inputs, { locale?: "en" | "de" }, {}>;
 export { fileneedspermissiontitle3 as "fileNeedsPermissionTitle" };
-/**
-* | kind | countPlural | output |
-* | --- | --- | --- |
-* | "element" | "one" | "{count} element · depth {depth}" |
-* | "element" | * | "{count} elements · depth {depth}" |
-* | "entry" | "one" | "{count} entry · depth {depth}" |
-* | "entry" | * | "{count} entries · depth {depth}" |
-* | * | "one" | "{count} value · depth {depth}" |
-* | * | * | "{count} values · depth {depth}" |
-*
-*/
-declare const filestats1: ((inputs: Filestats1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Filestats1Inputs, { locale?: "en" | "de" }, {}>;
-export { filestats1 as "fileStats" };
-/**
-* | kind | output |
-* | --- | --- |
-* | "element" | "Depth: how many levels of elements are nested, the top level counted as level 1" |
-* | "entry" | "Depth: how many levels of entries are nested, the top level counted as level 1" |
-* | * | "Depth: how many levels of values are nested, the top level counted as level 1" |
-*
-*/
-declare const filestatstitle2: ((inputs: Filestatstitle2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Filestatstitle2Inputs, { locale?: "en" | "de" }, {}>;
-export { filestatstitle2 as "fileStatsTitle" };
 /**
 * | output |
 * | --- |
@@ -1974,6 +1961,48 @@ export { sourcerebuilt1 as "sourceRebuilt" };
 /**
 * | output |
 * | --- |
+* | "Changed lines" |
+*
+*/
+declare const stampchangedlines2: ((inputs?: Stampchangedlines2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Stampchangedlines2Inputs, { locale?: "en" | "de" }, {}>;
+export { stampchangedlines2 as "stampChangedLines" };
+/**
+* | kind | output |
+* | --- | --- |
+* | "element" | "Elements" |
+* | "entry" | "Entries" |
+* | * | "Values" |
+*
+*/
+declare const stampcount1: ((inputs: Stampcount1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Stampcount1Inputs, { locale?: "en" | "de" }, {}>;
+export { stampcount1 as "stampCount" };
+/**
+* | output |
+* | --- |
+* | "Depth" |
+*
+*/
+declare const stampdepth1: ((inputs?: Stampdepth1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Stampdepth1Inputs, { locale?: "en" | "de" }, {}>;
+export { stampdepth1 as "stampDepth" };
+/**
+* | output |
+* | --- |
+* | "File" |
+*
+*/
+declare const stampfile1: ((inputs?: Stampfile1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Stampfile1Inputs, { locale?: "en" | "de" }, {}>;
+export { stampfile1 as "stampFile" };
+/**
+* | output |
+* | --- |
+* | "Files" |
+*
+*/
+declare const stampfiles1: ((inputs?: Stampfiles1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Stampfiles1Inputs, { locale?: "en" | "de" }, {}>;
+export { stampfiles1 as "stampFiles" };
+/**
+* | output |
+* | --- |
 * | "Hover a line to see where it sits · click a line to select it · Alt+click an arrow to fold everything inside" |
 *
 */
@@ -2335,6 +2364,7 @@ export type Copytitle1Inputs = {};
 export type Defaultsrestored1Inputs = {};
 export type Depthall1Inputs = {};
 export type Depthauto1Inputs = {};
+export type Depthtitle1Inputs = { kind: NonNullable<unknown> };
 export type Difftruncated1Inputs = {};
 export type Downloadlog1Inputs = {};
 export type Dropfileshere2Inputs = {};
@@ -2349,8 +2379,6 @@ export type Expandgroup1Inputs = {};
 export type Filefromcomputer2Inputs = {};
 export type Fileneedspermissionhint3Inputs = {};
 export type Fileneedspermissiontitle3Inputs = { name: NonNullable<unknown> };
-export type Filestats1Inputs = { count: NonNullable<unknown>, depth: NonNullable<unknown>, kind: NonNullable<unknown> };
-export type Filestatstitle2Inputs = { kind: NonNullable<unknown> };
 export type Fileunreadablehint2Inputs = {};
 export type Fileunreadabletitle2Inputs = { name: NonNullable<unknown> };
 export type Filesdifferinlineendings4Inputs = {};
@@ -2510,6 +2538,11 @@ export type Showsstoredcopy2Inputs = {};
 export type Sizekilobytes1Inputs = { size: NonNullable<unknown> };
 export type Sizemegabytes1Inputs = { size: NonNullable<unknown> };
 export type Sourcerebuilt1Inputs = {};
+export type Stampchangedlines2Inputs = {};
+export type Stampcount1Inputs = { kind: NonNullable<unknown> };
+export type Stampdepth1Inputs = {};
+export type Stampfile1Inputs = {};
+export type Stampfiles1Inputs = {};
 export type Statushint1Inputs = {};
 export type Storedcopies1Inputs = {};
 export type Storedlog1Inputs = {};
