@@ -217,6 +217,7 @@
 /** @typedef {{}} Saveattachment1Inputs */
 /** @typedef {{ fileName: NonNullable<unknown> }} Saveattachmenttitle2Inputs */
 /** @typedef {{}} SavedInputs */
+/** @typedef {{}} Savedautomatically1Inputs */
 /** @typedef {{}} Searchhistory1Inputs */
 /** @typedef {{}} Searchlabel1Inputs */
 /** @typedef {{ line: NonNullable<unknown> }} Searchmarktitle2Inputs */
@@ -242,10 +243,12 @@
 /** @typedef {{ size: NonNullable<unknown> }} Sizemegabytes1Inputs */
 /** @typedef {{}} Sourcerebuilt1Inputs */
 /** @typedef {{}} Stampchangedlines2Inputs */
+/** @typedef {{}} Stampchanges1Inputs */
 /** @typedef {{ kind: NonNullable<unknown> }} Stampcount1Inputs */
 /** @typedef {{}} Stampdepth1Inputs */
 /** @typedef {{}} Stampfile1Inputs */
 /** @typedef {{}} Stampfiles1Inputs */
+/** @typedef {{}} Stampversion1Inputs */
 /** @typedef {{}} Statushint1Inputs */
 /** @typedef {{}} Storedcopies1Inputs */
 /** @typedef {{}} Storedlog1Inputs */
@@ -1193,6 +1196,10 @@ export const saved = /** @type {(inputs: SavedInputs) => LocalizedString} */ () 
 	return /** @type {LocalizedString} */ (`Saved`)
 };
 
+export const savedautomatically1 = /** @type {(inputs: Savedautomatically1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Saved automatically`)
+};
+
 export const searchhistory1 = /** @type {(inputs: Searchhistory1Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Search history`)
 };
@@ -1306,6 +1313,10 @@ export const stampchangedlines2 = /** @type {(inputs: Stampchangedlines2Inputs) 
 	return /** @type {LocalizedString} */ (`Changed lines`)
 };
 
+export const stampchanges1 = /** @type {(inputs: Stampchanges1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Changes`)
+};
+
 export const stampcount1 = /** @type {(inputs: Stampcount1Inputs) => LocalizedString} */ (i) => {
 	if (i?.kind === "element") return /** @type {LocalizedString} */ (`Elements`);
 	if (i?.kind === "entry") return /** @type {LocalizedString} */ (`Entries`);
@@ -1322,6 +1333,10 @@ export const stampfile1 = /** @type {(inputs: Stampfile1Inputs) => LocalizedStri
 
 export const stampfiles1 = /** @type {(inputs: Stampfiles1Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Files`)
+};
+
+export const stampversion1 = /** @type {(inputs: Stampversion1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Version`)
 };
 
 export const statushint1 = /** @type {(inputs: Statushint1Inputs) => LocalizedString} */ () => {

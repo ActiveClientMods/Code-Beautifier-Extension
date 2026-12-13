@@ -120,4 +120,4 @@ Right-click the extension's icon and choose **Options**, or open **Details** on 
 - **Search:** whether searches are remembered and how many per file. It also shows how many searches are stored and clears them.
 - **Log:** how much the extension logs (Off, Errors, Warnings, Info, Debug or Trace), and whether it writes the whole addresses of files or only their names. It also shows how many entries are stored, downloads them as a file and clears them. See [Logging](logging.md).
 
-The page itself takes a new language and theme at once, and an open page of tabs takes **Many tabs** and **Keep copies of files** at once. Files you open or reload afterwards use the settings.
+Every change is saved at once, and the header at the top of the page says so. The page itself takes a new language and theme at once, and an open page of tabs takes **Many tabs** and **Keep copies of files** at once. Files you open or reload afterwards use the settings.

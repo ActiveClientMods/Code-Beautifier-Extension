@@ -23,6 +23,9 @@
     }
   ],
   "stampChangedLines": "Changed lines",
+  "stampVersion": "Version",
+  "stampChanges": "Changes",
+  "savedAutomatically": "Saved automatically",
   "copy": "Copy",
   "copyTitle": "Copy the whole file (formatted, or as-is in Source view)",
   "copyAs": "Copy as {language}",

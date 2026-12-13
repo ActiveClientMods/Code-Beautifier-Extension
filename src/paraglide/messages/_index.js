@@ -219,6 +219,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Saveattachment1Inputs */
 /** @typedef {{ fileName: NonNullable<unknown> }} Saveattachmenttitle2Inputs */
 /** @typedef {{}} SavedInputs */
+/** @typedef {{}} Savedautomatically1Inputs */
 /** @typedef {{}} Searchhistory1Inputs */
 /** @typedef {{}} Searchlabel1Inputs */
 /** @typedef {{ line: NonNullable<unknown> }} Searchmarktitle2Inputs */
@@ -244,10 +245,12 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{ size: NonNullable<unknown> }} Sizemegabytes1Inputs */
 /** @typedef {{}} Sourcerebuilt1Inputs */
 /** @typedef {{}} Stampchangedlines2Inputs */
+/** @typedef {{}} Stampchanges1Inputs */
 /** @typedef {{ kind: NonNullable<unknown> }} Stampcount1Inputs */
 /** @typedef {{}} Stampdepth1Inputs */
 /** @typedef {{}} Stampfile1Inputs */
 /** @typedef {{}} Stampfiles1Inputs */
+/** @typedef {{}} Stampversion1Inputs */
 /** @typedef {{}} Statushint1Inputs */
 /** @typedef {{}} Storedcopies1Inputs */
 /** @typedef {{}} Storedlog1Inputs */
@@ -3568,6 +3571,21 @@ export const saved = /** @type {((inputs?: SavedInputs, options?: { locale?: "en
 /**
 * | output |
 * | --- |
+* | "Saved automatically" |
+*
+* @param {Savedautomatically1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const savedautomatically1 = /** @type {((inputs?: Savedautomatically1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Savedautomatically1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.savedautomatically1(inputs)
+	return __en.savedautomatically1(inputs)
+});
+export { savedautomatically1 as "savedAutomatically" }
+/**
+* | output |
+* | --- |
 * | "Search history" |
 *
 * @param {Searchhistory1Inputs} inputs
@@ -3949,6 +3967,21 @@ const stampchangedlines2 = /** @type {((inputs?: Stampchangedlines2Inputs, optio
 });
 export { stampchangedlines2 as "stampChangedLines" }
 /**
+* | output |
+* | --- |
+* | "Changes" |
+*
+* @param {Stampchanges1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const stampchanges1 = /** @type {((inputs?: Stampchanges1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Stampchanges1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.stampchanges1(inputs)
+	return __en.stampchanges1(inputs)
+});
+export { stampchanges1 as "stampChanges" }
+/**
 * | kind | output |
 * | --- | --- |
 * | "element" | "Elements" |
@@ -4010,6 +4043,21 @@ const stampfiles1 = /** @type {((inputs?: Stampfiles1Inputs, options?: { locale?
 	return __en.stampfiles1(inputs)
 });
 export { stampfiles1 as "stampFiles" }
+/**
+* | output |
+* | --- |
+* | "Version" |
+*
+* @param {Stampversion1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const stampversion1 = /** @type {((inputs?: Stampversion1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Stampversion1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.stampversion1(inputs)
+	return __en.stampversion1(inputs)
+});
+export { stampversion1 as "stampVersion" }
 /**
 * | output |
 * | --- |

@@ -113,6 +113,11 @@ export const CLASS = {
 
   options: "xb-options",
   optionsHeader: "xb-options-header",
+  optionsBar: "xb-options-bar",
+  optionsTitle: "xb-options-title",
+  optionsVersion: "xb-options-version",
+  saveState: "xb-save-state",
+  saveIdle: "xb-save-idle",
   optionsGroup: "xb-options-group",
   optionsGroupTitle: "xb-options-group-title",
   optionsList: "xb-options-list",

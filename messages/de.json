@@ -23,6 +23,9 @@
     }
   ],
   "stampChangedLines": "Geänderte Zeilen",
+  "stampVersion": "Version",
+  "stampChanges": "Änderungen",
+  "savedAutomatically": "Automatisch gespeichert",
   "copy": "Kopieren",
   "copyTitle": "Die ganze Datei kopieren (formatiert, in der Quelltextansicht unverändert)",
   "copyAs": "Als {language} kopieren",

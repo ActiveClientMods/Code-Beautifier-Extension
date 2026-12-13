@@ -1761,6 +1761,14 @@ export const saved: ((inputs?: SavedInputs, options?: { locale?: "en" | "de" }) 
 /**
 * | output |
 * | --- |
+* | "Saved automatically" |
+*
+*/
+declare const savedautomatically1: ((inputs?: Savedautomatically1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Savedautomatically1Inputs, { locale?: "en" | "de" }, {}>;
+export { savedautomatically1 as "savedAutomatically" };
+/**
+* | output |
+* | --- |
 * | "Search history" |
 *
 */
@@ -1967,6 +1975,14 @@ export { sourcerebuilt1 as "sourceRebuilt" };
 declare const stampchangedlines2: ((inputs?: Stampchangedlines2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Stampchangedlines2Inputs, { locale?: "en" | "de" }, {}>;
 export { stampchangedlines2 as "stampChangedLines" };
 /**
+* | output |
+* | --- |
+* | "Changes" |
+*
+*/
+declare const stampchanges1: ((inputs?: Stampchanges1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Stampchanges1Inputs, { locale?: "en" | "de" }, {}>;
+export { stampchanges1 as "stampChanges" };
+/**
 * | kind | output |
 * | --- | --- |
 * | "element" | "Elements" |
@@ -2000,6 +2016,14 @@ export { stampfile1 as "stampFile" };
 */
 declare const stampfiles1: ((inputs?: Stampfiles1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Stampfiles1Inputs, { locale?: "en" | "de" }, {}>;
 export { stampfiles1 as "stampFiles" };
+/**
+* | output |
+* | --- |
+* | "Version" |
+*
+*/
+declare const stampversion1: ((inputs?: Stampversion1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Stampversion1Inputs, { locale?: "en" | "de" }, {}>;
+export { stampversion1 as "stampVersion" };
 /**
 * | output |
 * | --- |
@@ -2514,6 +2538,7 @@ export type Resetdefaults1Inputs = {};
 export type Saveattachment1Inputs = {};
 export type Saveattachmenttitle2Inputs = { fileName: NonNullable<unknown> };
 export type SavedInputs = {};
+export type Savedautomatically1Inputs = {};
 export type Searchhistory1Inputs = {};
 export type Searchlabel1Inputs = {};
 export type Searchmarktitle2Inputs = { line: NonNullable<unknown> };
@@ -2539,10 +2564,12 @@ export type Sizekilobytes1Inputs = { size: NonNullable<unknown> };
 export type Sizemegabytes1Inputs = { size: NonNullable<unknown> };
 export type Sourcerebuilt1Inputs = {};
 export type Stampchangedlines2Inputs = {};
+export type Stampchanges1Inputs = {};
 export type Stampcount1Inputs = { kind: NonNullable<unknown> };
 export type Stampdepth1Inputs = {};
 export type Stampfile1Inputs = {};
 export type Stampfiles1Inputs = {};
+export type Stampversion1Inputs = {};
 export type Statushint1Inputs = {};
 export type Storedcopies1Inputs = {};
 export type Storedlog1Inputs = {};
