@@ -186,7 +186,7 @@ The world refuses grey chrome with a stock blue accent, the soft rounded cards a
 **Key Characteristics:**
 - Paper for the file, chrome for the bars, a sunken strip for the tabs.
 - One-pixel rules divide the chrome. Shadows are kept for things that float.
-- One violet stamp ink, used only for state.
+- One stamp ink, used only for state. Violet unless the user picks another.
 - The stamp grid of labelled cells starts every toolbar and the settings header.
 - System UI type at 11, 12 and 13 px. Mono only for the file, paths and searches.
 - Corners of 4 and 6 px.
@@ -194,10 +194,11 @@ The world refuses grey chrome with a stock blue accent, the soft rounded cards a
 
 ## Colors
 
-A near-colourless paper and graphite world with a single violet ink, while the file keeps its own syntax colours.
+A near-colourless paper and graphite world with a single ink, while the file keeps its own syntax colours. The ink is violet by default. The setting Accent colour swaps it for blue, teal, green or pink.
 
 ### Primary
 - **Stamp Ink** (`oklch(50% 0.17 292)`, dark `oklch(73% 0.13 292)`): the ink of the stamp pad. Focus ring, caret, checkbox accent, the frame of a focused field, the indent guide of the hovered or selected element, the frame of the current change in a comparison, the drop target and the drop line between tabs.
+- **Other inks** (hue 255 blue, 200 teal, 150 green, 350 pink): every ink token keeps its lightness and takes the chosen hue, so text in the ink stays AA in both modes. Blue, teal and green get less chroma, as much as sRGB holds at that lightness: `0.145`, `0.075` and `0.12` in light mode. Teal and green also get less in the dark washes. `tokens.css` sets the hue and chroma of each ink and works out the tokens from them.
 - **Stamp Ink Text** (`oklch(45% 0.17 292)`, dark `oklch(82% 0.09 292)`): the same ink set as text. The pressed or on button, the switched-on segment, the name of the tab in front, the selected element's line numbers, the switches of a stored search, and the "Saved" note on the settings page.
 - **Stamp Wash** (`oklch(95% 0.026 292)`, dark `oklch(29.5% 0.055 292)`): behind on states and the selected element's tag lines, the segmented thumb, and the chosen row of the search history.
 - **Stamp Faint** (`oklch(98.3% 0.01 292)`, dark `oklch(20.5% 0.02 292)`): the body of the selected element, under its children.
@@ -222,7 +223,7 @@ A near-colourless paper and graphite world with a single violet ink, while the f
 Tag `oklch(48% 0.125 250)`, prefix `oklch(50% 0.065 250)`, attribute `oklch(48% 0.16 305)`, value `oklch(48% 0.105 155)`, entity `oklch(52% 0.17 30)`, processing instruction `oklch(50% 0.13 340)`. Each mode keeps one lightness so no colour shouts. These are the product's own and are not part of the stamp world.
 
 ### Named Rules
-**The One Ink Rule.** Violet is the only hue the chrome owns, and it only marks state: focus, selection, on and pressed, the tab in front, the current change, the lit guide and the saved note. If a violet thing on screen is not checked, current or chosen, it is wrong.
+**The One Ink Rule.** The ink, violet unless the user picks another, is the only hue the chrome owns, and it only marks state: focus, selection, on and pressed, the tab in front, the current change, the lit guide and the saved note. If an inked thing on screen is not checked, current or chosen, it is wrong. The swatches of the setting Accent colour are the one exception, as each shows its own ink.
 
 **The Graphite Rule.** Ink is graphite with a trace of violet. Nothing in the interface is pure black or pure grey.
 
@@ -337,7 +338,7 @@ In forced colours mode backgrounds become the page colour, so state moves to out
 - **Don't** use violet as decoration, a brand fill or a heading colour in the chrome. The syntax colours and the user's group colours are not chrome and keep their own hues.
 - **Don't** change the syntax colours.
 - **Don't** put a shadow on the toolbar, status bar, tab strip, settings header or lists. Shadows belong only to layers that float and close.
-- **Don't** use pure black ink, a stock blue accent, or a second accent hue in the chrome.
+- **Don't** use pure black ink, a stock blue default accent, or a second accent hue in the chrome.
 - **Don't** make soft rounded cards. Corners stay at 4 and 6 px.
 - **Don't** set UI labels, buttons or settings in mono, and don't set the file in the UI face.
 - **Don't** add a type size outside 11, 12 and 13 px for the chrome.
