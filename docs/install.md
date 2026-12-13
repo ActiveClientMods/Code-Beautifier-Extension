@@ -36,7 +36,7 @@ Firefox only keeps extensions that Mozilla has signed. Newer versions also ask b
 | Browser | Support |
 | --- | --- |
 | Microsoft Edge, Google Chrome | Yes, version 123 or later. Both are tested. |
-| Firefox | Yes, version 140 or later, and tested. JSON files need Firefox's own JSON viewer turned off (see [Firefox](#firefox)). Without scroll timelines the toolbar casts no shadow, and before version 144 Formatted and Source switch without a cross-fade. Files opened in [tabs](usage.md#tabs) last until their page closes. |
+| Firefox | Yes, version 140 or later, and tested. JSON files need Firefox's own JSON viewer turned off (see [Firefox](#firefox)). Before version 144 Formatted and Source switch without a cross-fade. Files opened in [tabs](usage.md#tabs) last until their page closes. |
 | Brave, Vivaldi, Opera and other Chromium browsers | Should work the same way (same extension format, same XML viewer, same file access switch), but they are not tested |
 | Zen, LibreWolf and other Firefox browsers | Should work as in Firefox, but they are not tested |
 | Safari | No. Safari extensions need an app wrapper built in Xcode and can't run on local files. |

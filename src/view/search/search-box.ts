@@ -225,6 +225,10 @@ export class SearchBox<N extends object> implements Component {
     });
     this.#input.addEventListener("blur", () => {
       this.#historyList?.close();
+      // The browser goes back to the start of the text once the input loses focus
+      requestAnimationFrame(() => {
+        this.#showEnd();
+      });
     });
     this.#input.addEventListener("keydown", (event) => {
       this.#onKeyDown(event);
@@ -409,7 +413,18 @@ export class SearchBox<N extends object> implements Component {
     this.element.classList.toggle(CLASS.searchNoMatch, results.hasRun && results.matches.length === 0);
     const currentHits = this.#highlight();
     this.marks.show(results.matches, results.index);
+    this.#showEnd();
     if (line) arriveAt(line, "--glow-match", currentHits[0]);
+  }
+
+  /**
+   * Scrolls a search too long for the input to its end, which tells a path apart, such as
+   * `[cbc:ID='3']`. Leaves it alone while the caret is somewhere before the end.
+   */
+  #showEnd(): void {
+    const input = this.#input;
+    if (document.activeElement === input && input.selectionEnd !== input.value.length) return;
+    input.scrollLeft = input.scrollWidth;
   }
 
   /**

@@ -13,10 +13,6 @@
     padding-bottom: var(--space-6);
   }
 
-  .xb-change-counts {
-    font-variant-numeric: tabular-nums;
-  }
-
   .xb-change-position {
     min-width: 12ch;
     color: var(--text-muted);
@@ -166,8 +162,12 @@
     }
   }
 
+  /* The change last gone to is framed in the stamp ink. Its corners clip the colours of its lines */
   .xb-diff-row.xb-current-change {
-    box-shadow: inset 3px 0 0 var(--accent);
+    overflow: clip;
+    border-radius: var(--radius-sm);
+    outline: 1px solid var(--accent);
+    outline-offset: -1px;
   }
 
   .xb-diff-row {

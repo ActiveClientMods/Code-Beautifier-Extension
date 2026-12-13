@@ -8,6 +8,7 @@ import { m } from "../paraglide/messages";
 import { CLASS } from "../view/classes";
 import { createButton, createElement, setPressed } from "../view/dom";
 import { type Action, type ChoiceRow, choiceAction } from "../view/actions";
+import { createStamp, createStampValue } from "../view/components/stamp";
 
 /** A segmented switch: its choices, what they are called, and what choosing one does. */
 export interface Choices<T> {
@@ -53,26 +54,38 @@ export const ON_OFF: Pick<Choices<boolean>, "choices" | "keyOf" | "labelOf"> = {
 };
 
 /**
- * Creates the heading of the page, with the icon and the name of the extension.
+ * Creates the header of the page, which stays at the top: the icon and the name of the
+ * extension, then a stamp with its version and whether changes were saved.
  *
+ * @param saveState - The value of the stamp's last cell, which says whether changes were saved.
  * @returns The header.
  */
-export function createHeader(): HTMLElement {
+export function createHeader(saveState: HTMLElement): HTMLElement {
   const header = createElement("header", CLASS.optionsHeader);
   const icon = createElement("img");
   icon.src = "icons/48.png";
   icon.alt = "";
-  const title = createElement("div");
-  title.append(
+  const name = createElement("div");
+  name.append(
     createElement("h1", undefined, m.settingsTitle()),
     createElement("p", undefined, "Code Language Beautifier"),
   );
-  header.append(icon, title);
+  const title = createElement("div", CLASS.optionsTitle);
+  title.append(icon, name);
+  const bar = createElement("div", CLASS.optionsBar);
+  bar.append(
+    title,
+    createStamp([
+      [m.stampVersion(), createStampValue(CLASS.optionsVersion, chrome.runtime.getManifest().version)],
+      [m.stampChanges(), saveState],
+    ]),
+  );
+  header.appendChild(bar);
   return header;
 }
 
 /**
- * Creates a group of settings: a heading over a card with one row per setting.
+ * Creates a group of settings: a heading over a ruled box with one row per setting.
  *
  * @param title - The heading.
  * @param rows - The rows.

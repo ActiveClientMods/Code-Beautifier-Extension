@@ -31,6 +31,7 @@ import {
 import { LANGUAGE_CHOICES, type Language, useLanguage } from "../shared/i18n";
 import { CLASS } from "../view/classes";
 import { createButton, createElement } from "../view/dom";
+import { createStampValue } from "../view/components/stamp";
 import { clearHistories, countSearches, loadHistories } from "../view/search/search-history";
 import { applyTheme } from "../view/theme";
 import { clearCopies, copyUsage } from "../workspace/storage/file-copies";
@@ -56,17 +57,26 @@ import { getLog, startLogging } from "../log/logging";
 /** The logger of the settings page. */
 const log = getLog("options");
 
-/** The settings page: groups of settings with one row each, and a footer with a note and the reset button. */
+/** How long the header says that a change was saved, after the last one, in milliseconds. */
+const NOTE_MS = DEFAULT_SETTINGS.copyFeedbackMs * 2;
+
+/**
+ * The settings page: a header that stays at the top, groups of settings with one row each, and a
+ * footer with a note and the reset button.
+ */
 class OptionsPage {
   readonly element = createElement("main", CLASS.options);
-  readonly #saved = createElement("span", CLASS.savedNote);
+  /** Says what was just done, such as Saved, and is read out by screen readers. */
+  readonly #note = createElement("span", CLASS.savedNote);
+  /** The last cell of the header's stamp, which holds the note. */
+  readonly #saveState = createStampValue(CLASS.saveState);
   #timer: ReturnType<typeof setTimeout> | undefined;
   /** The settings in use, with the changes made on the page. */
   #settings: Settings = DEFAULT_SETTINGS;
 
   /** Creates the page. It stays empty until {@link OptionsPage.show} is called. */
   constructor() {
-    this.#saved.setAttribute("role", "status");
+    this.#note.setAttribute("role", "status");
   }
 
   /**
@@ -79,7 +89,9 @@ class OptionsPage {
     useLanguage(settings.language);
     document.title = m.settingsPageTitle();
     applyTheme(document.documentElement, settings.theme);
-    this.element.replaceChildren(createHeader(), this.#createList(settings), this.#createFooter());
+    // The note stays through the new page, so a change of language still says it was saved
+    this.#saveState.replaceChildren(createElement("span", CLASS.saveIdle, m.savedAutomatically()), this.#note);
+    this.element.replaceChildren(createHeader(this.#saveState), this.#createList(settings), this.#createFooter());
   }
 
   /**
@@ -103,9 +115,7 @@ class OptionsPage {
       },
     });
     const footer = createElement("footer", CLASS.optionsFooter);
-    const actions = createElement("div");
-    actions.append(reset, this.#saved);
-    footer.append(createElement("p", undefined, m.privacyNote()), actions);
+    footer.append(createElement("p", undefined, m.privacyNote()), reset);
     return footer;
   }
 
@@ -473,7 +483,7 @@ class OptionsPage {
   }
 
   /**
-   * Stores a change and says so.
+   * Stores a change and says so in the header once it is stored.
    *
    * @param changes - The settings that changed.
    */
@@ -486,17 +496,20 @@ class OptionsPage {
   }
 
   /**
-   * Shows a short note next to the reset button, which goes away by itself.
+   * Shows a short note in the header, which goes away a while after the last one.
+   *
+   * @remarks
+   * A burst of changes, such as clicks through a switch, keeps one note shown instead of
+   * stacking them, and screen readers read it once.
    *
    * @param text - The note.
    */
   #confirm(text: string): void {
     clearTimeout(this.#timer);
-    // A new element fades in and is read out again, also when it says the same as the last one
-    this.#saved.replaceChildren(createElement("span", undefined, text));
+    if (this.#note.textContent !== text) this.#note.replaceChildren(createElement("span", undefined, text));
     this.#timer = setTimeout(() => {
-      this.#saved.replaceChildren();
-    }, DEFAULT_SETTINGS.copyFeedbackMs * 2);
+      this.#note.replaceChildren();
+    }, NOTE_MS);
   }
 }
 

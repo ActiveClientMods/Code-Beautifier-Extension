@@ -39,8 +39,8 @@ interface PathTarget {
 
 /** How the test reads one language on its own, to check what the extension shows. */
 export interface Format {
-  /** What the toolbar calls an entry, in the singular and the plural. */
-  readonly noun: readonly [string, string];
+  /** What the stamp in the toolbar calls the entries, such as Elements. */
+  readonly countLabel: string;
   /** Whether the view marks where reading stopped in a broken file. */
   readonly stopsAtError: boolean;
   /** A path that matches nothing. */
@@ -275,21 +275,21 @@ export function firstDifference(expected: string, actual: string): string {
  */
 export function createFormats(reference: Page): Readonly<Record<string, Format>> {
   const xml: Format = {
-    noun: ["element", "elements"],
+    countLabel: "Elements",
     stopsAtError: true,
     missingPath: "/no-such-element",
     describe: (text) => reference.evaluate(describeXml, text),
     resolvePath: (text, xpath) => reference.evaluate(resolveXPath, text, xpath),
   };
   const yaml: Format = {
-    noun: ["entry", "entries"],
+    countLabel: "Entries",
     stopsAtError: false,
     missingPath: "$.no_such_entry",
     describe: (text) => Promise.resolve(describeYaml(text)),
     resolvePath: (text, yamlPath) => Promise.resolve(resolveYamlPath(text, yamlPath)),
   };
   const json: Format = {
-    noun: ["value", "values"],
+    countLabel: "Values",
     stopsAtError: true,
     missingPath: "$.no_such_value",
     describe: (text) => Promise.resolve(describeJson(text)),

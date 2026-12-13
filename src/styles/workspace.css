@@ -51,7 +51,7 @@
     box-sizing: border-box;
     padding: var(--space-1) var(--space-2) 0;
     border-bottom: 1px solid var(--border-subtle);
-    background: var(--segment-track);
+    background: var(--surface-sunken);
     font: var(--text-md) / var(--leading) var(--font-ui);
 
     & > .xb-button {
@@ -110,16 +110,17 @@
       color var(--duration-fast) var(--ease-out);
 
     &:hover {
-      background: var(--surface-hover);
+      background: color-mix(in oklch, var(--surface-chrome) 60%, var(--surface-sunken));
       color: var(--text);
     }
 
+    /* The tab in front runs into the toolbar, and its name takes the stamp ink */
     &[aria-selected="true"] {
       /* Room for a few letters of the name next to the buttons */
       min-width: 120px;
       border-color: var(--border-subtle);
       background: var(--surface-chrome);
-      color: var(--text);
+      color: var(--accent-text);
       /* Covers the strip's line under the tab, so the tab runs into the toolbar */
       margin-bottom: -1px;
       padding-bottom: 1px;
@@ -133,6 +134,10 @@
       width: var(--icon-size-sm);
       height: var(--icon-size-sm);
       color: var(--text-faint);
+    }
+
+    & > .xb-button {
+      color: var(--text-muted);
     }
 
     /* The buttons are for the pointer, and show on the tab under it and the one in front.
@@ -167,8 +172,9 @@
     }
   }
 
-  /* The tabs of a group share a line in its colour, and the first one carries its chip */
-  .xb-tab[data-color]::after {
+  /* The tabs of a group share a line in its colour, and the first one carries its chip. The tab
+     in front has none, so it runs into the toolbar */
+  .xb-tab[data-color]:not([aria-selected="true"])::after {
     position: absolute;
     inset: auto -1px 0;
     height: 2px;
@@ -190,12 +196,13 @@
     flex: none;
     gap: var(--space-1);
     align-items: center;
+    box-sizing: border-box;
     max-width: 140px;
     height: 22px;
     padding: 0 var(--space-2);
+    border: 1px solid color-mix(in oklab, var(--group-color) 60%, transparent);
     border-radius: var(--radius-sm);
-    background: color-mix(in oklab, var(--group-color) 22%, var(--surface));
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--group-color) 60%, transparent);
+    background: color-mix(in oklab, var(--group-color) 14%, var(--surface));
     color: var(--text);
     font-size: var(--text-sm);
     font-weight: 600;
@@ -273,12 +280,23 @@
     opacity: 0.5;
   }
 
-  .xb-drop-before {
-    box-shadow: inset 2px 0 0 var(--accent);
+  /* Where a dragged tab will go: a short line in the gap before or after a tab */
+  :is(.xb-drop-before, .xb-drop-after)::before {
+    position: absolute;
+    top: var(--space-1);
+    bottom: var(--space-1);
+    width: 2px;
+    border-radius: 1px;
+    background: var(--accent);
+    content: "";
   }
 
-  .xb-drop-after {
-    box-shadow: inset -2px 0 0 var(--accent);
+  .xb-drop-before::before {
+    left: -2px;
+  }
+
+  .xb-drop-after::before {
+    right: -2px;
   }
 
   /* What a tab shows when no file is open, while its file is read, or when it can't be read */
@@ -299,7 +317,7 @@
       justify-content: center;
       margin: 0 0 var(--space-2);
       color: var(--text);
-      font-size: 15px;
+      font-size: var(--text-md);
       font-weight: 600;
     }
 
@@ -389,7 +407,7 @@
     border-radius: var(--radius);
     background: color-mix(in oklch, var(--surface) 85%, transparent);
     color: var(--accent-text);
-    font: 600 15px / var(--leading) var(--font-ui);
+    font: 600 var(--text-md) / var(--leading) var(--font-ui);
     pointer-events: none;
 
     & > .xb-icon {

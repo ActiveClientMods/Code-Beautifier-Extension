@@ -1,31 +1,31 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
 
-  "fileStats": [
+  "stampFile": "File",
+  "stampFiles": "Files",
+  "stampCount": [
     {
-      "declarations": ["input count", "input depth", "input kind", "local countPlural = count: plural"],
-      "selectors": ["kind", "countPlural"],
-      "match": {
-        "kind=element, countPlural=one": "{count: number} element · depth {depth}",
-        "kind=element, countPlural=*": "{count: number} elements · depth {depth}",
-        "kind=entry, countPlural=one": "{count: number} entry · depth {depth}",
-        "kind=entry, countPlural=*": "{count: number} entries · depth {depth}",
-        "kind=*, countPlural=one": "{count: number} value · depth {depth}",
-        "kind=*, countPlural=*": "{count: number} values · depth {depth}"
-      }
+      "declarations": ["input kind"],
+      "selectors": ["kind"],
+      "match": { "kind=element": "Elements", "kind=entry": "Entries", "kind=*": "Values" }
     }
   ],
-  "fileStatsTitle": [
+  "stampDepth": "Depth",
+  "depthTitle": [
     {
       "declarations": ["input kind"],
       "selectors": ["kind"],
       "match": {
-        "kind=element": "Depth: how many levels of elements are nested, the top level counted as level 1",
-        "kind=entry": "Depth: how many levels of entries are nested, the top level counted as level 1",
-        "kind=*": "Depth: how many levels of values are nested, the top level counted as level 1"
+        "kind=element": "How many levels of elements are nested, the top level counted as level 1",
+        "kind=entry": "How many levels of entries are nested, the top level counted as level 1",
+        "kind=*": "How many levels of values are nested, the top level counted as level 1"
       }
     }
   ],
+  "stampChangedLines": "Changed lines",
+  "stampVersion": "Version",
+  "stampChanges": "Changes",
+  "savedAutomatically": "Saved automatically",
   "copy": "Copy",
   "copyTitle": "Copy the whole file (formatted, or as-is in Source view)",
   "copyAs": "Copy as {language}",

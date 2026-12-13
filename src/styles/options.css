@@ -1,13 +1,21 @@
 /* Code Language Beautifier: the settings page. It uses the viewer's tokens, base styles and
-   controls, so it looks like the toolbar of the view. */
+   controls, and starts with a stamp like the toolbar of a file. */
 
 @layer components {
+  /* One column on paper. The header runs the full width of the window and stays at the top */
   .xb-options {
+    --column: 680px;
+
     box-sizing: border-box;
-    max-width: 680px;
-    margin: 0 auto;
-    padding: var(--space-6) var(--space-4);
+    padding-bottom: var(--space-6);
     font: var(--text-md) / var(--leading) var(--font-ui);
+
+    & > :not(.xb-options-header) {
+      box-sizing: border-box;
+      max-width: calc(var(--column) + 2 * var(--space-4));
+      margin-inline: auto;
+      padding-inline: var(--space-4);
+    }
 
     & h1,
     & h2,
@@ -17,45 +25,109 @@
   }
 
   .xb-options-header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    margin-bottom: var(--space-6);
+    border-bottom: 1px solid var(--border-subtle);
+    background: var(--surface-chrome);
+  }
+
+  .xb-options-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    justify-content: space-between;
+    box-sizing: border-box;
+    max-width: calc(var(--column) + 2 * var(--space-4));
+    margin-inline: auto;
+    padding-inline: var(--space-4);
+
+    /* On the right, with a rule before each cell and the last one ending at the column */
+    & > .xb-stamp {
+      flex: none;
+      min-width: 0;
+      margin: 0;
+    }
+
+    & .xb-stamp-cell {
+      border-right: 0;
+      border-left: 1px solid var(--border-subtle);
+
+      &:last-child {
+        padding-right: 0;
+      }
+    }
+  }
+
+  .xb-options-title {
     display: flex;
     gap: var(--space-3);
     align-items: center;
-    margin-bottom: var(--space-4);
+    min-height: var(--toolbar-height);
 
     & > img {
-      width: 32px;
-      height: 32px;
+      width: 24px;
+      height: 24px;
     }
 
     & h1 {
       font-size: var(--text-md);
       font-weight: 600;
+      line-height: 18px;
     }
 
     & p {
       color: var(--text-muted);
-      font-size: var(--text-sm);
+      font-size: var(--text-xs);
+      line-height: var(--leading-xs);
     }
   }
 
-  /* A heading over each group of settings */
+  /* Whether changes were saved. What was just done stands in the place of the quiet default,
+     in the stamp ink, and the cell keeps the width of the longer of the two */
+  .xb-save-state {
+    display: grid;
+
+    & > * {
+      grid-area: 1 / 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+
+  .xb-save-idle {
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  .xb-save-state:has(> .xb-saved-note:not(:empty)) > .xb-save-idle {
+    visibility: hidden;
+  }
+
+  .xb-saved-note {
+    color: var(--accent-text);
+
+    > span {
+      animation: xb-fade-in var(--duration) var(--ease-out);
+    }
+  }
+
+  /* A heading over each group of settings, with more room above it than below */
   .xb-options-group + .xb-options-group {
     margin-top: var(--space-6);
   }
 
   .xb-options-group-title {
-    margin: 0 0 var(--space-2) var(--space-1);
-    color: var(--text-muted);
-    font-size: var(--text-sm);
+    margin: 0 0 var(--space-2);
+    font-size: var(--text-md);
     font-weight: 600;
   }
 
-  /* The settings of a group, as one raised card with a line between the rows */
+  /* The settings of a group in one ruled box, with a rule between the rows */
   .xb-options-list {
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius);
-    background: var(--surface-raised);
-    box-shadow: var(--shadow-raised);
   }
 
   .xb-option {
@@ -146,28 +218,14 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
-    margin-top: var(--space-4);
+    align-items: flex-start;
+    margin-top: var(--space-6);
     color: var(--text-muted);
     font-size: var(--text-sm);
     line-height: var(--leading-sm);
 
-    & > div {
-      display: flex;
-      gap: var(--space-3);
-      align-items: center;
-    }
-  }
-
-  .xb-saved-note {
-    display: inline-flex;
-    color: var(--success-text);
-
-    &:empty {
-      display: none;
-    }
-
-    > span {
-      animation: xb-fade-in var(--duration) var(--ease-out);
+    & > p {
+      max-width: 72ch;
     }
   }
 }

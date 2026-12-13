@@ -18,3 +18,11 @@ tests/out/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Coding agents
+.claude
+
+# Design tool: only the design system and the brief are kept
+.impeccable/*
+!.impeccable/design.json
+!.impeccable/surfaces/

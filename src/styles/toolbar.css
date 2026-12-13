@@ -1,66 +1,23 @@
 /* Code Language Beautifier: the toolbar at the top. */
 
 @layer components {
-  /* In the workspace the toolbar stays under the tabs, which set --tab-strip-height */
+  /* In the workspace the toolbar stays under the tabs, which set --tab-strip-height. It is
+     divided from the page by a rule, not a shadow */
   .xb-toolbar {
     position: sticky;
     top: var(--tab-strip-height, 0px);
     z-index: 2;
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-2) var(--space-4);
+    gap: var(--space-3) var(--space-4);
     align-items: center;
     justify-content: space-between;
     box-sizing: border-box;
     min-height: var(--toolbar-height);
-    padding: var(--space-2) var(--space-4);
+    padding: 10px var(--space-4);
     border-bottom: 1px solid var(--border-subtle);
     background: var(--surface-chrome);
     font: var(--text-md) / var(--leading) var(--font-ui);
-
-    /* Lifts off the page with a soft shadow once the page scrolls under it. The timeline
-       comes after the shorthand, which resets it. A browser without scroll timelines, such
-       as Firefox, would run the animation at once and keep the shadow, so it shows none */
-    @supports (animation-timeline: scroll()) {
-      animation: xb-lift linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 var(--space-6);
-    }
-  }
-
-  @keyframes xb-lift {
-    to {
-      box-shadow: 0 2px 8px -2px var(--shadow-color);
-    }
-  }
-
-  /* Grows from zero, so a long file name is cut short before the controls wrap to a second row */
-  .xb-toolbar-title {
-    display: flex;
-    flex: 1 1 0;
-    gap: var(--space-2);
-    align-items: baseline;
-    min-width: min(200px, 100%);
-
-    & > .xb-icon {
-      align-self: center;
-      color: var(--text-muted);
-    }
-  }
-
-  .xb-file-name {
-    overflow: hidden;
-    font-weight: 600;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .xb-stats {
-    flex: none;
-    color: var(--text-muted);
-    font-size: var(--text-sm);
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
   }
 
   .xb-toolbar-controls {

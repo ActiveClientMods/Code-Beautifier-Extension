@@ -16,7 +16,9 @@ export async function checkFirstLook(sample: OpenedSample, openMs: number): Prom
   const { page, check, file, format, expected } = sample;
   const info = await page.evaluate(
     (s) => ({
-      stats: document.querySelector(s.stats)?.textContent ?? "",
+      countLabel: document.querySelector(s.entryCount)?.previousElementSibling?.textContent ?? "",
+      count: document.querySelector(s.entryCount)?.textContent ?? "",
+      depth: document.querySelector(s.depth)?.textContent ?? "",
       banner: document.querySelector(s.errorBanner)?.textContent ?? null,
       stop: document.querySelector(s.readingStopped) !== null,
       title: document.title,
@@ -24,7 +26,8 @@ export async function checkFirstLook(sample: OpenedSample, openMs: number): Prom
     }),
     SELECTOR,
   );
-  console.log(`    ${info.stats} · opened in ${openMs} ms · ${info.lines} lines drawn`);
+  const stats = `${info.countLabel} ${info.count} · Depth ${info.depth}`;
+  console.log(`    ${stats} · opened in ${openMs} ms · ${info.lines} lines drawn`);
   check("tab title is the file name", info.title === file, info.title);
 
   if (!expected.ok) {
@@ -38,9 +41,8 @@ export async function checkFirstLook(sample: OpenedSample, openMs: number): Prom
     if (readable && format.stopsAtError) check("'reading stopped' marker shown", info.stop);
   } else {
     check("no error banner", info.banner === null, info.banner ?? "");
-    const [one, many] = format.noun;
-    const want = `${expected.entries.toLocaleString("en-US")} ${expected.entries === 1 ? one : many} · depth ${expected.depth}`;
-    check("element count and depth", info.stats === want, `expected "${want}", got "${info.stats}"`);
+    const want = `${format.countLabel} ${expected.entries.toLocaleString("en-US")} · Depth ${String(expected.depth)}`;
+    check("element count and depth", stats === want, `expected "${want}", got "${stats}"`);
   }
 }
 

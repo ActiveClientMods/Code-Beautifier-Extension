@@ -69,6 +69,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Defaultsrestored1Inputs */
 /** @typedef {{}} Depthall1Inputs */
 /** @typedef {{}} Depthauto1Inputs */
+/** @typedef {{ kind: NonNullable<unknown> }} Depthtitle1Inputs */
 /** @typedef {{}} Difftruncated1Inputs */
 /** @typedef {{}} Downloadlog1Inputs */
 /** @typedef {{}} Dropfileshere2Inputs */
@@ -83,8 +84,6 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Filefromcomputer2Inputs */
 /** @typedef {{}} Fileneedspermissionhint3Inputs */
 /** @typedef {{ name: NonNullable<unknown> }} Fileneedspermissiontitle3Inputs */
-/** @typedef {{ count: NonNullable<unknown>, depth: NonNullable<unknown>, kind: NonNullable<unknown> }} Filestats1Inputs */
-/** @typedef {{ kind: NonNullable<unknown> }} Filestatstitle2Inputs */
 /** @typedef {{}} Fileunreadablehint2Inputs */
 /** @typedef {{ name: NonNullable<unknown> }} Fileunreadabletitle2Inputs */
 /** @typedef {{}} Filesdifferinlineendings4Inputs */
@@ -220,6 +219,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Saveattachment1Inputs */
 /** @typedef {{ fileName: NonNullable<unknown> }} Saveattachmenttitle2Inputs */
 /** @typedef {{}} SavedInputs */
+/** @typedef {{}} Savedautomatically1Inputs */
 /** @typedef {{}} Searchhistory1Inputs */
 /** @typedef {{}} Searchlabel1Inputs */
 /** @typedef {{ line: NonNullable<unknown> }} Searchmarktitle2Inputs */
@@ -244,6 +244,13 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{ size: NonNullable<unknown> }} Sizekilobytes1Inputs */
 /** @typedef {{ size: NonNullable<unknown> }} Sizemegabytes1Inputs */
 /** @typedef {{}} Sourcerebuilt1Inputs */
+/** @typedef {{}} Stampchangedlines2Inputs */
+/** @typedef {{}} Stampchanges1Inputs */
+/** @typedef {{ kind: NonNullable<unknown> }} Stampcount1Inputs */
+/** @typedef {{}} Stampdepth1Inputs */
+/** @typedef {{}} Stampfile1Inputs */
+/** @typedef {{}} Stampfiles1Inputs */
+/** @typedef {{}} Stampversion1Inputs */
 /** @typedef {{}} Statushint1Inputs */
 /** @typedef {{}} Storedcopies1Inputs */
 /** @typedef {{}} Storedlog1Inputs */
@@ -1301,6 +1308,23 @@ const depthauto1 = /** @type {((inputs?: Depthauto1Inputs, options?: { locale?: 
 });
 export { depthauto1 as "depthAuto" }
 /**
+* | kind | output |
+* | --- | --- |
+* | "element" | "How many levels of elements are nested, the top level counted as level 1" |
+* | "entry" | "How many levels of entries are nested, the top level counted as level 1" |
+* | * | "How many levels of values are nested, the top level counted as level 1" |
+*
+* @param {Depthtitle1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const depthtitle1 = /** @type {((inputs: Depthtitle1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Depthtitle1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.depthtitle1(inputs)
+	return __en.depthtitle1(inputs)
+});
+export { depthtitle1 as "depthTitle" }
+/**
 * | output |
 * | --- |
 * | "The files differ too much to compare line by line. Everything between their first and last difference is shown as removed and added." |
@@ -1510,43 +1534,6 @@ const fileneedspermissiontitle3 = /** @type {((inputs: Fileneedspermissiontitle3
 	return __en.fileneedspermissiontitle3(inputs)
 });
 export { fileneedspermissiontitle3 as "fileNeedsPermissionTitle" }
-/**
-* | kind | countPlural | output |
-* | --- | --- | --- |
-* | "element" | "one" | "{count} element · depth {depth}" |
-* | "element" | * | "{count} elements · depth {depth}" |
-* | "entry" | "one" | "{count} entry · depth {depth}" |
-* | "entry" | * | "{count} entries · depth {depth}" |
-* | * | "one" | "{count} value · depth {depth}" |
-* | * | * | "{count} values · depth {depth}" |
-*
-* @param {Filestats1Inputs} inputs
-* @param {{ locale?: "en" | "de" }} options
-* @returns {LocalizedString}
-*/
-const filestats1 = /** @type {((inputs: Filestats1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Filestats1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "de") return __de.filestats1(inputs)
-	return __en.filestats1(inputs)
-});
-export { filestats1 as "fileStats" }
-/**
-* | kind | output |
-* | --- | --- |
-* | "element" | "Depth: how many levels of elements are nested, the top level counted as level 1" |
-* | "entry" | "Depth: how many levels of entries are nested, the top level counted as level 1" |
-* | * | "Depth: how many levels of values are nested, the top level counted as level 1" |
-*
-* @param {Filestatstitle2Inputs} inputs
-* @param {{ locale?: "en" | "de" }} options
-* @returns {LocalizedString}
-*/
-const filestatstitle2 = /** @type {((inputs: Filestatstitle2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Filestatstitle2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "de") return __de.filestatstitle2(inputs)
-	return __en.filestatstitle2(inputs)
-});
-export { filestatstitle2 as "fileStatsTitle" }
 /**
 * | output |
 * | --- |
@@ -3584,6 +3571,21 @@ export const saved = /** @type {((inputs?: SavedInputs, options?: { locale?: "en
 /**
 * | output |
 * | --- |
+* | "Saved automatically" |
+*
+* @param {Savedautomatically1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const savedautomatically1 = /** @type {((inputs?: Savedautomatically1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Savedautomatically1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.savedautomatically1(inputs)
+	return __en.savedautomatically1(inputs)
+});
+export { savedautomatically1 as "savedAutomatically" }
+/**
+* | output |
+* | --- |
 * | "Search history" |
 *
 * @param {Searchhistory1Inputs} inputs
@@ -3949,6 +3951,113 @@ const sourcerebuilt1 = /** @type {((inputs?: Sourcerebuilt1Inputs, options?: { l
 	return __en.sourcerebuilt1(inputs)
 });
 export { sourcerebuilt1 as "sourceRebuilt" }
+/**
+* | output |
+* | --- |
+* | "Changed lines" |
+*
+* @param {Stampchangedlines2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const stampchangedlines2 = /** @type {((inputs?: Stampchangedlines2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Stampchangedlines2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.stampchangedlines2(inputs)
+	return __en.stampchangedlines2(inputs)
+});
+export { stampchangedlines2 as "stampChangedLines" }
+/**
+* | output |
+* | --- |
+* | "Changes" |
+*
+* @param {Stampchanges1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const stampchanges1 = /** @type {((inputs?: Stampchanges1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Stampchanges1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.stampchanges1(inputs)
+	return __en.stampchanges1(inputs)
+});
+export { stampchanges1 as "stampChanges" }
+/**
+* | kind | output |
+* | --- | --- |
+* | "element" | "Elements" |
+* | "entry" | "Entries" |
+* | * | "Values" |
+*
+* @param {Stampcount1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const stampcount1 = /** @type {((inputs: Stampcount1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Stampcount1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.stampcount1(inputs)
+	return __en.stampcount1(inputs)
+});
+export { stampcount1 as "stampCount" }
+/**
+* | output |
+* | --- |
+* | "Depth" |
+*
+* @param {Stampdepth1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const stampdepth1 = /** @type {((inputs?: Stampdepth1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Stampdepth1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.stampdepth1(inputs)
+	return __en.stampdepth1(inputs)
+});
+export { stampdepth1 as "stampDepth" }
+/**
+* | output |
+* | --- |
+* | "File" |
+*
+* @param {Stampfile1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const stampfile1 = /** @type {((inputs?: Stampfile1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Stampfile1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.stampfile1(inputs)
+	return __en.stampfile1(inputs)
+});
+export { stampfile1 as "stampFile" }
+/**
+* | output |
+* | --- |
+* | "Files" |
+*
+* @param {Stampfiles1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const stampfiles1 = /** @type {((inputs?: Stampfiles1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Stampfiles1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.stampfiles1(inputs)
+	return __en.stampfiles1(inputs)
+});
+export { stampfiles1 as "stampFiles" }
+/**
+* | output |
+* | --- |
+* | "Version" |
+*
+* @param {Stampversion1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const stampversion1 = /** @type {((inputs?: Stampversion1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Stampversion1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.stampversion1(inputs)
+	return __en.stampversion1(inputs)
+});
+export { stampversion1 as "stampVersion" }
 /**
 * | output |
 * | --- |

@@ -67,6 +67,7 @@
 /** @typedef {{}} Defaultsrestored1Inputs */
 /** @typedef {{}} Depthall1Inputs */
 /** @typedef {{}} Depthauto1Inputs */
+/** @typedef {{ kind: NonNullable<unknown> }} Depthtitle1Inputs */
 /** @typedef {{}} Difftruncated1Inputs */
 /** @typedef {{}} Downloadlog1Inputs */
 /** @typedef {{}} Dropfileshere2Inputs */
@@ -81,8 +82,6 @@
 /** @typedef {{}} Filefromcomputer2Inputs */
 /** @typedef {{}} Fileneedspermissionhint3Inputs */
 /** @typedef {{ name: NonNullable<unknown> }} Fileneedspermissiontitle3Inputs */
-/** @typedef {{ count: NonNullable<unknown>, depth: NonNullable<unknown>, kind: NonNullable<unknown> }} Filestats1Inputs */
-/** @typedef {{ kind: NonNullable<unknown> }} Filestatstitle2Inputs */
 /** @typedef {{}} Fileunreadablehint2Inputs */
 /** @typedef {{ name: NonNullable<unknown> }} Fileunreadabletitle2Inputs */
 /** @typedef {{}} Filesdifferinlineendings4Inputs */
@@ -218,6 +217,7 @@
 /** @typedef {{}} Saveattachment1Inputs */
 /** @typedef {{ fileName: NonNullable<unknown> }} Saveattachmenttitle2Inputs */
 /** @typedef {{}} SavedInputs */
+/** @typedef {{}} Savedautomatically1Inputs */
 /** @typedef {{}} Searchhistory1Inputs */
 /** @typedef {{}} Searchlabel1Inputs */
 /** @typedef {{ line: NonNullable<unknown> }} Searchmarktitle2Inputs */
@@ -242,6 +242,13 @@
 /** @typedef {{ size: NonNullable<unknown> }} Sizekilobytes1Inputs */
 /** @typedef {{ size: NonNullable<unknown> }} Sizemegabytes1Inputs */
 /** @typedef {{}} Sourcerebuilt1Inputs */
+/** @typedef {{}} Stampchangedlines2Inputs */
+/** @typedef {{}} Stampchanges1Inputs */
+/** @typedef {{ kind: NonNullable<unknown> }} Stampcount1Inputs */
+/** @typedef {{}} Stampdepth1Inputs */
+/** @typedef {{}} Stampfile1Inputs */
+/** @typedef {{}} Stampfiles1Inputs */
+/** @typedef {{}} Stampversion1Inputs */
 /** @typedef {{}} Statushint1Inputs */
 /** @typedef {{}} Storedcopies1Inputs */
 /** @typedef {{}} Storedlog1Inputs */
@@ -567,6 +574,12 @@ export const depthauto1 = /** @type {(inputs: Depthauto1Inputs) => LocalizedStri
 	return /** @type {LocalizedString} */ (`Auto`)
 };
 
+export const depthtitle1 = /** @type {(inputs: Depthtitle1Inputs) => LocalizedString} */ (i) => {
+	if (i?.kind === "element") return /** @type {LocalizedString} */ (`How many levels of elements are nested, the top level counted as level 1`);
+	if (i?.kind === "entry") return /** @type {LocalizedString} */ (`How many levels of entries are nested, the top level counted as level 1`);
+	return /** @type {LocalizedString} */ (`How many levels of values are nested, the top level counted as level 1`)
+};
+
 export const difftruncated1 = /** @type {(inputs: Difftruncated1Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`The files differ too much to compare line by line. Everything between their first and last difference is shown as removed and added.`)
 };
@@ -621,22 +634,6 @@ export const fileneedspermissionhint3 = /** @type {(inputs: Fileneedspermissionh
 
 export const fileneedspermissiontitle3 = /** @type {(inputs: Fileneedspermissiontitle3Inputs) => LocalizedString} */ (i) => {
 	return /** @type {LocalizedString} */ (`Allow reading ${i?.name} again`)
-};
-
-export const filestats1 = /** @type {(inputs: Filestats1Inputs) => LocalizedString} */ (i) => {
-	const countPlural = __paraglideRegistry.plural("en", i?.count, {}, true);
-	if (i?.kind === "element" && countPlural === "one") return /** @type {LocalizedString} */ (`${__paraglideRegistry.number("en", i?.count, {}, true)} element · depth ${i?.depth}`);
-	if (i?.kind === "entry" && countPlural === "one") return /** @type {LocalizedString} */ (`${__paraglideRegistry.number("en", i?.count, {}, true)} entry · depth ${i?.depth}`);
-	if (i?.kind === "element") return /** @type {LocalizedString} */ (`${__paraglideRegistry.number("en", i?.count, {}, true)} elements · depth ${i?.depth}`);
-	if (i?.kind === "entry") return /** @type {LocalizedString} */ (`${__paraglideRegistry.number("en", i?.count, {}, true)} entries · depth ${i?.depth}`);
-	if (countPlural === "one") return /** @type {LocalizedString} */ (`${__paraglideRegistry.number("en", i?.count, {}, true)} value · depth ${i?.depth}`);
-	return /** @type {LocalizedString} */ (`${__paraglideRegistry.number("en", i?.count, {}, true)} values · depth ${i?.depth}`)
-};
-
-export const filestatstitle2 = /** @type {(inputs: Filestatstitle2Inputs) => LocalizedString} */ (i) => {
-	if (i?.kind === "element") return /** @type {LocalizedString} */ (`Depth: how many levels of elements are nested, the top level counted as level 1`);
-	if (i?.kind === "entry") return /** @type {LocalizedString} */ (`Depth: how many levels of entries are nested, the top level counted as level 1`);
-	return /** @type {LocalizedString} */ (`Depth: how many levels of values are nested, the top level counted as level 1`)
 };
 
 export const fileunreadablehint2 = /** @type {(inputs: Fileunreadablehint2Inputs) => LocalizedString} */ () => {
@@ -1199,6 +1196,10 @@ export const saved = /** @type {(inputs: SavedInputs) => LocalizedString} */ () 
 	return /** @type {LocalizedString} */ (`Saved`)
 };
 
+export const savedautomatically1 = /** @type {(inputs: Savedautomatically1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Saved automatically`)
+};
+
 export const searchhistory1 = /** @type {(inputs: Searchhistory1Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Search history`)
 };
@@ -1306,6 +1307,36 @@ export const sizemegabytes1 = /** @type {(inputs: Sizemegabytes1Inputs) => Local
 
 export const sourcerebuilt1 = /** @type {(inputs: Sourcerebuilt1Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Rebuilt from what the browser parsed: quoting and entities may differ slightly from the file`)
+};
+
+export const stampchangedlines2 = /** @type {(inputs: Stampchangedlines2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Changed lines`)
+};
+
+export const stampchanges1 = /** @type {(inputs: Stampchanges1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Changes`)
+};
+
+export const stampcount1 = /** @type {(inputs: Stampcount1Inputs) => LocalizedString} */ (i) => {
+	if (i?.kind === "element") return /** @type {LocalizedString} */ (`Elements`);
+	if (i?.kind === "entry") return /** @type {LocalizedString} */ (`Entries`);
+	return /** @type {LocalizedString} */ (`Values`)
+};
+
+export const stampdepth1 = /** @type {(inputs: Stampdepth1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Depth`)
+};
+
+export const stampfile1 = /** @type {(inputs: Stampfile1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`File`)
+};
+
+export const stampfiles1 = /** @type {(inputs: Stampfiles1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Files`)
+};
+
+export const stampversion1 = /** @type {(inputs: Stampversion1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Version`)
 };
 
 export const statushint1 = /** @type {(inputs: Statushint1Inputs) => LocalizedString} */ () => {

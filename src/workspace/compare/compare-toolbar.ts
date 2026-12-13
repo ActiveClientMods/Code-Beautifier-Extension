@@ -8,7 +8,7 @@ import { m } from "../../paraglide/messages";
 import { CLASS } from "../../view/classes";
 import type { Component } from "../../view/component";
 import { createButton, createDivider, createElement, setPressed } from "../../view/dom";
-import { createIcon } from "../../view/icons";
+import { createStamp, createStampValue } from "../../view/components/stamp";
 import type { CompareText } from "../state/workspace";
 import { ACTION, type Action } from "../../view/actions";
 
@@ -25,13 +25,13 @@ export interface CompareToolbarActions {
 }
 
 /**
- * The toolbar of a comparison: the names of the files, how many lines changed, the switches
- * between side by side and inline and between formatted and source text, and the buttons that
- * go from change to change.
+ * The toolbar of a comparison: a stamp with the names of the files and how many lines changed,
+ * the switches between side by side and inline and between formatted and source text, and the
+ * buttons that go from change to change.
  */
 export class CompareToolbar implements Component {
   readonly element = createElement("div", CLASS.toolbar);
-  readonly #counts = createElement("span", [CLASS.stats, CLASS.changeCounts]);
+  readonly #counts = createStampValue(CLASS.changeCounts);
   readonly #position = createElement("span", CLASS.changePosition);
   readonly #previous: HTMLButtonElement;
   readonly #next: HTMLButtonElement;
@@ -82,7 +82,7 @@ export class CompareToolbar implements Component {
       });
     }
     this.#position.setAttribute("aria-live", "polite");
-    this.element.append(this.#createTitle(names), this.#createControls(actions));
+    this.element.append(this.#createStamp(names), this.#createControls(actions));
   }
 
   /**
@@ -124,17 +124,18 @@ export class CompareToolbar implements Component {
   }
 
   /**
-   * Creates the names of the files, with the numbers of changed lines after them.
+   * Creates the stamp: the names of the files, and the numbers of changed lines.
    *
    * @param names - The names of both files.
-   * @returns The title.
+   * @returns The stamp.
    */
-  #createTitle(names: string): HTMLElement {
-    const title = createElement("div", CLASS.toolbarTitle);
-    const name = createElement("span", CLASS.fileName, names);
+  #createStamp(names: string): HTMLElement {
+    const name = createStampValue(CLASS.fileName, names);
     name.title = names;
-    title.append(createIcon("compare"), name, this.#counts);
-    return title;
+    return createStamp([
+      [m.stampFiles(), name],
+      [m.stampChangedLines(), this.#counts],
+    ]);
   }
 
   /**

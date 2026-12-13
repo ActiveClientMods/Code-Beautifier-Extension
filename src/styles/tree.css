@@ -33,6 +33,13 @@
     color: var(--text-muted);
   }
 
+  /* The numbers of the selected element's tag lines take the stamp ink, so the selection can
+     be found in the gutter too */
+  .xb-element.xb-selected > :is(.xb-opening-line, .xb-closing-line)[data-line]::before {
+    color: var(--accent-text);
+    font-weight: 600;
+  }
+
   /* Wrapped attributes and the further lines of a text or comment, each with its own number */
   .xb-sub-line {
     display: block;
@@ -227,7 +234,7 @@
     }
   }
 
-  /* Hovered and selected elements: their tag lines are tinted and their guide turns accent.
+  /* Hovered and selected elements: their tag lines are tinted and their guide takes the stamp ink.
      A hovered element on one line tints that line and leaves the rest to its parent */
   .xb-element:is(.xb-hovered, .xb-hover-scope) > :is(.xb-opening-line, .xb-closing-line) {
     background: var(--line-hover);
@@ -277,9 +284,8 @@
     right: 0;
     left: 0;
     padding: 0 var(--space-4) 0 calc(var(--space-4) + var(--line-number-width, 0ch) + 3ch);
-    border-bottom: 1px solid var(--border-subtle);
+    border-bottom: 1px solid var(--border);
     background: var(--surface);
-    box-shadow: 0 2px 8px -2px var(--shadow-color);
     font: var(--text-md) / var(--leading) var(--font-code);
 
     &:empty {
@@ -328,10 +334,10 @@
     }
   }
 
-  /* Search */
+  /* Search: the line of the current match is tinted and framed */
   .xb-line.xb-current-match {
     background: var(--match-line);
-    box-shadow: inset 2px 0 0 var(--hit-current);
+    box-shadow: inset 0 0 0 1px var(--search-mark);
   }
 
   /* Syntax */

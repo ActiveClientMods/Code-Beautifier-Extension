@@ -11,16 +11,14 @@ describe("messages", () => {
   });
 
   test("counts pick the singular or the plural and group digits", () => {
-    expect<string>(m.fileStats({ count: 1, depth: 2, kind: "element" }, { locale: "en" })).toBe("1 element · depth 2");
-    expect<string>(m.fileStats({ count: 24_449, depth: 4, kind: "entry" }, { locale: "en" })).toBe(
-      "24,449 entries · depth 4",
-    );
-    expect<string>(m.fileStats({ count: 24_449, depth: 4, kind: "value" }, { locale: "de" })).toBe(
-      "24.449 Werte · Tiefe 4",
-    );
+    expect<string>(m.changeCount({ count: 1 }, { locale: "en" })).toBe("1 change");
+    expect<string>(m.changeCount({ count: 24_449 }, { locale: "en" })).toBe("24,449 changes");
+    expect<string>(m.changeCount({ count: 24_449 }, { locale: "de" })).toBe("24.449 Änderungen");
   });
 
   test("words follow what an entry is called", () => {
+    expect<string>(m.stampCount({ kind: "entry" }, { locale: "en" })).toBe("Entries");
+    expect<string>(m.stampCount({ kind: "value" }, { locale: "de" })).toBe("Werte");
     expect<string>(m.copyEntry({ kind: "element" }, { locale: "de" })).toBe("Element kopieren");
     expect<string>(m.copyEntry({ kind: "entry" }, { locale: "de" })).toBe("Eintrag kopieren");
     expect<string>(m.selectCrumb({ kind: "value" }, { locale: "en" })).toBe("Select this value");

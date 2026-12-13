@@ -1,31 +1,31 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
 
-  "fileStats": [
+  "stampFile": "Datei",
+  "stampFiles": "Dateien",
+  "stampCount": [
     {
-      "declarations": ["input count", "input depth", "input kind", "local countPlural = count: plural"],
-      "selectors": ["kind", "countPlural"],
-      "match": {
-        "kind=element, countPlural=one": "{count: number} Element · Tiefe {depth}",
-        "kind=element, countPlural=*": "{count: number} Elemente · Tiefe {depth}",
-        "kind=entry, countPlural=one": "{count: number} Eintrag · Tiefe {depth}",
-        "kind=entry, countPlural=*": "{count: number} Einträge · Tiefe {depth}",
-        "kind=*, countPlural=one": "{count: number} Wert · Tiefe {depth}",
-        "kind=*, countPlural=*": "{count: number} Werte · Tiefe {depth}"
-      }
+      "declarations": ["input kind"],
+      "selectors": ["kind"],
+      "match": { "kind=element": "Elemente", "kind=entry": "Einträge", "kind=*": "Werte" }
     }
   ],
-  "fileStatsTitle": [
+  "stampDepth": "Tiefe",
+  "depthTitle": [
     {
       "declarations": ["input kind"],
       "selectors": ["kind"],
       "match": {
-        "kind=element": "Tiefe: wie viele Ebenen von Elementen ineinander liegen, die oberste Ebene als Ebene 1 gezählt",
-        "kind=entry": "Tiefe: wie viele Ebenen von Einträgen ineinander liegen, die oberste Ebene als Ebene 1 gezählt",
-        "kind=*": "Tiefe: wie viele Ebenen von Werten ineinander liegen, die oberste Ebene als Ebene 1 gezählt"
+        "kind=element": "Wie viele Ebenen von Elementen ineinander liegen, die oberste Ebene als Ebene 1 gezählt",
+        "kind=entry": "Wie viele Ebenen von Einträgen ineinander liegen, die oberste Ebene als Ebene 1 gezählt",
+        "kind=*": "Wie viele Ebenen von Werten ineinander liegen, die oberste Ebene als Ebene 1 gezählt"
       }
     }
   ],
+  "stampChangedLines": "Geänderte Zeilen",
+  "stampVersion": "Version",
+  "stampChanges": "Änderungen",
+  "savedAutomatically": "Automatisch gespeichert",
   "copy": "Kopieren",
   "copyTitle": "Die ganze Datei kopieren (formatiert, in der Quelltextansicht unverändert)",
   "copyAs": "Als {language} kopieren",
