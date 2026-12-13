@@ -90,15 +90,20 @@ describe("readOpenRequest", () => {
 
 describe("opensInWorkspace", () => {
   test("sends files to the workspace only when the settings say so, outside private windows", () => {
-    expect(opensInWorkspace("workspace", false, "")).toBe(true);
-    expect(opensInWorkspace("workspace", false, "#top")).toBe(true);
-    expect(opensInWorkspace("own-tab", false, "")).toBe(false);
-    expect(opensInWorkspace("workspace", true, "")).toBe(false);
-    expect(opensInWorkspace("own-tab", true, "")).toBe(false);
+    expect(opensInWorkspace("workspace", false, "", false)).toBe(true);
+    expect(opensInWorkspace("workspace", false, "#top", false)).toBe(true);
+    expect(opensInWorkspace("own-tab", false, "", false)).toBe(false);
+    expect(opensInWorkspace("workspace", true, "", false)).toBe(false);
+    expect(opensInWorkspace("own-tab", true, "", false)).toBe(false);
   });
 
   test("leaves a file the workspace opened in a tab of its own where it is", () => {
-    expect(opensInWorkspace("workspace", false, STANDALONE_HASH)).toBe(false);
-    expect(opensInWorkspace("own-tab", false, STANDALONE_HASH)).toBe(false);
+    expect(opensInWorkspace("workspace", false, STANDALONE_HASH, false)).toBe(false);
+    expect(opensInWorkspace("own-tab", false, STANDALONE_HASH, false)).toBe(false);
+  });
+
+  test("leaves a file reached with Back or Forward where it is", () => {
+    expect(opensInWorkspace("workspace", false, "", true)).toBe(false);
+    expect(opensInWorkspace("own-tab", false, "", true)).toBe(false);
   });
 });

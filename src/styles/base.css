@@ -2,11 +2,14 @@
 
 @layer base {
   /* The page the browser shows before the view replaces it: Chromium's own tree of an XML file,
-     or the text of a YAML or JSON file. Hidden from the start, it is never laid out and painted,
-     which took most of the time to open a large file. If the view can't be built, the content
-     script marks the page and it shows again */
+     or the text of a YAML or JSON file. Hidden from the start, its content is never laid out and
+     painted, which took most of the time to open a large file. The root itself stays, so the
+     empty page takes the system's light or dark instead of flashing white, which a root with
+     display: none would. If the view can't be built, the content script marks the page and it
+     shows again */
   :root:not(.xb-root, [data-xb-failed]) {
-    display: none !important;
+    color-scheme: light dark;
+    content-visibility: hidden !important;
   }
 
   html.xb-root {

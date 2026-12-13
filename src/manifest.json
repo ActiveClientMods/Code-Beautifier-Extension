@@ -44,7 +44,7 @@
       ],
       "js": ["content.js"],
       "css": ["viewer.css"],
-      "run_at": "document_end"
+      "run_at": "document_start"
     }
   ]
 }

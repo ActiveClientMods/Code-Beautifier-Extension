@@ -98,10 +98,17 @@ export function readOpenRequest(message: unknown): OpenRequest | undefined {
  * @param openFilesIn - Where the settings say local files open.
  * @param isPrivate - Whether the file is open in a private window, whose files never leave it.
  * @param hash - The hash of the file's address, which is {@link STANDALONE_HASH} when the workspace opened it in a tab of its own.
+ * @param cameBack - Whether the page was reached with the browser's Back or Forward button,
+ *   such as from the workspace that opened in the file's tab. The file stays in its tab then.
  * @returns Whether it goes to the workspace.
  */
-export function opensInWorkspace(openFilesIn: OpenFilesIn, isPrivate: boolean, hash: string): boolean {
-  return openFilesIn === "workspace" && !isPrivate && hash !== STANDALONE_HASH;
+export function opensInWorkspace(
+  openFilesIn: OpenFilesIn,
+  isPrivate: boolean,
+  hash: string,
+  cameBack: boolean,
+): boolean {
+  return openFilesIn === "workspace" && !isPrivate && hash !== STANDALONE_HASH && !cameBack;
 }
 
 /**

@@ -13,6 +13,9 @@
  * and whose log stays in the console. Besides the page it only uses the clipboard, when a Copy
  * button is clicked.
  *
+ * It starts before the browser has read the file, so a file that goes to the workspace leaves
+ * before it is read twice, and its tab closes as soon as it can.
+ *
  * @packageDocumentation
  */
 import { useLanguage } from "../shared/i18n";
@@ -34,6 +37,9 @@ const log = getLog("content");
 /** The file's address, without its hash. */
 const fileUrl = location.href.split("#")[0] ?? location.href;
 
+/** The file's name, the last part of its address, as each language names the file it opens. */
+const fileName = decodeURIComponent(location.pathname.split("/").pop() ?? "");
+
 /**
  * Sends a request to the background script.
  *
@@ -50,9 +56,21 @@ async function send(request: OpenRequest): Promise<unknown> {
 }
 
 /**
- * Asks the background script to move the file to the workspace, which closes this tab. The
- * file's text goes along where it is known exactly, or where the workspace can't read the file
- * by its address and asks for it.
+ * Asks the background script to move the file to the workspace before the file is read. That
+ * works where the workspace reads files by their address itself, as in Edge and Chrome.
+ *
+ * @returns Whether the workspace takes it. False where it needs the file's text.
+ */
+async function moveUnread(): Promise<boolean> {
+  const isMoved = (await send({ type: OPEN_IN_WORKSPACE, url: fileUrl, name: fileName })) === true;
+  if (isMoved) log.info("Moved {name} to the workspace before reading it", { name: fileName });
+  return isMoved;
+}
+
+/**
+ * Asks the background script to move the file to the workspace, which closes this tab or opens
+ * in it. The file's text goes along where it is known exactly, or where the workspace can't
+ * read the file by its address and asks for it.
  *
  * @param file - The file.
  * @returns Whether the workspace takes it.
@@ -73,6 +91,34 @@ async function moveToWorkspace(file: OpenedFile<object>): Promise<boolean> {
 }
 
 /**
+ * Tells whether the page was reached with the browser's Back or Forward button.
+ *
+ * @returns Whether it was.
+ */
+function cameBack(): boolean {
+  const [navigation] = performance.getEntriesByType("navigation");
+  return navigation !== undefined && "type" in navigation && navigation.type === "back_forward";
+}
+
+/**
+ * Waits until the browser has read the whole file into the page.
+ *
+ * @returns A promise that settles once the page is read.
+ */
+function whenRead(): Promise<void> {
+  if (document.readyState !== "loading") return Promise.resolve();
+  return new Promise((resolve) => {
+    document.addEventListener(
+      "DOMContentLoaded",
+      () => {
+        resolve();
+      },
+      { once: true },
+    );
+  });
+}
+
+/**
  * Shows the file in this tab, or moves it to the workspace when the settings say files open there.
  *
  * @param language - The file's language.
@@ -83,6 +129,9 @@ async function start(language: Language): Promise<void> {
   const isPrivate = chrome.extension?.inIncognitoContext === true;
   startLogging({ script: SCRIPT.content, settings, keeping: isPrivate ? "none" : "send" });
   useLanguage(settings.language);
+  const moves = opensInWorkspace(settings.openFilesIn, isPrivate, location.hash, cameBack());
+  if (moves && (await moveUnread())) return;
+  await whenRead();
   const started = performance.now();
   const file = language.open(document, settings);
   log.info("Opened {name} as {language}", {
@@ -94,7 +143,7 @@ async function start(language: Language): Promise<void> {
     hasError: file.error !== null,
     ms: Math.round(performance.now() - started),
   });
-  if (opensInWorkspace(settings.openFilesIn, isPrivate, location.hash) && (await moveToWorkspace(file))) return;
+  if (moves && (await moveToWorkspace(file))) return;
   const history = settings.rememberSearches && !isPrivate ? new SearchHistory(fileUrl, settings.searchesPerFile) : null;
   const openInTabs = isPrivate
     ? null
@@ -111,7 +160,9 @@ if (language && !isAlreadyShown) {
   start(language).catch((error: unknown) => {
     log.fatal("The file could not be shown {error}", { error });
     // viewer.css hides the browser's page until the view replaces it, so it shows again
-    document.firstElementChild?.setAttribute("data-xb-failed", "");
+    void whenRead().then(() => {
+      document.firstElementChild?.setAttribute("data-xb-failed", "");
+    });
     throw error;
   });
 }
