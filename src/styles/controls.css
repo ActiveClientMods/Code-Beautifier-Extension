@@ -61,14 +61,19 @@
     }
   }
 
+  /* A button with a frame, for the one action of a bar such as Copy. Flat, like the rules
+     around it */
   .xb-outline-button {
     border-color: var(--border);
-    background: var(--surface-raised);
-    box-shadow: var(--shadow-raised);
+    background: var(--surface);
 
     &:hover:not(:disabled) {
       border-color: var(--border-strong);
-      background: var(--surface-raised);
+      background: var(--surface);
+    }
+
+    &:active:not(:disabled) {
+      background: var(--surface-hover);
     }
   }
 
@@ -89,7 +94,7 @@
     }
   }
 
-  /* A sunken track with one raised thumb. The thumb is a single pseudo-element that slides
+  /* A ruled box with one thumb of stamp ink. The thumb is a single pseudo-element that slides
      under the pressed button, so the switch moves like a real one. Equal columns keep the
      distance the same both ways. A switch with more than two buttons sets --segment-count, and
      --segment-index to the pressed one */
@@ -105,20 +110,16 @@
     box-sizing: border-box;
     height: var(--control-height);
     padding: 2px;
+    border: 1px solid var(--border);
     border-radius: var(--radius);
-    background: var(--segment-track);
-    box-shadow: inset 0 0 0 1px var(--border-subtle);
+    background: var(--surface);
 
     &::before {
       position: absolute;
       inset: 2px auto 2px 2px;
       width: calc((100% - 2px - var(--segment-count) * 2px) / var(--segment-count));
       border-radius: var(--radius-sm);
-      background: var(--segment-active);
-      box-shadow:
-        inset 0 1px 0 var(--edge-highlight),
-        0 0 0 1px var(--segment-ring),
-        var(--shadow-sm);
+      background: var(--accent-subtle);
       content: "";
       translate: calc(var(--segment-index) * (100% + 2px));
       transition: translate var(--duration) var(--ease-out);
@@ -132,22 +133,33 @@
       position: relative;
       height: 100%;
       padding: 0 10px;
+      border: 0;
       border-radius: var(--radius-sm);
       color: var(--text-muted);
 
-      &:is(:hover, :active, [aria-pressed="true"]):not(:disabled) {
+      &:is(:hover, :active):not(:disabled) {
         background: transparent;
         color: var(--text);
         scale: none;
+      }
+
+      &[aria-pressed="true"],
+      &[aria-pressed="true"]:is(:hover, :active):not(:disabled) {
+        background: transparent;
+        color: var(--accent-text);
+      }
+
+      &:focus-visible {
+        outline-offset: 1px;
       }
     }
   }
 
   .xb-divider {
     flex: none;
-    height: var(--space-4);
+    height: 20px;
     margin: 0 var(--space-1);
-    border-left: 1px solid var(--border);
+    border-left: 1px solid var(--border-subtle);
   }
 
   /* A fixed width, so the counter takes room from the input instead of moving the toolbar */

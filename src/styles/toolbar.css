@@ -1,7 +1,8 @@
 /* Code Language Beautifier: the toolbar at the top. */
 
 @layer components {
-  /* In the workspace the toolbar stays under the tabs, which set --tab-strip-height */
+  /* In the workspace the toolbar stays under the tabs, which set --tab-strip-height. It is
+     divided from the page by a rule, not a shadow */
   .xb-toolbar {
     position: sticky;
     top: var(--tab-strip-height, 0px);
@@ -17,21 +18,6 @@
     border-bottom: 1px solid var(--border-subtle);
     background: var(--surface-chrome);
     font: var(--text-md) / var(--leading) var(--font-ui);
-
-    /* Lifts off the page with a soft shadow once the page scrolls under it. The timeline
-       comes after the shorthand, which resets it. A browser without scroll timelines, such
-       as Firefox, would run the animation at once and keep the shadow, so it shows none */
-    @supports (animation-timeline: scroll()) {
-      animation: xb-lift linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 var(--space-6);
-    }
-  }
-
-  @keyframes xb-lift {
-    to {
-      box-shadow: 0 2px 8px -2px var(--shadow-color);
-    }
   }
 
   /* Grows from zero, so a long file name is cut short before the controls wrap to a second row */

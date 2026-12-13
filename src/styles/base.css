@@ -41,6 +41,15 @@
     outline-offset: 2px;
   }
 
+  .xb-root ::selection {
+    background: var(--text-selection);
+  }
+
+  .xb-root :is(input, select) {
+    caret-color: var(--accent);
+    accent-color: var(--accent);
+  }
+
   .xb-icon {
     flex: none;
     width: var(--icon-size);
@@ -101,7 +110,7 @@
   @keyframes xb-pop {
     from {
       opacity: 0;
-      scale: 0.4;
+      scale: 0.6;
     }
   }
 }
@@ -127,7 +136,7 @@
   }
 
   .xb-button[data-feedback] > .xb-icon {
-    animation: xb-pop var(--duration-slow) var(--ease-spring);
+    animation: xb-pop var(--duration) var(--ease-out);
   }
 }
 
@@ -140,6 +149,7 @@
     }
 
     .xb-button[aria-pressed="true"],
+    .xb-tab[aria-selected="true"],
     .xb-element.xb-selected > :is(.xb-opening-line, .xb-closing-line),
     .xb-line.xb-current-match {
       outline: 1px solid Highlight;
