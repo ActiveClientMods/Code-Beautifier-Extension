@@ -179,6 +179,15 @@
     }
   }
 
+  /* A dot of an accent colour before its name, in that colour whatever the page's accent */
+  .xb-accent-swatch {
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
   /* A field like the search box: a border that turns accent with a soft halo when focused */
   .xb-input {
     box-sizing: border-box;

@@ -1,5 +1,12 @@
 /* eslint-disable */
 /** @typedef {import('../runtime.js').LocalizedString} LocalizedString */
+/** @typedef {{}} AccentInputs */
+/** @typedef {{}} Accentblue1Inputs */
+/** @typedef {{}} Accentdescription1Inputs */
+/** @typedef {{}} Accentgreen1Inputs */
+/** @typedef {{}} Accentpink1Inputs */
+/** @typedef {{}} Accentteal1Inputs */
+/** @typedef {{}} Accentviolet1Inputs */
 /** @typedef {{ group: NonNullable<unknown> }} Addtogroup2Inputs */
 /** @typedef {{}} Addtonewgroup3Inputs */
 /** @typedef {{}} Allowreading1Inputs */
@@ -288,6 +295,34 @@
 /** @typedef {{}} Wraplinestitle2Inputs */
 import * as __paraglideRegistry from "../registry.js"
 
+
+export const accent = /** @type {(inputs: AccentInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Accent colour`)
+};
+
+export const accentblue1 = /** @type {(inputs: Accentblue1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Blue`)
+};
+
+export const accentdescription1 = /** @type {(inputs: Accentdescription1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Marks what is selected, focused, switched on or in front. Each colour keeps text readable in light and dark mode.`)
+};
+
+export const accentgreen1 = /** @type {(inputs: Accentgreen1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Green`)
+};
+
+export const accentpink1 = /** @type {(inputs: Accentpink1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Pink`)
+};
+
+export const accentteal1 = /** @type {(inputs: Accentteal1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Teal`)
+};
+
+export const accentviolet1 = /** @type {(inputs: Accentviolet1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Violet`)
+};
 
 export const addtogroup2 = /** @type {(inputs: Addtogroup2Inputs) => LocalizedString} */ (i) => {
 	return /** @type {LocalizedString} */ (`Add to ${i?.group}`)

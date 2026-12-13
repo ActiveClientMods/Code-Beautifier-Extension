@@ -11,6 +11,7 @@
  */
 import { m } from "../paraglide/messages";
 import {
+  ACCENT_CHOICES,
   DEFAULT_SETTINGS,
   MANY_TABS_CHOICES,
   OPEN_DEPTH_CHOICES,
@@ -33,10 +34,19 @@ import { CLASS } from "../view/classes";
 import { createButton, createElement } from "../view/dom";
 import { createStampValue } from "../view/components/stamp";
 import { clearHistories, countSearches, loadHistories } from "../view/search/search-history";
-import { applyTheme } from "../view/theme";
+import { applyAccent, applyTheme } from "../view/theme";
 import { clearCopies, copyUsage } from "../workspace/storage/file-copies";
-import { createChoiceRow, createGroup, createHeader, createNumberInput, createRow, ON_OFF } from "./controls";
 import {
+  createAccentSwatch,
+  createChoiceRow,
+  createGroup,
+  createHeader,
+  createNumberInput,
+  createRow,
+  ON_OFF,
+} from "./controls";
+import {
+  ACCENT_LABELS,
   copiesText,
   INDENTS,
   languageLabel,
@@ -89,6 +99,7 @@ class OptionsPage {
     useLanguage(settings.language);
     document.title = m.settingsPageTitle();
     applyTheme(document.documentElement, settings.theme);
+    applyAccent(document.documentElement, settings.accent);
     // The note stays through the new page, so a change of language still says it was saved
     this.#saveState.replaceChildren(createElement("span", CLASS.saveIdle, m.savedAutomatically()), this.#note);
     this.element.replaceChildren(createHeader(this.#saveState), this.#createList(settings), this.#createFooter());
@@ -155,6 +166,17 @@ class OptionsPage {
         onChoose: (theme) => {
           applyTheme(document.documentElement, theme);
           this.#save({ theme });
+        },
+      }),
+      createChoiceRow(m.accent(), m.accentDescription(), {
+        action: CHOICE_ROW.accent,
+        choices: ACCENT_CHOICES,
+        labelOf: (accent) => ACCENT_LABELS[accent](),
+        markOf: createAccentSwatch,
+        current: settings.accent,
+        onChoose: (accent) => {
+          applyAccent(document.documentElement, accent);
+          this.#save({ accent });
         },
       }),
       createChoiceRow(m.wrapLines(), m.wrapDescription(), {

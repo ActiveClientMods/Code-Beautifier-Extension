@@ -5,7 +5,7 @@
  */
 import { m } from "../paraglide/messages";
 import type { LogThreshold } from "../log/levels";
-import type { ManyTabs, OpenDepth, OpenFilesIn, Theme } from "../settings/settings";
+import type { Accent, ManyTabs, OpenDepth, OpenFilesIn, Theme } from "../settings/settings";
 import type { Language } from "../shared/i18n";
 
 /** Returns what each theme is called. */
@@ -13,6 +13,15 @@ export const THEME_LABELS: Readonly<Record<Theme, () => string>> = {
   system: m.themeSystem,
   light: m.themeLight,
   dark: m.themeDark,
+};
+
+/** Returns what each accent colour is called. */
+export const ACCENT_LABELS: Readonly<Record<Accent, () => string>> = {
+  violet: m.accentViolet,
+  blue: m.accentBlue,
+  teal: m.accentTeal,
+  green: m.accentGreen,
+  pink: m.accentPink,
 };
 
 /** Returns what each place where files open is called. */
