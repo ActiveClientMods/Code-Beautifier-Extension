@@ -44,14 +44,15 @@ class BrowserTabs {
    * Opens a sample in a browser tab of its own and moves it to the workspace with Open in tabs.
    *
    * @param file - The file name of the sample.
+   * @param closes - Whether the file's tab closes, as it does when a workspace is open. Otherwise the workspace opens in it.
    * @returns The page the file was opened in.
    */
-  async moveWithButton(file: string): Promise<Page> {
+  async moveWithButton(file: string, closes = true): Promise<Page> {
     const page = await this.open(file);
     await waitForElement(page, SELECTOR.tree);
-    const closed = waitForClose(page);
+    const moved = closes ? waitForClose(page) : this.findWorkspace();
     await page.click(actionSelector(ACTION.openInTabs));
-    await closed;
+    await moved;
     return page;
   }
 
@@ -84,7 +85,8 @@ class BrowserTabs {
 /**
  * Checks that files move from their own browser tabs to the workspace: with the Open in tabs
  * button, and on their own when the settings say files open in tabs, except for a file the
- * workspace opened in a browser tab of its own.
+ * workspace opened in a browser tab of its own. With no workspace open, the workspace opens in
+ * the file's tab, and Back there shows the file again.
  *
  * @param browser - The browser.
  * @param report - Collects the outcome of each check.
@@ -121,8 +123,7 @@ export async function testOpenInTabs(browser: Browser, report: Report): Promise<
   await checkOwnTab(browser, workspace, check);
 
   await workspace.close();
-  await tabs.open("json-features.json");
-  const reopened = await tabs.findWorkspace();
+  const reopened = await Promise.all([tabs.findWorkspace(), tabs.open("json-features.json")]).then(([found]) => found);
   check(
     "with no workspace open, a file that moves opens one, after the stored tabs",
     reopened !== undefined &&
@@ -130,6 +131,12 @@ export async function testOpenInTabs(browser: Browser, report: Report): Promise<
       (await tabLabels(reopened)) === "sample.xml, yaml-features.yaml, api-response.json, json-features.json",
     reopened ? await tabLabels(reopened) : "no workspace",
   );
+  check(
+    "with no workspace open, it opens in the file's own tab",
+    (await tabs.workspaces()).length === 1 && !(await browser.pages()).some((page) => page.url().endsWith(".json")),
+    (await browser.pages()).map((page) => page.url()).join(", "),
+  );
+  if (reopened) await checkBack(reopened, check);
 
   check("no script errors", errors.length === 0, errors.join(" | "));
   await clickAction(options, ACTION.resetSettings);
@@ -147,20 +154,25 @@ export async function testOpenInTabs(browser: Browser, report: Report): Promise<
  * @returns The workspace, or undefined if none opened.
  */
 async function checkButton(tabs: BrowserTabs, check: Check): Promise<Page | undefined> {
-  const first = await tabs.moveWithButton("sample.xml");
-  check("Open in tabs closes the file's own tab", first.isClosed());
+  const first = await tabs.moveWithButton("sample.xml", false);
   const workspace = await tabs.findWorkspace();
   if (!workspace) {
     check("Open in tabs opens the workspace", false);
     return undefined;
   }
+  check(
+    "with no workspace open, Open in tabs opens it in the file's own tab",
+    !first.isClosed() && first.url().endsWith("/workspace.html"),
+    first.isClosed() ? "closed" : first.url(),
+  );
   check("Open in tabs opens the workspace with the file in front", await waitForShownFile(workspace, "sample.xml"));
   check(
     "the workspace's views have no Open in tabs button",
     (await workspace.$(actionSelector(ACTION.openInTabs))) === null,
   );
 
-  await tabs.moveWithButton("yaml-features.yaml");
+  const second = await tabs.moveWithButton("yaml-features.yaml");
+  check("with the workspace open, Open in tabs closes the file's own tab", second.isClosed());
   check("a second file opens in a new tab in front", await waitForShownFile(workspace, "yaml-features.yaml"));
   await tabs.moveWithButton("sample.xml");
   check("a file that is already open brings its tab to the front", await waitForShownFile(workspace, "sample.xml"));
@@ -228,4 +240,23 @@ async function checkOwnTab(browser: Browser, workspace: Page, check: Check): Pro
     (await ownTab?.$(actionSelector(ACTION.openInTabs))) != null,
   );
   await ownTab?.close();
+}
+
+/**
+ * Checks that Back in a workspace that opened in a file's own tab shows the file there, where it stays.
+ *
+ * @param workspace - The workspace, in the tab that `json-features.json` was opened in.
+ * @param check - Records the checks.
+ */
+async function checkBack(workspace: Page, check: Check): Promise<void> {
+  await workspace.goBack().catch(() => null);
+  const hasTree = await waitForElement(workspace, SELECTOR.tree, 5000).then(
+    () => true,
+    () => false,
+  );
+  check(
+    "Back in a workspace that opened in a file's tab shows the file there",
+    hasTree && workspace.url().endsWith("/json-features.json"),
+    workspace.url(),
+  );
 }

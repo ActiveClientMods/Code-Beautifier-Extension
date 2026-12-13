@@ -1058,7 +1058,7 @@ export const openfilesin2 = /** @type {(inputs: Openfilesin2Inputs) => Localized
 };
 
 export const openfilesindescription3 = /** @type {(inputs: Openfilesindescription3Inputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Where a file shows when you open it from your disk. In tabs, it moves to the page of tabs and its own browser tab closes. Files in private windows always open in their own tab.`)
+	return /** @type {LocalizedString} */ (`Where a file shows when you open it from your disk. In tabs, it moves to the page of tabs, which opens in its browser tab if none is open yet. Files in private windows always open in their own tab.`)
 };
 
 export const openfilesinowntab4 = /** @type {(inputs: Openfilesinowntab4Inputs) => LocalizedString} */ () => {

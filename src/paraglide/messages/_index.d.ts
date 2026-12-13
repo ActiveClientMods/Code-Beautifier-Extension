@@ -1493,7 +1493,7 @@ export { openfilesin2 as "openFilesIn" };
 /**
 * | output |
 * | --- |
-* | "Where a file shows when you open it from your disk. In tabs, it moves to the page of tabs and its own browser tab closes. Files in private windows always ope..." |
+* | "Where a file shows when you open it from your disk. In tabs, it moves to the page of tabs, which opens in its browser tab if none is open yet. Files in priva..." |
 *
 */
 declare const openfilesindescription3: ((inputs?: Openfilesindescription3Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Openfilesindescription3Inputs, { locale?: "en" | "de" }, {}>;

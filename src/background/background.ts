@@ -5,7 +5,8 @@
  * It listens to the extension's button in the browser's toolbar, which brings the workspace to
  * the front, or opens it when it is not open. It also moves a local file to the workspace when
  * the file's page asks: it keeps the request in session storage, where the workspace takes it,
- * and closes the file's own browser tab. It keeps the log of the content scripts, which can't
+ * and closes the file's own browser tab, or opens the workspace in it when none is open. It
+ * keeps the log of the content scripts, which can't
  * open the extension's IndexedDB. It reads no files and makes no network requests.
  *
  * @packageDocumentation
@@ -36,6 +37,9 @@ const STARTING_MS = 10_000;
  * opening another. It ends as soon as the workspace tells it has started.
  */
 let startingUntil = 0;
+
+/** What becomes of a file's own browser tab once the workspace has the file: it closes, or the workspace opens in it. */
+type FileTabFate = "close" | "workspace";
 
 /**
  * Asks an open workspace to come to the front.
@@ -75,18 +79,36 @@ async function openWorkspace(place?: { readonly windowId: number; readonly index
 }
 
 /**
- * Hands a file to the workspace: it waits in session storage until the workspace takes it,
- * and the workspace comes to the front, or opens next to the file's tab.
+ * Hands a file to the workspace: it waits in session storage until the workspace takes it. An
+ * open workspace comes to the front. When none is open or starting, one opens in the file's
+ * own browser tab, so no tab opens only to close again.
+ *
+ * @remarks
+ * Firefox may keep the file's page in its back-forward cache, where it would come back empty
+ * after Back, so there the workspace opens in a new tab next to the file's tab, which closes.
+ * Its pages can't read files by their address, so that is what `canReadFiles` tells apart.
  *
  * @param request - The file.
  * @param tab - The browser tab the file is open in.
- * @returns A promise that settles once the workspace has the request or is opening.
+ * @param canReadFiles - Whether the workspace reads files by their address, as in Edge and Chrome.
+ * @returns What becomes of the file's tab.
  */
-async function moveToWorkspace(request: OpenRequest, tab: chrome.tabs.Tab): Promise<void> {
+async function moveToWorkspace(
+  request: OpenRequest,
+  tab: chrome.tabs.Tab,
+  canReadFiles: boolean,
+): Promise<FileTabFate> {
   const key = `${OPEN_REQUEST_PREFIX}${String(Date.now())}:${crypto.randomUUID()}`;
   await chrome.storage.session.set({ [key]: request });
   log.info("Handed {name} to the workspace", { name: request.name, key, withText: request.text !== undefined });
-  if (!(await focusWorkspace())) await openWorkspace({ windowId: tab.windowId, index: tab.index + 1 });
+  if (await focusWorkspace()) return "close";
+  if (!canReadFiles || Date.now() < startingUntil) {
+    await openWorkspace({ windowId: tab.windowId, index: tab.index + 1 });
+    return "close";
+  }
+  startingUntil = Date.now() + STARTING_MS;
+  log.info("Opening the workspace in the tab of {name}", { name: request.name, tab: tab.id });
+  return "workspace";
 }
 
 /**
@@ -94,15 +116,15 @@ async function moveToWorkspace(request: OpenRequest, tab: chrome.tabs.Tab): Prom
  *
  * @param request - The file.
  * @param tab - The browser tab the file is open in.
- * @returns True once the workspace has the file, or {@link NEEDS_TEXT} if it needs the file's text first.
+ * @returns What becomes of the file's tab once the workspace has the file, or {@link NEEDS_TEXT} if it needs the file's text first.
  */
-async function answerOpenRequest(request: OpenRequest, tab: chrome.tabs.Tab): Promise<true | typeof NEEDS_TEXT> {
-  if (request.text === undefined && !(await canReadFiles())) {
+async function answerOpenRequest(request: OpenRequest, tab: chrome.tabs.Tab): Promise<FileTabFate | typeof NEEDS_TEXT> {
+  const canRead = await canReadFiles();
+  if (request.text === undefined && !canRead) {
     log.debug("The workspace can't read {name} itself, so it needs the text", { name: request.name });
     return NEEDS_TEXT;
   }
-  await moveToWorkspace(request, tab);
-  return true;
+  return moveToWorkspace(request, tab, canRead);
 }
 
 chrome.action.onClicked.addListener(() => {
@@ -130,8 +152,10 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   log.debug("Asked to move {name} to the workspace", { name: request.name, tab: tabId });
   answerOpenRequest(request, tab).then(
     (answer) => {
-      sendResponse(answer);
-      if (answer === true) void chrome.tabs.remove(tabId);
+      // The page hears that the workspace has the file before its tab closes or changes
+      sendResponse(answer === NEEDS_TEXT ? NEEDS_TEXT : true);
+      if (answer === "close") void chrome.tabs.remove(tabId);
+      if (answer === "workspace") void chrome.tabs.update(tabId, { url: chrome.runtime.getURL(WORKSPACE_PAGE) });
     },
     (error: unknown) => {
       log.error("Could not move {name} to the workspace {error}", { name: request.name, error });
