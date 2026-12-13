@@ -25,6 +25,8 @@ describe("stored settings", () => {
     expect(readUserSettings({ openFilesIn: "own-tab" })).toEqual({ openFilesIn: "own-tab" });
     expect(readUserSettings({ keepFileCopies: true })).toEqual({ keepFileCopies: true });
     expect(readUserSettings({ keepFileCopies: false })).toEqual({ keepFileCopies: false });
+    for (const accent of ["violet", "blue", "teal", "green", "pink"] as const)
+      expect(readUserSettings({ accent })).toEqual({ accent });
     for (const manyTabs of ["shrink", "scroll", "wrap"] as const)
       expect(readUserSettings({ manyTabs })).toEqual({ manyTabs });
     for (const logLevel of ["off", "error", "warning", "info", "debug", "trace"] as const)
@@ -45,6 +47,9 @@ describe("stored settings", () => {
     expect(readUserSettings({ openFilesIn: true })).toEqual({});
     expect(readUserSettings({ keepFileCopies: "on" })).toEqual({});
     expect(readUserSettings({ keepFileCopies: 0 })).toEqual({});
+    expect(readUserSettings({ accent: "red" })).toEqual({});
+    expect(readUserSettings({ accent: "Blue" })).toEqual({});
+    expect(readUserSettings({ accent: "#336699" })).toEqual({});
     expect(readUserSettings({ manyTabs: "Wrap" })).toEqual({});
     expect(readUserSettings({ manyTabs: "rows" })).toEqual({});
     expect(readUserSettings({ manyTabs: 2 })).toEqual({});

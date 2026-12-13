@@ -16,6 +16,12 @@ export const THEME_CHOICES = ["system", "light", "dark"] as const;
 /** Whether the page is light, dark, or follows the system. */
 export type Theme = (typeof THEME_CHOICES)[number];
 
+/** The accent colours, in the order the settings page shows them. */
+export const ACCENT_CHOICES = ["violet", "blue", "teal", "green", "pink"] as const;
+
+/** The colour that marks what is selected, focused, switched on or in front. */
+export type Accent = (typeof ACCENT_CHOICES)[number];
+
 /** Where local files open, in the order the settings page shows them. */
 export const OPEN_FILES_IN_CHOICES = ["own-tab", "workspace"] as const;
 
@@ -37,6 +43,8 @@ export interface Settings {
   readonly language: Language;
   /** Whether the page is light, dark, or follows the system. */
   readonly theme: Theme;
+  /** The colour that marks what is selected, focused, switched on or in front. */
+  readonly accent: Accent;
   /** Whether long lines wrap when a file opens. The Wrap button switches it for the open file. */
   readonly wrapLines: boolean;
   /** Indentation per level used by the Copy buttons. */
@@ -99,6 +107,7 @@ export interface Settings {
 export const DEFAULT_SETTINGS = {
   language: "auto",
   theme: "system",
+  accent: "violet",
   wrapLines: true,
   copyIndent: "  ",
   inlineTextMaxLength: 80,

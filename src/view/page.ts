@@ -1,7 +1,7 @@
-import type { Theme } from "../settings/settings";
+import type { Settings } from "../settings/settings";
 import { CLASS } from "./classes";
 import { createElement } from "./dom";
-import { applyTheme } from "./theme";
+import { applyAccent, applyTheme } from "./theme";
 
 /**
  * Shows a view as the whole page, in place of the document's content, which must already be empty.
@@ -12,11 +12,12 @@ import { applyTheme } from "./theme";
  *
  * @param view - The view's element.
  * @param title - The title of the page.
- * @param theme - Whether the page is light or dark, or follows the system.
+ * @param look - Whether the page is light or dark, or follows the system, and its accent colour.
  */
-export function showAsPage(view: HTMLElement, title: string, theme: Theme): void {
+export function showAsPage(view: HTMLElement, title: string, look: Pick<Settings, "theme" | "accent">): void {
   const root = createElement("html", CLASS.root);
-  applyTheme(root, theme);
+  applyTheme(root, look.theme);
+  applyAccent(root, look.accent);
   const head = createElement("head");
   head.appendChild(createElement("title", undefined, title));
   const body = createElement("body");

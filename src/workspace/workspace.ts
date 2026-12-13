@@ -15,7 +15,7 @@ import { m } from "../paraglide/messages";
 import { loadSettings, watchSettings } from "../settings/stored-settings";
 import { CLASS } from "../view/classes";
 import { createButton, createElement } from "../view/dom";
-import { applyTheme } from "../view/theme";
+import { applyAccent, applyTheme } from "../view/theme";
 import { FileCopies, indexedCopyStore } from "./storage/file-copies";
 import { forgetHandles } from "./storage/handle-store";
 import {
@@ -122,6 +122,7 @@ async function start(): Promise<void> {
   startLogging({ script: SCRIPT.workspace, settings, keeping: "store" });
   useLanguage(settings.language);
   applyTheme(document.documentElement, settings.theme);
+  applyAccent(document.documentElement, settings.accent);
   document.title = m.workspaceTitle();
   if (!(await holdLock())) {
     log.info("Another workspace is open, so this one only offers to go there");
@@ -138,9 +139,12 @@ async function start(): Promise<void> {
     copies,
   );
   document.body.appendChild(page.element);
-  watchSettings(({ keepFileCopies, manyTabs }) => {
+  // The page of tabs stays open for long, so it takes a new look at once
+  watchSettings(({ keepFileCopies, manyTabs, theme, accent }) => {
     void page.setKeepCopies(keepFileCopies);
     page.setManyTabs(manyTabs);
+    applyTheme(document.documentElement, theme);
+    applyAccent(document.documentElement, accent);
   });
   chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     if (!isFocusRequest(message)) return undefined;

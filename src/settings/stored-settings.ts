@@ -2,6 +2,7 @@ import { isBoolean, oneOf, pickValid, type Schema, wholeNumberIn } from "../shar
 import { LOG_LEVEL_CHOICES } from "../log/levels";
 import { LANGUAGE_CHOICES } from "../shared/i18n";
 import {
+  ACCENT_CHOICES,
   DEFAULT_SETTINGS,
   MANY_TABS_CHOICES,
   OPEN_DEPTH_CHOICES,
@@ -29,6 +30,7 @@ const STORAGE_KEY = "settings";
 const USER_SETTINGS = {
   language: oneOf(LANGUAGE_CHOICES),
   theme: oneOf(THEME_CHOICES),
+  accent: oneOf(ACCENT_CHOICES),
   wrapLines: isBoolean,
   stickyHeaderLines: oneOf(STICKY_LINE_CHOICES),
   copyIndent: oneOf(INDENT_CHOICES),
