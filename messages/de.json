@@ -414,7 +414,7 @@
   "openInTabsTitle": "Diese Datei auf die Seite mit den Tabs verschieben, zu deinen anderen Dateien",
   "openInOwnTab": "In eigenem Browser-Tab öffnen",
   "openFilesIn": "Lokale Dateien öffnen",
-  "openFilesInDescription": "Wo eine Datei erscheint, wenn du sie von der Festplatte öffnest. In Tabs kommt sie auf die Seite mit den Tabs, und ihr eigener Browser-Tab schließt sich. Dateien in privaten Fenstern öffnen immer im eigenen Tab.",
+  "openFilesInDescription": "Wo eine Datei erscheint, wenn du sie von der Festplatte öffnest. In Tabs kommt sie auf die Seite mit den Tabs, die sich in ihrem Browser-Tab öffnet, wenn noch keine offen ist. Dateien in privaten Fenstern öffnen immer im eigenen Tab.",
   "openFilesInOwnTab": "Im eigenen Tab",
   "openFilesInWorkspace": "In Tabs",
   "newGroupName": "Gruppe {number}",

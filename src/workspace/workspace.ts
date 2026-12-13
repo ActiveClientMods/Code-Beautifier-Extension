@@ -145,9 +145,17 @@ async function start(): Promise<void> {
   chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     if (!isFocusRequest(message)) return undefined;
     log.debug("Asked to come to the front");
-    void focusThisTab();
-    sendResponse(true);
-    return undefined;
+    // Answers once in front, so a file's tab that closes then never hands the front to another tab
+    focusThisTab().then(
+      () => {
+        sendResponse(true);
+      },
+      (error: unknown) => {
+        log.warning("Could not come to the front {error}", { error });
+        sendResponse(true);
+      },
+    );
+    return true;
   });
   const workspace = await loadWorkspace();
   log.info("Restoring {tabs} tabs in {groups} groups", {
