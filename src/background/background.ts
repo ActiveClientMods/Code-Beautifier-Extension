@@ -9,6 +9,10 @@
  * keeps the log of the content scripts, which can't
  * open the extension's IndexedDB. It reads no files and makes no network requests.
  *
+ * In Edge and Chrome the permission for local files lets it see the address of a browser tab
+ * that opens a local file, so it moves the file as soon as the tab is created, before the
+ * browser reads it. It looks at no other address.
+ *
  * @packageDocumentation
  */
 import { SCRIPT } from "../log/entry";
@@ -20,6 +24,8 @@ import {
   NEEDS_TEXT,
   OPEN_REQUEST_PREFIX,
   type OpenRequest,
+  opensInWorkspace,
+  readFileAddress,
   readLogEntries,
   readOpenRequest,
   WORKSPACE_PAGE,
@@ -38,8 +44,20 @@ const STARTING_MS = 10_000;
  */
 let startingUntil = 0;
 
-/** What becomes of a file's own browser tab once the workspace has the file: it closes, or the workspace opens in it. */
-type FileTabFate = "close" | "workspace";
+/**
+ * What becomes of a file's own browser tab once the workspace has the file: it closes, or the
+ * workspace opens in it. A tab whose file moved as the tab was created has `moved` already.
+ */
+type FileTabFate = "close" | "workspace" | "moved";
+
+/** The addresses the content script runs on, such as `file:///*.xml`. */
+const FILE_MATCHES = (chrome.runtime.getManifest().content_scripts ?? []).flatMap(({ matches }) => matches ?? []);
+
+/**
+ * The files that move to the workspace as their browser tab is created, by the tab, with
+ * whether they moved. The file's page may still ask to move, and is told then that it has.
+ */
+const earlyMoves = new Map<number, { readonly url: string; readonly isMoved: Promise<boolean> }>();
 
 /**
  * Asks an open workspace to come to the front.
@@ -99,9 +117,9 @@ async function moveToWorkspace(
   canReadFiles: boolean,
 ): Promise<FileTabFate> {
   const key = `${OPEN_REQUEST_PREFIX}${String(Date.now())}:${crypto.randomUUID()}`;
-  await chrome.storage.session.set({ [key]: request });
+  const [, isOpen] = await Promise.all([chrome.storage.session.set({ [key]: request }), focusWorkspace()]);
   log.info("Handed {name} to the workspace", { name: request.name, key, withText: request.text !== undefined });
-  if (await focusWorkspace()) return "close";
+  if (isOpen) return "close";
   if (!canReadFiles || Date.now() < startingUntil) {
     await openWorkspace({ windowId: tab.windowId, index: tab.index + 1 });
     return "close";
@@ -119,6 +137,11 @@ async function moveToWorkspace(
  * @returns What becomes of the file's tab once the workspace has the file, or {@link NEEDS_TEXT} if it needs the file's text first.
  */
 async function answerOpenRequest(request: OpenRequest, tab: chrome.tabs.Tab): Promise<FileTabFate | typeof NEEDS_TEXT> {
+  const early = tab.id === undefined ? undefined : earlyMoves.get(tab.id);
+  if (early?.url === request.url && (await early.isMoved)) {
+    log.debug("{name} moved to the workspace as its tab was created", { name: request.name });
+    return "moved";
+  }
   const canRead = await canReadFiles();
   if (request.text === undefined && !canRead) {
     log.debug("The workspace can't read {name} itself, so it needs the text", { name: request.name });
@@ -126,6 +149,59 @@ async function answerOpenRequest(request: OpenRequest, tab: chrome.tabs.Tab): Pr
   }
   return moveToWorkspace(request, tab, canRead);
 }
+
+/**
+ * Closes a file's browser tab once the workspace has the file, or opens the workspace in it.
+ *
+ * @param tabId - The tab.
+ * @param fate - What becomes of it.
+ */
+function settleFileTab(tabId: number, fate: FileTabFate): void {
+  if (fate === "close") void chrome.tabs.remove(tabId);
+  if (fate === "workspace") void chrome.tabs.update(tabId, { url: chrome.runtime.getURL(WORKSPACE_PAGE) });
+}
+
+/**
+ * Moves a local file to the workspace as soon as its browser tab is created, such as when the
+ * file manager hands the file to the browser, before the browser reads it.
+ *
+ * @remarks
+ * Only Edge and Chrome tell the address, where the extension may see local files, and only
+ * there the workspace reads files by their address. A tab that comes back, such as one that is
+ * reopened, shows its address already and keeps its file, as after Back.
+ *
+ * @param tab - The new tab.
+ * @param request - The file the tab opens.
+ * @param hash - The hash of the tab's address.
+ * @returns Whether the file moved.
+ */
+async function moveNewTab(tab: chrome.tabs.Tab, request: OpenRequest, hash: string): Promise<boolean> {
+  const [settings, canRead] = await Promise.all([loadSettings(), canReadFiles()]);
+  const cameBack = tab.url !== undefined && tab.url !== "";
+  if (!opensInWorkspace(settings.openFilesIn, tab.incognito, hash, cameBack) || !canRead) return false;
+  log.debug("Moving {name} to the workspace as its tab is created", { name: request.name, tab: tab.id });
+  const fate = await moveToWorkspace(request, tab, true);
+  if (tab.id !== undefined) settleFileTab(tab.id, fate);
+  return true;
+}
+
+chrome.tabs.onCreated.addListener((tab) => {
+  const file = tab.pendingUrl === undefined ? undefined : readFileAddress(tab.pendingUrl, FILE_MATCHES);
+  if (tab.id === undefined || !file) return;
+  const tabId = tab.id;
+  const isMoved = moveNewTab(tab, file.request, file.hash).catch((error: unknown) => {
+    log.error("Could not move {name} to the workspace {error}", { name: file.request.name, error });
+    return false;
+  });
+  earlyMoves.set(tabId, { url: file.request.url, isMoved });
+  void isMoved.then((moved) => {
+    if (!moved) earlyMoves.delete(tabId);
+  });
+});
+
+chrome.tabs.onRemoved.addListener((tabId) => {
+  earlyMoves.delete(tabId);
+});
 
 chrome.action.onClicked.addListener(() => {
   log.debug("The button in the toolbar was clicked");
@@ -143,6 +219,8 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (isMessageLike(message, WORKSPACE_STARTED)) {
     log.debug("The workspace has started");
     startingUntil = 0;
+    // A workspace that opened in a file's tab has taken the file
+    if (sender.tab?.id !== undefined) earlyMoves.delete(sender.tab.id);
     return undefined;
   }
   const request = readOpenRequest(message);
@@ -154,8 +232,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     (answer) => {
       // The page hears that the workspace has the file before its tab closes or changes
       sendResponse(answer === NEEDS_TEXT ? NEEDS_TEXT : true);
-      if (answer === "close") void chrome.tabs.remove(tabId);
-      if (answer === "workspace") void chrome.tabs.update(tabId, { url: chrome.runtime.getURL(WORKSPACE_PAGE) });
+      if (answer !== NEEDS_TEXT) settleFileTab(tabId, answer);
     },
     (error: unknown) => {
       log.error("Could not move {name} to the workspace {error}", { name: request.name, error });

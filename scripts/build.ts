@@ -13,7 +13,8 @@
  * Both folders hold the same files, and only their manifests differ. Edge and Chrome run the
  * background script as a service worker, and list `background.scripts` as an error. Firefox runs
  * it from `background.scripts`, as it has no service workers for extensions. So each manifest
- * leaves out the keys of the other browsers.
+ * leaves out the keys of the other browsers. Firefox also gets no permission for local files,
+ * which only lets Edge and Chrome move a file to the workspace sooner.
  *
  * @packageDocumentation
  */
@@ -71,13 +72,13 @@ function chromiumManifest(): object {
 
 /**
  * Returns the manifest for Firefox: the background script in `background.scripts`, and no
- * lowest version of Chrome.
+ * lowest version of Chrome or permission for local files.
  *
  * @returns The manifest, with the version from `package.json`.
  */
 function firefoxManifest(): object {
   return {
-    ...without(manifest, "minimum_chrome_version"),
+    ...without(manifest, "minimum_chrome_version", "host_permissions"),
     version: packageJson.version,
     background: { scripts: [manifest.background.service_worker] },
   };

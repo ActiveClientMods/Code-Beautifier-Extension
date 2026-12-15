@@ -92,6 +92,36 @@ export function readOpenRequest(message: unknown): OpenRequest | undefined {
   return isString(text) ? { type, url, name, text } : undefined;
 }
 
+/** How the addresses the content script runs on start in manifest.json, followed by the end of the file's name. */
+const ANY_LOCAL_FILE = "file:///*";
+
+/** A local file that a browser tab opens, as the background script sees it in the tab's address. */
+export interface FileAddress {
+  /** The request to open the file in the workspace. */
+  readonly request: OpenRequest;
+  /** The hash of the address, such as {@link STANDALONE_HASH}, or an empty string. */
+  readonly hash: string;
+}
+
+/**
+ * Reads the local file a browser tab opens from the tab's address.
+ *
+ * @param address - The address, such as `file:///C:/data/invoice.xml`.
+ * @param matches - The addresses the content script runs on, as manifest.json lists them, such as `file:///*.xml`.
+ * @returns The file, or undefined if the content script doesn't run on the address.
+ */
+export function readFileAddress(address: string, matches: readonly string[]): FileAddress | undefined {
+  const hashStart = address.includes("#") ? address.indexOf("#") : address.length;
+  const url = address.slice(0, hashStart);
+  const isShown = matches.some(
+    (match) => match.startsWith(ANY_LOCAL_FILE) && url.endsWith(match.slice(ANY_LOCAL_FILE.length)),
+  );
+  if (!isShown || !URL.canParse(url)) return undefined;
+  const name = decodeURIComponent(new URL(url).pathname.split("/").pop() ?? "");
+  const request = readOpenRequest({ type: OPEN_IN_WORKSPACE, url, name });
+  return request && { request, hash: address.slice(hashStart) };
+}
+
 /**
  * Tells whether a file goes to the workspace as soon as it opens, before it is shown in its own tab.
  *

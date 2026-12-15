@@ -6,10 +6,12 @@ import {
   OPEN_IN_WORKSPACE,
   type OpenRequest,
   opensInWorkspace,
+  readFileAddress,
   readOpenRequest,
   STANDALONE_HASH,
   WORKSPACE_STARTED,
 } from "../../../src/shared/messages.ts";
+import manifest from "../../../src/manifest.json";
 
 /** A well-formed request to open a file. */
 const REQUEST: OpenRequest = { type: OPEN_IN_WORKSPACE, url: "file:///C:/Temp/invoice.xml", name: "invoice.xml" };
@@ -105,5 +107,33 @@ describe("opensInWorkspace", () => {
   test("leaves a file reached with Back or Forward where it is", () => {
     expect(opensInWorkspace("workspace", false, "", true)).toBe(false);
     expect(opensInWorkspace("own-tab", false, "", true)).toBe(false);
+  });
+});
+
+describe("readFileAddress", () => {
+  const matches = manifest.content_scripts.flatMap((script) => script.matches);
+
+  test("reads the file a tab opens, with its name decoded", () => {
+    expect(readFileAddress("file:///C:/Temp/invoice.xml", matches)).toEqual({ request: REQUEST, hash: "" });
+    expect(readFileAddress("file:///C:/My%20Files/a%20b.YAML", matches)?.request.name).toBe("a b.YAML");
+  });
+
+  test("keeps the hash apart from the file's address", () => {
+    expect(readFileAddress(`file:///C:/Temp/invoice.xml${STANDALONE_HASH}`, matches)).toEqual({
+      request: REQUEST,
+      hash: STANDALONE_HASH,
+    });
+  });
+
+  test("reads only the files the content script runs on", () => {
+    for (const address of [
+      "file:///C:/Temp/notes.txt",
+      "file:///C:/Temp/invoice.xml?x=1",
+      "file:///C:/Temp/invoice.Xml",
+      "file:///C:/Temp/",
+      "https://example.com/invoice.xml",
+    ]) {
+      expect(readFileAddress(address, matches)).toBeUndefined();
+    }
   });
 });
