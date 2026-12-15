@@ -127,7 +127,7 @@ Right-click the extension's button and choose **Options** to pick the language, 
 
 ## Privacy
 
-The extension only runs on local `.xml`, `.yaml`, `.yml` and `.json` files and on its own page of tabs. It makes no network requests and doesn't store the contents of your files, unless you switch on stored copies for tabs. Its one permission, `storage`, keeps the settings, your searches and your tabs on this device, and private windows keep no searches at all. The log stays on this device too, names files without their folders unless you choose otherwise, and never holds their contents or what you type. [Privacy](docs/privacy.md) has the details.
+The extension only runs on local `.xml`, `.yaml`, `.yml` and `.json` files and on its own page of tabs. It makes no network requests and doesn't store the contents of your files, unless you switch on stored copies for tabs. Its permissions show no warning when you install: `storage` keeps the settings, your searches and your tabs on this device, and in Edge and Chrome access to local files lets it move a file to the tabs as soon as its browser tab opens. Private windows keep no searches at all. The log stays on this device too, names files without their folders unless you choose otherwise, and never holds their contents or what you type. [Privacy](docs/privacy.md) has the details.
 
 ## Documentation
 
