@@ -7,7 +7,15 @@ import { type Browser, type Page, TargetType } from "puppeteer-core";
 import { clickAction, SELECTOR, waitForClose, waitForElement, waitForStored } from "../page.ts";
 import { sampleUrl } from "../paths.ts";
 import type { Check, Report } from "../report.ts";
-import { forgetStored, isFirefox, OPEN_MENU, openPage, tabLabels, waitForShownFile } from "./extension-pages.ts";
+import {
+  forgetStored,
+  isFirefox,
+  OPEN_MENU,
+  openPage,
+  tabLabels,
+  waitForShownFile,
+  waitForTabLabels,
+} from "./extension-pages.ts";
 import { ACTION, actionSelector, CHOICE_ROW, choiceAction } from "../../../src/view/actions.ts";
 
 /** Opens samples in browser tabs of their own, and finds the workspace they move to. */
@@ -86,7 +94,9 @@ class BrowserTabs {
  * Checks that files move from their own browser tabs to the workspace: with the Open in tabs
  * button, and on their own when the settings say files open in tabs, except for a file the
  * workspace opened in a browser tab of its own. With no workspace open, the workspace opens in
- * the file's tab, and Back there shows the file again.
+ * the file's tab, and Back there shows the file again. A file handed to the browser in a new
+ * tab, as by the file manager, moves as well, which the background script does as the tab is
+ * created.
  *
  * @param browser - The browser.
  * @param report - Collects the outcome of each check.
@@ -120,6 +130,17 @@ export async function testOpenInTabs(browser: Browser, report: Report): Promise<
     await waitForShownFile(workspace, "api-response.json"),
   );
   check("with files opening in tabs, the file's own tab closes", await waitForClose(moved));
+  const handedOver = await handOver(options, "github-workflow.yml", 5000);
+  check(
+    "a file handed to the browser in a new tab, as by the file manager, moves to the workspace",
+    await waitForShownFile(workspace, "github-workflow.yml"),
+  );
+  check("the file's new tab closes", handedOver.closed);
+  check(
+    "the file opens in the workspace once",
+    await waitForTabLabels(workspace, "sample.xml, yaml-features.yaml, api-response.json, github-workflow.yml"),
+    await tabLabels(workspace),
+  );
   await checkOwnTab(browser, workspace, check);
 
   await workspace.close();
@@ -128,7 +149,8 @@ export async function testOpenInTabs(browser: Browser, report: Report): Promise<
     "with no workspace open, a file that moves opens one, after the stored tabs",
     reopened !== undefined &&
       (await waitForShownFile(reopened, "json-features.json")) &&
-      (await tabLabels(reopened)) === "sample.xml, yaml-features.yaml, api-response.json, json-features.json",
+      (await tabLabels(reopened)) ===
+        "sample.xml, yaml-features.yaml, api-response.json, github-workflow.yml, json-features.json",
     reopened ? await tabLabels(reopened) : "no workspace",
   );
   check(
@@ -137,13 +159,75 @@ export async function testOpenInTabs(browser: Browser, report: Report): Promise<
     (await browser.pages()).map((page) => page.url()).join(", "),
   );
   if (reopened) await checkBack(reopened, check);
+  await reopened?.close();
+  const handedTo = await checkHandOverToNone(tabs, options, check);
 
   check("no script errors", errors.length === 0, errors.join(" | "));
   await clickAction(options, ACTION.resetSettings);
   await waitForStored(options, "settings", undefined);
   await forgetStored(options, ["workspace"]);
-  await reopened?.close();
+  await handedTo?.close();
   await options.close();
+}
+
+/**
+ * Hands a sample to the browser in a new browser tab in front, as the file manager does when a
+ * file is opened with the browser, and waits a while for the tab to close.
+ *
+ * @param page - A page of the extension, which opens the tab.
+ * @param file - The file name of the sample.
+ * @param wait - How long to wait for the tab to close, in milliseconds.
+ * @returns The tab's id, and whether it closed in time.
+ */
+function handOver(page: Page, file: string, wait: number): Promise<{ tabId: number; closed: boolean }> {
+  return page.evaluate(
+    async (url, wait) => {
+      const removed = new Set<number>();
+      const onRemoved = (tabId: number): void => {
+        removed.add(tabId);
+      };
+      chrome.tabs.onRemoved.addListener(onRemoved);
+      const tabId = (await chrome.tabs.create({ url, active: true })).id ?? -1;
+      for (let waited = 0; waited < wait && !removed.has(tabId); waited += 50) {
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
+      chrome.tabs.onRemoved.removeListener(onRemoved);
+      return { tabId, closed: removed.has(tabId) };
+    },
+    sampleUrl(file),
+    wait,
+  );
+}
+
+/**
+ * Checks that a file handed to the browser in a new tab with no workspace open opens the
+ * workspace in that tab, where it stays.
+ *
+ * @param tabs - Finds the workspace.
+ * @param options - A page of the extension, which opens the tab.
+ * @param check - Records the checks.
+ * @returns The workspace, or undefined if none opened.
+ */
+async function checkHandOverToNone(tabs: BrowserTabs, options: Page, check: Check): Promise<Page | undefined> {
+  const [found, handedOver] = await Promise.all([tabs.findWorkspace(), handOver(options, "kubernetes-app.yaml", 2000)]);
+  // A workspace that opened in the tab is gone when the tab closed
+  const workspace = handedOver.closed ? undefined : found;
+  const workspaceTab = await workspace?.evaluate(async () => (await chrome.tabs.getCurrent())?.id);
+  check(
+    "with no workspace open, a file handed over in a new tab opens the workspace in that tab, which stays open",
+    workspace !== undefined && workspaceTab === handedOver.tabId,
+    `closed: ${String(handedOver.closed)}, workspace in tab ${String(workspaceTab)} of ${String(handedOver.tabId)}`,
+  );
+  if (!workspace) return undefined;
+  check(
+    "the workspace shows the file after the stored tabs",
+    (await waitForShownFile(workspace, "kubernetes-app.yaml")) &&
+      (await tabLabels(workspace)) ===
+        "sample.xml, yaml-features.yaml, api-response.json, github-workflow.yml, json-features.json, kubernetes-app.yaml",
+    await tabLabels(workspace),
+  );
+  check("only one workspace is open", (await tabs.workspaces()).length === 1);
+  return workspace;
 }
 
 /**

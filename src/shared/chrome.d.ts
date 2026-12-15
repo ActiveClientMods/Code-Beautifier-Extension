@@ -1,7 +1,8 @@
 /**
  * The part of the extension API the extension uses: local storage, for the settings, the search
  * history and the tabs of the workspace, whether a page is in a private window, the language the
- * browser is shown in, and what the workspace needs to open and find its browser tab.
+ * browser is shown in, what the workspace needs to open and find its browser tab, and the new
+ * browser tabs that open local files.
  *
  * @remarks
  * Declared here instead of adding the whole `@types/chrome` package for a few members.
@@ -52,7 +53,10 @@ declare namespace chrome.runtime {
    *
    * @returns The manifest. Only the fields the extension reads are typed.
    */
-  function getManifest(): { readonly version: string };
+  function getManifest(): {
+    readonly version: string;
+    readonly content_scripts?: readonly { readonly matches?: readonly string[] }[];
+  };
 
   /**
    * Returns the address of a file of the extension.
@@ -79,7 +83,17 @@ declare namespace chrome.tabs {
     readonly index: number;
     /** Whether it is in a private window. */
     readonly incognito: boolean;
+    /** The address the tab shows. Only for addresses the extension has permission for, and empty while a new tab still loads its first page. */
+    readonly url?: string;
+    /** The address the tab is loading. Only for addresses the extension has permission for, and only in Edge and Chrome. */
+    readonly pendingUrl?: string;
   }
+
+  /** New browser tabs. */
+  const onCreated: chrome.runtime.Event<(tab: Tab) => void>;
+
+  /** Closed browser tabs, by their id. */
+  const onRemoved: chrome.runtime.Event<(tabId: number) => void>;
 
   /**
    * Opens a browser tab.

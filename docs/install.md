@@ -7,7 +7,7 @@ bun install
 bun run build
 ```
 
-This creates two folders with the same files: `dist` for Edge and Chrome, and `dist-firefox` for Firefox. Only their manifests differ, because Edge and Chrome run the background script as a service worker and Firefox doesn't, and each browser lists the other's way as an error. The code itself checks what the browser can do instead of asking which browser it is.
+This creates two folders with the same files: `dist` for Edge and Chrome, and `dist-firefox` for Firefox. Only their manifests differ, because Edge and Chrome run the background script as a service worker and Firefox doesn't, and each browser lists the other's way as an error. The manifest for Edge and Chrome also asks for access to local files, which lets the extension move a file to [tabs](usage.md#tabs) sooner (see [Privacy](privacy.md)). The code itself checks what the browser can do instead of asking which browser it is.
 
 ## Edge and Chrome
 
@@ -47,5 +47,6 @@ Firefox only keeps extensions that Mozilla has signed. Newer versions also ask b
 - **JSON looks as before in Firefox:** Firefox's own JSON viewer is on, see [Firefox](#firefox).
 - **A tab can't read its file:** turn on **Allow access to file URLs**, then **Try again** in the tab. A file that was moved or deleted can be chosen again with **Choose file…**, and with **Keep copies of files** on the tab shows its stored copy, see [Tabs](usage.md#tabs).
 - **YAML files download on Linux:** most distributions register them as `application/yaml`, a type the browser doesn't show, and an extension can't change that. Registering them as plain text for your user makes the browser show them: put the `mime-info` file from the **Show YAML files as text** step in `.github/workflows/ci.yml` into `~/.local/share/mime/packages/` and run `update-mime-database ~/.local/share/mime`. Firefox reads `~/.mime.types` first, so for Firefox add the line `text/plain yaml yml` there.
+- **A new browser tab shows for a moment:** with files set to open in [tabs](usage.md#tabs), a file your file manager opens still gets a browser tab of its own first. The browser creates it before any extension hears of it, so no extension can prevent it. Edge and Chrome close it as soon as it is created, which takes a few hundredths of a second. **+** and dropping files on the page of tabs open them with no browser tab at all.
 - **A blank page in Edge:** the file starts with an XSLT stylesheet instruction, see the [XML limitations](xml.md#limitations).
 - **Updates:** an extension loaded this way never updates by itself. Pull, build and reload it.
