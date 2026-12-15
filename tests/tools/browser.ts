@@ -11,7 +11,10 @@ import puppeteer, { type Browser, type Page } from "puppeteer-core";
 import { BROWSERS, type BrowserName, findBrowser } from "../../scripts/browsers.ts";
 import manifest from "../../src/manifest.json" with { type: "json" };
 
+/** The extension for Edge and Chrome. */
 const EXTENSION_DIR = path.resolve(import.meta.dirname, "..", "..", "dist");
+/** The extension for Firefox: the same files, with a manifest of its own. */
+const FIREFOX_EXTENSION_DIR = path.resolve(import.meta.dirname, "..", "..", "dist-firefox");
 
 /** The address Firefox gives the extension's pages, fixed so the settings page can be found. */
 const FIREFOX_EXTENSION_UUID = "6f1c2a4e-9b3d-4c57-8e21-0a5d7f3b9c64";
@@ -125,7 +128,7 @@ async function launchChromium(name: Exclude<BrowserName, "firefox">, viewport: V
     defaultViewport: viewport,
     args: ["--lang=en-US"],
   });
-  const { id: extensionId } = await browser.installExtension(EXTENSION_DIR);
+  const { id: extensionId } = await browser.installExtension(FIREFOX_EXTENSION_DIR);
   EXTENSION_ORIGINS.set(browser, `chrome-extension://${extensionId}`);
   const page = await browser.newPage();
   await page.goto(BROWSERS[name].extensionsPage);

@@ -2,8 +2,8 @@
  * End-to-end test of the built extension in a real browser.
  *
  * @remarks
- * Starts Edge (or Chrome or Firefox) headless with `dist/` loaded, switches on "Allow access to file
- * URLs", opens every XML and YAML file in `samples/` and checks:
+ * Starts Edge (or Chrome or Firefox) headless with `dist/` loaded, or `dist-firefox/` in Firefox,
+ * switches on "Allow access to file URLs", opens every XML and YAML file in `samples/` and checks:
  *
  * - no script errors
  * - the count of entries and the depth in the toolbar match an independent parse of the file
