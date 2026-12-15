@@ -2,8 +2,8 @@
  * End-to-end test of the built extension in a real browser.
  *
  * @remarks
- * Starts Edge (or Chrome or Firefox) headless with `dist/` loaded, switches on "Allow access to file
- * URLs", opens every XML and YAML file in `samples/` and checks:
+ * Starts Edge (or Chrome or Firefox) headless with `dist/` loaded, or `dist-firefox/` in Firefox,
+ * switches on "Allow access to file URLs", opens every XML and YAML file in `samples/` and checks:
  *
  * - no script errors
  * - the count of entries and the depth in the toolbar match an independent parse of the file
@@ -12,6 +12,9 @@
  * - search finds matches in folded parts and Copy XPath or Copy path points at the selected entry
  * - Copy and Copy element give text that parses back to the same content (for XML,
  *   whitespace-only differences are ignored, except inside `xml:space="preserve"`)
+ *
+ * Then it runs the suites of the pages, the tabs and the log, and last checks that Edge or Chrome
+ * lists no error or warning for the extension.
  *
  * Screenshots (light and dark) and the copied text are written to `tests/out/`.
  *
@@ -33,6 +36,7 @@ import { testSample } from "./sample/sample.ts";
 import { testComparisons } from "./suites/comparisons.ts";
 import { testCopyText } from "./suites/copy-text.ts";
 import { testLog } from "./suites/log.ts";
+import { testManifest } from "./suites/manifest.ts";
 import { testManyTabs } from "./suites/many-tabs.ts";
 import { testOpenInTabs } from "./suites/open-in-tabs.ts";
 import { testSearchHistory } from "./suites/search-history.ts";
@@ -79,6 +83,8 @@ try {
   if ("comparisons".includes(filter)) await testComparisons(browser, report);
   if ("open in tabs".includes(filter)) await testOpenInTabs(browser, report);
   if ("log".includes(filter)) await testLog(browser, report);
+  // Loads the extension again, so it comes last
+  if ("manifest".includes(filter)) await testManifest(browser, browserName, report);
   passed = report.summarize();
 } catch (error) {
   console.error(error);

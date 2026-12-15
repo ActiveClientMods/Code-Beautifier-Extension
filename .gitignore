@@ -1,8 +1,9 @@
 # Dependencies
 node_modules/
 
-# Build output (load this folder in the browser, build it with bun run build)
+# Build output (load dist in Edge or Chrome and dist-firefox in Firefox, build them with bun run build)
 dist/
+dist-firefox/
 release/
 
 # Test output

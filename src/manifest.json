@@ -14,8 +14,7 @@
   },
   "permissions": ["storage"],
   "background": {
-    "service_worker": "background.js",
-    "scripts": ["background.js"]
+    "service_worker": "background.js"
   },
   "action": {
     "default_title": "__MSG_actionTitle__"

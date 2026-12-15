@@ -7,7 +7,7 @@ bun install
 bun run build
 ```
 
-This creates the `dist` folder, which is the extension the browser loads. The same build runs in Edge, Chrome and Firefox: the code checks what the browser can do instead of asking which browser it is.
+This creates two folders with the same files: `dist` for Edge and Chrome, and `dist-firefox` for Firefox. Only their manifests differ, because Edge and Chrome run the background script as a service worker and Firefox doesn't, and each browser lists the other's way as an error. The code itself checks what the browser can do instead of asking which browser it is.
 
 ## Edge and Chrome
 
@@ -23,13 +23,13 @@ After changing the code, run `bun run build` again and click **Reload** on the e
 
 Firefox only keeps extensions that Mozilla has signed. Newer versions also ask before an extension may read local files, as Chromium does: allow **Access local files on your computer** when Firefox asks, or turn it on later on the extension's **Permissions** tab in `about:addons`. Without it, Firefox shows the files as before.
 
-- **To try it:** open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on…** and choose `dist/manifest.json`. Firefox removes it again when it closes.
-- **To keep it:** sign `release/code-language-beautifier-<version>.zip` (from `bun run package`, or attached to each [release](https://github.com/ActiveClientMods/Code-Beautifier-Extension/releases)) as an unlisted add-on on [addons.mozilla.org](https://addons.mozilla.org/developers/). Signing is free, the add-on is not listed publicly, and you get an `.xpi` file that installs for good. Firefox Developer Edition and Nightly can also install the zip unsigned once `xpinstall.signatures.required` is `false` in `about:config`.
+- **To try it:** open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on…** and choose `dist-firefox/manifest.json`. Firefox removes it again when it closes.
+- **To keep it:** sign `release/code-language-beautifier-<version>-firefox.zip` (from `bun run package`, or attached to each [release](https://github.com/ActiveClientMods/Code-Beautifier-Extension/releases)) as an unlisted add-on on [addons.mozilla.org](https://addons.mozilla.org/developers/). Signing is free, the add-on is not listed publicly, and you get an `.xpi` file that installs for good. Firefox Developer Edition and Nightly can also install the zip unsigned once `xpinstall.signatures.required` is `false` in `about:config`.
 - **For JSON files:** set `devtools.jsonview.enabled` to `false` in `about:config`. Firefox shows JSON in its own viewer and runs no extensions there. With it off, Firefox shows the plain text and the extension takes over.
 
-## One package for every store
+## Packages for the stores
 
-`bun run package` packs `dist/` into `release/code-language-beautifier-<version>.zip`. The same file can be uploaded to the Chrome Web Store, Edge Add-ons and addons.mozilla.org: each browser ignores the manifest keys that are meant for the other one.
+`bun run package` packs `dist/` into `release/code-language-beautifier-<version>.zip` for the Chrome Web Store and Edge Add-ons, and `dist-firefox/` into `release/code-language-beautifier-<version>-firefox.zip` for addons.mozilla.org.
 
 ## Browser support
 

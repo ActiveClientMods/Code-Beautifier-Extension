@@ -1,5 +1,5 @@
 /**
- * Builds the loadable extension into `dist/`.
+ * Builds the loadable extension into `dist/` for Edge and Chrome and into `dist-firefox/` for Firefox.
  *
  * @remarks
  * `src/content/content.ts` is bundled into the content script, `src/background/background.ts` into the background
@@ -10,13 +10,21 @@
  * CSS such as `light-dark()` for old browsers, which the extension does not support anyway.
  * Run with `--watch` to rebuild on every change in `src/` and `messages/`.
  *
+ * Both folders hold the same files, and only their manifests differ. Edge and Chrome run the
+ * background script as a service worker, and list `background.scripts` as an error. Firefox runs
+ * it from `background.scripts`, as it has no service workers for extensions. So each manifest
+ * leaves out the keys of the other browsers.
+ *
  * @packageDocumentation
  */
 import { cpSync, existsSync, mkdirSync, rmSync, watch } from "node:fs";
 import packageJson from "../package.json";
 import manifest from "../src/manifest.json";
 
+/** The extension for Edge and Chrome. */
 const OUT_DIR = "dist";
+/** The extension for Firefox. */
+const FIREFOX_DIR = "dist-firefox";
 /** The name and description of the extension in each language, as the browser reads them. */
 const LOCALES_DIR = "src/_locales";
 /** The scripts, each bundled into one file. */
@@ -41,6 +49,41 @@ const ICON_DIR = "src/icons";
 const REBUILD_DELAY_MS = 50;
 
 /**
+ * Returns an object without some of its keys.
+ *
+ * @param object - The object.
+ * @param keys - The keys to leave out.
+ * @returns A copy without them.
+ */
+function without<T extends object, K extends keyof T>(object: T, ...keys: K[]): Omit<T, K> {
+  return Object.fromEntries(Object.entries(object).filter(([key]) => !keys.includes(key as K))) as Omit<T, K>;
+}
+
+/**
+ * Returns the manifest for Edge and Chrome: the background script as a service worker, and no
+ * settings for Firefox.
+ *
+ * @returns The manifest, with the version from `package.json`.
+ */
+function chromiumManifest(): object {
+  return { ...without(manifest, "browser_specific_settings"), version: packageJson.version };
+}
+
+/**
+ * Returns the manifest for Firefox: the background script in `background.scripts`, and no
+ * lowest version of Chrome.
+ *
+ * @returns The manifest, with the version from `package.json`.
+ */
+function firefoxManifest(): object {
+  return {
+    ...without(manifest, "minimum_chrome_version"),
+    version: packageJson.version,
+    background: { scripts: [manifest.background.service_worker] },
+  };
+}
+
+/**
  * Builds everything once.
  *
  * @returns Whether the build succeeded.
@@ -48,6 +91,7 @@ const REBUILD_DELAY_MS = 50;
 async function build(): Promise<boolean> {
   const started = performance.now();
   rmSync(OUT_DIR, { recursive: true, force: true });
+  rmSync(FIREFOX_DIR, { recursive: true, force: true });
   mkdirSync(OUT_DIR);
   try {
     for (const { entry, name } of SCRIPTS) {
@@ -62,10 +106,12 @@ async function build(): Promise<boolean> {
     await Bun.write(`${OUT_DIR}/${name}`, styles.join("\n"));
   }
   for (const page of PAGES) cpSync(page, `${OUT_DIR}/${page.split("/").pop() ?? page}`);
-  await Bun.write(`${OUT_DIR}/manifest.json`, JSON.stringify({ ...manifest, version: packageJson.version }, null, 2));
   if (existsSync(ICON_DIR)) cpSync(ICON_DIR, `${OUT_DIR}/icons`, { recursive: true });
   cpSync(LOCALES_DIR, `${OUT_DIR}/_locales`, { recursive: true });
-  console.log(`Built ${OUT_DIR}/ in ${Math.round(performance.now() - started)} ms`);
+  cpSync(OUT_DIR, FIREFOX_DIR, { recursive: true });
+  await Bun.write(`${OUT_DIR}/manifest.json`, JSON.stringify(chromiumManifest(), null, 2));
+  await Bun.write(`${FIREFOX_DIR}/manifest.json`, JSON.stringify(firefoxManifest(), null, 2));
+  console.log(`Built ${OUT_DIR}/ and ${FIREFOX_DIR}/ in ${Math.round(performance.now() - started)} ms`);
   return true;
 }
 

@@ -1,4 +1,5 @@
 dist/
+dist-firefox/
 release/
 tests/out/
 src/paraglide/

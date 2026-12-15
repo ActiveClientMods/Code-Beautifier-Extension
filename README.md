@@ -119,7 +119,7 @@ bun run build
 4. Drag any `.xml`, `.yaml`, `.yml` or `.json` file into a tab.
 5. Click the extension's button in the toolbar to open several files in tabs. At first it may sit in the extensions menu behind the puzzle piece, where you can pin it.
 
-Firefox works too, from the same build. [Install](docs/install.md) explains how to load it there, how to keep it with a signed package, and what to check when a file still looks plain.
+Firefox works too, from the `dist-firefox` folder the same build makes. [Install](docs/install.md) explains how to load it there, how to keep it with a signed package, and what to check when a file still looks plain.
 
 ## Settings
 

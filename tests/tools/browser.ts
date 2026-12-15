@@ -11,15 +11,30 @@ import puppeteer, { type Browser, type Page } from "puppeteer-core";
 import { BROWSERS, type BrowserName, findBrowser } from "../../scripts/browsers.ts";
 import manifest from "../../src/manifest.json" with { type: "json" };
 
+/** The extension for Edge and Chrome. */
 const EXTENSION_DIR = path.resolve(import.meta.dirname, "..", "..", "dist");
+/** The extension for Firefox: the same files, with a manifest of its own. */
+const FIREFOX_EXTENSION_DIR = path.resolve(import.meta.dirname, "..", "..", "dist-firefox");
 
 /** The address Firefox gives the extension's pages, fixed so the settings page can be found. */
 const FIREFOX_EXTENSION_UUID = "6f1c2a4e-9b3d-4c57-8e21-0a5d7f3b9c64";
 
+/** What Chromium's extensions page knows about an extension. */
+interface ExtensionInfo {
+  /** Whether it may read local files. */
+  readonly fileAccess?: { readonly isActive: boolean };
+  /** What the browser warned about when it loaded the extension. */
+  readonly installWarnings: readonly string[];
+  /** The errors in its manifest, which the page lists under Errors in developer mode. */
+  readonly manifestErrors: readonly { readonly message: string }[];
+}
+
 /** The part of Chromium's private extensions API used on the extensions page. */
 interface DeveloperPrivate {
   updateExtensionConfiguration(update: { extensionId: string; fileAccess: boolean }): Promise<void>;
-  getExtensionInfo(id: string, callback: (info: { fileAccess?: { isActive: boolean } }) => void): void;
+  updateProfileConfiguration(update: { inDeveloperMode: boolean }): Promise<void>;
+  reload(id: string, options: { failQuietly: boolean }): Promise<void>;
+  getExtensionInfo(id: string, callback: (info: ExtensionInfo) => void): void;
 }
 
 /** Where the pages of the extension are, in each browser that {@link launch} started. */
@@ -154,6 +169,37 @@ async function launchChromium(name: Exclude<BrowserName, "firefox">, viewport: V
 }
 
 /**
+ * Reads what Edge or Chrome lists under Errors for the extension on its extensions page: the
+ * warnings of loading it and the errors in its manifest.
+ *
+ * @remarks
+ * The page collects errors only in developer mode, so it is switched on and the extension is
+ * loaded again, which closes its pages. So call it when they are no longer needed.
+ *
+ * @param browser - A browser that {@link launch} started.
+ * @param name - Which browser, Edge or Chrome.
+ * @returns The messages, none when the browser reads the manifest without a complaint.
+ */
+export async function readManifestProblems(browser: Browser, name: Exclude<BrowserName, "firefox">): Promise<string[]> {
+  const extensionId = new URL(extensionPage(browser, "")).host;
+  const page = await browser.newPage();
+  try {
+    await page.goto(BROWSERS[name].extensionsPage);
+    return await page.evaluate(async (id) => {
+      const api = (globalThis as unknown as { chrome: { developerPrivate: DeveloperPrivate } }).chrome.developerPrivate;
+      await api.updateProfileConfiguration({ inDeveloperMode: true });
+      await api.reload(id, { failQuietly: true });
+      const info = await new Promise<ExtensionInfo>((resolve) => {
+        api.getExtensionInfo(id, resolve);
+      });
+      return [...info.installWarnings, ...info.manifestErrors.map((error) => error.message)];
+    }, extensionId);
+  } finally {
+    await page.close();
+  }
+}
+
+/**
  * Starts Firefox with the extension and lets it read local files.
  *
  * @remarks
@@ -191,7 +237,7 @@ async function launchFirefox(viewport: Viewport): Promise<Browser> {
   browser.process()?.once("exit", () => {
     fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
   });
-  await browser.installExtension(EXTENSION_DIR);
+  await browser.installExtension(FIREFOX_EXTENSION_DIR);
   EXTENSION_ORIGINS.set(browser, `moz-extension://${FIREFOX_EXTENSION_UUID}`);
   CLOSE_WHEN_ASKED.add(browser);
   return browser;
