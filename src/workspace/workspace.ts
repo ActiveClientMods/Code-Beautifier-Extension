@@ -61,8 +61,10 @@ function holdLock(): Promise<boolean> {
 async function focusThisTab(): Promise<void> {
   const tab = await chrome.tabs.getCurrent();
   if (tab?.id === undefined) return;
-  await chrome.tabs.update(tab.id, { active: true });
-  await chrome.windows.update(tab.windowId, { focused: true });
+  await Promise.all([
+    chrome.tabs.update(tab.id, { active: true }),
+    chrome.windows.update(tab.windowId, { focused: true }),
+  ]);
 }
 
 /**
