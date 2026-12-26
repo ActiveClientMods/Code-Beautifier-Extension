@@ -175,6 +175,11 @@
     max-width: max-content;
     min-height: var(--toolbar-height);
     margin: -10px 0 -10px calc(-1 * var(--space-4));
+
+    /* The cell for the sums of an e-invoice must not take its room from the file name */
+    &:has(> .xb-stamp-cell > .xb-sums) {
+      min-width: min(330px, 100%);
+    }
   }
 
   .xb-stamp-cell {

@@ -1,10 +1,12 @@
 import { m } from "../paraglide/messages";
 import { Formatter } from "../formats/core/formatter";
 import type { OpenedFile, ParseError } from "../formats/core/language";
+import type { Checks } from "../formats/core/syntax";
 import type { SearchHistory } from "./search/search-history";
 import { DEFAULT_SETTINGS, type Settings } from "../settings/settings";
 import { CLASS } from "./classes";
 import { createErrorBanner } from "./components/error-banner";
+import { createSumsHint, createSumsNote } from "./components/sums-note";
 import { SearchBox } from "./search/search-box";
 import { SourceView } from "./components/source-view";
 import { StatusBar } from "./components/status-bar";
@@ -112,9 +114,14 @@ export class Viewer implements Component {
       copyIndent: settings.copyIndent,
       conversionOffBecause: conversionOffReason(file),
     });
-    this.#toolbar = this.#createToolbar(file, formatter, settings, openInTabs);
+    // Sums of a file that was only read in part would be wrong
+    const checks = file.error
+      ? null
+      : timed(log, "Checked the sums", () => syntax.checkSums?.() ?? null, { name: file.fileName });
+    this.#toolbar = this.#createToolbar(file, formatter, settings, checks, openInTabs);
     this.element.appendChild(this.#toolbar);
     if (file.error) this.element.appendChild(this.#createErrorBanner(file, file.error));
+    if (checks) this.#addSumsNotes(checks);
     this.element.append(
       this.#tree.element,
       sourceView.element,
@@ -188,6 +195,7 @@ export class Viewer implements Component {
    * @param file - The file shown.
    * @param formatter - Formats the file's text for copying.
    * @param settings - Limits for layout and copying.
+   * @param checks - What checking the sums of the file found, or null.
    * @param openInTabs - Moves the file to the workspace, or null to show no such button.
    * @returns The toolbar's element.
    */
@@ -195,6 +203,7 @@ export class Viewer implements Component {
     file: OpenedFile<object>,
     formatter: Formatter<object>,
     settings: Settings,
+    checks: Checks<object> | null,
     openInTabs: (() => void) | null,
   ): HTMLElement {
     const { nodes, syntax } = file;
@@ -203,6 +212,7 @@ export class Viewer implements Component {
       fileName: file.fileName,
       stats: file.stats,
       entryKind: syntax.entryKind,
+      checks,
       search: this.#search,
       tree: this.#tree,
       mode: this.#mode,
@@ -244,6 +254,20 @@ export class Viewer implements Component {
         }
       : null;
     return createErrorBanner(file, error, jump);
+  }
+
+  /**
+   * Adds the notes about the sums of the file: which are wrong, and which lines are unusual.
+   *
+   * @param checks - What checking the sums found.
+   */
+  #addSumsNotes(checks: Checks<object>): void {
+    const goTo = (node: object): void => {
+      this.#mode.set("formatted");
+      this.#tree.goTo(node);
+    };
+    if (checks.findings.length > 0) this.element.appendChild(createSumsNote(checks, goTo));
+    if (checks.hints.length > 0) this.element.appendChild(createSumsHint(checks.hints, goTo));
   }
 
   /**

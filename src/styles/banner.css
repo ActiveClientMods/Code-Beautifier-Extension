@@ -46,6 +46,68 @@
     color: var(--text-muted);
   }
 
+  /* The sums of an e-invoice: wrong ones in the colours of an error, unusual lines without any */
+  .xb-sums-note,
+  .xb-sums-hint {
+    margin: var(--space-4) var(--space-4) 0;
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--danger-border);
+    border-radius: var(--radius);
+    background: var(--danger-subtle);
+    font: var(--text-md) / var(--leading) var(--font-ui);
+
+    & summary {
+      width: fit-content;
+      color: var(--text-muted);
+      cursor: pointer;
+
+      &:hover {
+        color: var(--text);
+      }
+    }
+
+    & > .xb-error-note {
+      margin: var(--space-2) 0 0;
+      color: var(--text-muted);
+    }
+  }
+
+  .xb-sums-hint {
+    padding-block: var(--space-2);
+    border-color: var(--border-subtle);
+    background: var(--surface-chrome);
+  }
+
+  .xb-sums-list {
+    margin: var(--space-1) 0 0;
+    padding: 0;
+    list-style: none;
+
+    & > li {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+      align-items: baseline;
+    }
+
+    & .xb-button {
+      height: auto;
+      margin-left: calc(-1 * var(--space-2));
+      padding: var(--space-1) var(--space-2);
+      font-variant-numeric: tabular-nums;
+      text-align: start;
+      text-decoration: underline;
+      text-decoration-color: var(--border-strong);
+      text-underline-offset: 3px;
+      white-space: normal;
+    }
+  }
+
+  .xb-sums-rule {
+    color: var(--text-muted);
+    font: var(--text-sm) / var(--leading) var(--font-code);
+  }
+
   .xb-line.xb-reading-stopped {
     width: fit-content;
     margin: var(--space-1) 0;

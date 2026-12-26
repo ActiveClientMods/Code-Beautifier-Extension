@@ -51,6 +51,12 @@ export const CLASS = {
   searchMarkCurrent: "xb-search-mark-current",
 
   errorBanner: "xb-error-banner",
+  sums: "xb-sums",
+  sumsWrong: "xb-sums-wrong",
+  sumsNote: "xb-sums-note",
+  sumsHint: "xb-sums-hint",
+  sumsList: "xb-sums-list",
+  sumsRule: "xb-sums-rule",
   errorTitle: "xb-error-title",
   errorMessage: "xb-error-message",
   errorExcerpt: "xb-error-excerpt",
