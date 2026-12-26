@@ -16,8 +16,11 @@ const ROOT = path.resolve(import.meta.dirname, "..", "..").replace(/^[a-z](?=:)/
 /** The folder of the sample files. */
 export const SAMPLES_DIR = path.join(ROOT, "samples");
 
-/** The folder for screenshots, copied text and files the test writes. */
-export const OUT_DIR = path.join(ROOT, "tests", "out");
+/**
+ * The folder for screenshots, copied text and files the test writes. `E2E_OUT_DIR` names another
+ * one, so runs in several browsers at the same time don't write over each other.
+ */
+export const OUT_DIR = path.resolve(process.env["E2E_OUT_DIR"] ?? path.join(ROOT, "tests", "out"));
 
 /**
  * Gives the address of a sample, as the browser opens it.

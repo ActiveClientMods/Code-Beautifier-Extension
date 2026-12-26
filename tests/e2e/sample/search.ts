@@ -8,6 +8,7 @@ import { ACTION_SELECTOR, afterFrames, clickAction, SELECTOR } from "../page.ts"
 import { checkPrefixHint } from "./hover.ts";
 import type { ExpectedContent, OpenedSample } from "./opened-sample.ts";
 import { checkQueries, QUERIES } from "./queries.ts";
+import { checkTerms, TERM_LOOKUPS } from "./terms.ts";
 import { checkCopyPath } from "./search-paths.ts";
 import { checkMarkPlacement, checkMarkStrip, checkQuickSteps, checkWrittenLines } from "./search-marks.ts";
 import { checkSwitches } from "./search-switches.ts";
@@ -35,6 +36,8 @@ export async function checkSearch(sample: OpenedSample, expected: ExpectedConten
   }
   const queries = QUERIES[file];
   if (queries) await checkQueries(sample, queries);
+  const lookup = TERM_LOOKUPS[file];
+  if (lookup) await checkTerms(sample, lookup);
   await checkSearchKeys(sample);
   if (file === "atom-feed.xml") await checkTagSearch(sample);
   if (file === "einvoice-xrechnung-ubl-large.xml") await checkWildcardHint(sample);

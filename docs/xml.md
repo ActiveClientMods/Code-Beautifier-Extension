@@ -12,6 +12,7 @@
 - **Highlighting:** tags, attributes, values, namespaces, entities, comments and CDATA each get their own colour. Long opening tags put one attribute per line.
 - **Orientation:** hovering a line highlights its element's opening and closing tag and its indent guide. An element on one line keeps its parent lit, so moving across mixed content doesn't flicker. Deep inside a long element, the opening tags of the elements around you stay pinned under the toolbar.
 - **Namespace hints:** resting the pointer on a prefix such as `cbc:` shows the namespace it stands for at that place, such as `xmlns:cbc="urn:oasis:…:CommonBasicComponents-2"`, or that the prefix is not declared.
+- **Invoice fields:** in an e-invoice (UBL invoices and credit notes, and CII such as ZUGFeRD, Factur-X and XRechnung), resting the pointer on a tag shows the number and name of its field in EN 16931, such as `BT-131 Invoice line net amount`. The status bar shows the same for the hovered or selected element. Attributes and elements beyond EN 16931, such as those only ZUGFeRD EXTENDED has, show nothing.
 - **Attachments:** embedded files (elements with a `mimeCode` or `filename` attribute, as in UBL and CII e-invoices) get **Open** and **Save** buttons. Open shows PDFs, images and text in a new tab, and Save stores the file under its `filename`.
 - **Faithful formatting:** content inside `xml:space="preserve"` (for example `<w:t>` in Word files) is kept exactly as it is. Copy output parses back to the same XML.
 - **Broken files:** a banner shows the browser's error with line and column, and the view marks where the browser stopped reading.
@@ -22,6 +23,7 @@
 | --- | --- |
 | A path starting with `/` | Goes to that element and selects it with **Enter**. Any XPath 1.0 works, with names as written in the file, so `/Invoice` finds the root of a UBL invoice without a namespace mapping. |
 | A location from a validator report | Paths with `*:Name[namespace-uri()='…']`, as the KoSIT validator and Schematron write them, or `Q{uri}Name`, as Saxon writes them, go to the element too |
+| The number of an invoice field, such as `BT-131`, or of a group, such as `BG-25` | In an e-invoice, goes to the element that holds it and steps through all of them, such as the net amount of each line |
 | A query that finds several elements, such as `//cac:InvoiceLine[cbc:ID='2']` or `//*[@currencyID!='EUR']` | **Enter** selects the first one, the counter shows how many, such as "1 of 12", and their names are highlighted. **Enter** and **Shift+Enter** select the next and previous one. |
 
 **Copy XPath** copies the selected element's path, such as `/Invoice/cac:InvoiceLine[3]/cbc:ID`. Paths use the names as they appear in the file, with their prefixes. Elements in a default namespace (no prefix) need a namespace mapping in most XPath tools.

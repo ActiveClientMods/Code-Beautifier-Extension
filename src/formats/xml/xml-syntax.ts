@@ -1,7 +1,9 @@
 import { m } from "../../paraglide/messages";
+import { getLocale } from "../../paraglide/runtime";
 import type { Attachment, PathStep, PathSyntax, Shape, Syntax } from "../core/syntax";
 import type { TokenKind, TokenSink } from "../core/token-sink";
 import type { Layout, LayoutPolicy } from "./layout";
+import { Invoice } from "./invoice/invoice";
 import { isElement, isText } from "./nodes";
 import { XmlWriter } from "./xml-writer";
 import { canReadPath, findByPath, xpathOf, xpathStep } from "./xpath";
@@ -13,6 +15,8 @@ const VERBATIM_REASON = 'xml:space="preserve": whitespace inside is shown exactl
 
 /** Text made of base64 characters only. */
 const BASE64 = /^[A-Za-z0-9+/=\s]+$/;
+/** The number of a business term of e-invoices, such as `BT-131` or `BG-25`. */
+const TERM_ID = /^\s*B[TG]-\d+\s*$/i;
 
 /**
  * How XML is outlined and written: elements are entries, everything else is a line.
@@ -26,6 +30,8 @@ export class XmlSyntax implements Syntax<Node> {
   readonly paths: PathSyntax<Node>;
   readonly #policy: LayoutPolicy;
   readonly #topLevel: ReadonlySet<Node>;
+  /** The e-invoice in the file, or null if it is something else. */
+  readonly #invoice: Invoice | null;
   readonly #layouts = new WeakMap<Element, Layout>();
 
   /**
@@ -37,7 +43,8 @@ export class XmlSyntax implements Syntax<Node> {
   constructor(policy: LayoutPolicy, topLevel: ReadonlySet<Node>) {
     this.#policy = policy;
     this.#topLevel = topLevel;
-    this.paths = new XmlPaths(topLevel);
+    this.#invoice = Invoice.of([...topLevel].find(isElement));
+    this.paths = new XmlPaths(topLevel, this.#invoice);
   }
 
   /**
@@ -103,18 +110,35 @@ export class XmlSyntax implements Syntax<Node> {
   }
 
   /**
-   * Returns the namespace a prefix stands for, as the declaration that binds it.
+   * Returns the namespace a prefix stands for, as the declaration that binds it, or the business
+   * term of a tag in an e-invoice.
    *
-   * @param node - The element whose line the prefix is on. Its scope decides the namespace.
-   * @param kind - What the token is. Only prefixes have hints.
-   * @param text - The prefix with its colon, such as `cbc:`.
-   * @returns For example `xmlns:cbc="urn:…"`, a note that the prefix is not declared, or null.
+   * @param node - The element whose line the token is on. Its scope decides the namespace.
+   * @param kind - What the token is. Only prefixes and tag names have hints.
+   * @param text - The prefix with its colon, such as `cbc:`, or the tag name without it.
+   * @returns For example `xmlns:cbc="urn:…"` or `BT-1 Invoice number`, a note that the prefix is
+   *   not declared, or null.
    */
   tokenHint(node: Node, kind: TokenKind, text: string): string | null {
-    if (kind !== "prefix" || !isElement(node)) return null;
+    if (!isElement(node)) return null;
+    // A line can hold other elements than its own, which are not looked up
+    if (kind === "tagName") return text === node.localName ? this.describe(node) : null;
+    if (kind !== "prefix") return null;
     const prefix = text.replace(/:$/, "");
     const uri = node.lookupNamespaceURI(prefix);
     return uri === null ? m.prefixNotDeclared({ prefix }) : `xmlns:${prefix}="${uri}"`;
+  }
+
+  /**
+   * Returns the business term an element holds in an e-invoice.
+   *
+   * @param node - A node.
+   * @returns For example `BT-1 Invoice number`, or null outside of e-invoices and where EN 16931
+   *   has no term for the element.
+   */
+  describe(node: Node): string | null {
+    const term = isElement(node) ? this.#invoice?.termOf(node) : null;
+    return term ? `${term.id} ${term[getLocale()]}` : null;
   }
 
   /**
@@ -175,21 +199,25 @@ export class XmlSyntax implements Syntax<Node> {
   }
 }
 
-/** XPaths, as written by Copy XPath and by validators, and XPath queries. */
+/** XPaths, as written by Copy XPath and by validators, XPath queries, and the numbers of business terms in e-invoices. */
 class XmlPaths implements PathSyntax<Node> {
   readonly kind = "xpath";
   readonly example = "/orders/order[2]/items";
-  readonly queryExample = "//order[@status='open']";
+  readonly queryExample: string;
   readonly #topLevel: ReadonlySet<Node>;
+  readonly #invoice: Invoice | null;
   #root: Node | null = null;
 
   /**
    * Creates the paths of one document.
    *
    * @param topLevel - The top-level nodes, where paths start.
+   * @param invoice - The e-invoice in the document, or null.
    */
-  constructor(topLevel: ReadonlySet<Node>) {
+  constructor(topLevel: ReadonlySet<Node>, invoice: Invoice | null) {
     this.#topLevel = topLevel;
+    this.#invoice = invoice;
+    this.queryExample = invoice ? "BT-131" : "//order[@status='open']";
   }
 
   /**
@@ -214,27 +242,28 @@ class XmlPaths implements PathSyntax<Node> {
   }
 
   /**
-   * Tells whether text is an XPath.
+   * Tells whether text is an XPath, or the number of a business term in an e-invoice.
    *
    * @param text - Text in the search box.
-   * @returns Whether it starts with `/`.
+   * @returns Whether it starts with `/`, or is a number such as `BT-131` in an e-invoice.
    */
   isPath(text: string): boolean {
-    return text.trimStart().startsWith("/");
+    return text.trimStart().startsWith("/") || (this.#invoice !== null && TERM_ID.test(text));
   }
 
   /**
-   * Finds the nodes an XPath selects.
+   * Finds the nodes an XPath selects, or the elements that hold a business term.
    *
    * @remarks
    * The browser evaluates XPath 1.0, with names read as written in the file. The paths of
    * validators that XPath 1.0 cannot read, such as `*:Invoice` or `Q{uri}Invoice`, are looked
    * up by {@link findByPath}.
    *
-   * @param path - The XPath.
-   * @returns The nodes, or null if the XPath cannot be read.
+   * @param path - The XPath, or the number of the term.
+   * @returns The nodes, or null if the XPath cannot be read or there is no such term.
    */
   findAll(path: string): readonly Node[] | null {
+    if (this.#invoice && TERM_ID.test(path)) return this.#invoice.elementsOf(path.trim().toUpperCase());
     const found = evaluateXPath(path, this.#rootNode());
     if (found) return found.filter((node) => this.#isInFile(node));
     if (!canReadPath(path)) return null;

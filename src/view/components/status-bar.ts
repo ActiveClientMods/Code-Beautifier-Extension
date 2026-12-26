@@ -31,7 +31,7 @@ export interface StatusBarOptions<N extends object> {
  *
  * @remarks
  * It shows the path of the hovered entry, or of the selected one when nothing is
- * hovered, and has buttons that copy the selected entry, its text or its path. In YAML and
+ * hovered, with what the entry means in an e-invoice, and has buttons that copy the selected entry, its text or its path. In YAML and
  * JSON a further button copies the selected entry in the other language.
  *
  * @typeParam N - The type of the nodes.
@@ -149,7 +149,8 @@ export class StatusBar<N extends object> implements Component {
   }
 
   /**
-   * Shows the path of the hovered or selected entry. A path too long for the bar is scrolled
+   * Shows the path of the hovered or selected entry, and what the entry means in the format of
+   * the file, if it says. A path too long for the bar is scrolled
    * to its end, so the entry itself stays visible.
    */
   #render(): void {
@@ -163,6 +164,8 @@ export class StatusBar<N extends object> implements Component {
       if (i > 0) this.#crumbs.appendChild(createElement("span", CLASS.crumbSeparator, "/")).ariaHidden = "true";
       this.#crumbs.appendChild(this.#createCrumb(step));
     });
+    const meaning = this.#tree.syntax.describe?.(block.node);
+    if (meaning) this.#crumbs.appendChild(createElement("span", CLASS.crumbMeaning, meaning));
     this.#crumbs.scrollLeft = this.#crumbs.scrollWidth;
   }
 
