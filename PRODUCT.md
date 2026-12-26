@@ -20,7 +20,7 @@ Success: someone with an e-invoice and a validator report goes from the report's
 
 ## Positioning
 
-It works on the file where it already is, the browser's own view of a local file, with no network access and one permission (`storage`). It knows e-invoices: validator paths go straight to the element, embedded PDF and CSV attachments get Open and Save, and long base64 values hide behind a badge, so an invoice with an embedded PDF reads like one without.
+It works on the file where it already is, the browser's own view of a local file, with no network access and no permission the browser warns about. It knows e-invoices: validator paths go straight to the element, embedded PDF and CSV attachments get Open and Save, and long base64 values hide behind a badge, so an invoice with an embedded PDF reads like one without.
 
 ## Operating Context
 
@@ -29,7 +29,7 @@ Files are opened from the file system by double-click, by dragging into a tab or
 ## Capabilities and Constraints
 
 - Surfaces: the view of one file (toolbar, formatted tree or source, status bar with the path), the page of tabs (tab strip with pinned tabs and coloured groups, menus, notes over a tab), the comparison of two files (side by side or inline), and the settings page.
-- One Manifest V3 build for Edge and Chrome 123+ and Firefox 140+.
+- Manifest V3 for Edge and Chrome 123+ and Firefox 140+, with a manifest for each.
 - No network access: every font, icon and image ships inside the extension.
 - Large files (24,000 elements and more) must stay smooth. Styles must not add layout or paint cost per line.
 - The view's styles are injected into local file pages, scoped under `.xb-root` and in cascade layers.

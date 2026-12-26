@@ -164,7 +164,8 @@ Classes are used where something holds state or configuration together with beha
 | `bun run test:e2e` | Builds, then runs the end-to-end test |
 | `bun run test` | Both |
 | `bun run profile` | Builds, then measures how long `large-catalog.xml` (or the sample or file named after `--`) takes to open, and how long a scroll step and a mouse move take, as it opens and after Expand all |
-| `bun run package` | Builds and packs `dist/` into `release/code-language-beautifier-<version>.zip` for the Chrome Web Store and Edge Add-ons, and `dist-firefox/` into `release/code-language-beautifier-<version>-firefox.zip` for addons.mozilla.org |
+| `bun run package` | Builds and packs `dist/` into `release/code-language-beautifier-<version>.zip` for the Chrome Web Store and Edge Add-ons, and `dist-firefox/` into `release/code-language-beautifier-<version>-firefox.zip` for addons.mozilla.org, with the checksums of both in `release/SHA256SUMS` |
+| `bun run release 1.7.0` | Prepares a release, see [Releases](#releases) |
 | `bun run screenshots` | Builds, then takes the screenshots in `docs/images` in light and dark mode: a file of each language, the tabs, a comparison of two e-invoices and the settings page. They are taken in Edge, or in Chrome with `-- --browser chrome` |
 | `bun run icons` | Renders the extension icons from `assets/icon.svg`, and the 16 pixel one from `assets/icon-small.svg` |
 | `bun run samples` | Re-creates the generated samples |
@@ -187,7 +188,27 @@ Rebuild and reload the extension after a change.
 
 The code is formatted by Prettier with two spaces, double quotes and a semicolon after each statement (`.prettierrc.json`). Commits that only reformat the code are listed in `.git-blame-ignore-revs`. GitHub's blame view skips them, and `git config blame.ignoreRevsFile .git-blame-ignore-revs` makes `git blame` skip them too.
 
-`.github/workflows/ci.yml` runs lint, the unit tests and the build on GitHub for every pull request and every push to `main`, and then the end-to-end test in the Google Chrome and the Firefox that GitHub's Ubuntu runners come with, side by side. If it fails, the screenshots are attached to the run. Changes that only touch documentation (Markdown files, `LICENSE`, `docs/`) don't start it, and neither do tags, so a release doesn't test the same commit again. **Run workflow** on the Actions tab starts it by hand. In a private repository the runs use the account's monthly Actions minutes. One run takes about four to five minutes and uses about six, as the two browsers run on runners of their own. A newer push to a pull request cancels its run still going, while every push to `main` runs to the end, so each merged pull request is tested on `main`, also when several are merged one after another.
+`.github/workflows/ci.yml` runs lint, the unit tests and the build on GitHub for every pull request and every push to `main`, and then the end-to-end test in the Google Chrome and the Firefox that GitHub's Ubuntu runners come with, side by side. If it fails, the screenshots are attached to the run. Changes that only touch documentation (Markdown files, `LICENSE`, `docs/`) don't start it, and neither do tags. **Run workflow** on the Actions tab starts it by hand. In a private repository the runs use the account's monthly Actions minutes. One run takes about four to five minutes and uses about six, as the two browsers run on runners of their own. A newer push to a pull request cancels its run still going, while every push to `main` runs to the end, so each merged pull request is tested on `main`, also when several are merged one after another.
+
+## Releases
+
+GitHub builds and publishes each release from a tested commit of `main`. No one uploads files by hand.
+
+1. On a branch from an up-to-date `main`, run `bun run release 1.7.0`. It sets the version in `package.json` and `src/manifest.json` and starts the notes in `docs/releases/1.7.0.md` with the pull requests since the last release.
+2. Fill in the notes. CI fails while they are missing or say TODO.
+3. Merge the pull request into `main`. When lint and all tests pass there, the `package` job builds the zips and the `publish` job creates the tag and the release with the zips, `SHA256SUMS` and the notes. A push to `main` with a version that has a tag already publishes nothing.
+
+Only the `publish` job may write to the repository, and it runs no code of the project or its dependencies. Releases from 1.7.0 on are immutable: GitHub locks their tag and files, so a mistake needs a new version. A rule for `v*` tags also stops them from being moved or deleted.
+
+To check a zip, compare its checksum with the one in `SHA256SUMS`, or build it yourself. The same commit gives the same bytes:
+
+```sh
+git checkout v1.7.0
+bun install --frozen-lockfile
+bun run package
+```
+
+Some trust remains. The owner of the repository could change the workflow, or publish another version by hand, which both leave a trace in the history. A signed proof that a file came from the workflow (an artifact attestation) needs a public repository or GitHub Enterprise Cloud.
 
 ## Tests
 

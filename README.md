@@ -23,7 +23,7 @@
   <img alt="An XRechnung e-invoice in the extension, with an invoice line selected by an XPath query" src="docs/images/xml-light.png">
 </picture>
 
-Open an `.xml`, `.yaml`, `.yml` or `.json` file from your disk and the extension replaces the browser's plain view with one that reads like a code editor. Several files can share one page of tabs, and two of them can be compared like a diff. One build runs in Edge, Chrome and Firefox, and it never touches the network.
+Open an `.xml`, `.yaml`, `.yml` or `.json` file from your disk and the extension replaces the browser's plain view with one that reads like a code editor. Several files can share one page of tabs, and two of them can be compared like a diff. It runs in Edge, Chrome and Firefox, and never touches the network.
 
 ## Highlights
 

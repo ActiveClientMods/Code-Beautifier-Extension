@@ -5,7 +5,7 @@ The extension shows XML, YAML and JSON. All three go through the same view, Copy
 ## How it fits together
 
 ```
-manifest.json matches ──► main.ts ──► languageOf(path) ──► Language.open(page, settings)
+manifest.json matches ──► content.ts ──► languageOf(path) ──► Language.open(page, settings)
                                                                    │
                                                                    ▼
                                                          OpenedFile<N>
