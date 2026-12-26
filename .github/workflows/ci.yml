@@ -155,6 +155,10 @@ jobs:
       # Uploads the files to a draft and publishes it last, so the release is complete once it is locked
       - name: Publish the release
         run: |
+          # A run that stopped halfway leaves a draft, which would be in the way
+          if [ "$(gh release view "v$VERSION" --json isDraft --jq .isDraft 2>/dev/null)" = true ]; then
+            gh release delete "v$VERSION" --yes
+          fi
           gh release create "v$VERSION" release/*.zip release/SHA256SUMS --draft \
             --target "$GITHUB_SHA" --title "$VERSION" --notes-file release/notes.md
           gh release edit "v$VERSION" --draft=false --latest
