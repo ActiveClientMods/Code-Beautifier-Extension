@@ -59,7 +59,8 @@ Click the extension's button in the browser's toolbar to open **Tabs**, a page t
   <img alt="Several files in tabs: a pinned JSON file, a group of e-invoices and two more files, with the embedded PDF of the invoice in front hidden behind its badge" src="images/tabs-light.png">
 </picture>
 
-- **Opening files:** click **+** after the tabs, or drop files anywhere on the page. Only `.xml`, `.yaml`, `.yml` and `.json` files open, and a note names any other file that was left out. In Edge and Chrome a file that is already open goes to its tab instead of opening twice.
+- **Opening files:** click **+** after the tabs, or drop files anywhere on the page. Only `.xml`, `.yaml`, `.yml`, `.json` and `.pdf` files open, and a note names any other file that was left out. In Edge and Chrome a file that is already open goes to its tab instead of opening twice.
+- **E-invoices in PDFs:** a tab shows the XML invoice embedded in a ZUGFeRD or Factur-X PDF, with a note that the pages of the PDF aren't shown. A PDF without an invoice, or an encrypted one, says so. This works in Tabs only: a PDF opened directly still opens in the browser's own PDF viewer. See [XML](xml.md#invoices-in-pdfs).
 - **The same view:** each tab shows its file as a browser tab of its own would, with its own folding, search, selection and scroll position. Ctrl+F and the other keys work in the tab in front.
 - **Pinning:** pinned tabs stay in front of the others and have no **×**, so they don't get closed by mistake. **Close other tabs** and **Close tabs to the right** leave them open too.
 - **Renaming:** give a tab a name of its own, such as `Order 4711` for `invoice.xml`. An empty name goes back to the file's name. Tabs of files with the same name show their folder, such as `invoice.xml · A`, until one of them is renamed.
