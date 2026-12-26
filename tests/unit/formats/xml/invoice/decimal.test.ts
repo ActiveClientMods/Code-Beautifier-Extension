@@ -34,6 +34,12 @@ describe("Decimal", () => {
     }
   });
 
+  test("gives up quickly on a long run of digits that is no number", () => {
+    const started = performance.now();
+    expect(Decimal.parse(`${"1".repeat(200_000)}x`)).toBeNull();
+    expect(performance.now() - started).toBeLessThan(500);
+  });
+
   test("adds, subtracts and multiplies exactly", () => {
     expect(decimal("0.1").plus(decimal("0.2")).compare(decimal("0.3"))).toBe(0);
     expect(decimal("1").minus(decimal("0.999")).toString()).toBe("0.001");

@@ -1,5 +1,5 @@
 /** A number in a file: digits with an optional sign and decimal point, as XML Schema writes decimals. */
-const DECIMAL = /^([+-]?)(\d*)\.?(\d*)$/;
+const DECIMAL = /^([+-]?)(\d*)(?:\.(\d*))?$/;
 
 /**
  * An exact decimal number.
