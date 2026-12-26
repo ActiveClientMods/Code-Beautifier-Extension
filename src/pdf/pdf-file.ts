@@ -61,17 +61,18 @@ export class PdfFile {
     const streams = new StreamReader(bytes, text);
     const objects = new Map<number, PdfObject>();
     let trailer: PdfDictionary = new Map();
-    START.lastIndex = 0;
-    for (let start = START.exec(text); start; start = START.exec(text)) {
-      const parser = new PdfParser(text, START.lastIndex);
+    // Unpacking lets another PDF be read in between, so each has a pattern with a position of its own
+    const starts = new RegExp(START);
+    for (let start = starts.exec(text); start; start = starts.exec(text)) {
+      const parser = new PdfParser(text, starts.lastIndex);
       const value = readValue(parser);
       // Going on where a damaged value stopped keeps a damaged file from being read over and over
-      START.lastIndex = parser.position;
+      starts.lastIndex = parser.position;
       if (value === undefined) continue;
       const dictionary = value instanceof Map ? (value as PdfDictionary) : undefined;
       parser.skipGap();
       const data = dictionary && parser.skip("stream") ? streams.read(parser, dictionary.get("Length")) : undefined;
-      START.lastIndex = parser.position;
+      starts.lastIndex = parser.position;
       // A table of positions may be a stream, whose dictionary is the trailer
       if (dictionary?.has("Root")) trailer = dictionary;
       if (start[1] === undefined) continue;

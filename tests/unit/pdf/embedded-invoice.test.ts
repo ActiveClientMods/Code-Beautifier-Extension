@@ -104,6 +104,16 @@ trailer << /Root 1 0 R >>`;
     expect(await invoiceIn(new TextEncoder().encode(pdf))).toBe("pdf-without-invoice");
   });
 
+  test("reads several PDFs at the same time", async () => {
+    const texts = [3000, 0, 9000].map((length) => `<Invoice>${"x".repeat(length)}</Invoice>`);
+    const pdfs = texts.map((text) => {
+      // The invoice comes after the packed objects, whose unpacking lets the other PDFs be read
+      const pdf = pdfWith({ "factur-x.xml": text.replace("Invoice", "Old") }, { hasObjectStream: true });
+      return append(pdf, `40 0 obj\n<< /Length ${String(text.length)} >>\nstream\n${text}\nendstream\nendobj\n`);
+    });
+    expect(await Promise.all(pdfs.map(invoiceIn))).toEqual(texts);
+  });
+
   test("gives up quickly on a damaged PDF", async () => {
     const started = performance.now();
     for (const object of ["1 0 obj (", "1 0 obj <<", "1 0 obj [", "1 0 obj <</Length 1>>stream\n"]) {
