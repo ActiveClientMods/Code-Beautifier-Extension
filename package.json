@@ -1,6 +1,6 @@
 {
   "name": "code-language-beautifier",
-  "version": "1.6.5",
+  "version": "1.7.0",
   "description": "Browser extension for Edge, Chrome and Firefox that shows local XML, YAML and JSON files highlighted, indented and foldable.",
   "private": true,
   "type": "module",
