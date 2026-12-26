@@ -1,4 +1,5 @@
 import { childrenNamed, meets } from "./conditions";
+import type { Locale } from "../../../paraglide/runtime";
 import { type Term, TERMS } from "./terms";
 
 /** The two ways to write an e-invoice: UBL, and CII, which ZUGFeRD and Factur-X use. */
@@ -65,8 +66,11 @@ function placesOf(term: Term, format: InvoiceFormat): ParsedPlace[] {
  * Elements are told apart by their names without prefixes, as each file may choose its own.
  */
 export class Invoice {
+  /** How the invoice is written. */
+  readonly format: InvoiceFormat;
   readonly #root: Element;
-  readonly #format: InvoiceFormat;
+  /** The names of all elements, without prefixes. Read when first needed. */
+  #names: ReadonlySet<string> | undefined;
 
   /**
    * Creates the invoice of a root element.
@@ -76,7 +80,7 @@ export class Invoice {
    */
   private constructor(root: Element, format: InvoiceFormat) {
     this.#root = root;
-    this.#format = format;
+    this.format = format;
   }
 
   /**
@@ -103,8 +107,30 @@ export class Invoice {
       steps.unshift(current.localName);
       current = current.parentElement;
     }
-    const places = elementPlaces(this.#format).get(steps.join("/"));
+    const places = elementPlaces(this.format).get(steps.join("/"));
     return places?.find(({ condition }) => meets(element, condition))?.term ?? null;
+  }
+
+  /**
+   * Returns the name of a term.
+   *
+   * @param id - The number of the term.
+   * @param locale - The language of the name.
+   * @returns The name, or an empty string if there is no such term.
+   */
+  nameOf(id: string, locale: Locale): string {
+    return TERMS.find((term) => term.id === id)?.[locale] ?? "";
+  }
+
+  /**
+   * Tells whether the invoice has an element with a name, such as one beyond EN 16931.
+   *
+   * @param name - The name without a prefix.
+   * @returns Whether it has.
+   */
+  has(name: string): boolean {
+    this.#names ??= new Set(Array.from(this.#root.querySelectorAll("*"), ({ localName }) => localName));
+    return this.#names.has(name);
   }
 
   /**
@@ -116,11 +142,14 @@ export class Invoice {
   elementsOf(id: string): Element[] | null {
     const term = TERMS.find((candidate) => candidate.id === id);
     if (!term) return null;
-    const found = placesOf(term, this.#format).flatMap(({ steps, attribute, condition }) => {
+    const found = placesOf(term, this.format).map(({ steps, attribute, condition }) => {
       let elements = [this.#root];
       for (const step of steps) elements = elements.flatMap((element) => childrenNamed(element, step));
       return elements.filter((element) => (!attribute || element.hasAttribute(attribute)) && meets(element, condition));
     });
-    return found.sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+    const filled = found.filter((elements) => elements.length > 0);
+    // The elements of one place are in the order of the file already
+    if (filled.length < 2) return filled[0] ?? [];
+    return filled.flat().sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
   }
 }

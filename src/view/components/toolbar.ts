@@ -1,5 +1,5 @@
 import type { FileStats } from "../../formats/core/language";
-import type { EntryKind } from "../../formats/core/syntax";
+import type { Checks, EntryKind } from "../../formats/core/syntax";
 import { m } from "../../paraglide/messages";
 import { CLASS } from "../classes";
 import type { Component } from "../component";
@@ -10,6 +10,7 @@ import type { TreeView } from "../tree/tree-view";
 import type { ViewMode } from "../viewer";
 import { CopyButton } from "./copy-button";
 import { createStamp, createStampValue, formatCount } from "./stamp";
+import { createSumsFact } from "./sums-note";
 import { ACTION, levelAction } from "../actions";
 
 const LEVELS = [1, 2, 3, 4, 5] as const;
@@ -22,6 +23,8 @@ export interface ToolbarOptions {
   readonly stats: FileStats;
   /** What an entry is called. */
   readonly entryKind: EntryKind;
+  /** What checking the sums of the file found, or null if it has none to check. */
+  readonly checks: Checks<object> | null;
   /** The search box, shown between the title and the controls. */
   readonly search: Component;
   /** The view the fold buttons act on. */
@@ -57,7 +60,7 @@ export interface ConvertedCopy {
  *
  * @remarks
  * The stamp on the left: the file name, how many entries it has and how deeply they nest, in
- * ruled cells. On the right: search, then the switch between the formatted view and the
+ * ruled cells, and in an e-invoice whether its sums add up. On the right: search, then the switch between the formatted view and the
  * source, folding to a depth, line wrapping, hiding long values, Open in tabs where the file's
  * page has it, and Copy, in YAML and JSON also Copy as JSON or YAML. Controls that only apply to
  * the formatted view are hidden in Source view. In a narrow window the buttons move to a second
@@ -75,6 +78,7 @@ export class Toolbar implements Component {
     fileName,
     stats,
     entryKind,
+    checks,
     search,
     tree,
     mode,
@@ -93,6 +97,7 @@ export class Toolbar implements Component {
       [m.stampFile(), name],
       [m.stampCount({ kind: entryKind }), createStampValue(CLASS.entryCount, formatCount(stats.entries))],
       [m.stampDepth(), depth],
+      ...(checks ? [createSumsFact(checks)] : []),
     ]);
 
     const controls = createElement("div", CLASS.toolbarControls);

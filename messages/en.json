@@ -227,6 +227,34 @@
   "closingMaybeMissing": "Reading stopped near here, so this closing line may be missing from the file",
   "sourceRebuilt": "Rebuilt from what the browser parsed: quoting and entities may differ slightly from the file",
 
+  "sumsTitle": "These sums don't add up",
+  "stampSums": "Sums",
+  "sumsRight": "Add up",
+  "sumsWrong": "{count} wrong",
+  "sumsNotChecked": "Not checked",
+  "sumsHint": "Checks the sums only. This is not a full validation.",
+  "sumWrong": "{name} is {value}, calculated {calculated}",
+  "sumMissing": "{name} is missing, calculated {calculated}",
+  "sumsMore": "Show {count} more",
+  "goToSum": "Go to this element",
+  "sumsSkippedSubLines": "Not checked: the lines, their total and the taxable amounts, because some lines have lines of their own.",
+  "sumsLines": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count: number} line amount differs from quantity times price. EN 16931 allows this.",
+        "countPlural=*": "{count: number} line amounts differ from quantity times price. EN 16931 allows this."
+      }
+    }
+  ],
+  "sumsSkippedSpecification": "Not checked: the invoice doesn't say that it follows EN 16931:2017.",
+  "sumsSkippedMinimum": "Not checked: the amount due, because the MINIMUM profile leaves out what was already paid.",
+  "sumsSkippedNoLines": "Not checked: the lines, their total and the taxable amounts, because the invoice has no lines.",
+  "sumsSkippedLogistics": "Not checked: the total of the charges and the taxable amounts, because there are separate logistics charges.",
+  "sumsSkippedThirdParty": "Not checked: the amount due, because there are payments of a third party.",
+  "sumsSkippedNumber": "Not checked: sums with {value}, which is not a number.",
+
   "foldToggle": "Fold / unfold (Alt+click: everything inside too)",
   "foldedChildren": [
     {

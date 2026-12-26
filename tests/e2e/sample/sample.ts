@@ -21,6 +21,7 @@ import { checkPinnedTagsGoing, checkStickyHeaders } from "./pinned-tags.ts";
 import { checkSearch } from "./search.ts";
 import { checkSelection } from "./selection.ts";
 import { checkSourceAndWrap } from "./source-view.ts";
+import { checkSums } from "./sums.ts";
 
 /** What every sample's test needs. */
 export interface TestContext {
@@ -92,6 +93,7 @@ export async function testSample(
   await checkLevels(sample);
   await checkHoverScope(sample);
   await checkSelection(sample);
+  await checkSums(sample);
   const { expected } = sample;
   if (expected.ok) {
     await checkSearch(sample, expected);

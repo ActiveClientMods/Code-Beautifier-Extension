@@ -29,6 +29,7 @@ export const ACTION = {
   copyElement: "copy-element",
   copyPath: "copy-path",
   jumpToError: "jump-to-error",
+  goToSum: "go-to-sum",
   // The search box, its hint and its history
   searchPrevious: "search-previous",
   searchNext: "search-next",

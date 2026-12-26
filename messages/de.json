@@ -227,6 +227,34 @@
   "closingMaybeMissing": "Das Lesen endete hier in der Nähe, daher fehlt diese schließende Zeile vielleicht in der Datei",
   "sourceRebuilt": "Aus dem nachgebaut, was der Browser gelesen hat: Anführungszeichen und Entitäten können leicht von der Datei abweichen",
 
+  "sumsTitle": "Diese Summen stimmen nicht",
+  "stampSums": "Summen",
+  "sumsRight": "Stimmen",
+  "sumsWrong": "{count} falsch",
+  "sumsNotChecked": "Nicht geprüft",
+  "sumsHint": "Prüft nur die Summen. Das ist keine vollständige Validierung.",
+  "sumWrong": "{name} ist {value}, berechnet {calculated}",
+  "sumMissing": "{name} fehlt, berechnet {calculated}",
+  "sumsMore": "{count} weitere anzeigen",
+  "goToSum": "Zu diesem Element gehen",
+  "sumsSkippedSubLines": "Nicht geprüft: die Positionen, ihre Summe und die Steuerbasisbeträge, weil Positionen eigene Unterpositionen haben.",
+  "sumsLines": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count: number} Positionsbetrag weicht von Menge mal Preis ab. EN 16931 erlaubt das.",
+        "countPlural=*": "{count: number} Positionsbeträge weichen von Menge mal Preis ab. EN 16931 erlaubt das."
+      }
+    }
+  ],
+  "sumsSkippedSpecification": "Nicht geprüft: Die Rechnung gibt nicht an, dass sie EN 16931:2017 folgt.",
+  "sumsSkippedMinimum": "Nicht geprüft: der fällige Betrag, weil das Profil MINIMUM bereits gezahlte Beträge weglässt.",
+  "sumsSkippedNoLines": "Nicht geprüft: die Positionen, ihre Summe und die Steuerbasisbeträge, weil die Rechnung keine Positionen hat.",
+  "sumsSkippedLogistics": "Nicht geprüft: die Summe der Zuschläge und die Steuerbasisbeträge, weil es gesonderte Logistikkosten gibt.",
+  "sumsSkippedThirdParty": "Nicht geprüft: der fällige Betrag, weil es Zahlungen Dritter gibt.",
+  "sumsSkippedNumber": "Nicht geprüft: Summen mit {value}, weil das keine Zahl ist.",
+
   "foldToggle": "Ein-/ausklappen (Alt+Klick: auch alles darin)",
   "foldedChildren": [
     {

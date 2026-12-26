@@ -13,6 +13,7 @@
 - **Orientation:** hovering a line highlights its element's opening and closing tag and its indent guide. An element on one line keeps its parent lit, so moving across mixed content doesn't flicker. Deep inside a long element, the opening tags of the elements around you stay pinned under the toolbar.
 - **Namespace hints:** resting the pointer on a prefix such as `cbc:` shows the namespace it stands for at that place, such as `xmlns:cbc="urn:oasis:…:CommonBasicComponents-2"`, or that the prefix is not declared.
 - **Invoice fields:** in an e-invoice (UBL invoices and credit notes, and CII such as ZUGFeRD, Factur-X and XRechnung), resting the pointer on a tag shows the number and name of its field in EN 16931, such as `BT-131 Invoice line net amount`. The status bar shows the same for the hovered or selected element. Attributes and elements beyond EN 16931, such as those only ZUGFeRD EXTENDED has, show nothing.
+- **Sums of an invoice:** the toolbar says whether the amounts of an e-invoice add up. If not, a note lists each wrong sum with the amount it should be and its rule in EN 16931, and a click goes to it. This is not a full validation, see [Checking the sums](#checking-the-sums).
 - **Attachments:** embedded files (elements with a `mimeCode` or `filename` attribute, as in UBL and CII e-invoices) get **Open** and **Save** buttons. Open shows PDFs, images and text in a new tab, and Save stores the file under its `filename`.
 - **Faithful formatting:** content inside `xml:space="preserve"` (for example `<w:t>` in Word files) is kept exactly as it is. Copy output parses back to the same XML.
 - **Broken files:** a banner shows the browser's error with line and column, and the view marks where the browser stopped reading.
@@ -46,11 +47,30 @@
 - After **Expand all** on a very large file, parts far off screen are drawn in the background for a second or two. Until then, selecting everything with Ctrl+A and copying it misses those parts. The Copy button always copies the whole file.
 - XPath queries are XPath 1.0, the version browsers have. XPath 2.0 functions such as `matches()` are not available.
 
+## Checking the sums
+
+In a UBL or CII e-invoice, these sums are calculated again, exactly and with the tolerances of the official rules:
+
+| Sum | Rule |
+| --- | --- |
+| Sum of the lines, of the allowances and of the charges | BR-CO-10, BR-CO-11, BR-CO-12 |
+| Total without VAT, sum of the VAT and total with VAT | BR-CO-13, BR-CO-14, BR-CO-15 |
+| Amount due | BR-CO-16 |
+| VAT of each rate | BR-CO-17 |
+| Taxable amount of each VAT category | BR-S-08 and the same rule of the other categories |
+
+**It is not a validation.** Only these sums are checked. Whether an invoice is valid, such as whether every required field is there, only a validator can say, for example the one of [KoSIT](https://github.com/itplr-kosit/validator).
+
+**Lines:** a line whose amount is not its quantity times its price is only pointed out, in a folded note without any warning. EN 16931 allows it, and it happens in valid invoices, such as when a price is given with tax.
+
+**What isn't checked:** where a file goes beyond EN 16931, the affected sum is left out, and the tooltip in the toolbar says why. That is the case for lines within lines, separate logistics charges and payments of a third party (all ZUGFeRD EXTENDED or XRechnung Extension), for invoices without lines (ZUGFeRD MINIMUM and BASIC WL), and for the amount due in MINIMUM. An invoice that doesn't say it follows EN 16931:2017 is not checked at all, nor is a file with an error.
+
 ## Samples
 
 | File | What it shows |
 | --- | --- |
 | `einvoice-ubl-simple.xml` | A short UBL 2.1 e-invoice (Peppol BIS Billing 3.0): parties, payment, VAT, two lines |
+| `einvoice-wrong-sums.xml` | The same invoice with sums that don't add up: VAT, total and amount due, and a line whose amount is not its quantity times its price |
 | `einvoice-xrechnung-ubl-large.xml` | A 150-line XRechnung 3.0 invoice: three VAT categories, allowances and charges, deposit, Skonto terms, an embedded CSV attachment and a PDF copy (a long value with Open and Save) |
 | `zugferd-en16931.xml` | A ZUGFeRD 2.5 / Factur-X invoice in the EN 16931 profile (CII syntax): 7 % and 19 % VAT, price discount, allowances and a freight charge, SEPA transfer, a delivery note attached as CSV |
 | `zugferd-extended.xml` | A ZUGFeRD 2.5 / Factur-X collective invoice in the EXTENDED profile: GROUP and DETAIL lines, a return, delivery notes per line, an invoicee, Incoterms, a logistics charge, an advance payment and Skonto |

@@ -501,7 +501,7 @@ export const TERMS: readonly Term[] = [
     "Seller tax representative VAT identifier",
     "Umsatzsteuer-ID des Steuervertreters",
     "TaxRepresentativeParty/PartyTaxScheme/CompanyID?vat",
-    `${REPRESENTATIVE}/SpecifiedTaxRegistration/ID`,
+    `${REPRESENTATIVE}/SpecifiedTaxRegistration/ID?vat`,
   ),
   ...address({
     group: "BG-12",

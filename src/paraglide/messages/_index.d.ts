@@ -836,6 +836,14 @@ export { foundcount1 as "foundCount" };
 /**
 * | output |
 * | --- |
+* | "Go to this element" |
+*
+*/
+declare const gotosum2: ((inputs?: Gotosum2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Gotosum2Inputs, { locale?: "en" | "de" }, {}>;
+export { gotosum2 as "goToSum" };
+/**
+* | output |
+* | --- |
 * | "Go there" |
 *
 */
@@ -2074,6 +2082,14 @@ export { stampfiles1 as "stampFiles" };
 /**
 * | output |
 * | --- |
+* | "Sums" |
+*
+*/
+declare const stampsums1: ((inputs?: Stampsums1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Stampsums1Inputs, { locale?: "en" | "de" }, {}>;
+export { stampsums1 as "stampSums" };
+/**
+* | output |
+* | --- |
 * | "Version" |
 *
 */
@@ -2103,6 +2119,135 @@ export { storedcopies1 as "storedCopies" };
 */
 declare const storedlog1: ((inputs?: Storedlog1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Storedlog1Inputs, { locale?: "en" | "de" }, {}>;
 export { storedlog1 as "storedLog" };
+/**
+* | output |
+* | --- |
+* | "{name} is missing, calculated {calculated}" |
+*
+*/
+declare const summissing1: ((inputs: Summissing1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Summissing1Inputs, { locale?: "en" | "de" }, {}>;
+export { summissing1 as "sumMissing" };
+/**
+* | output |
+* | --- |
+* | "{name} is {value}, calculated {calculated}" |
+*
+*/
+declare const sumwrong1: ((inputs: Sumwrong1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Sumwrong1Inputs, { locale?: "en" | "de" }, {}>;
+export { sumwrong1 as "sumWrong" };
+/**
+* | output |
+* | --- |
+* | "Checks the sums only. This is not a full validation." |
+*
+*/
+declare const sumshint1: ((inputs?: Sumshint1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Sumshint1Inputs, { locale?: "en" | "de" }, {}>;
+export { sumshint1 as "sumsHint" };
+/**
+* | countPlural | output |
+* | --- | --- |
+* | "one" | "{count} line amount differs from quantity times price. EN 16931 allows this." |
+* | * | "{count} line amounts differ from quantity times price. EN 16931 allows this." |
+*
+*/
+declare const sumslines1: ((inputs: Sumslines1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Sumslines1Inputs, { locale?: "en" | "de" }, {}>;
+export { sumslines1 as "sumsLines" };
+/**
+* | output |
+* | --- |
+* | "Show {count} more" |
+*
+*/
+declare const sumsmore1: ((inputs: Sumsmore1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Sumsmore1Inputs, { locale?: "en" | "de" }, {}>;
+export { sumsmore1 as "sumsMore" };
+/**
+* | output |
+* | --- |
+* | "Not checked" |
+*
+*/
+declare const sumsnotchecked2: ((inputs?: Sumsnotchecked2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Sumsnotchecked2Inputs, { locale?: "en" | "de" }, {}>;
+export { sumsnotchecked2 as "sumsNotChecked" };
+/**
+* | output |
+* | --- |
+* | "Add up" |
+*
+*/
+declare const sumsright1: ((inputs?: Sumsright1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Sumsright1Inputs, { locale?: "en" | "de" }, {}>;
+export { sumsright1 as "sumsRight" };
+/**
+* | output |
+* | --- |
+* | "Not checked: the total of the charges and the taxable amounts, because there are separate logistics charges." |
+*
+*/
+declare const sumsskippedlogistics2: ((inputs?: Sumsskippedlogistics2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Sumsskippedlogistics2Inputs, { locale?: "en" | "de" }, {}>;
+export { sumsskippedlogistics2 as "sumsSkippedLogistics" };
+/**
+* | output |
+* | --- |
+* | "Not checked: the amount due, because the MINIMUM profile leaves out what was already paid." |
+*
+*/
+declare const sumsskippedminimum2: ((inputs?: Sumsskippedminimum2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Sumsskippedminimum2Inputs, { locale?: "en" | "de" }, {}>;
+export { sumsskippedminimum2 as "sumsSkippedMinimum" };
+/**
+* | output |
+* | --- |
+* | "Not checked: the lines, their total and the taxable amounts, because the invoice has no lines." |
+*
+*/
+declare const sumsskippednolines3: ((inputs?: Sumsskippednolines3Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Sumsskippednolines3Inputs, { locale?: "en" | "de" }, {}>;
+export { sumsskippednolines3 as "sumsSkippedNoLines" };
+/**
+* | output |
+* | --- |
+* | "Not checked: sums with {value}, which is not a number." |
+*
+*/
+declare const sumsskippednumber2: ((inputs: Sumsskippednumber2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Sumsskippednumber2Inputs, { locale?: "en" | "de" }, {}>;
+export { sumsskippednumber2 as "sumsSkippedNumber" };
+/**
+* | output |
+* | --- |
+* | "Not checked: the invoice doesn't say that it follows EN 16931:2017." |
+*
+*/
+declare const sumsskippedspecification2: ((inputs?: Sumsskippedspecification2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Sumsskippedspecification2Inputs, { locale?: "en" | "de" }, {}>;
+export { sumsskippedspecification2 as "sumsSkippedSpecification" };
+/**
+* | output |
+* | --- |
+* | "Not checked: the lines, their total and the taxable amounts, because some lines have lines of their own." |
+*
+*/
+declare const sumsskippedsublines3: ((inputs?: Sumsskippedsublines3Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Sumsskippedsublines3Inputs, { locale?: "en" | "de" }, {}>;
+export { sumsskippedsublines3 as "sumsSkippedSubLines" };
+/**
+* | output |
+* | --- |
+* | "Not checked: the amount due, because there are payments of a third party." |
+*
+*/
+declare const sumsskippedthirdparty3: ((inputs?: Sumsskippedthirdparty3Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Sumsskippedthirdparty3Inputs, { locale?: "en" | "de" }, {}>;
+export { sumsskippedthirdparty3 as "sumsSkippedThirdParty" };
+/**
+* | output |
+* | --- |
+* | "These sums don't add up" |
+*
+*/
+declare const sumstitle1: ((inputs?: Sumstitle1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Sumstitle1Inputs, { locale?: "en" | "de" }, {}>;
+export { sumstitle1 as "sumsTitle" };
+/**
+* | output |
+* | --- |
+* | "{count} wrong" |
+*
+*/
+declare const sumswrong1: ((inputs: Sumswrong1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Sumswrong1Inputs, { locale?: "en" | "de" }, {}>;
+export { sumswrong1 as "sumsWrong" };
 /**
 * | output |
 * | --- |
@@ -2478,6 +2623,7 @@ export type Foldedsummary1Inputs = { children: NonNullable<unknown> };
 export type Foldedsummarywithothers3Inputs = { children: NonNullable<unknown>, others: NonNullable<unknown> };
 export type FoundInputs = {};
 export type Foundcount1Inputs = { count: NonNullable<unknown> };
+export type Gotosum2Inputs = {};
 export type Gotoworkspace2Inputs = {};
 export type Groupappearance1Inputs = {};
 export type Groupchiptitle2Inputs = { group: NonNullable<unknown> };
@@ -2631,10 +2777,27 @@ export type Stampcount1Inputs = { kind: NonNullable<unknown> };
 export type Stampdepth1Inputs = {};
 export type Stampfile1Inputs = {};
 export type Stampfiles1Inputs = {};
+export type Stampsums1Inputs = {};
 export type Stampversion1Inputs = {};
 export type Statushint1Inputs = {};
 export type Storedcopies1Inputs = {};
 export type Storedlog1Inputs = {};
+export type Summissing1Inputs = { name: NonNullable<unknown>, calculated: NonNullable<unknown> };
+export type Sumwrong1Inputs = { name: NonNullable<unknown>, value: NonNullable<unknown>, calculated: NonNullable<unknown> };
+export type Sumshint1Inputs = {};
+export type Sumslines1Inputs = { count: NonNullable<unknown> };
+export type Sumsmore1Inputs = { count: NonNullable<unknown> };
+export type Sumsnotchecked2Inputs = {};
+export type Sumsright1Inputs = {};
+export type Sumsskippedlogistics2Inputs = {};
+export type Sumsskippedminimum2Inputs = {};
+export type Sumsskippednolines3Inputs = {};
+export type Sumsskippednumber2Inputs = { value: NonNullable<unknown> };
+export type Sumsskippedspecification2Inputs = {};
+export type Sumsskippedsublines3Inputs = {};
+export type Sumsskippedthirdparty3Inputs = {};
+export type Sumstitle1Inputs = {};
+export type Sumswrong1Inputs = { count: NonNullable<unknown> };
 export type Swapsides1Inputs = {};
 export type Switchtitle1Inputs = { label: NonNullable<unknown>, key: NonNullable<unknown> };
 export type Tabmenu1Inputs = {};
