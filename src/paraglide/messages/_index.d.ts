@@ -1457,7 +1457,7 @@ export { nosearchesstored2 as "noSearchesStored" };
 /**
 * | output |
 * | --- |
-* | "{name} isn't an XML, YAML or JSON file, so it wasn't opened." |
+* | "{name} isn't an XML, YAML, JSON or PDF file, so it wasn't opened." |
 *
 */
 declare const notafiletype3: ((inputs: Notafiletype3Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Notafiletype3Inputs, { locale?: "en" | "de" }, {}>;
@@ -1567,7 +1567,7 @@ export { openfilesinworkspace3 as "openFilesInWorkspace" };
 /**
 * | output |
 * | --- |
-* | "Open XML, YAML or JSON files in new tabs" |
+* | "Open XML, YAML, JSON or ZUGFeRD PDF files in new tabs" |
 *
 */
 declare const openfilestitle2: ((inputs?: Openfilestitle2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Openfilestitle2Inputs, { locale?: "en" | "de" }, {}>;
@@ -1606,6 +1606,46 @@ export { openintabstitle3 as "openInTabsTitle" };
 */
 declare const pathofentry2: ((inputs: Pathofentry2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Pathofentry2Inputs, { locale?: "en" | "de" }, {}>;
 export { pathofentry2 as "pathOfEntry" };
+/**
+* | output |
+* | --- |
+* | "Save it without encryption in a PDF program, then choose the new file." |
+*
+*/
+declare const pdfencryptedhint2: ((inputs?: Pdfencryptedhint2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Pdfencryptedhint2Inputs, { locale?: "en" | "de" }, {}>;
+export { pdfencryptedhint2 as "pdfEncryptedHint" };
+/**
+* | output |
+* | --- |
+* | "{name} is encrypted" |
+*
+*/
+declare const pdfencryptedtitle2: ((inputs: Pdfencryptedtitle2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Pdfencryptedtitle2Inputs, { locale?: "en" | "de" }, {}>;
+export { pdfencryptedtitle2 as "pdfEncryptedTitle" };
+/**
+* | output |
+* | --- |
+* | "This is the XML invoice embedded in the PDF. The PDF pages aren't shown." |
+*
+*/
+declare const pdfnote1: ((inputs?: Pdfnote1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Pdfnote1Inputs, { locale?: "en" | "de" }, {}>;
+export { pdfnote1 as "pdfNote" };
+/**
+* | output |
+* | --- |
+* | "Only PDFs with an embedded XML invoice can be shown, such as ZUGFeRD and Factur-X." |
+*
+*/
+declare const pdfwithoutinvoicehint3: ((inputs?: Pdfwithoutinvoicehint3Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Pdfwithoutinvoicehint3Inputs, { locale?: "en" | "de" }, {}>;
+export { pdfwithoutinvoicehint3 as "pdfWithoutInvoiceHint" };
+/**
+* | output |
+* | --- |
+* | "{name} has no e-invoice in it" |
+*
+*/
+declare const pdfwithoutinvoicetitle3: ((inputs: Pdfwithoutinvoicetitle3Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Pdfwithoutinvoicetitle3Inputs, { locale?: "en" | "de" }, {}>;
+export { pdfwithoutinvoicetitle3 as "pdfWithoutInvoiceTitle" };
 /**
 * | output |
 * | --- |
@@ -2475,7 +2515,7 @@ export { workspaceelsewheretitle2 as "workspaceElsewhereTitle" };
 /**
 * | output |
 * | --- |
-* | "Open XML, YAML or JSON files with the + button, or drop them here." |
+* | "Open XML, YAML, JSON or ZUGFeRD PDF files with the + button, or drop them here." |
 *
 */
 declare const workspaceemptyhint2: ((inputs?: Workspaceemptyhint2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Workspaceemptyhint2Inputs, { locale?: "en" | "de" }, {}>;
@@ -2719,6 +2759,11 @@ export type Openinowntab3Inputs = {};
 export type Openintabs2Inputs = {};
 export type Openintabstitle3Inputs = {};
 export type Pathofentry2Inputs = { kind: NonNullable<unknown> };
+export type Pdfencryptedhint2Inputs = {};
+export type Pdfencryptedtitle2Inputs = { name: NonNullable<unknown> };
+export type Pdfnote1Inputs = {};
+export type Pdfwithoutinvoicehint3Inputs = {};
+export type Pdfwithoutinvoicetitle3Inputs = { name: NonNullable<unknown> };
 export type Pingroup1Inputs = {};
 export type Pintab1Inputs = {};
 export type Pinnedtab1Inputs = {};

@@ -1,5 +1,4 @@
 import type { OpenedFile } from "../../formats/core/language";
-import { languageOf } from "../../formats/languages";
 import { getLog } from "../../log/logging";
 import { timed } from "../../log/timing";
 import { m } from "../../paraglide/messages";
@@ -25,7 +24,15 @@ import {
   tabsAt,
   type Workspace,
 } from "../state/workspace";
-import { pickFiles, type PickedFile, type ReadFailure, type ReadResult, readUrl } from "../storage/file-access";
+import {
+  isPdfName,
+  pickFiles,
+  type PickedFile,
+  type ReadFailure,
+  type ReadResult,
+  readUrl,
+  tabLanguageOf,
+} from "../storage/file-access";
 import { compareWithCopy, type FileCopies, type StoredCopy } from "../storage/file-copies";
 import { TabStrip } from "../tab-strip/tab-strip";
 import { createDropOverlay, listenToDrops } from "./file-drops";
@@ -35,6 +42,7 @@ import {
   createComparisonProblem,
   createCopyNote,
   createLoading,
+  createPdfNote,
   createProblem,
   type ShownCopy,
   showsCopy,
@@ -171,7 +179,7 @@ export class WorkspacePage implements Component {
     const added: Tab[] = [];
     let last: string | undefined;
     for (const picked of files) {
-      if (!languageOf(picked.name)) {
+      if (!tabLanguageOf(picked.name)) {
         rejected.push(picked.name);
         continue;
       }
@@ -214,7 +222,7 @@ export class WorkspacePage implements Component {
         isRead: result.ok,
         withText: request.text !== undefined,
       });
-      if (text === undefined || !languageOf(request.name)) {
+      if (text === undefined || !tabLanguageOf(request.name)) {
         unreadable.push(request.name);
         continue;
       }
@@ -428,7 +436,7 @@ export class WorkspacePage implements Component {
     if (current?.kind !== "view" || current.text !== text) {
       this.#setContent(tab.id, this.#viewOf(tab, text, copy));
     } else if (current.copy?.status !== copy?.status) {
-      this.#panels.setCopy(tab.id, copy, copy && this.#createCopyNote(tab, copy, current.viewer));
+      this.#panels.setCopy(tab.id, copy, this.#createNote(tab, copy, current.viewer));
       this.#renderStrip();
     }
   }
@@ -458,7 +466,7 @@ export class WorkspacePage implements Component {
    * @returns The content, or why the file can't be shown if no language reads it.
    */
   #viewOf(tab: Tab, text: string, copy: ShownCopy | null): TabContent {
-    const language = languageOf(tab.name);
+    const language = tabLanguageOf(tab.name);
     if (!language) return this.#problemOf(tab, "unreadable");
     const settings = this.#settings;
     const history =
@@ -471,7 +479,7 @@ export class WorkspacePage implements Component {
       characters: text.length,
     });
     const viewer = new Viewer(file, settings, history);
-    if (copy) viewer.setNotice(this.#createCopyNote(tab, copy, viewer));
+    viewer.setNotice(this.#createNote(tab, copy, viewer));
     return { kind: "view", viewer, file, text, copy };
   }
 
@@ -564,7 +572,7 @@ export class WorkspacePage implements Component {
   async #chooseFile(id: string): Promise<void> {
     const [picked] = await pickFiles(m.openFilesTitle());
     if (!picked || !tabById(this.#workspace, id)) return;
-    if (!languageOf(picked.name)) {
+    if (!tabLanguageOf(picked.name)) {
       this.#notice.show(m.notAFileType({ name: picked.name }));
       return;
     }
@@ -610,6 +618,20 @@ export class WorkspacePage implements Component {
   }
 
   /**
+   * Creates the note over a view, if it needs one: that it shows the stored copy of a file, or
+   * only the invoice in a PDF.
+   *
+   * @param tab - The tab.
+   * @param copy - Why the view shows the copy, or null if it shows the file as it is.
+   * @param viewer - The view.
+   * @returns The note, or null for none.
+   */
+  #createNote(tab: Tab, copy: ShownCopy | null, viewer: Viewer): HTMLElement | null {
+    if (copy) return this.#createCopyNote(tab, copy, viewer);
+    return isPdfName(tab.name) ? createPdfNote() : null;
+  }
+
+  /**
    * Creates the note over a view that shows the stored copy of a file.
    *
    * @param tab - The tab.
@@ -632,7 +654,7 @@ export class WorkspacePage implements Component {
         void this.#chooseFile(tab.id);
       },
       keepCopy: () => {
-        viewer.setNotice(null);
+        viewer.setNotice(this.#createNote(tab, null, viewer));
       },
     });
   }

@@ -1,6 +1,9 @@
 import { decodeFile } from "../../formats/core/decode";
-import { LANGUAGES } from "../../formats/languages";
+import type { Language } from "../../formats/core/language";
+import { languageOf, LANGUAGES } from "../../formats/languages";
+import { XML } from "../../formats/xml/xml-document";
 import { getLog } from "../../log/logging";
+import { isPdf, type PdfFailure, readEmbeddedInvoice } from "../../pdf/embedded-invoice";
 
 /** The logger of how the workspace reads files. */
 const log = getLog("workspace", "files");
@@ -25,9 +28,9 @@ export interface PickedFile {
 }
 
 /** Why a file could not be read. */
-export type ReadFailure = "unreadable" | "needs-permission";
+export type ReadFailure = "unreadable" | "needs-permission" | PdfFailure;
 
-/** The text of a file that could be read. */
+/** The text of a file that could be read. Of a PDF, the XML of the invoice embedded in it. */
 export interface ReadText {
   /** Tells this result apart from a failure: the file could be read. */
   readonly ok: true;
@@ -61,6 +64,9 @@ interface HandleItem {
 
 const UNREADABLE: ReadResult = { ok: false, reason: "unreadable" };
 
+/** The extension of PDFs, which open in tabs only, to show the invoice embedded in them. */
+const PDF_EXTENSION = ".pdf";
+
 /**
  * The file extensions the languages open, with their dots, such as `.xml`.
  *
@@ -68,6 +74,38 @@ const UNREADABLE: ReadResult = { ok: false, reason: "unreadable" };
  */
 export function openableExtensions(): string[] {
   return LANGUAGES.flatMap((language) => language.extensions.map((extension) => `.${extension}`));
+}
+
+/**
+ * Tells whether a file is a PDF by its name.
+ *
+ * @param name - The name of the file.
+ * @returns Whether it is.
+ */
+export function isPdfName(name: string): boolean {
+  return name.toLowerCase().endsWith(PDF_EXTENSION);
+}
+
+/**
+ * Returns the language a tab shows a file in. Of a PDF it shows the invoice, which is XML.
+ *
+ * @param name - The name of the file.
+ * @returns The language, or undefined if a tab can't show such files.
+ */
+export function tabLanguageOf(name: string): Language | undefined {
+  return isPdfName(name) ? XML : languageOf(name);
+}
+
+/**
+ * Turns the content of a file into the text a tab shows.
+ *
+ * @param bytes - The content.
+ * @returns The text, or why a PDF has none to show.
+ */
+async function readBytes(bytes: Uint8Array): Promise<ReadResult> {
+  if (!isPdf(bytes)) return { ok: true, text: decodeFile(bytes) };
+  const invoice = await readEmbeddedInvoice(bytes);
+  return invoice.ok ? { ok: true, text: decodeFile(invoice.xml) } : invoice;
 }
 
 /**
@@ -88,7 +126,7 @@ export async function readUrl(url: string, fetchFile: typeof fetch = fetch): Pro
       log.debug("Could not read {url}: status {status}", { url, status: response.status });
       return UNREADABLE;
     }
-    return { ok: true, text: decodeFile(new Uint8Array(await response.arrayBuffer())) };
+    return await readBytes(new Uint8Array(await response.arrayBuffer()));
   } catch (error) {
     // Firefox doesn't let the extension's pages read local files, and a file may be gone
     log.debug("Could not read {url} {error}", { url, error });
@@ -128,7 +166,7 @@ export async function readHandle(handle: FileHandle, mayAsk: boolean): Promise<R
  */
 export async function readBlob(file: Blob): Promise<ReadResult> {
   try {
-    return { ok: true, text: decodeFile(new Uint8Array(await file.arrayBuffer())) };
+    return await readBytes(new Uint8Array(await file.arrayBuffer()));
   } catch (error) {
     log.debug("Could not read a picked file {error}", { error });
     return UNREADABLE;
@@ -150,7 +188,7 @@ export async function pickFiles(description: string): Promise<PickedFile[]> {
   const picker = window as PickerWindow;
   if (picker.showOpenFilePicker) {
     try {
-      const accept = { "text/plain": extensions };
+      const accept = { "text/plain": extensions, "application/pdf": [PDF_EXTENSION] };
       const handles = await picker.showOpenFilePicker({ multiple: true, types: [{ description, accept }] });
       return handles.map((handle) => ({ name: handle.name, handle }));
     } catch {
@@ -161,7 +199,7 @@ export async function pickFiles(description: string): Promise<PickedFile[]> {
     const input = document.createElement("input");
     input.type = "file";
     input.multiple = true;
-    input.accept = extensions.join(",");
+    input.accept = [...extensions, PDF_EXTENSION].join(",");
     input.addEventListener("change", () => {
       resolve(Array.from(input.files ?? [], (file) => ({ name: file.name, file })));
     });

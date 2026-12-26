@@ -198,6 +198,11 @@
 /** @typedef {{}} Openintabs2Inputs */
 /** @typedef {{}} Openintabstitle3Inputs */
 /** @typedef {{ kind: NonNullable<unknown> }} Pathofentry2Inputs */
+/** @typedef {{}} Pdfencryptedhint2Inputs */
+/** @typedef {{ name: NonNullable<unknown> }} Pdfencryptedtitle2Inputs */
+/** @typedef {{}} Pdfnote1Inputs */
+/** @typedef {{}} Pdfwithoutinvoicehint3Inputs */
+/** @typedef {{ name: NonNullable<unknown> }} Pdfwithoutinvoicetitle3Inputs */
 /** @typedef {{}} Pingroup1Inputs */
 /** @typedef {{}} Pintab1Inputs */
 /** @typedef {{}} Pinnedtab1Inputs */
@@ -1068,7 +1073,7 @@ export const nosearchesstored2 = /** @type {(inputs: Nosearchesstored2Inputs) =>
 };
 
 export const notafiletype3 = /** @type {(inputs: Notafiletype3Inputs) => LocalizedString} */ (i) => {
-	return /** @type {LocalizedString} */ (`${i?.name} isn't an XML, YAML or JSON file, so it wasn't opened.`)
+	return /** @type {LocalizedString} */ (`${i?.name} isn't an XML, YAML, JSON or PDF file, so it wasn't opened.`)
 };
 
 export const notfound1 = /** @type {(inputs: Notfound1Inputs) => LocalizedString} */ () => {
@@ -1124,7 +1129,7 @@ export const openfilesinworkspace3 = /** @type {(inputs: Openfilesinworkspace3In
 };
 
 export const openfilestitle2 = /** @type {(inputs: Openfilestitle2Inputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Open XML, YAML or JSON files in new tabs`)
+	return /** @type {LocalizedString} */ (`Open XML, YAML, JSON or ZUGFeRD PDF files in new tabs`)
 };
 
 export const openinowntab3 = /** @type {(inputs: Openinowntab3Inputs) => LocalizedString} */ () => {
@@ -1143,6 +1148,26 @@ export const pathofentry2 = /** @type {(inputs: Pathofentry2Inputs) => Localized
 	if (i?.kind === "element") return /** @type {LocalizedString} */ (`Path of the element`);
 	if (i?.kind === "entry") return /** @type {LocalizedString} */ (`Path of the entry`);
 	return /** @type {LocalizedString} */ (`Path of the value`)
+};
+
+export const pdfencryptedhint2 = /** @type {(inputs: Pdfencryptedhint2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Save it without encryption in a PDF program, then choose the new file.`)
+};
+
+export const pdfencryptedtitle2 = /** @type {(inputs: Pdfencryptedtitle2Inputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.name} is encrypted`)
+};
+
+export const pdfnote1 = /** @type {(inputs: Pdfnote1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`This is the XML invoice embedded in the PDF. The PDF pages aren't shown.`)
+};
+
+export const pdfwithoutinvoicehint3 = /** @type {(inputs: Pdfwithoutinvoicehint3Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Only PDFs with an embedded XML invoice can be shown, such as ZUGFeRD and Factur-X.`)
+};
+
+export const pdfwithoutinvoicetitle3 = /** @type {(inputs: Pdfwithoutinvoicetitle3Inputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.name} has no e-invoice in it`)
 };
 
 export const pingroup1 = /** @type {(inputs: Pingroup1Inputs) => LocalizedString} */ () => {
@@ -1594,7 +1619,7 @@ export const workspaceelsewheretitle2 = /** @type {(inputs: Workspaceelsewhereti
 };
 
 export const workspaceemptyhint2 = /** @type {(inputs: Workspaceemptyhint2Inputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Open XML, YAML or JSON files with the + button, or drop them here.`)
+	return /** @type {LocalizedString} */ (`Open XML, YAML, JSON or ZUGFeRD PDF files with the + button, or drop them here.`)
 };
 
 export const workspaceemptytitle2 = /** @type {(inputs: Workspaceemptytitle2Inputs) => LocalizedString} */ () => {

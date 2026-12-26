@@ -1,7 +1,7 @@
 /**
  * What a tab shows in place of its file, or over it: that no file is open, that the file is
  * being read, why it can't be read, why two files can't be compared, and that the view shows the
- * stored copy of a file.
+ * stored copy of a file, or only the invoice in a PDF.
  *
  * @packageDocumentation
  */
@@ -97,8 +97,12 @@ export function createLoading(name: string): HTMLElement {
  */
 export function createProblem(name: string, reason: ReadFailure, actions: ProblemActions): HTMLElement {
   const needsPermission = reason === "needs-permission";
-  const title = needsPermission ? m.fileNeedsPermissionTitle({ name }) : m.fileUnreadableTitle({ name });
-  const hint = needsPermission ? m.fileNeedsPermissionHint() : m.fileUnreadableHint();
+  const { title, hint } = {
+    unreadable: { title: m.fileUnreadableTitle({ name }), hint: m.fileUnreadableHint() },
+    "needs-permission": { title: m.fileNeedsPermissionTitle({ name }), hint: m.fileNeedsPermissionHint() },
+    "pdf-without-invoice": { title: m.pdfWithoutInvoiceTitle({ name }), hint: m.pdfWithoutInvoiceHint() },
+    "pdf-encrypted": { title: m.pdfEncryptedTitle({ name }), hint: m.pdfEncryptedHint() },
+  }[reason];
   const buttons = createActions(
     createButton({
       label: needsPermission ? m.allowReading() : m.tryAgain(),
@@ -112,6 +116,15 @@ export function createProblem(name: string, reason: ReadFailure, actions: Proble
   const element = createElement("section", CLASS.tabMessage);
   element.append(createTitle("alert", title), createElement("p", undefined, hint), buttons);
   return element;
+}
+
+/**
+ * Creates the note over a view that shows the invoice in a PDF.
+ *
+ * @returns The note.
+ */
+export function createPdfNote(): HTMLElement {
+  return createElement("p", CLASS.pdfNote, m.pdfNote());
 }
 
 /**
