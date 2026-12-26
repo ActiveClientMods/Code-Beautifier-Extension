@@ -9,9 +9,15 @@
  * It has no CSS Custom Highlight API, which every supported browser has, so the page's
  * highlights are kept in a plain map here, as sets of ranges.
  *
+ * Bun has no `DecompressionStream` before 1.3.3, so one made of `node:zlib` takes its place. It
+ * is built on Bun's own streams, as the ones of happy-dom are incomplete.
+ *
  * @packageDocumentation
  */
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
+import { inflateSync } from "node:zlib";
+
+const BunTransformStream = TransformStream;
 
 GlobalRegistrator.register();
 
@@ -32,3 +38,20 @@ const css = CSS;
 Object.defineProperty(css, "highlights", { value: new Map<string, Highlight>() });
 Object.defineProperty(globalThis, "CSS", { value: css, configurable: true, writable: true });
 Object.assign(globalThis, { Highlight });
+
+/** Inflates zlib data. It gives everything at the end, where a browser gives it piece by piece. */
+class Inflater extends BunTransformStream<Uint8Array, Uint8Array> {
+  /** Creates a stream that inflates what is written to it. */
+  constructor() {
+    const chunks: Uint8Array[] = [];
+    super({
+      transform: (chunk) => {
+        chunks.push(chunk);
+      },
+      flush: (controller) => {
+        controller.enqueue(new Uint8Array(inflateSync(Buffer.concat(chunks))));
+      },
+    });
+  }
+}
+Object.assign(globalThis, { DecompressionStream: Inflater });
