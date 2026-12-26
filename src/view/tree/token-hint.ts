@@ -5,13 +5,16 @@ import { createElement } from "../dom";
 import type { TreeView } from "./tree-view";
 
 /** The classes of tokens that can have a hint, with the kind of token each one is. */
-const HINTED: readonly (readonly [className: string, kind: TokenKind])[] = [[CLASS.prefix, "prefix"]];
+const HINTED: readonly (readonly [className: string, kind: TokenKind])[] = [
+  [CLASS.prefix, "prefix"],
+  [CLASS.tagName, "tagName"],
+];
 /** The gap between a token and its hint, and between the hint and the edges of the window. */
 const GAP = 6;
 
 /**
  * A small box that tells more about the token under the pointer, such as the namespace a
- * prefix like `cbc:` stands for.
+ * prefix like `cbc:` stands for, or what a tag means in an e-invoice.
  *
  * @remarks
  * The language decides what a token's hint says, see `Syntax.tokenHint`. The box shows under

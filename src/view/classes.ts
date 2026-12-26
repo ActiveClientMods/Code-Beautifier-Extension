@@ -108,6 +108,7 @@ export const CLASS = {
   crumb: "xb-crumb",
   crumbId: "xb-crumb-id",
   crumbSeparator: "xb-crumb-separator",
+  crumbMeaning: "xb-crumb-meaning",
   hint: "xb-hint",
   tokenHint: "xb-token-hint",
 

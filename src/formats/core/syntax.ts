@@ -191,6 +191,15 @@ export interface Syntax<N extends object> {
   tokenHint?(node: N, kind: TokenKind, text: string): string | null;
 
   /**
+   * Says what an entry is in the format of the file, such as `BT-1 Invoice number` in an
+   * e-invoice. Languages without such formats leave this out.
+   *
+   * @param node - An entry.
+   * @returns What it is, or null if the format doesn't say.
+   */
+  describe?(node: N): string | null;
+
+  /**
    * Returns the file a line holds, if it is an embedded file.
    *
    * @param node - A line.

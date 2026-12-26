@@ -60,7 +60,7 @@
       background: var(--surface-hover);
     }
 
-    &:last-child {
+    &:not(:has(~ .xb-crumb)) {
       font-weight: 600;
     }
 
@@ -77,6 +77,13 @@
   .xb-crumb-separator {
     flex: none;
     color: var(--text-faint);
+  }
+
+  .xb-crumb-meaning {
+    flex: none;
+    margin-left: var(--space-2);
+    padding-right: var(--space-1);
+    color: var(--text);
   }
 
   .xb-hint {
