@@ -120,7 +120,10 @@ describe("terms in CII", () => {
           <a:ApplicableHeaderTradeAgreement><a:SellerTradeParty>
             <a:SpecifiedTaxRegistration><a:ID schemeID="FC">201/113</a:ID></a:SpecifiedTaxRegistration>
             <a:SpecifiedTaxRegistration><a:ID schemeID="VA">DE123</a:ID></a:SpecifiedTaxRegistration>
-          </a:SellerTradeParty></a:ApplicableHeaderTradeAgreement>
+          </a:SellerTradeParty><a:SellerTaxRepresentativeTradeParty>
+            <a:SpecifiedTaxRegistration><a:ID schemeID="FC">99/7</a:ID></a:SpecifiedTaxRegistration>
+            <a:SpecifiedTaxRegistration><a:ID schemeID="VA">DE456</a:ID></a:SpecifiedTaxRegistration>
+          </a:SellerTaxRepresentativeTradeParty></a:ApplicableHeaderTradeAgreement>
           <a:ApplicableHeaderTradeSettlement>
             <a:SpecifiedTradeAllowanceCharge><a:ChargeIndicator><u:Indicator>true</u:Indicator></a:ChargeIndicator>
               <a:ActualAmount>7</a:ActualAmount></a:SpecifiedTradeAllowanceCharge>
@@ -129,6 +132,7 @@ describe("terms in CII", () => {
       </r:CrossIndustryInvoice>`);
     expect(textsOf(invoice, "BT-31")).toEqual(["DE123"]);
     expect(textsOf(invoice, "BT-32")).toEqual(["201/113"]);
+    expect(textsOf(invoice, "BT-63")).toEqual(["DE456"]);
     expect(textsOf(invoice, "BT-92")).toEqual([]);
     expect(textsOf(invoice, "BT-99")).toEqual(["7"]);
   });
