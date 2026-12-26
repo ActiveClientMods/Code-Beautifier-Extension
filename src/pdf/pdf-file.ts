@@ -65,6 +65,8 @@ export class PdfFile {
     for (let start = START.exec(text); start; start = START.exec(text)) {
       const parser = new PdfParser(text, START.lastIndex);
       const value = readValue(parser);
+      // Going on where a damaged value stopped keeps a damaged file from being read over and over
+      START.lastIndex = parser.position;
       if (value === undefined) continue;
       const dictionary = value instanceof Map ? (value as PdfDictionary) : undefined;
       parser.skipGap();

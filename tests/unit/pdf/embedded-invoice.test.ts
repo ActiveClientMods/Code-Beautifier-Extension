@@ -104,6 +104,15 @@ trailer << /Root 1 0 R >>`;
     expect(await invoiceIn(new TextEncoder().encode(pdf))).toBe("pdf-without-invoice");
   });
 
+  test("gives up quickly on a damaged PDF", async () => {
+    const started = performance.now();
+    for (const object of ["1 0 obj (", "1 0 obj <<", "1 0 obj [", "1 0 obj <</Length 1>>stream\n"]) {
+      const pdf = new TextEncoder().encode(`%PDF-1.7\n${object.repeat(20_000)}`);
+      expect(await invoiceIn(pdf)).toBe("pdf-without-invoice");
+    }
+    expect(performance.now() - started).toBeLessThan(2000);
+  });
+
   test("finds the invoice in the sample", async () => {
     const xml = readFileSync("samples/zugferd-en16931.xml", "utf8");
     expect(await invoiceIn(readFileSync("samples/zugferd-invoice.pdf"))).toBe(xml);

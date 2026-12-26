@@ -203,6 +203,7 @@ export class PdfParser {
       }
       text += char;
     }
+    this.position = this.#text.length;
     throw new PdfSyntaxError("A string doesn't end");
   }
 
