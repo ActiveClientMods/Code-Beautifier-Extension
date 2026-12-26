@@ -54,6 +54,36 @@ export interface Conversion<N> {
   convert(node: N | null, indent: string): string;
 }
 
+/**
+ * Something wrong or unusual in the content of a file that is well-formed.
+ *
+ * @typeParam N - The type of the nodes of the language.
+ */
+export interface Finding<N> {
+  /** What it is. */
+  readonly text: string;
+  /** The entry it is about. */
+  readonly node: N;
+  /** The rule it breaks, such as `BR-CO-16`, or an empty string if it breaks none. */
+  readonly rule: string;
+}
+
+/**
+ * What checking the content of a file found, such as the sums of an e-invoice.
+ *
+ * @typeParam N - The type of the nodes of the language.
+ */
+export interface Checks<N> {
+  /** What is wrong. */
+  readonly findings: readonly Finding<N>[];
+  /** What is unusual, but allowed. */
+  readonly hints: readonly Finding<N>[];
+  /** How many checks were done. */
+  readonly done: number;
+  /** What was not checked, each with the reason, in words. */
+  readonly skipped: readonly string[];
+}
+
 /** What an entry is called: an XML element, a YAML entry or a JSON value. */
 export type EntryKind = "element" | "entry" | "value";
 
@@ -198,6 +228,14 @@ export interface Syntax<N extends object> {
    * @returns What it is, or null if the format doesn't say.
    */
   describe?(node: N): string | null;
+
+  /**
+   * Checks the sums in the file, such as the totals of an e-invoice. Languages without such
+   * formats leave this out.
+   *
+   * @returns What was found, or null if the file has no sums to check.
+   */
+  checkSums?(): Checks<N> | null;
 
   /**
    * Returns the file a line holds, if it is an embedded file.

@@ -1,9 +1,10 @@
 import { m } from "../../paraglide/messages";
 import { getLocale } from "../../paraglide/runtime";
-import type { Attachment, PathStep, PathSyntax, Shape, Syntax } from "../core/syntax";
+import type { Attachment, Checks, PathStep, PathSyntax, Shape, Syntax } from "../core/syntax";
 import type { TokenKind, TokenSink } from "../core/token-sink";
 import type { Layout, LayoutPolicy } from "./layout";
 import { Invoice } from "./invoice/invoice";
+import { checkSums } from "./invoice/sums";
 import { isElement, isText } from "./nodes";
 import { XmlWriter } from "./xml-writer";
 import { canReadPath, findByPath, xpathOf, xpathStep } from "./xpath";
@@ -139,6 +140,15 @@ export class XmlSyntax implements Syntax<Node> {
   describe(node: Node): string | null {
     const term = isElement(node) ? this.#invoice?.termOf(node) : null;
     return term ? `${term.id} ${term[getLocale()]}` : null;
+  }
+
+  /**
+   * Checks whether the amounts of an e-invoice add up.
+   *
+   * @returns What was found, or null outside of e-invoices and where there is nothing to check.
+   */
+  checkSums(): Checks<Node> | null {
+    return this.#invoice && checkSums(this.#invoice);
   }
 
   /**

@@ -104,6 +104,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{ children: NonNullable<unknown>, others: NonNullable<unknown> }} Foldedsummarywithothers3Inputs */
 /** @typedef {{}} FoundInputs */
 /** @typedef {{ count: NonNullable<unknown> }} Foundcount1Inputs */
+/** @typedef {{}} Gotosum2Inputs */
 /** @typedef {{}} Gotoworkspace2Inputs */
 /** @typedef {{}} Groupappearance1Inputs */
 /** @typedef {{ group: NonNullable<unknown> }} Groupchiptitle2Inputs */
@@ -257,10 +258,27 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Stampdepth1Inputs */
 /** @typedef {{}} Stampfile1Inputs */
 /** @typedef {{}} Stampfiles1Inputs */
+/** @typedef {{}} Stampsums1Inputs */
 /** @typedef {{}} Stampversion1Inputs */
 /** @typedef {{}} Statushint1Inputs */
 /** @typedef {{}} Storedcopies1Inputs */
 /** @typedef {{}} Storedlog1Inputs */
+/** @typedef {{ name: NonNullable<unknown>, calculated: NonNullable<unknown> }} Summissing1Inputs */
+/** @typedef {{ name: NonNullable<unknown>, value: NonNullable<unknown>, calculated: NonNullable<unknown> }} Sumwrong1Inputs */
+/** @typedef {{}} Sumshint1Inputs */
+/** @typedef {{ count: NonNullable<unknown> }} Sumslines1Inputs */
+/** @typedef {{ count: NonNullable<unknown> }} Sumsmore1Inputs */
+/** @typedef {{}} Sumsnotchecked2Inputs */
+/** @typedef {{}} Sumsright1Inputs */
+/** @typedef {{}} Sumsskippedlogistics2Inputs */
+/** @typedef {{}} Sumsskippedminimum2Inputs */
+/** @typedef {{}} Sumsskippednolines3Inputs */
+/** @typedef {{ value: NonNullable<unknown> }} Sumsskippednumber2Inputs */
+/** @typedef {{}} Sumsskippedspecification2Inputs */
+/** @typedef {{}} Sumsskippedsublines3Inputs */
+/** @typedef {{}} Sumsskippedthirdparty3Inputs */
+/** @typedef {{}} Sumstitle1Inputs */
+/** @typedef {{ count: NonNullable<unknown> }} Sumswrong1Inputs */
 /** @typedef {{}} Swapsides1Inputs */
 /** @typedef {{ label: NonNullable<unknown>, key: NonNullable<unknown> }} Switchtitle1Inputs */
 /** @typedef {{}} Tabmenu1Inputs */
@@ -1845,6 +1863,21 @@ const foundcount1 = /** @type {((inputs: Foundcount1Inputs, options?: { locale?:
 	return __en.foundcount1(inputs)
 });
 export { foundcount1 as "foundCount" }
+/**
+* | output |
+* | --- |
+* | "Go to this element" |
+*
+* @param {Gotosum2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const gotosum2 = /** @type {((inputs?: Gotosum2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Gotosum2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.gotosum2(inputs)
+	return __en.gotosum2(inputs)
+});
+export { gotosum2 as "goToSum" }
 /**
 * | output |
 * | --- |
@@ -4157,6 +4190,21 @@ export { stampfiles1 as "stampFiles" }
 /**
 * | output |
 * | --- |
+* | "Sums" |
+*
+* @param {Stampsums1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const stampsums1 = /** @type {((inputs?: Stampsums1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Stampsums1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.stampsums1(inputs)
+	return __en.stampsums1(inputs)
+});
+export { stampsums1 as "stampSums" }
+/**
+* | output |
+* | --- |
 * | "Version" |
 *
 * @param {Stampversion1Inputs} inputs
@@ -4214,6 +4262,247 @@ const storedlog1 = /** @type {((inputs?: Storedlog1Inputs, options?: { locale?: 
 	return __en.storedlog1(inputs)
 });
 export { storedlog1 as "storedLog" }
+/**
+* | output |
+* | --- |
+* | "{name} is missing, calculated {calculated}" |
+*
+* @param {Summissing1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const summissing1 = /** @type {((inputs: Summissing1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Summissing1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.summissing1(inputs)
+	return __en.summissing1(inputs)
+});
+export { summissing1 as "sumMissing" }
+/**
+* | output |
+* | --- |
+* | "{name} is {value}, calculated {calculated}" |
+*
+* @param {Sumwrong1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const sumwrong1 = /** @type {((inputs: Sumwrong1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Sumwrong1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.sumwrong1(inputs)
+	return __en.sumwrong1(inputs)
+});
+export { sumwrong1 as "sumWrong" }
+/**
+* | output |
+* | --- |
+* | "Checks the sums only. This is not a full validation." |
+*
+* @param {Sumshint1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const sumshint1 = /** @type {((inputs?: Sumshint1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Sumshint1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.sumshint1(inputs)
+	return __en.sumshint1(inputs)
+});
+export { sumshint1 as "sumsHint" }
+/**
+* | countPlural | output |
+* | --- | --- |
+* | "one" | "{count} line amount differs from quantity times price. EN 16931 allows this." |
+* | * | "{count} line amounts differ from quantity times price. EN 16931 allows this." |
+*
+* @param {Sumslines1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const sumslines1 = /** @type {((inputs: Sumslines1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Sumslines1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.sumslines1(inputs)
+	return __en.sumslines1(inputs)
+});
+export { sumslines1 as "sumsLines" }
+/**
+* | output |
+* | --- |
+* | "Show {count} more" |
+*
+* @param {Sumsmore1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const sumsmore1 = /** @type {((inputs: Sumsmore1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Sumsmore1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.sumsmore1(inputs)
+	return __en.sumsmore1(inputs)
+});
+export { sumsmore1 as "sumsMore" }
+/**
+* | output |
+* | --- |
+* | "Not checked" |
+*
+* @param {Sumsnotchecked2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const sumsnotchecked2 = /** @type {((inputs?: Sumsnotchecked2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Sumsnotchecked2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.sumsnotchecked2(inputs)
+	return __en.sumsnotchecked2(inputs)
+});
+export { sumsnotchecked2 as "sumsNotChecked" }
+/**
+* | output |
+* | --- |
+* | "Add up" |
+*
+* @param {Sumsright1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const sumsright1 = /** @type {((inputs?: Sumsright1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Sumsright1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.sumsright1(inputs)
+	return __en.sumsright1(inputs)
+});
+export { sumsright1 as "sumsRight" }
+/**
+* | output |
+* | --- |
+* | "Not checked: the total of the charges and the taxable amounts, because there are separate logistics charges." |
+*
+* @param {Sumsskippedlogistics2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const sumsskippedlogistics2 = /** @type {((inputs?: Sumsskippedlogistics2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Sumsskippedlogistics2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.sumsskippedlogistics2(inputs)
+	return __en.sumsskippedlogistics2(inputs)
+});
+export { sumsskippedlogistics2 as "sumsSkippedLogistics" }
+/**
+* | output |
+* | --- |
+* | "Not checked: the amount due, because the MINIMUM profile leaves out what was already paid." |
+*
+* @param {Sumsskippedminimum2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const sumsskippedminimum2 = /** @type {((inputs?: Sumsskippedminimum2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Sumsskippedminimum2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.sumsskippedminimum2(inputs)
+	return __en.sumsskippedminimum2(inputs)
+});
+export { sumsskippedminimum2 as "sumsSkippedMinimum" }
+/**
+* | output |
+* | --- |
+* | "Not checked: the lines, their total and the taxable amounts, because the invoice has no lines." |
+*
+* @param {Sumsskippednolines3Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const sumsskippednolines3 = /** @type {((inputs?: Sumsskippednolines3Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Sumsskippednolines3Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.sumsskippednolines3(inputs)
+	return __en.sumsskippednolines3(inputs)
+});
+export { sumsskippednolines3 as "sumsSkippedNoLines" }
+/**
+* | output |
+* | --- |
+* | "Not checked: sums with {value}, which is not a number." |
+*
+* @param {Sumsskippednumber2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const sumsskippednumber2 = /** @type {((inputs: Sumsskippednumber2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Sumsskippednumber2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.sumsskippednumber2(inputs)
+	return __en.sumsskippednumber2(inputs)
+});
+export { sumsskippednumber2 as "sumsSkippedNumber" }
+/**
+* | output |
+* | --- |
+* | "Not checked: the invoice doesn't say that it follows EN 16931:2017." |
+*
+* @param {Sumsskippedspecification2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const sumsskippedspecification2 = /** @type {((inputs?: Sumsskippedspecification2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Sumsskippedspecification2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.sumsskippedspecification2(inputs)
+	return __en.sumsskippedspecification2(inputs)
+});
+export { sumsskippedspecification2 as "sumsSkippedSpecification" }
+/**
+* | output |
+* | --- |
+* | "Not checked: the lines, their total and the taxable amounts, because some lines have lines of their own." |
+*
+* @param {Sumsskippedsublines3Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const sumsskippedsublines3 = /** @type {((inputs?: Sumsskippedsublines3Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Sumsskippedsublines3Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.sumsskippedsublines3(inputs)
+	return __en.sumsskippedsublines3(inputs)
+});
+export { sumsskippedsublines3 as "sumsSkippedSubLines" }
+/**
+* | output |
+* | --- |
+* | "Not checked: the amount due, because there are payments of a third party." |
+*
+* @param {Sumsskippedthirdparty3Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const sumsskippedthirdparty3 = /** @type {((inputs?: Sumsskippedthirdparty3Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Sumsskippedthirdparty3Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.sumsskippedthirdparty3(inputs)
+	return __en.sumsskippedthirdparty3(inputs)
+});
+export { sumsskippedthirdparty3 as "sumsSkippedThirdParty" }
+/**
+* | output |
+* | --- |
+* | "These sums don't add up" |
+*
+* @param {Sumstitle1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const sumstitle1 = /** @type {((inputs?: Sumstitle1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Sumstitle1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.sumstitle1(inputs)
+	return __en.sumstitle1(inputs)
+});
+export { sumstitle1 as "sumsTitle" }
+/**
+* | output |
+* | --- |
+* | "{count} wrong" |
+*
+* @param {Sumswrong1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const sumswrong1 = /** @type {((inputs: Sumswrong1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Sumswrong1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.sumswrong1(inputs)
+	return __en.sumswrong1(inputs)
+});
+export { sumswrong1 as "sumsWrong" }
 /**
 * | output |
 * | --- |

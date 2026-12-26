@@ -102,6 +102,7 @@
 /** @typedef {{ children: NonNullable<unknown>, others: NonNullable<unknown> }} Foldedsummarywithothers3Inputs */
 /** @typedef {{}} FoundInputs */
 /** @typedef {{ count: NonNullable<unknown> }} Foundcount1Inputs */
+/** @typedef {{}} Gotosum2Inputs */
 /** @typedef {{}} Gotoworkspace2Inputs */
 /** @typedef {{}} Groupappearance1Inputs */
 /** @typedef {{ group: NonNullable<unknown> }} Groupchiptitle2Inputs */
@@ -255,10 +256,27 @@
 /** @typedef {{}} Stampdepth1Inputs */
 /** @typedef {{}} Stampfile1Inputs */
 /** @typedef {{}} Stampfiles1Inputs */
+/** @typedef {{}} Stampsums1Inputs */
 /** @typedef {{}} Stampversion1Inputs */
 /** @typedef {{}} Statushint1Inputs */
 /** @typedef {{}} Storedcopies1Inputs */
 /** @typedef {{}} Storedlog1Inputs */
+/** @typedef {{ name: NonNullable<unknown>, calculated: NonNullable<unknown> }} Summissing1Inputs */
+/** @typedef {{ name: NonNullable<unknown>, value: NonNullable<unknown>, calculated: NonNullable<unknown> }} Sumwrong1Inputs */
+/** @typedef {{}} Sumshint1Inputs */
+/** @typedef {{ count: NonNullable<unknown> }} Sumslines1Inputs */
+/** @typedef {{ count: NonNullable<unknown> }} Sumsmore1Inputs */
+/** @typedef {{}} Sumsnotchecked2Inputs */
+/** @typedef {{}} Sumsright1Inputs */
+/** @typedef {{}} Sumsskippedlogistics2Inputs */
+/** @typedef {{}} Sumsskippedminimum2Inputs */
+/** @typedef {{}} Sumsskippednolines3Inputs */
+/** @typedef {{ value: NonNullable<unknown> }} Sumsskippednumber2Inputs */
+/** @typedef {{}} Sumsskippedspecification2Inputs */
+/** @typedef {{}} Sumsskippedsublines3Inputs */
+/** @typedef {{}} Sumsskippedthirdparty3Inputs */
+/** @typedef {{}} Sumstitle1Inputs */
+/** @typedef {{ count: NonNullable<unknown> }} Sumswrong1Inputs */
 /** @typedef {{}} Swapsides1Inputs */
 /** @typedef {{ label: NonNullable<unknown>, key: NonNullable<unknown> }} Switchtitle1Inputs */
 /** @typedef {{}} Tabmenu1Inputs */
@@ -729,6 +747,10 @@ export const found = /** @type {(inputs: FoundInputs) => LocalizedString} */ () 
 
 export const foundcount1 = /** @type {(inputs: Foundcount1Inputs) => LocalizedString} */ (i) => {
 	return /** @type {LocalizedString} */ (`${__paraglideRegistry.number("de", i?.count, {}, true)} gefunden`)
+};
+
+export const gotosum2 = /** @type {(inputs: Gotosum2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Zu diesem Element gehen`)
 };
 
 export const gotoworkspace2 = /** @type {(inputs: Gotoworkspace2Inputs) => LocalizedString} */ () => {
@@ -1370,6 +1392,10 @@ export const stampfiles1 = /** @type {(inputs: Stampfiles1Inputs) => LocalizedSt
 	return /** @type {LocalizedString} */ (`Dateien`)
 };
 
+export const stampsums1 = /** @type {(inputs: Stampsums1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Summen`)
+};
+
 export const stampversion1 = /** @type {(inputs: Stampversion1Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Version`)
 };
@@ -1384,6 +1410,72 @@ export const storedcopies1 = /** @type {(inputs: Storedcopies1Inputs) => Localiz
 
 export const storedlog1 = /** @type {(inputs: Storedlog1Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Gespeichertes Protokoll`)
+};
+
+export const summissing1 = /** @type {(inputs: Summissing1Inputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.name} fehlt, berechnet ${i?.calculated}`)
+};
+
+export const sumwrong1 = /** @type {(inputs: Sumwrong1Inputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.name} ist ${i?.value}, berechnet ${i?.calculated}`)
+};
+
+export const sumshint1 = /** @type {(inputs: Sumshint1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Prüft nur die Summen. Das ist keine vollständige Validierung.`)
+};
+
+export const sumslines1 = /** @type {(inputs: Sumslines1Inputs) => LocalizedString} */ (i) => {
+	const countPlural = __paraglideRegistry.plural("de", i?.count, {}, true);
+	if (countPlural === "one") return /** @type {LocalizedString} */ (`${__paraglideRegistry.number("de", i?.count, {}, true)} Positionsbetrag weicht von Menge mal Preis ab. EN 16931 erlaubt das.`);
+	return /** @type {LocalizedString} */ (`${__paraglideRegistry.number("de", i?.count, {}, true)} Positionsbeträge weichen von Menge mal Preis ab. EN 16931 erlaubt das.`)
+};
+
+export const sumsmore1 = /** @type {(inputs: Sumsmore1Inputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.count} weitere anzeigen`)
+};
+
+export const sumsnotchecked2 = /** @type {(inputs: Sumsnotchecked2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Nicht geprüft`)
+};
+
+export const sumsright1 = /** @type {(inputs: Sumsright1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Stimmen`)
+};
+
+export const sumsskippedlogistics2 = /** @type {(inputs: Sumsskippedlogistics2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Nicht geprüft: die Summe der Zuschläge und die Steuerbasisbeträge, weil es gesonderte Logistikkosten gibt.`)
+};
+
+export const sumsskippedminimum2 = /** @type {(inputs: Sumsskippedminimum2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Nicht geprüft: der fällige Betrag, weil das Profil MINIMUM bereits gezahlte Beträge weglässt.`)
+};
+
+export const sumsskippednolines3 = /** @type {(inputs: Sumsskippednolines3Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Nicht geprüft: die Positionen, ihre Summe und die Steuerbasisbeträge, weil die Rechnung keine Positionen hat.`)
+};
+
+export const sumsskippednumber2 = /** @type {(inputs: Sumsskippednumber2Inputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Nicht geprüft: Summen mit ${i?.value}, weil das keine Zahl ist.`)
+};
+
+export const sumsskippedspecification2 = /** @type {(inputs: Sumsskippedspecification2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Nicht geprüft: Die Rechnung gibt nicht an, dass sie EN 16931:2017 folgt.`)
+};
+
+export const sumsskippedsublines3 = /** @type {(inputs: Sumsskippedsublines3Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Nicht geprüft: die Positionen, ihre Summe und die Steuerbasisbeträge, weil Positionen eigene Unterpositionen haben.`)
+};
+
+export const sumsskippedthirdparty3 = /** @type {(inputs: Sumsskippedthirdparty3Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Nicht geprüft: der fällige Betrag, weil es Zahlungen Dritter gibt.`)
+};
+
+export const sumstitle1 = /** @type {(inputs: Sumstitle1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Diese Summen stimmen nicht`)
+};
+
+export const sumswrong1 = /** @type {(inputs: Sumswrong1Inputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.count} falsch`)
 };
 
 export const swapsides1 = /** @type {(inputs: Swapsides1Inputs) => LocalizedString} */ () => {
