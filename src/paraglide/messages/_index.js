@@ -200,6 +200,11 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Openintabs2Inputs */
 /** @typedef {{}} Openintabstitle3Inputs */
 /** @typedef {{ kind: NonNullable<unknown> }} Pathofentry2Inputs */
+/** @typedef {{}} Pdfencryptedhint2Inputs */
+/** @typedef {{ name: NonNullable<unknown> }} Pdfencryptedtitle2Inputs */
+/** @typedef {{}} Pdfnote1Inputs */
+/** @typedef {{}} Pdfwithoutinvoicehint3Inputs */
+/** @typedef {{ name: NonNullable<unknown> }} Pdfwithoutinvoicetitle3Inputs */
 /** @typedef {{}} Pingroup1Inputs */
 /** @typedef {{}} Pintab1Inputs */
 /** @typedef {{}} Pinnedtab1Inputs */
@@ -3026,7 +3031,7 @@ export { nosearchesstored2 as "noSearchesStored" }
 /**
 * | output |
 * | --- |
-* | "{name} isn't an XML, YAML or JSON file, so it wasn't opened." |
+* | "{name} isn't an XML, YAML, JSON or PDF file, so it wasn't opened." |
 *
 * @param {Notafiletype3Inputs} inputs
 * @param {{ locale?: "en" | "de" }} options
@@ -3234,7 +3239,7 @@ export { openfilesinworkspace3 as "openFilesInWorkspace" }
 /**
 * | output |
 * | --- |
-* | "Open XML, YAML or JSON files in new tabs" |
+* | "Open XML, YAML, JSON or ZUGFeRD PDF files in new tabs" |
 *
 * @param {Openfilestitle2Inputs} inputs
 * @param {{ locale?: "en" | "de" }} options
@@ -3308,6 +3313,81 @@ const pathofentry2 = /** @type {((inputs: Pathofentry2Inputs, options?: { locale
 	return __en.pathofentry2(inputs)
 });
 export { pathofentry2 as "pathOfEntry" }
+/**
+* | output |
+* | --- |
+* | "Save it without encryption in a PDF program, then choose the new file." |
+*
+* @param {Pdfencryptedhint2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const pdfencryptedhint2 = /** @type {((inputs?: Pdfencryptedhint2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Pdfencryptedhint2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.pdfencryptedhint2(inputs)
+	return __en.pdfencryptedhint2(inputs)
+});
+export { pdfencryptedhint2 as "pdfEncryptedHint" }
+/**
+* | output |
+* | --- |
+* | "{name} is encrypted" |
+*
+* @param {Pdfencryptedtitle2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const pdfencryptedtitle2 = /** @type {((inputs: Pdfencryptedtitle2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Pdfencryptedtitle2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.pdfencryptedtitle2(inputs)
+	return __en.pdfencryptedtitle2(inputs)
+});
+export { pdfencryptedtitle2 as "pdfEncryptedTitle" }
+/**
+* | output |
+* | --- |
+* | "This is the XML invoice embedded in the PDF. The PDF pages aren't shown." |
+*
+* @param {Pdfnote1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const pdfnote1 = /** @type {((inputs?: Pdfnote1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Pdfnote1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.pdfnote1(inputs)
+	return __en.pdfnote1(inputs)
+});
+export { pdfnote1 as "pdfNote" }
+/**
+* | output |
+* | --- |
+* | "Only PDFs with an embedded XML invoice can be shown, such as ZUGFeRD and Factur-X." |
+*
+* @param {Pdfwithoutinvoicehint3Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const pdfwithoutinvoicehint3 = /** @type {((inputs?: Pdfwithoutinvoicehint3Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Pdfwithoutinvoicehint3Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.pdfwithoutinvoicehint3(inputs)
+	return __en.pdfwithoutinvoicehint3(inputs)
+});
+export { pdfwithoutinvoicehint3 as "pdfWithoutInvoiceHint" }
+/**
+* | output |
+* | --- |
+* | "{name} has no e-invoice in it" |
+*
+* @param {Pdfwithoutinvoicetitle3Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const pdfwithoutinvoicetitle3 = /** @type {((inputs: Pdfwithoutinvoicetitle3Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Pdfwithoutinvoicetitle3Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.pdfwithoutinvoicetitle3(inputs)
+	return __en.pdfwithoutinvoicetitle3(inputs)
+});
+export { pdfwithoutinvoicetitle3 as "pdfWithoutInvoiceTitle" }
 /**
 * | output |
 * | --- |
@@ -4926,7 +5006,7 @@ export { workspaceelsewheretitle2 as "workspaceElsewhereTitle" }
 /**
 * | output |
 * | --- |
-* | "Open XML, YAML or JSON files with the + button, or drop them here." |
+* | "Open XML, YAML, JSON or ZUGFeRD PDF files with the + button, or drop them here." |
 *
 * @param {Workspaceemptyhint2Inputs} inputs
 * @param {{ locale?: "en" | "de" }} options

@@ -341,6 +341,17 @@
   }
 
   /* The note over a view that shows a stored copy: why, when it was stored, and what can be done */
+  /* Says that a tab shows only the invoice in a PDF. It is no warning, so it has no colour */
+  .xb-pdf-note {
+    margin: var(--space-4) var(--space-4) 0;
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius);
+    background: var(--surface-chrome);
+    color: var(--text-muted);
+    font: var(--text-md) / var(--leading) var(--font-ui);
+  }
+
   .xb-copy-note {
     margin: var(--space-4) var(--space-4) 0;
     padding: var(--space-3) var(--space-4);

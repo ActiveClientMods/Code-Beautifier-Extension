@@ -5,8 +5,11 @@ import {
   openableExtensions,
   readBlob,
   readHandle,
+  type ReadResult,
   readUrl,
+  tabLanguageOf,
 } from "../../../../src/workspace/storage/file-access.ts";
+import { pdfWith } from "../../../support/pdf.ts";
 
 /**
  * Makes a `fetch` that answers every request with one response, or fails.
@@ -113,6 +116,33 @@ describe("readBlob", () => {
   test("says the file can't be read when reading fails", async () => {
     const broken = { arrayBuffer: () => Promise.reject(new DOMException("changed", "NotReadableError")) };
     expect(await readBlob(broken as unknown as Blob)).toEqual({ ok: false, reason: "unreadable" });
+  });
+});
+
+describe("PDFs", () => {
+  test("give the invoice embedded in them, from an address, a handle or a picked file", async () => {
+    const pdf = pdfWith({ "factur-x.xml": '<?xml version="1.0" encoding="UTF-8"?><a>ä</a>' });
+    const expected: ReadResult = { ok: true, text: '<?xml version="1.0" encoding="UTF-8"?><a>ä</a>' };
+    expect(await readBlob(new Blob([pdf]))).toEqual(expected);
+    expect(await readUrl("file:///C:/a.pdf", fakeFetch(new Response(pdf)).fetch)).toEqual(expected);
+  });
+
+  test("say why they give none", async () => {
+    expect(await readBlob(new Blob([pdfWith({})]))).toEqual({ ok: false, reason: "pdf-without-invoice" });
+    expect(await readBlob(new Blob([pdfWith({}, { isEncrypted: true })]))).toEqual({
+      ok: false,
+      reason: "pdf-encrypted",
+    });
+  });
+
+  test("open in tabs as XML, like the other files in their own language", () => {
+    expect(["a.pdf", "A.PDF", "a.xml", "a.yml"].map((name) => tabLanguageOf(name)?.name)).toEqual([
+      "XML",
+      "XML",
+      "XML",
+      "YAML",
+    ]);
+    expect(tabLanguageOf("a.pdf.txt")).toBeUndefined();
   });
 });
 

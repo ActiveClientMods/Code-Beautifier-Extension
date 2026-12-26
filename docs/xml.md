@@ -65,6 +65,15 @@ In a UBL or CII e-invoice, these sums are calculated again, exactly and with the
 
 **What isn't checked:** where a file goes beyond EN 16931, the affected sum is left out, and the tooltip in the toolbar says why. That is the case for lines within lines, separate logistics charges and payments of a third party (all ZUGFeRD EXTENDED or XRechnung Extension), for invoices without lines (ZUGFeRD MINIMUM and BASIC WL), and for the amount due in MINIMUM. An invoice that doesn't say it follows EN 16931:2017 is not checked at all, nor is a file with an error.
 
+## Invoices in PDFs
+
+A ZUGFeRD or Factur-X invoice is a PDF with the invoice embedded in it as XML. [Tabs](usage.md#tabs) reads that XML and shows it like any other file, with everything above.
+
+- **Which file:** `factur-x.xml`, `xrechnung.xml` or `zugferd-invoice.xml`, in upper or lower case, otherwise the only XML file in the PDF. When there are several others, none is shown, as nothing says which one is the invoice.
+- **Changed PDFs:** only files that are still in the PDF count, not ones an earlier version had.
+- **Not shown:** the pages of the PDF, encrypted PDFs, even ones that open without a password, and files packed in another way than Flate, which hardly any program uses.
+- **No comparison with the pages:** whether the XML says the same as the pages of the PDF isn't checked.
+
 ## Samples
 
 | File | What it shows |
@@ -78,6 +87,7 @@ In a UBL or CII e-invoice, these sums are calculated again, exactly and with the
 | `soap-envelope.xml` | SOAP 1.2 with WS-Security: many prefixes, a redefined and undeclared default namespace, long tags |
 | `atom-feed.xml` | Atom feed with embedded XHTML (the browser skips its own viewer for this), escaped HTML, mixed content |
 | `maven-pom.xml` | Deep build file with comments, `${…}` placeholders and many same-named siblings |
+| `zugferd-invoice.pdf` | A one-page PDF with `zugferd-en16931.xml` embedded as `factur-x.xml`, for Tabs. It is no PDF/A-3 file, as a real ZUGFeRD invoice has to be |
 | `invoice-schema.xml` | XML Schema with nested types, multi-line documentation and regex patterns |
 | `xslt-stylesheet.xml` | An XSLT stylesheet as data: XPath with `&lt;` and `&amp;`, `{…}` attribute templates |
 | `word-document.xml` | WordprocessingML (the XML inside a .docx): many namespaces, `xml:space="preserve"`, math, a table |

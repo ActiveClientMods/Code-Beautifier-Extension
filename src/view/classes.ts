@@ -167,6 +167,7 @@ export const CLASS = {
   tabMessage: "xb-tab-message",
   tabMessageActions: "xb-tab-message-actions",
   copyNote: "xb-copy-note",
+  pdfNote: "xb-pdf-note",
   workspaceEmpty: "xb-workspace-empty",
   workspaceNotice: "xb-workspace-notice",
   dropOverlay: "xb-drop-overlay",

@@ -39,6 +39,7 @@ import { testLog } from "./suites/log.ts";
 import { testManifest } from "./suites/manifest.ts";
 import { testManyTabs } from "./suites/many-tabs.ts";
 import { testOpenInTabs } from "./suites/open-in-tabs.ts";
+import { testPdfInvoices } from "./suites/pdf-invoices.ts";
 import { testSearchHistory } from "./suites/search-history.ts";
 import { testSettings } from "./suites/settings.ts";
 import { testStoredCopies } from "./suites/stored-copies.ts";
@@ -80,6 +81,7 @@ try {
   if ("many tabs".includes(filter)) await testManyTabs(browser, report);
   if ("tab groups".includes(filter)) await testTabGroups(browser, report);
   if ("stored copies".includes(filter)) await testStoredCopies(browser, report);
+  if ("pdf invoices".includes(filter)) await testPdfInvoices(browser, report);
   if ("comparisons".includes(filter)) await testComparisons(browser, report);
   if ("open in tabs".includes(filter)) await testOpenInTabs(browser, report);
   if ("log".includes(filter)) await testLog(browser, report);

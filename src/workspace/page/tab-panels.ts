@@ -119,7 +119,8 @@ export class TabPanels implements Component {
     const marks = new Map<string, TabMark>();
     for (const [id, content] of this.#contents) {
       if (content.kind === "loading") marks.set(id, "loading");
-      else if (content.kind === "problem") marks.set(id, content.reason);
+      else if (content.kind === "problem")
+        marks.set(id, content.reason === "needs-permission" ? content.reason : "unreadable");
       else if (content.kind === "view" && content.copy) marks.set(id, "stored-copy");
     }
     return marks;
