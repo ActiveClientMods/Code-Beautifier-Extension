@@ -33,6 +33,7 @@ Open an `.xml`, `.yaml`, `.yml` or `.json` file from your disk and the extension
 - <img src="docs/images/icons/list-tree.svg" width="18" height="18" align="absmiddle" alt=""> **Folding** of any entry, everything inside it, or the whole file to a depth, smooth even with tens of thousands of entries
 - <img src="docs/images/icons/search.svg" width="18" height="18" align="absmiddle" alt=""> **Search** that also finds matches in folded parts, with marks next to the scrollbar and a history per file
 - <img src="docs/images/icons/route.svg" width="18" height="18" align="absmiddle" alt=""> **Paths and queries:** paste an XPath or JSONPath to go there, or a query such as `//cac:InvoiceLine` to step through what it finds
+- <img src="docs/images/icons/receipt-text.svg" width="18" height="18" align="absmiddle" alt=""> **E-invoices:** see which EN 16931 field a tag is, such as `BT-1 Invoice number`, and search for a field by its number
 - <img src="docs/images/icons/copy.svg" width="18" height="18" align="absmiddle" alt=""> **Copy** the file, an entry, its path or its plain text, and **Copy as JSON** or **Copy as YAML**
 - <img src="docs/images/icons/paperclip.svg" width="18" height="18" align="absmiddle" alt=""> **Long values and attachments:** embedded base64 files, as in e-invoices, are shortened or hidden behind a badge, and get **Open** and **Save**
 - <img src="docs/images/icons/file-exclamation-point.svg" width="18" height="18" align="absmiddle" alt=""> **Broken files** show what could be read, with the error's line and column
@@ -143,7 +144,7 @@ The extension only runs on local `.xml`, `.yaml`, `.yml` and `.json` files and o
 
 ## Credits
 
-Icons are from [Lucide](https://lucide.dev) (ISC license). Translations are compiled by [Paraglide JS](https://inlang.com/m/gerre34r/library-inlang-paraglideJs). YAML is read with [yaml](https://eemeli.org/yaml/) (ISC license), and the log is built on [LogTape](https://logtape.org) (MIT license).
+Icons are from [Lucide](https://lucide.dev) (ISC license). Translations are compiled by [Paraglide JS](https://inlang.com/m/gerre34r/library-inlang-paraglideJs). Which element of an e-invoice holds which field follows the mapping in KoSIT's [XRechnung Visualization](https://github.com/itplr-kosit/xrechnung-visualization) ([Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)), rewritten as a table with names of our own. YAML is read with [yaml](https://eemeli.org/yaml/) (ISC license), and the log is built on [LogTape](https://logtape.org) (MIT license).
 
 ## License
 
