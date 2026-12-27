@@ -6,6 +6,10 @@
 # the end, so each merge is tested, also when several land one after another. It can also be
 # started by hand.
 #
+# The rules for main require the last job, ci, so it always runs and reports the result. A pull
+# request that only changes documentation still starts the workflow, as a skipped workflow would
+# never report and block it, but skips the tests.
+#
 # When a push to main raises the version in package.json, the tested commit is then packed and
 # published as a release. Only the last job may write to the repository, and it runs no code of
 # the project or its dependencies. The actions are pinned to commits, as a tag can be moved.
@@ -14,13 +18,12 @@ name: CI
 on:
   push:
     branches: [main]
-    paths-ignore: &docs-only
+    paths-ignore:
       - "**/*.md"
       - LICENSE
       - docs/**
       - .vscode/**
   pull_request:
-    paths-ignore: *docs-only
   workflow_dispatch:
 
 permissions:
@@ -35,7 +38,33 @@ env:
   HUSKY: "0"
 
 jobs:
+  changes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      pull-requests: read
+    outputs:
+      code: ${{ steps.files.outputs.code }}
+    steps:
+      - name: Check whether more than documentation changed
+        id: files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PULL_REQUEST: ${{ github.event.pull_request.number }}
+        run: |
+          code=true
+          if [ -n "$PULL_REQUEST" ]; then
+            files=$(gh api "repos/$GH_REPO/pulls/$PULL_REQUEST/files" --paginate \
+              --jq '.[] | .filename, (.previous_filename // empty)')
+            # The same paths as in paths-ignore above
+            if ! grep -qvE '\.md$|^LICENSE$|^docs/|^\.vscode/' <<< "$files"; then code=false; fi
+          fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+
   check:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     outputs:
@@ -113,6 +142,24 @@ jobs:
           name: e2e-screenshots-${{ matrix.browser }}
           path: tests/out
           retention-days: 7
+
+  ci:
+    needs: [changes, check, e2e]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check the results
+        env:
+          CODE: ${{ needs.changes.outputs.code }}
+          RESULTS: ${{ needs.changes.result }} ${{ needs.check.result }} ${{ needs.e2e.result }}
+        run: |
+          echo "changes, check, e2e: $RESULTS"
+          if [ "$CODE" = false ]; then
+            test "$RESULTS" = "success skipped skipped"
+          else
+            test "$RESULTS" = "success success success"
+          fi
 
   package:
     needs: [check, e2e]
