@@ -7,6 +7,7 @@ import {
   shortenAddresses,
   toEntry,
   toPlain,
+  withoutSecrets,
 } from "../../../src/log/entry.ts";
 
 /**
@@ -93,6 +94,29 @@ describe("log entries", () => {
     );
     expect(entry.message).toBe("Read file:///…/RE-1.xml");
     expect(entry.properties["error"]).toMatchObject({ message: "Failed to fetch file:///…/RE-1.xml" });
+  });
+
+  test("shorten web addresses to the end of their path when asked", () => {
+    expect(shortenAddresses("Showing https://api.example.com/v1/users as json")).toBe(
+      "Showing https://…/users as json",
+    );
+    expect(shortenAddresses("http://localhost:8080")).toBe("http://…/");
+  });
+
+  test("never hold what can be secret in a web address, also with whole addresses", () => {
+    const address = "https://anna:pass@api.example.com/v1/users?key=secret#token=secret";
+    expect(withoutSecrets(`Showing ${address}, "${address}"`)).toBe(
+      'Showing https://api.example.com/v1/users "https://api.example.com/v1/users"',
+    );
+    const error = new Error(`Failed at ${address}`);
+    for (const shorten of [true, false]) {
+      const entry = toEntry(record({ message: ["At ", address, ""], properties: { address, error } }), SOURCE, {
+        root: "beautifier",
+        shortenAddresses: shorten,
+      });
+      expect(JSON.stringify(entry)).not.toMatch(/secret|pass|anna/);
+      expect(entry.message).toBe(shorten ? "At https://…/users" : "At https://api.example.com/v1/users");
+    }
   });
 
   test("cut long texts", () => {
