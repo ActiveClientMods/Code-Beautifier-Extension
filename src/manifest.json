@@ -14,6 +14,7 @@
   },
   "permissions": ["storage", "activeTab", "scripting"],
   "host_permissions": ["file:///*"],
+  "optional_host_permissions": ["*://*/*"],
   "background": {
     "service_worker": "background.js"
   },
