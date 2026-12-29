@@ -21,7 +21,7 @@ Paths, queries and filters work as in [YAML](yaml.md#paths-and-queries), such as
 
 ## Limitations
 
-- In Firefox, JSON files need Firefox's own JSON viewer turned off, see [Firefox](install.md#firefox).
+- In Firefox, JSON files and responses need Firefox's own JSON viewer turned off, see [Firefox](install.md#firefox).
 - JSON with comments or trailing commas (JSONC, as in VS Code settings) is not valid JSON, so it shows the first comment or comma as the error.
 - JSONPath filters hold one comparison, without `&&` or `||`.
 

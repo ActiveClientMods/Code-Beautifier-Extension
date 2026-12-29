@@ -1,11 +1,12 @@
 # Using it
 
-Everything here works the same in XML, YAML and JSON files. What is special to each language is on its own page: [XML](xml.md), [YAML](yaml.md) and [JSON](json.md).
+Everything here works the same in XML, YAML and JSON files, and in [responses of websites](#websites). What is special to each language is on its own page: [XML](xml.md), [YAML](yaml.md) and [JSON](json.md).
 
 ## Features
 
 - **Tabs:** open several files on one page, pin, rename and group their tabs, and find them again after a restart, see [Tabs](#tabs).
 - **Compare:** see how two open files differ, side by side or inline, like a diff in git or an editor, see [Comparing files](#comparing-files).
+- **API responses:** show JSON, XML and YAML from a web server the same way, with a click on the extension's button, see [Websites](#websites).
 - **Readable at a glance:** every kind of token gets its own colour, such as tags, attributes, keys, strings, numbers, comments and namespaces. Light and dark mode follow the browser, or the theme chosen on the settings page.
 - **Line numbers:** every line is numbered like the formatted text that Copy gives, so line 120 here is line 120 in your editor after pasting. Folded parts leave a gap, as in an editor, and the numbers are never selected along with the code.
 - **Folding:** fold any entry, everything inside it (Alt+click), or the whole file to a depth (the buttons 1 to 5 unfold that many levels from the top). Large files open partly folded and draw folded parts only when you open them. In a long list of entries, such as thousands of products, the lines far down get their text as they come near the screen or while the browser is idle, so the file shows sooner. The browser only lays out and paints the lines near the screen, so scrolling and hovering stay smooth with tens of thousands of entries, and **Expand all** answers at once and draws what is far off screen in the background.
@@ -52,7 +53,7 @@ Every icon button shows its name when you hover it.
 
 ## Tabs
 
-Click the extension's button in the browser's toolbar to open **Tabs**, a page that holds several files in tabs, as an editor does. Clicking it again brings that page to the front. At first the button may sit in the extensions menu behind the puzzle piece: pin it there to keep it in the toolbar.
+Click the extension's button in the browser's toolbar to open **Tabs**, a page that holds several files in tabs, as an editor does. Clicking it again brings that page to the front. On an API response that isn't formatted yet, the button formats it instead, see [Websites](#websites). At first the button may sit in the extensions menu behind the puzzle piece: pin it there to keep it in the toolbar.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/tabs-dark.png">
@@ -88,6 +89,17 @@ Click the extension's button in the browser's toolbar to open **Tabs**, a page t
 | Drag a chip, or **Ctrl+Shift+Left** and **Right** on a collapsed group | Moves the group with its tabs |
 | Drop a tab on a chip | Adds the tab to that group |
 | **+**, or files dropped on the page | Opens the files in new tabs |
+
+## Websites
+
+An address that answers with data instead of a page, such as an API or a raw file on GitHub, shows as plain text in the browser. Click the extension's button in the browser's toolbar and it looks like a local file, with folding, search, paths and Copy. After a reload the browser shows its own view again.
+
+- **What it formats:** JSON (`application/json`, `text/json` and every type that ends in `+json`), XML (`application/xml` and `text/xml`) and YAML (`text/yaml` and `text/x-yaml`). Plain text counts when its address ends in `.json`, `.xml`, `.yaml` or `.yml`. Web pages are never touched: there the button opens [Tabs](#tabs).
+- **Values stay as they were sent:** large numbers, `1.50`, repeated keys and the order of keys are not changed, in the view and in what Copy gives. For XML the browser gives extensions only what it parsed, see [XML](xml.md#limitations).
+- **Nothing is requested again:** the extension formats what the browser has already loaded. That matters for the answer to a form, which a second request would send again.
+- **Errors too:** a response with an error status, such as 404 or 500, is formatted when it holds data.
+- **Not possible:** browsers download some types instead of showing them, such as `application/yaml` and `application/soap+xml`, and Firefox also types that end in `+json`. Edge and Chrome show RSS and Atom feeds as plain text, so they only count when the address ends in `.xml`. Some websites forbid downloads from their pages, so saving an embedded file can fail there.
+- **In Firefox:** JSON needs Firefox's own JSON viewer turned off, see [Firefox](install.md#firefox). With it on, the button opens Tabs.
 
 ## Comparing files
 
