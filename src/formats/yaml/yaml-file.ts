@@ -2,6 +2,7 @@ import { m } from "../../paraglide/messages";
 import { Composer, Parser } from "yaml";
 import { type FileStats, type Language, type OpenedFile, type ParseError, positionAt } from "../core/language";
 import type { Settings } from "../../settings/settings";
+import { nameOfAddress } from "../../shared/address";
 import type { OutlineNode } from "../core/outline-node";
 import { buildOutline } from "./yaml-outline";
 import { YamlSyntax } from "./yaml-syntax";
@@ -68,7 +69,7 @@ export class YamlFile implements OpenedFile<OutlineNode> {
   static fromPage(page: Document, settings: Pick<Settings, "copyIndent">): YamlFile {
     const text = page.body.textContent;
     page.replaceChildren();
-    const fileName = decodeURIComponent(page.location.pathname.split("/").pop() ?? "");
+    const fileName = nameOfAddress(page.location);
     return new YamlFile(text, fileName, settings);
   }
 }

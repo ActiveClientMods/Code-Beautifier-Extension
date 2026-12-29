@@ -59,7 +59,8 @@ export interface OpenedFile<N extends object> {
  *
  * @remarks
  * To add a language, implement this and its {@link Syntax}, add it to `LANGUAGES` in
- * `src/formats/languages.ts` and add its file extensions to the `matches` in `manifest.json`.
+ * `src/formats/languages.ts`, add its file extensions to the `matches` in `manifest.json`, and add its content
+ * types to `src/formats/response.ts`.
  */
 export interface Language {
   /** Its name, such as `XML`. */

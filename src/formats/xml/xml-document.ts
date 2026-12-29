@@ -1,6 +1,7 @@
 import { m } from "../../paraglide/messages";
 import type { FileStats, Language, OpenedFile, ParseError } from "../core/language";
 import type { Settings } from "../../settings/settings";
+import { nameOfAddress } from "../../shared/address";
 import { LayoutPolicy } from "./layout";
 import { isElement, isShown } from "./nodes";
 import { PAGE_READERS, type PageContent, parseXmlText } from "./page-reader";
@@ -80,7 +81,7 @@ export class XmlDocument implements OpenedFile<Node> {
   static fromPage(page: Document, settings: Settings): XmlDocument {
     const reader = PAGE_READERS.find((candidate) => candidate.canRead(page));
     if (!reader) throw new Error("No reader understands this page");
-    const fileName = decodeURIComponent(page.location.pathname.split("/").pop() ?? "");
+    const fileName = nameOfAddress(page.location);
     return XmlDocument.#fromContent(reader.read(page), fileName, settings);
   }
 
