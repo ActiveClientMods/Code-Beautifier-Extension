@@ -600,5 +600,9 @@
   "siteNotReadable": "Type the name of a site, such as api.example.com",
   "siteNotAllowed": "Not allowed",
   "alwaysFormat": "Always format this site",
-  "alwaysFormatTitle": "Always format this site: opens the settings, where you allow it"
+  "alwaysFormatTitle": "Always format this site: opens the settings, where you allow it",
+  "takeSnapshotTitle": "Open in tabs as a snapshot, to compare it with another response",
+  "snapshotFailed": "This response could not be opened in tabs. Those above about 10 MB are too large.",
+  "responseNote": "The response from {date}. It is not requested again, and is gone when this page closes.",
+  "responseRebuiltNote": "Its text is rebuilt from what the browser read, so quotes and character references can differ from what was sent."
 }

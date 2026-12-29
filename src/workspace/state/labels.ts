@@ -4,12 +4,13 @@
  * @packageDocumentation
  */
 
-import { comparisonOf, type Tab, type TabLocation } from "./workspace";
+import { getLocale } from "../../paraglide/runtime";
+import { comparisonOf, type ResponseLocation, type Tab, type TabLocation } from "./workspace";
 
 /**
  * Returns what each tab shows as its name. Tabs with the same name add the folder of their
- * file, and tabs that still have the same name are numbered. A comparison that was not renamed
- * shows the names of both its files.
+ * file, or the host or time of their response, and tabs that still have the same name are
+ * numbered. A comparison that was not renamed shows the names of both its files.
  *
  * @param tabs - The tabs, in order.
  * @returns The name of each tab, by its id.
@@ -20,9 +21,10 @@ export function tabLabels(tabs: readonly Tab[]): Map<string, string> {
   const fileLabels = numbered(
     files.map((tab, index) => {
       const name = names[index] ?? tab.name;
-      const folder = tab.label === undefined ? folderOf(tab.location) : undefined;
-      const isShared = names.filter((other) => other === name).length > 1;
-      return [tab.id, isShared && folder ? `${name} · ${folder}` : name];
+      const namesakes = files.filter((other, at) => other !== tab && names[at] === name);
+      if (tab.label !== undefined || namesakes.length === 0) return [tab.id, name];
+      const origin = originOf(tab.location, namesakes);
+      return [tab.id, origin === undefined ? name : `${name} · ${origin}`];
     }),
   );
   const labelOf = (id: string): string => fileLabels.get(id) ?? "?";
@@ -51,6 +53,32 @@ function numbered(labels: readonly (readonly [string, string])[]): Map<string, s
       return [id, count === 1 ? label : `${label} (${String(count)})`];
     }),
   );
+}
+
+/**
+ * Returns what tells a tab apart from those with the same name.
+ *
+ * @param location - Where the tab's file is read from.
+ * @param namesakes - The other tabs with its name.
+ * @returns The folder of a file, the host or time of a response, or undefined for other tabs.
+ */
+function originOf(location: TabLocation, namesakes: readonly Tab[]): string | undefined {
+  return location.kind === "response" ? sourceOf(location, namesakes) : folderOf(location);
+}
+
+/**
+ * Returns the host of a response, or its time when another one with the same name is from that host too.
+ *
+ * @param response - The response.
+ * @param namesakes - The other tabs with its name.
+ * @returns The host, such as `api.example.com`, or the time to the second.
+ */
+function sourceOf({ url, takenAt }: ResponseLocation, namesakes: readonly Tab[]): string {
+  const { host } = new URL(url);
+  const isSameHost = namesakes.some(
+    ({ location }) => location.kind === "response" && new URL(location.url).host === host,
+  );
+  return isSameHost ? new Intl.DateTimeFormat(getLocale(), { timeStyle: "medium" }).format(takenAt) : host;
 }
 
 /**

@@ -38,7 +38,7 @@ export class TabFiles {
     const { location } = tab;
     if (location.kind === "compare") return UNREADABLE;
     if (location.kind === "url") return readUrl(location.url);
-    if (location.kind === "session") {
+    if (location.kind === "session" || location.kind === "response") {
       const file = this.#sessionFiles.get(tab.id);
       if (typeof file === "string") return { ok: true, text: file };
       return file ? readBlob(file) : UNREADABLE;
@@ -50,7 +50,7 @@ export class TabFiles {
   }
 
   /**
-   * Keeps the text a file's own browser tab sent, for a tab that can't read the file by its address.
+   * Keeps the text a file's or response's own browser tab sent, for a tab that can't read it by its address.
    *
    * @param id - The tab's id.
    * @param text - The text.

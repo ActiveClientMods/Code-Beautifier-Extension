@@ -1937,6 +1937,22 @@ export { resetdefaults1 as "resetDefaults" };
 /**
 * | output |
 * | --- |
+* | "The response from {date}. It is not requested again, and is gone when this page closes." |
+*
+*/
+declare const responsenote1: ((inputs: Responsenote1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Responsenote1Inputs, { locale?: "en" | "de" }, {}>;
+export { responsenote1 as "responseNote" };
+/**
+* | output |
+* | --- |
+* | "Its text is rebuilt from what the browser read, so quotes and character references can differ from what was sent." |
+*
+*/
+declare const responserebuiltnote2: ((inputs?: Responserebuiltnote2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Responserebuiltnote2Inputs, { locale?: "en" | "de" }, {}>;
+export { responserebuiltnote2 as "responseRebuiltNote" };
+/**
+* | output |
+* | --- |
 * | "Save" |
 *
 */
@@ -2181,6 +2197,14 @@ export { sizekilobytes1 as "sizeKilobytes" };
 */
 declare const sizemegabytes1: ((inputs: Sizemegabytes1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Sizemegabytes1Inputs, { locale?: "en" | "de" }, {}>;
 export { sizemegabytes1 as "sizeMegabytes" };
+/**
+* | output |
+* | --- |
+* | "This response could not be opened in tabs. Those above about 10 MB are too large." |
+*
+*/
+declare const snapshotfailed1: ((inputs?: Snapshotfailed1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Snapshotfailed1Inputs, { locale?: "en" | "de" }, {}>;
+export { snapshotfailed1 as "snapshotFailed" };
 /**
 * | output |
 * | --- |
@@ -2440,6 +2464,14 @@ export { tabmenu1 as "tabMenu" };
 */
 declare const tabslabel1: ((inputs?: Tabslabel1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Tabslabel1Inputs, { locale?: "en" | "de" }, {}>;
 export { tabslabel1 as "tabsLabel" };
+/**
+* | output |
+* | --- |
+* | "Open in tabs as a snapshot, to compare it with another response" |
+*
+*/
+declare const takesnapshottitle2: ((inputs?: Takesnapshottitle2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Takesnapshottitle2Inputs, { locale?: "en" | "de" }, {}>;
+export { takesnapshottitle2 as "takeSnapshotTitle" };
 /**
 * | output |
 * | --- |
@@ -2920,6 +2952,8 @@ export type Removesite1Inputs = { site: NonNullable<unknown> };
 export type Renamegroup1Inputs = {};
 export type Renametab1Inputs = {};
 export type Resetdefaults1Inputs = {};
+export type Responsenote1Inputs = { date: NonNullable<unknown> };
+export type Responserebuiltnote2Inputs = {};
 export type Saveattachment1Inputs = {};
 export type Saveattachmenttitle2Inputs = { fileName: NonNullable<unknown> };
 export type SavedInputs = {};
@@ -2950,6 +2984,7 @@ export type Sitenotreadable2Inputs = {};
 export type Sitetoallow2Inputs = {};
 export type Sizekilobytes1Inputs = { size: NonNullable<unknown> };
 export type Sizemegabytes1Inputs = { size: NonNullable<unknown> };
+export type Snapshotfailed1Inputs = {};
 export type Sourcerebuilt1Inputs = {};
 export type Stampchangedlines2Inputs = {};
 export type Stampchanges1Inputs = {};
@@ -2982,6 +3017,7 @@ export type Swapsides1Inputs = {};
 export type Switchtitle1Inputs = { label: NonNullable<unknown>, key: NonNullable<unknown> };
 export type Tabmenu1Inputs = {};
 export type Tabslabel1Inputs = {};
+export type Takesnapshottitle2Inputs = {};
 export type ThemeInputs = {};
 export type Themedark1Inputs = {};
 export type Themedescription1Inputs = {};

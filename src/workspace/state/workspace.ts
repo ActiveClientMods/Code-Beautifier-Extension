@@ -6,6 +6,7 @@
  */
 
 import type { CompareLayout } from "../../diff/rows";
+import type { ResponseDetails } from "../../shared/messages";
 
 /** Whether a comparison compares the formatted text of its files or their source text. */
 export type CompareText = "formatted" | "source";
@@ -46,11 +47,19 @@ export interface SessionLocation {
   readonly kind: "session";
 }
 
+/** The response of a web server, as it was when its page was open. It is never asked for again, and lasts until the page closes. */
+export interface ResponseLocation extends ResponseDetails {
+  /** Tells this kind of location apart from the others: the tab shows a response, whose text is kept only while the page is open. */
+  readonly kind: "response";
+  /** The address it came from, only host and path. */
+  readonly url: string;
+}
+
 /**
  * Where the file of a tab is read from, or the two tabs it compares. Its `kind` tells which of
  * these it is, and checking it narrows the type to that one.
  */
-export type TabLocation = UrlLocation | HandleLocation | SessionLocation | Comparison;
+export type TabLocation = UrlLocation | HandleLocation | SessionLocation | ResponseLocation | Comparison;
 
 /** A tab of the workspace, which shows one file or compares two. */
 export interface Tab {
@@ -162,6 +171,16 @@ export function tabsAt(workspace: Workspace, url: string): Tab[] {
  */
 export function isAt(tab: Tab, url: string): boolean {
   return tab.location.kind === "url" && tab.location.url === url;
+}
+
+/**
+ * Tells whether a tab lasts only until the page closes, as its text can't be read again.
+ *
+ * @param tab - The tab.
+ * @returns Whether it does.
+ */
+export function isTemporary({ location }: Tab): boolean {
+  return location.kind === "session" || location.kind === "response";
 }
 
 /**

@@ -1,7 +1,7 @@
 /**
  * What a tab shows in place of its file, or over it: that no file is open, that the file is
  * being read, why it can't be read, why two files can't be compared, and that the view shows the
- * stored copy of a file, or only the invoice in a PDF.
+ * stored copy of a file, only the invoice in a PDF, or a response as it was.
  *
  * @packageDocumentation
  */
@@ -10,6 +10,7 @@ import { getLocale } from "../../paraglide/runtime";
 import { CLASS } from "../../view/classes";
 import { createButton, createElement } from "../../view/dom";
 import { createIcon, type IconName } from "../../view/icons";
+import type { ResponseLocation } from "../state/workspace";
 import type { ReadFailure } from "../storage/file-access";
 import type { CopyStatus } from "../storage/file-copies";
 import { ACTION, type Action } from "../../view/actions";
@@ -124,7 +125,19 @@ export function createProblem(name: string, reason: ReadFailure, actions: Proble
  * @returns The note.
  */
 export function createPdfNote(): HTMLElement {
-  return createElement("p", CLASS.pdfNote, m.pdfNote());
+  return createElement("p", CLASS.fileNote, m.pdfNote());
+}
+
+/**
+ * Creates the note over a view that shows a response: when it was taken, and that it isn't kept.
+ *
+ * @param response - The response.
+ * @returns The note.
+ */
+export function createResponseNote({ takenAt, isRebuilt }: ResponseLocation): HTMLElement {
+  const date = new Intl.DateTimeFormat(getLocale(), { dateStyle: "medium", timeStyle: "medium" }).format(takenAt);
+  const texts = [m.responseNote({ date }), ...(isRebuilt ? [m.responseRebuiltNote()] : [])];
+  return createElement("p", CLASS.fileNote, texts.join(" "));
 }
 
 /**

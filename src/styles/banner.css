@@ -46,6 +46,17 @@
     color: var(--text-muted);
   }
 
+  /* Says what a view shows, such as only the invoice in a PDF. It is no warning, so it has no colour */
+  .xb-file-note {
+    margin: var(--space-4) var(--space-4) 0;
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius);
+    background: var(--surface-chrome);
+    color: var(--text-muted);
+    font: var(--text-md) / var(--leading) var(--font-ui);
+  }
+
   /* The sums of an e-invoice: wrong ones in the colours of an error, unusual lines without any */
   .xb-sums-note,
   .xb-sums-hint {

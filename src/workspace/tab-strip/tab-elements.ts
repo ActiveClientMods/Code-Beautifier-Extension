@@ -195,6 +195,7 @@ function tabTitle(tab: Tab, mark: TabMark | undefined, group: TabGroup | undefin
   const lines = [tab.label ?? tab.name];
   const { location } = tab;
   if (location.kind === "url") lines.push(pathOf(location.url));
+  else if (location.kind === "response") lines.push(location.url);
   else if (location.kind === "handle") lines.push(m.fileFromComputer());
   else if (location.kind === "compare") lines.push(m.comparesTwoFiles());
   else lines.push(m.keptForSession());

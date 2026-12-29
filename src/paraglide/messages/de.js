@@ -239,6 +239,8 @@
 /** @typedef {{}} Renamegroup1Inputs */
 /** @typedef {{}} Renametab1Inputs */
 /** @typedef {{}} Resetdefaults1Inputs */
+/** @typedef {{ date: NonNullable<unknown> }} Responsenote1Inputs */
+/** @typedef {{}} Responserebuiltnote2Inputs */
 /** @typedef {{}} Saveattachment1Inputs */
 /** @typedef {{ fileName: NonNullable<unknown> }} Saveattachmenttitle2Inputs */
 /** @typedef {{}} SavedInputs */
@@ -269,6 +271,7 @@
 /** @typedef {{}} Sitetoallow2Inputs */
 /** @typedef {{ size: NonNullable<unknown> }} Sizekilobytes1Inputs */
 /** @typedef {{ size: NonNullable<unknown> }} Sizemegabytes1Inputs */
+/** @typedef {{}} Snapshotfailed1Inputs */
 /** @typedef {{}} Sourcerebuilt1Inputs */
 /** @typedef {{}} Stampchangedlines2Inputs */
 /** @typedef {{}} Stampchanges1Inputs */
@@ -301,6 +304,7 @@
 /** @typedef {{ label: NonNullable<unknown>, key: NonNullable<unknown> }} Switchtitle1Inputs */
 /** @typedef {{}} Tabmenu1Inputs */
 /** @typedef {{}} Tabslabel1Inputs */
+/** @typedef {{}} Takesnapshottitle2Inputs */
 /** @typedef {{}} ThemeInputs */
 /** @typedef {{}} Themedark1Inputs */
 /** @typedef {{}} Themedescription1Inputs */
@@ -1329,6 +1333,14 @@ export const resetdefaults1 = /** @type {(inputs: Resetdefaults1Inputs) => Local
 	return /** @type {LocalizedString} */ (`Auf Standard zurücksetzen`)
 };
 
+export const responsenote1 = /** @type {(inputs: Responsenote1Inputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Die Antwort vom ${i?.date}. Sie wird nicht erneut angefragt und ist weg, sobald diese Seite geschlossen wird.`)
+};
+
+export const responserebuiltnote2 = /** @type {(inputs: Responserebuiltnote2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Der Text ist aus dem aufgebaut, was der Browser gelesen hat. Anführungszeichen und Zeichenreferenzen können daher vom Gesendeten abweichen.`)
+};
+
 export const saveattachment1 = /** @type {(inputs: Saveattachment1Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Speichern`)
 };
@@ -1462,6 +1474,10 @@ export const sizemegabytes1 = /** @type {(inputs: Sizemegabytes1Inputs) => Local
 	return /** @type {LocalizedString} */ (`${__paraglideRegistry.number("de", i?.size, { minimumFractionDigits: 1, maximumFractionDigits: 1 }, true)} MB`)
 };
 
+export const snapshotfailed1 = /** @type {(inputs: Snapshotfailed1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Diese Antwort konnte nicht in Tabs geöffnet werden. Antworten über etwa 10 MB sind zu groß.`)
+};
+
 export const sourcerebuilt1 = /** @type {(inputs: Sourcerebuilt1Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Aus dem nachgebaut, was der Browser gelesen hat: Anführungszeichen und Entitäten können leicht von der Datei abweichen`)
 };
@@ -1592,6 +1608,10 @@ export const tabmenu1 = /** @type {(inputs: Tabmenu1Inputs) => LocalizedString} 
 
 export const tabslabel1 = /** @type {(inputs: Tabslabel1Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Geöffnete Dateien`)
+};
+
+export const takesnapshottitle2 = /** @type {(inputs: Takesnapshottitle2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Als Momentaufnahme in Tabs öffnen, um sie mit einer anderen Antwort zu vergleichen`)
 };
 
 export const theme = /** @type {(inputs: ThemeInputs) => LocalizedString} */ () => {
