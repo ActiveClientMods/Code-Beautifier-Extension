@@ -21,6 +21,21 @@ export const tab = (id: string, changes: Partial<Tab> = {}): Tab => ({
 });
 
 /**
+ * Makes a tab of a JSON response.
+ *
+ * @param id - The tab's id.
+ * @param url - The address it came from.
+ * @param takenAt - When it was asked for, in milliseconds since 1970.
+ * @returns The tab, named by the end of the address.
+ */
+export const responseTab = (id: string, url: string, takenAt = 0): Tab => ({
+  id,
+  name: url.split("/").at(-1) ?? "",
+  location: { kind: "response", url, language: "JSON", takenAt, isRebuilt: false },
+  pinned: false,
+});
+
+/**
  * Makes a workspace with tabs, the first one in front.
  *
  * @param tabs - The tabs, or the ids of unpinned tabs. Pinned tabs must come first.

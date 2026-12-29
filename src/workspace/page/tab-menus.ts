@@ -89,14 +89,8 @@ export function tabMenuEntries(workspace: Workspace, tab: Tab, actions: MenuActi
         actions.rename(id);
       },
     },
-    {
-      label: m.reloadTab(),
-      action: ACTION.reloadTab,
-      icon: "reset",
-      onSelect: () => {
-        actions.reload(id);
-      },
-    },
+    // A response is never asked for again
+    ...(tab.location.kind === "response" ? [] : [reloadEntry(id, actions)]),
     ...(tab.location.kind === "url" ? [ownTabEntry(tab.location.url, actions)] : []),
     ...(comparisonOf(tab) ? [] : [compareEntry(workspace, tab, actions)]),
     "separator",
@@ -260,6 +254,24 @@ function groupEntries(workspace: Workspace, tab: Tab, actions: MenuActions): Men
       },
     },
   ];
+}
+
+/**
+ * Returns the menu entry that reads a tab's file again.
+ *
+ * @param id - The tab's id.
+ * @param actions - What the entry does.
+ * @returns The entry.
+ */
+function reloadEntry(id: string, actions: MenuActions): MenuEntry {
+  return {
+    label: m.reloadTab(),
+    action: ACTION.reloadTab,
+    icon: "reset",
+    onSelect: () => {
+      actions.reload(id);
+    },
+  };
 }
 
 /**

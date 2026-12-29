@@ -49,6 +49,8 @@ export interface ToolbarOptions {
 export interface PageActions {
   /** Moves the file to the workspace. */
   readonly openInTabs?: () => void;
+  /** Opens a copy of the response in the workspace, while the page stays open. */
+  readonly takeSnapshot?: () => void;
   /** Leads to where the website of the response can be allowed. */
   readonly alwaysFormat?: () => void;
 }
@@ -95,7 +97,7 @@ export class Toolbar implements Component {
     copyText,
     copyFeedbackMs,
     copyConverted,
-    actions: { openInTabs, alwaysFormat },
+    actions: { openInTabs, takeSnapshot, alwaysFormat },
   }: ToolbarOptions) {
     const name = createStampValue(CLASS.fileName, fileName);
     name.title = fileName;
@@ -117,7 +119,8 @@ export class Toolbar implements Component {
       createWrapButton(wrap),
       createHideLongButton(hideLong),
       ...(alwaysFormat ? [createAlwaysFormatButton(alwaysFormat)] : []),
-      ...(openInTabs ? [createOpenInTabsButton(openInTabs)] : []),
+      ...(openInTabs ? [createOpenInTabsButton(m.openInTabsTitle(), openInTabs)] : []),
+      ...(takeSnapshot ? [createOpenInTabsButton(m.takeSnapshotTitle(), takeSnapshot)] : []),
       createCopyButtons(copyText, copyConverted, copyFeedbackMs),
     );
     this.element.append(stamp, search.element, controls);
@@ -327,18 +330,19 @@ function createAlwaysFormatButton(alwaysFormat: () => void): HTMLButtonElement {
 }
 
 /**
- * Creates the button that moves the file to the workspace.
+ * Creates the button that opens the file or response in the workspace.
  *
- * @param openInTabs - Moves the file.
+ * @param title - What it does, as its tooltip.
+ * @param onClick - Opens it there.
  * @returns The button.
  */
-function createOpenInTabsButton(openInTabs: () => void): HTMLButtonElement {
+function createOpenInTabsButton(title: string, onClick: () => void): HTMLButtonElement {
   return createButton({
     label: m.openInTabs(),
     action: ACTION.openInTabs,
     icon: "appWindow",
-    title: m.openInTabsTitle(),
+    title,
     iconOnly: true,
-    onClick: openInTabs,
+    onClick,
   });
 }

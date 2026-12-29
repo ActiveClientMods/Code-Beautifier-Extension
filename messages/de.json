@@ -603,5 +603,9 @@
   "siteNotReadable": "Gib den Namen einer Website ein, zum Beispiel api.example.com",
   "siteNotAllowed": "Nicht erlaubt",
   "alwaysFormat": "Diese Website immer formatieren",
-  "alwaysFormatTitle": "Diese Website immer formatieren: öffnet die Einstellungen, wo du sie erlaubst"
+  "alwaysFormatTitle": "Diese Website immer formatieren: öffnet die Einstellungen, wo du sie erlaubst",
+  "takeSnapshotTitle": "Als Momentaufnahme in Tabs öffnen, um sie mit einer anderen Antwort zu vergleichen",
+  "snapshotFailed": "Diese Antwort konnte nicht in Tabs geöffnet werden. Antworten über etwa 10 MB sind zu groß.",
+  "responseNote": "Die Antwort vom {date}. Sie wird nicht erneut angefragt und ist weg, sobald diese Seite geschlossen wird.",
+  "responseRebuiltNote": "Der Text ist aus dem aufgebaut, was der Browser gelesen hat. Anführungszeichen und Zeichenreferenzen können daher vom Gesendeten abweichen."
 }

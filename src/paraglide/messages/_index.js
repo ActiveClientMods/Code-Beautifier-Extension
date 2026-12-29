@@ -241,6 +241,8 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Renamegroup1Inputs */
 /** @typedef {{}} Renametab1Inputs */
 /** @typedef {{}} Resetdefaults1Inputs */
+/** @typedef {{ date: NonNullable<unknown> }} Responsenote1Inputs */
+/** @typedef {{}} Responserebuiltnote2Inputs */
 /** @typedef {{}} Saveattachment1Inputs */
 /** @typedef {{ fileName: NonNullable<unknown> }} Saveattachmenttitle2Inputs */
 /** @typedef {{}} SavedInputs */
@@ -271,6 +273,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Sitetoallow2Inputs */
 /** @typedef {{ size: NonNullable<unknown> }} Sizekilobytes1Inputs */
 /** @typedef {{ size: NonNullable<unknown> }} Sizemegabytes1Inputs */
+/** @typedef {{}} Snapshotfailed1Inputs */
 /** @typedef {{}} Sourcerebuilt1Inputs */
 /** @typedef {{}} Stampchangedlines2Inputs */
 /** @typedef {{}} Stampchanges1Inputs */
@@ -303,6 +306,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{ label: NonNullable<unknown>, key: NonNullable<unknown> }} Switchtitle1Inputs */
 /** @typedef {{}} Tabmenu1Inputs */
 /** @typedef {{}} Tabslabel1Inputs */
+/** @typedef {{}} Takesnapshottitle2Inputs */
 /** @typedef {{}} ThemeInputs */
 /** @typedef {{}} Themedark1Inputs */
 /** @typedef {{}} Themedescription1Inputs */
@@ -3946,6 +3950,36 @@ export { resetdefaults1 as "resetDefaults" }
 /**
 * | output |
 * | --- |
+* | "The response from {date}. It is not requested again, and is gone when this page closes." |
+*
+* @param {Responsenote1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const responsenote1 = /** @type {((inputs: Responsenote1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Responsenote1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.responsenote1(inputs)
+	return __en.responsenote1(inputs)
+});
+export { responsenote1 as "responseNote" }
+/**
+* | output |
+* | --- |
+* | "Its text is rebuilt from what the browser read, so quotes and character references can differ from what was sent." |
+*
+* @param {Responserebuiltnote2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const responserebuiltnote2 = /** @type {((inputs?: Responserebuiltnote2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Responserebuiltnote2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.responserebuiltnote2(inputs)
+	return __en.responserebuiltnote2(inputs)
+});
+export { responserebuiltnote2 as "responseRebuiltNote" }
+/**
+* | output |
+* | --- |
 * | "Save" |
 *
 * @param {Saveattachment1Inputs} inputs
@@ -4400,6 +4434,21 @@ const sizemegabytes1 = /** @type {((inputs: Sizemegabytes1Inputs, options?: { lo
 	return __en.sizemegabytes1(inputs)
 });
 export { sizemegabytes1 as "sizeMegabytes" }
+/**
+* | output |
+* | --- |
+* | "This response could not be opened in tabs. Those above about 10 MB are too large." |
+*
+* @param {Snapshotfailed1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const snapshotfailed1 = /** @type {((inputs?: Snapshotfailed1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Snapshotfailed1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.snapshotfailed1(inputs)
+	return __en.snapshotfailed1(inputs)
+});
+export { snapshotfailed1 as "snapshotFailed" }
 /**
 * | output |
 * | --- |
@@ -4883,6 +4932,21 @@ const tabslabel1 = /** @type {((inputs?: Tabslabel1Inputs, options?: { locale?: 
 	return __en.tabslabel1(inputs)
 });
 export { tabslabel1 as "tabsLabel" }
+/**
+* | output |
+* | --- |
+* | "Open in tabs as a snapshot, to compare it with another response" |
+*
+* @param {Takesnapshottitle2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const takesnapshottitle2 = /** @type {((inputs?: Takesnapshottitle2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Takesnapshottitle2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.takesnapshottitle2(inputs)
+	return __en.takesnapshottitle2(inputs)
+});
+export { takesnapshottitle2 as "takeSnapshotTitle" }
 /**
 * | output |
 * | --- |

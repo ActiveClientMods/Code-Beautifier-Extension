@@ -117,7 +117,7 @@ async function checkInvoice(page: Page, check: Check, what: string, file: string
       note: document.querySelector(note)?.textContent ?? "",
     }),
     `${view} ${SELECTOR.tree}`,
-    `${view} ${SELECTOR.pdfNote}`,
+    `${view} ${SELECTOR.fileNote}`,
   );
   check(what, (await shownFile(page)) === file && shown.text.includes(number), shown.text.slice(0, 100));
   check(`${what}, with a note`, shown.note.includes("embedded in the PDF"), shown.note);

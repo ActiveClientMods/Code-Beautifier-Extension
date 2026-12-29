@@ -30,7 +30,7 @@ Open an `.xml`, `.yaml`, `.yml` or `.json` file from your disk and the extension
 - <img src="docs/images/icons/palette.svg" width="18" height="18" align="absmiddle" alt=""> **Highlighting and indent guides** in light and dark mode, with line numbers that match the copied text
 - <img src="docs/images/icons/app-window.svg" width="18" height="18" align="absmiddle" alt=""> **Tabs:** move files onto one page as they open, pin, rename and group them, and find them again after a restart, with a stored copy if the file moved or changed
 - <img src="docs/images/icons/globe.svg" width="18" height="18" align="absmiddle" alt=""> **API responses:** format JSON, XML and YAML from a web server with a click, or always on websites you allow, with every number as it was sent and without a second request
-- <img src="docs/images/icons/git-compare-arrows.svg" width="18" height="18" align="absmiddle" alt=""> **Compare:** see how two open files differ, side by side or inline, with the changed words marked and F7 to go from change to change
+- <img src="docs/images/icons/git-compare-arrows.svg" width="18" height="18" align="absmiddle" alt=""> **Compare:** see how two open files, or two responses of an API, differ, side by side or inline, with the changed words marked and F7 to go from change to change
 - <img src="docs/images/icons/list-tree.svg" width="18" height="18" align="absmiddle" alt=""> **Folding** of any entry, everything inside it, or the whole file to a depth, smooth even with tens of thousands of entries
 - <img src="docs/images/icons/search.svg" width="18" height="18" align="absmiddle" alt=""> **Search** that also finds matches in folded parts, with marks next to the scrollbar and a history per file
 - <img src="docs/images/icons/route.svg" width="18" height="18" align="absmiddle" alt=""> **Paths and queries:** paste an XPath or JSONPath to go there, or a query such as `//cac:InvoiceLine` to step through what it finds
@@ -104,7 +104,7 @@ Open an `.xml`, `.yaml`, `.yml` or `.json` file from your disk and the extension
   </tr>
 </table>
 
-Click the extension's button in the browser's toolbar to open the tabs, or **Open in tabs** in the toolbar of a file. A setting sends every local file there as it opens. **Compare with…** in a tab's menu compares it with another file.
+Click the extension's button in the browser's toolbar to open the tabs, or **Open in tabs** in the toolbar of a file or response. A setting sends every local file there as it opens. **Compare with…** in a tab's menu compares it with another file.
 
 ## Quick start
 

@@ -41,6 +41,7 @@ import { testManifest } from "./suites/manifest.ts";
 import { testManyTabs } from "./suites/many-tabs.ts";
 import { testOpenInTabs } from "./suites/open-in-tabs.ts";
 import { testPdfInvoices } from "./suites/pdf-invoices.ts";
+import { testResponseTabs } from "./suites/response-tabs.ts";
 import { testResponses } from "./suites/responses.ts";
 import { testSearchHistory } from "./suites/search-history.ts";
 import { testSettings } from "./suites/settings.ts";
@@ -87,6 +88,7 @@ try {
   if ("comparisons".includes(filter)) await testComparisons(browser, report);
   if ("open in tabs".includes(filter)) await testOpenInTabs(browser, report);
   if ("responses".includes(filter)) await testResponses(browser, browserName, report);
+  if ("response tabs".includes(filter)) await testResponseTabs(browser, browserName, report);
   if ("allowed sites".includes(filter)) await testAllowedSites(browserName, report);
   if ("log".includes(filter)) await testLog(browser, report);
   // Loads the extension again, so it comes last

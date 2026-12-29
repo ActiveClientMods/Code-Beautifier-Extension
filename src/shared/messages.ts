@@ -1,7 +1,7 @@
 import { type LogEntry, readEntry } from "../log/entry";
 import type { OpenFilesIn } from "../settings/settings";
 import { nameOfAddress } from "./address";
-import { isObject, isString } from "./guards";
+import { isFiniteNumber, isNonEmptyString, isObject, isString } from "./guards";
 
 /** The page of the workspace, within the extension. */
 export const WORKSPACE_PAGE = "workspace.html";
@@ -41,19 +41,34 @@ export interface LogEntriesMessage {
   readonly entries: readonly LogEntry[];
 }
 
-/** Asks to open a local file in the workspace. The content script sends it, the background script keeps it. */
+/** What the workspace has to be told about the response of a web server, as it never asks the server itself. */
+export interface ResponseDetails {
+  /** The name of the language it is written in, such as `JSON`, as its name often has no extension. */
+  readonly language: string;
+  /** When the browser asked the server for it, in milliseconds since 1970. */
+  readonly takenAt: number;
+  /** Whether its text was rebuilt from what the browser read, as that of XML in Edge and Chrome. */
+  readonly isRebuilt: boolean;
+}
+
+/** Asks to open a local file or a response in the workspace. The content script sends it, the background script keeps it. */
 export interface OpenRequest {
   /** Tells this message apart from the others the background script gets. */
   readonly type: typeof OPEN_IN_WORKSPACE;
-  /** The file's address, without a hash, such as `file:///C:/data/invoice.xml`. */
+  /**
+   * The file's address, without a hash, such as `file:///C:/data/invoice.xml`. That of a response
+   * is only host and path, as what follows can hold a password or a key.
+   */
   readonly url: string;
   /** The file's name, such as `invoice.xml`. */
   readonly name: string;
   /**
    * The file's text, where the content script knows it exactly. The workspace uses it when it
-   * can't read the file by its address, as in Firefox.
+   * can't read the file by its address, as in Firefox. A response always has it.
    */
   readonly text?: string;
+  /** What else there is to know about a response. Missing for local files. */
+  readonly response?: ResponseDetails;
 }
 
 /**
@@ -78,14 +93,35 @@ export function isFocusRequest(message: unknown): boolean {
 }
 
 /**
- * Reads a request to open a file, as sent or as kept in storage.
+ * Reads what a request says about a response.
+ *
+ * @param details - The details, as sent or as kept in storage.
+ * @returns The details, or undefined if they are not well-formed.
+ */
+function readResponseDetails(details: unknown): ResponseDetails | undefined {
+  if (!isObject(details)) return undefined;
+  const { language, takenAt, isRebuilt } = details;
+  if (!isNonEmptyString(language) || !isFiniteNumber(takenAt)) return undefined;
+  return { language, takenAt, isRebuilt: isRebuilt === true };
+}
+
+/** A web address of only host and path. */
+const RESPONSE_ADDRESS = /^https?:\/\/[^?#]+$/;
+
+/**
+ * Reads a request to open a file or a response, as sent or as kept in storage.
  *
  * @param message - The message.
- * @returns The request, or undefined if the message is not a well-formed request for a local file.
+ * @returns The request, or undefined if the message is not a well-formed request for a local file,
+ *   or for a response with its text and its details.
  */
 export function readOpenRequest(message: unknown): OpenRequest | undefined {
   if (!isObject(message)) return undefined;
   const { type, url, name, text } = message;
+  if (type === OPEN_IN_WORKSPACE && isString(url) && RESPONSE_ADDRESS.test(url)) {
+    const response = readResponseDetails(message["response"]);
+    return isNonEmptyString(name) && isString(text) && response ? { type, url, name, text, response } : undefined;
+  }
   const isLocalFile = isString(url) && url.startsWith("file:") && !url.includes("#");
   const hasName = isString(name) && name.trim() !== "";
   if (type !== OPEN_IN_WORKSPACE || !isLocalFile || !hasName) return undefined;

@@ -63,13 +63,16 @@ const ANSWERS: Readonly<Record<string, Answer>> = {
   "/picture": { type: "image/svg+xml", body: '<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"/>' },
 };
 
+/** An answer that is larger than what the browser keeps for the page of tabs, about 10 MB. */
+const HUGE: Answer = { type: "application/json", body: JSON.stringify({ data: "x".repeat(11_000_000) }) };
+
 /** Answers requests like an API, and counts them. */
 export class ResponseServer {
   readonly #requests: string[] = [];
   readonly #server = http.createServer((request, response) => {
     const { pathname } = new URL(request.url ?? "/", "http://localhost");
     this.#requests.push(pathname);
-    const answer = ANSWERS[pathname] ?? { type: "text/html", status: 404, body: "" };
+    const answer = this.#changingAnswer(pathname) ?? ANSWERS[pathname] ?? { type: "text/html", status: 404, body: "" };
     response.writeHead(answer.status ?? 200, { "content-type": answer.type, ...answer.headers });
     response.end(answer.body);
   });
@@ -105,6 +108,19 @@ export class ResponseServer {
    */
   count(path: string): number {
     return this.#requests.filter((request) => request === path).length;
+  }
+
+  /**
+   * Returns the answers that are made for each request: one that differs every time, and one
+   * that is too large to list with the others.
+   *
+   * @param path - The path that was asked for.
+   * @returns The answer, or undefined for other paths.
+   */
+  #changingAnswer(path: string): Answer | undefined {
+    if (path === "/v1/huge") return HUGE;
+    if (path !== "/v1/stock") return undefined;
+    return { type: "application/json", body: JSON.stringify({ item: "Pen", left: 10 - this.count(path) }) };
   }
 
   /** Stops the server and closes its connections. */

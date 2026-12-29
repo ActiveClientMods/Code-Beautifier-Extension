@@ -43,7 +43,7 @@ const LEFT_ALONE = [
 ] as const;
 
 /** Opens the pages of the test server and clicks the extension's button on them. */
-class ResponsePages {
+export class ResponsePages {
   readonly errors: string[] = [];
   readonly server: ResponseServer;
   readonly #browser: Browser;
@@ -189,8 +189,6 @@ async function checkExactJson(pages: ResponsePages, check: Check): Promise<void>
   await switchView(page, "source");
   const source = await page.$eval(SELECTOR.source, (view) => view.textContent);
   check("the source is what the server sent", source.includes(EXACT_JSON), source);
-  const canMove = await page.$(ACTION_SELECTOR.openInTabs);
-  check("a response has no button to move it", canMove === null);
   check("showing a response doesn't request it again", pages.server.count("/v1/exact") === 1);
   check("a click on a shown response opens the page of tabs", await pages.opensWorkspace(page));
   await page.close();

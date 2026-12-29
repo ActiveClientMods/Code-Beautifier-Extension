@@ -16,7 +16,7 @@ export interface JsonOutline {
 }
 
 /** A string on one line, with the escapes JSON allows. Other control characters are checked apart. */
-const STRING = /"(?:[^"\\\n]|\\(?:["\\/bfnrt]|u[0-9a-fA-F]{4}))*"/y;
+const STRING = /"[^"\\\n]*(?:\\(?:["\\/bfnrt]|u[0-9a-fA-F]{4})[^"\\\n]*)*"/y;
 /** The byte order mark some editors write at the start of a file. */
 const BYTE_ORDER_MARK = 0xfeff;
 const NUMBER = /-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/y;

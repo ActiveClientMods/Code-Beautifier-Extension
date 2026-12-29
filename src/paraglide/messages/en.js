@@ -239,6 +239,8 @@
 /** @typedef {{}} Renamegroup1Inputs */
 /** @typedef {{}} Renametab1Inputs */
 /** @typedef {{}} Resetdefaults1Inputs */
+/** @typedef {{ date: NonNullable<unknown> }} Responsenote1Inputs */
+/** @typedef {{}} Responserebuiltnote2Inputs */
 /** @typedef {{}} Saveattachment1Inputs */
 /** @typedef {{ fileName: NonNullable<unknown> }} Saveattachmenttitle2Inputs */
 /** @typedef {{}} SavedInputs */
@@ -269,6 +271,7 @@
 /** @typedef {{}} Sitetoallow2Inputs */
 /** @typedef {{ size: NonNullable<unknown> }} Sizekilobytes1Inputs */
 /** @typedef {{ size: NonNullable<unknown> }} Sizemegabytes1Inputs */
+/** @typedef {{}} Snapshotfailed1Inputs */
 /** @typedef {{}} Sourcerebuilt1Inputs */
 /** @typedef {{}} Stampchangedlines2Inputs */
 /** @typedef {{}} Stampchanges1Inputs */
@@ -301,6 +304,7 @@
 /** @typedef {{ label: NonNullable<unknown>, key: NonNullable<unknown> }} Switchtitle1Inputs */
 /** @typedef {{}} Tabmenu1Inputs */
 /** @typedef {{}} Tabslabel1Inputs */
+/** @typedef {{}} Takesnapshottitle2Inputs */
 /** @typedef {{}} ThemeInputs */
 /** @typedef {{}} Themedark1Inputs */
 /** @typedef {{}} Themedescription1Inputs */
@@ -1329,6 +1333,14 @@ export const resetdefaults1 = /** @type {(inputs: Resetdefaults1Inputs) => Local
 	return /** @type {LocalizedString} */ (`Reset to defaults`)
 };
 
+export const responsenote1 = /** @type {(inputs: Responsenote1Inputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`The response from ${i?.date}. It is not requested again, and is gone when this page closes.`)
+};
+
+export const responserebuiltnote2 = /** @type {(inputs: Responserebuiltnote2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Its text is rebuilt from what the browser read, so quotes and character references can differ from what was sent.`)
+};
+
 export const saveattachment1 = /** @type {(inputs: Saveattachment1Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Save`)
 };
@@ -1462,6 +1474,10 @@ export const sizemegabytes1 = /** @type {(inputs: Sizemegabytes1Inputs) => Local
 	return /** @type {LocalizedString} */ (`${__paraglideRegistry.number("en", i?.size, { minimumFractionDigits: 1, maximumFractionDigits: 1 }, true)} MB`)
 };
 
+export const snapshotfailed1 = /** @type {(inputs: Snapshotfailed1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`This response could not be opened in tabs. Those above about 10 MB are too large.`)
+};
+
 export const sourcerebuilt1 = /** @type {(inputs: Sourcerebuilt1Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Rebuilt from what the browser parsed: quoting and entities may differ slightly from the file`)
 };
@@ -1592,6 +1608,10 @@ export const tabmenu1 = /** @type {(inputs: Tabmenu1Inputs) => LocalizedString} 
 
 export const tabslabel1 = /** @type {(inputs: Tabslabel1Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Open files`)
+};
+
+export const takesnapshottitle2 = /** @type {(inputs: Takesnapshottitle2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Open in tabs as a snapshot, to compare it with another response`)
 };
 
 export const theme = /** @type {(inputs: ThemeInputs) => LocalizedString} */ () => {

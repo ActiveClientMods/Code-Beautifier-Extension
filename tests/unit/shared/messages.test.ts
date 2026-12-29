@@ -61,6 +61,33 @@ describe("readOpenRequest", () => {
     }
   });
 
+  test("reads a request for a response only with its text and details", () => {
+    const request: OpenRequest = {
+      type: OPEN_IN_WORKSPACE,
+      url: "https://api.example.com/v1/users",
+      name: "users",
+      text: "[]",
+      response: { language: "JSON", takenAt: 1_700_000_000_000, isRebuilt: false },
+    };
+    expect(readOpenRequest(JSON.parse(JSON.stringify(request)))).toEqual(request);
+    for (const message of [
+      { ...request, text: undefined },
+      { ...request, response: undefined },
+      { ...request, response: { language: "JSON" } },
+      { ...request, response: { language: "", takenAt: 1 } },
+      { ...request, url: `${request.url}?key=secret` },
+      { ...request, url: `${request.url}#top` },
+      { ...request, url: "ftp://example.com/users" },
+    ]) {
+      expect(readOpenRequest(message)).toBeUndefined();
+    }
+  });
+
+  test("leaves details of a response out of a request for a file", () => {
+    const response = { language: "JSON", takenAt: 1, isRebuilt: false };
+    expect(readOpenRequest({ ...REQUEST, response })).toEqual(REQUEST);
+  });
+
   test("refuses an address with a hash, which the content script never sends", () => {
     expect(readOpenRequest({ ...REQUEST, url: `${REQUEST.url}${STANDALONE_HASH}` })).toBeUndefined();
   });

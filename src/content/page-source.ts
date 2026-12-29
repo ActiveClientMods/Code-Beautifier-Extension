@@ -14,7 +14,7 @@ export interface PageSource {
   readonly url: string;
   /** Its name, such as `invoice.xml` or `users`. */
   readonly name: string;
-  /** Whether it is a local file, which the workspace can open, and not a response. */
+  /** Whether it is a local file, which the workspace can read itself, and not a response. */
   readonly isLocalFile: boolean;
 }
 

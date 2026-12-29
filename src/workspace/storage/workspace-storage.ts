@@ -6,6 +6,7 @@ import {
   EMPTY_WORKSPACE,
   GROUP_COLORS,
   isHidden,
+  isTemporary,
   type Tab,
   type TabGroup,
   type TabLocation,
@@ -145,7 +146,7 @@ export function readWorkspace(stored: unknown): Workspace {
  * @returns The workspace to store.
  */
 export function storedWorkspace(workspace: Workspace): Workspace {
-  const tabs = workspace.tabs.filter((tab) => tab.location.kind !== "session");
+  const tabs = workspace.tabs.filter((tab) => !isTemporary(tab));
   const activeId = tabs.some((tab) => tab.id === workspace.activeId) ? workspace.activeId : null;
   return withTabInFront(repairWorkspace({ ...workspace, tabs, activeId }));
 }

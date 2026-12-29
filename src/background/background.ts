@@ -5,7 +5,7 @@
  * It listens to the extension's button in the browser's toolbar. On the response of a web
  * server the button shows it in the view, see `responses.ts`. Everywhere else it brings the
  * workspace to the front, or opens it when it is not open. It also moves a local file to the workspace when
- * the file's page asks: it keeps the request in session storage, where the workspace takes it,
+ * the file's page asks, and copies a response there: it keeps the request in session storage, where the workspace takes it,
  * and closes the file's own browser tab, or opens the workspace in it when none is open. It
  * keeps the log of the content scripts, which can't open the extension's IndexedDB. It reads no files and makes no network requests.
  *
@@ -51,9 +51,10 @@ let startingUntil = 0;
 
 /**
  * What becomes of a file's own browser tab once the workspace has the file: it closes, or the
- * workspace opens in it. A tab whose file moved as the tab was created has `moved` already.
+ * workspace opens in it. A tab whose file moved as the tab was created has `moved` already. The
+ * tab of a response stays, so the response can be asked for again there and compared.
  */
-type FileTabFate = "close" | "workspace" | "moved";
+type FileTabFate = "close" | "workspace" | "moved" | "stay";
 
 /** The addresses the content script runs on, such as `file:///*.xml`. */
 const FILE_MATCHES = (chrome.runtime.getManifest().content_scripts ?? []).flatMap(({ matches }) => matches ?? []);
@@ -102,6 +103,30 @@ async function openWorkspace(place?: { readonly windowId: number; readonly index
 }
 
 /**
+ * Keeps a request in session storage, where it waits until the workspace takes it.
+ *
+ * @param request - The request.
+ * @throws When it is too large for the storage, which holds about 10 MB.
+ */
+async function keepRequest(request: OpenRequest): Promise<void> {
+  const key = `${OPEN_REQUEST_PREFIX}${String(Date.now())}:${crypto.randomUUID()}`;
+  await chrome.storage.session.set({ [key]: request });
+  log.info("Handed {name} to the workspace", { name: request.name, key, withText: request.text !== undefined });
+}
+
+/**
+ * Hands a copy of a response to the workspace, which comes to the front or opens next to the response.
+ *
+ * @param request - The response.
+ * @param tab - The browser tab of the response.
+ */
+async function copyToWorkspace(request: OpenRequest, tab: chrome.tabs.Tab): Promise<void> {
+  // A response that is too large must not bring the workspace to the front
+  await keepRequest(request);
+  if (!(await focusWorkspace())) await openWorkspace({ windowId: tab.windowId, index: tab.index + 1 });
+}
+
+/**
  * Hands a file to the workspace: it waits in session storage until the workspace takes it. An
  * open workspace comes to the front. When none is open or starting, one opens in the file's
  * own browser tab, so no tab opens only to close again.
@@ -121,9 +146,7 @@ async function moveToWorkspace(
   tab: chrome.tabs.Tab,
   canReadFiles: boolean,
 ): Promise<FileTabFate> {
-  const key = `${OPEN_REQUEST_PREFIX}${String(Date.now())}:${crypto.randomUUID()}`;
-  const [, isOpen] = await Promise.all([chrome.storage.session.set({ [key]: request }), focusWorkspace()]);
-  log.info("Handed {name} to the workspace", { name: request.name, key, withText: request.text !== undefined });
+  const [, isOpen] = await Promise.all([keepRequest(request), focusWorkspace()]);
   if (isOpen) return "close";
   if (!canReadFiles || Date.now() < startingUntil) {
     await openWorkspace({ windowId: tab.windowId, index: tab.index + 1 });
@@ -135,13 +158,17 @@ async function moveToWorkspace(
 }
 
 /**
- * Answers a request to move a file to the workspace.
+ * Answers a request to open a file or response in the workspace.
  *
- * @param request - The file.
- * @param tab - The browser tab the file is open in.
+ * @param request - The file or response.
+ * @param tab - The browser tab it is open in.
  * @returns What becomes of the file's tab once the workspace has the file, or {@link NEEDS_TEXT} if it needs the file's text first.
  */
 async function answerOpenRequest(request: OpenRequest, tab: chrome.tabs.Tab): Promise<FileTabFate | typeof NEEDS_TEXT> {
+  if (request.response) {
+    await copyToWorkspace(request, tab);
+    return "stay";
+  }
   const early = tab.id === undefined ? undefined : earlyMoves.get(tab.id);
   if (early?.url === request.url && (await early.isMoved)) {
     log.debug("{name} moved to the workspace as its tab was created", { name: request.name });

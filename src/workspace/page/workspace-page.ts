@@ -18,6 +18,7 @@ import {
   comparisonOf,
   EMPTY_WORKSPACE,
   isAt,
+  isTemporary,
   type Tab,
   tabById,
   type TabLocation,
@@ -37,6 +38,7 @@ import { compareWithCopy, type FileCopies, type StoredCopy } from "../storage/fi
 import { TabStrip } from "../tab-strip/tab-strip";
 import { createDropOverlay, listenToDrops } from "./file-drops";
 import { PageNotice } from "./page-notice";
+import { languageOfTab, responseTabFor, sameResponse } from "./response-tabs";
 import { TabFiles } from "./tab-files";
 import {
   createComparisonProblem,
@@ -44,6 +46,7 @@ import {
   createLoading,
   createPdfNote,
   createProblem,
+  createResponseNote,
   type ShownCopy,
   showsCopy,
 } from "./tab-messages";
@@ -205,7 +208,7 @@ export class WorkspacePage implements Component {
    * A file whose address is open in a tab with the same text brings that tab to the front. With
    * other text, such as from a temporary file that was used again for another file, it opens in
    * a new tab. A file that can't be read by its address, as in Firefox, opens from the text that
-   * was sent and lasts until the page closes.
+   * was sent and lasts until the page closes. So does a response, which is never asked for again.
    *
    * @param requests - The files.
    * @returns A promise that settles once the tabs are open.
@@ -215,6 +218,17 @@ export class WorkspacePage implements Component {
     const unreadable: string[] = [];
     let last: string | undefined;
     for (const request of requests) {
+      if (request.response) {
+        const tab = responseTabFor(request);
+        const open = tab && sameResponse([...this.#workspace.tabs, ...added], tab);
+        if (!tab || request.text === undefined) unreadable.push(request.name);
+        else if (!open) {
+          this.#files.keepText(tab.id, request.text);
+          added.push(tab);
+        }
+        last = open?.id ?? tab?.id ?? last;
+        continue;
+      }
       const result = await readUrl(request.url);
       const text = result.ok ? result.text : request.text;
       log.debug("Read {name} by its address: {isRead}", {
@@ -450,7 +464,7 @@ export class WorkspacePage implements Component {
    * @returns A promise that settles once the copy is kept, or a notice says why it is not.
    */
   async #keepCopy(tab: Tab, text: string): Promise<void> {
-    if (tab.location.kind === "session") return;
+    if (isTemporary(tab)) return;
     const result = await this.#copies.keep(tab.id, text);
     if (result === "no-room") this.#notice.show(m.copyNoRoom({ name: tab.name }));
     // The tab may have closed while its copy was written
@@ -466,11 +480,11 @@ export class WorkspacePage implements Component {
    * @returns The content, or why the file can't be shown if no language reads it.
    */
   #viewOf(tab: Tab, text: string, copy: ShownCopy | null): TabContent {
-    const language = tabLanguageOf(tab.name);
+    const language = languageOfTab(tab);
     if (!language) return this.#problemOf(tab, "unreadable");
     const settings = this.#settings;
     const history =
-      tab.location.kind === "url" && settings.rememberSearches
+      "url" in tab.location && settings.rememberSearches
         ? new SearchHistory(tab.location.url, settings.searchesPerFile)
         : null;
     const file = timed(log, "Read the file", () => language.read(text, tab.name, settings), {
@@ -590,7 +604,7 @@ export class WorkspacePage implements Component {
    */
   #openFileInNewTab(id: string): void {
     const tab = tabById(this.#workspace, id);
-    if (!tab || tab.location.kind === "session") return;
+    if (!tab || isTemporary(tab)) return;
     const { name, location } = tab;
     this.#change((current) => openTab(current, { id: crypto.randomUUID(), name, location, pinned: false }));
   }
@@ -619,7 +633,7 @@ export class WorkspacePage implements Component {
 
   /**
    * Creates the note over a view, if it needs one: that it shows the stored copy of a file, or
-   * only the invoice in a PDF.
+   * only the invoice in a PDF, or a response as it was.
    *
    * @param tab - The tab.
    * @param copy - Why the view shows the copy, or null if it shows the file as it is.
@@ -628,6 +642,7 @@ export class WorkspacePage implements Component {
    */
   #createNote(tab: Tab, copy: ShownCopy | null, viewer: Viewer): HTMLElement | null {
     if (copy) return this.#createCopyNote(tab, copy, viewer);
+    if (tab.location.kind === "response") return createResponseNote(tab.location);
     return isPdfName(tab.name) ? createPdfNote() : null;
   }
 

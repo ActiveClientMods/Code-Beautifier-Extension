@@ -62,6 +62,7 @@ export const CLASS = {
   errorMessage: "xb-error-message",
   errorExcerpt: "xb-error-excerpt",
   errorNote: "xb-error-note",
+  fileNote: "xb-file-note",
   unsure: "xb-unsure",
   readingStopped: "xb-reading-stopped",
 
@@ -172,7 +173,6 @@ export const CLASS = {
   tabMessage: "xb-tab-message",
   tabMessageActions: "xb-tab-message-actions",
   copyNote: "xb-copy-note",
-  pdfNote: "xb-pdf-note",
   workspaceEmpty: "xb-workspace-empty",
   workspaceNotice: "xb-workspace-notice",
   dropOverlay: "xb-drop-overlay",

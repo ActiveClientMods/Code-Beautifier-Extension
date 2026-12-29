@@ -7,7 +7,7 @@ import {
   saveWorkspace,
   storedWorkspace,
 } from "../../../../src/workspace/storage/workspace-storage.ts";
-import { group, tab } from "../../support/workspace.ts";
+import { group, responseTab, tab } from "../../support/workspace.ts";
 
 /**
  * Runs a test with a fake `chrome.storage.local` whose calls answer a little later.
@@ -251,7 +251,11 @@ describe("storedWorkspace", () => {
 
   test("leaves out tabs that last only while the page is open", () => {
     const workspace: Workspace = {
-      tabs: [tab("a"), tab("s", { location: { kind: "session" } })],
+      tabs: [
+        tab("a"),
+        tab("s", { location: { kind: "session" } }),
+        responseTab("r", "https://api.example.com/v1/users"),
+      ],
       groups: [],
       activeId: "a",
     };
