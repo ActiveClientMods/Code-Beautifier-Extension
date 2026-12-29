@@ -179,6 +179,32 @@
     }
   }
 
+  .xb-websites {
+    margin-block: var(--space-6);
+  }
+
+  /* The allowed websites, below the text and the field over the whole width of the row */
+  .xb-site-list {
+    display: flex;
+    flex: 1 0 100%;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .xb-site {
+    display: inline-flex;
+    gap: var(--space-1);
+    align-items: center;
+    padding-left: var(--space-2);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius);
+    font: var(--text-sm) / var(--leading-sm) var(--font-code);
+    overflow-wrap: anywhere;
+  }
+
   /* A dot of an accent colour before its name, in that colour whatever the page's accent */
   .xb-accent-swatch {
     flex: none;
@@ -213,6 +239,11 @@
       outline: none;
       box-shadow: 0 0 0 3px var(--accent-ring);
     }
+  }
+
+  .xb-site-field {
+    width: 200px;
+    font-variant-numeric: normal;
   }
 
   /* The list of languages: the field look, as wide as the longest name */

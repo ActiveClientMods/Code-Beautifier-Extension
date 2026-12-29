@@ -2,7 +2,8 @@
  * Builds the loadable extension into `dist/` for Edge and Chrome and into `dist-firefox/` for Firefox.
  *
  * @remarks
- * `src/content/content.ts` is bundled into the content script, `src/background/background.ts` into the background
+ * `src/content/content.ts` is bundled into the content script, `src/detect/detect.ts` into the script that
+ * looks for responses on allowed websites, `src/background/background.ts` into the background
  * script, `src/options/options.ts` into the settings page and `src/workspace/workspace.ts` into
  * the workspace, and `manifest.json` is written with the version from `package.json`. The
  * description in the browser's list of extensions comes from `_locales/`. The stylesheets
@@ -31,6 +32,7 @@ const LOCALES_DIR = "src/_locales";
 /** The scripts, each bundled into one file. */
 const SCRIPTS = [
   { entry: "src/content/content.ts", name: "content.js" },
+  { entry: "src/detect/detect.ts", name: "detect.js" },
   { entry: "src/background/background.ts", name: "background.js" },
   { entry: "src/options/options.ts", name: "options.js" },
   { entry: "src/workspace/workspace.ts", name: "workspace.js" },

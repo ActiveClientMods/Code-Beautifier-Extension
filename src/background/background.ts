@@ -31,7 +31,11 @@ import {
   WORKSPACE_PAGE,
   WORKSPACE_STARTED,
 } from "../shared/messages";
+import { ALLOW_PARAMETER, ALLOW_SITE, SHOW_RESPONSE } from "../shared/response-messages";
+import { readSite } from "../shared/sites";
+import { isObject, isString } from "../shared/guards";
 import { showResponse } from "./responses";
+import { followAllowedSites } from "./sites";
 
 /** The logger of the background script. */
 const log = getLog("background");
@@ -216,6 +220,20 @@ async function answerClick(tab: chrome.tabs.Tab): Promise<void> {
   if (!(await focusWorkspace())) await openWorkspace();
 }
 
+/**
+ * Opens the settings page next to a response, to allow its website there.
+ *
+ * @param site - The website, as the page of the response names it.
+ * @param tab - The browser tab of the response.
+ */
+async function offerSite(site: string, tab: chrome.tabs.Tab): Promise<void> {
+  const host = readSite(site);
+  if (host === undefined) return;
+  const query = new URLSearchParams({ [ALLOW_PARAMETER]: host });
+  const url = `${chrome.runtime.getURL("options.html")}?${query.toString()}`;
+  await chrome.tabs.create({ url, windowId: tab.windowId, index: tab.index + 1 });
+}
+
 chrome.action.onClicked.addListener((tab) => {
   void answerClick(tab);
 });
@@ -235,8 +253,17 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (sender.tab?.id !== undefined) earlyMoves.delete(sender.tab.id);
     return undefined;
   }
-  const request = readOpenRequest(message);
   const tab = sender.tab;
+  if (isMessageLike(message, SHOW_RESPONSE)) {
+    if (!tab) return undefined;
+    void showResponse(tab).then(sendResponse);
+    return true;
+  }
+  if (isObject(message) && message["type"] === ALLOW_SITE && isString(message["site"])) {
+    if (tab) void offerSite(message["site"], tab);
+    return undefined;
+  }
+  const request = readOpenRequest(message);
   if (!request || tab?.id === undefined || tab.incognito) return undefined;
   const tabId = tab.id;
   log.debug("Asked to move {name} to the workspace", { name: request.name, tab: tabId });
@@ -253,6 +280,8 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   );
   return true;
 });
+
+followAllowedSites();
 
 void loadSettings().then((settings) => {
   startLogging({ script: SCRIPT.background, settings, keeping: "store" });

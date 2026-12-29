@@ -20,7 +20,7 @@ Success: someone with an e-invoice and a validator report goes from the report's
 
 ## Positioning
 
-It works on the file or response where it already is, the browser's own view of it, with no network access and no permission the browser warns about. It knows e-invoices: validator paths go straight to the element, embedded PDF and CSV attachments get Open and Save, and long base64 values hide behind a badge, so an invoice with an embedded PDF reads like one without.
+It works on the file or response where it already is, the browser's own view of it, with no network access and no permission the browser warns about when it is installed. Access to websites is optional, and the browser asks before giving it. It knows e-invoices: validator paths go straight to the element, embedded PDF and CSV attachments get Open and Save, and long base64 values hide behind a badge, so an invoice with an embedded PDF reads like one without.
 
 ## Operating Context
 

@@ -10,7 +10,7 @@ import { createSumsHint, createSumsNote } from "./components/sums-note";
 import { SearchBox } from "./search/search-box";
 import { SourceView } from "./components/source-view";
 import { StatusBar } from "./components/status-bar";
-import { Toolbar } from "./components/toolbar";
+import { type PageActions, Toolbar } from "./components/toolbar";
 import type { Component } from "./component";
 import { createElement } from "./dom";
 import { Observable } from "./observable";
@@ -67,13 +67,13 @@ export class Viewer implements Component {
    * @param file - The file to show.
    * @param settings - Limits for layout, search and copying.
    * @param history - Where the searches of the file are kept, or null to keep none.
-   * @param openInTabs - Moves the file to the workspace, from a button in the toolbar. Null shows no such button.
+   * @param actions - What the page offers in the toolbar besides the view, such as moving the file to the workspace.
    */
   constructor(
     file: OpenedFile<object>,
     settings: Settings = DEFAULT_SETTINGS,
     history: SearchHistory | null = null,
-    openInTabs: (() => void) | null = null,
+    actions: PageActions = {},
   ) {
     const started = performance.now();
     const { nodes, syntax } = file;
@@ -118,7 +118,7 @@ export class Viewer implements Component {
     const checks = file.error
       ? null
       : timed(log, "Checked the sums", () => syntax.checkSums?.() ?? null, { name: file.fileName });
-    this.#toolbar = this.#createToolbar(file, formatter, settings, checks, openInTabs);
+    this.#toolbar = this.#createToolbar(file, formatter, settings, checks, actions);
     this.element.appendChild(this.#toolbar);
     if (file.error) this.element.appendChild(this.#createErrorBanner(file, file.error));
     if (checks) this.#addSumsNotes(checks);
@@ -196,7 +196,7 @@ export class Viewer implements Component {
    * @param formatter - Formats the file's text for copying.
    * @param settings - Limits for layout and copying.
    * @param checks - What checking the sums of the file found, or null.
-   * @param openInTabs - Moves the file to the workspace, or null to show no such button.
+   * @param actions - What the page offers besides the view.
    * @returns The toolbar's element.
    */
   #createToolbar(
@@ -204,7 +204,7 @@ export class Viewer implements Component {
     formatter: Formatter<object>,
     settings: Settings,
     checks: Checks<object> | null,
-    openInTabs: (() => void) | null,
+    actions: PageActions,
   ): HTMLElement {
     const { nodes, syntax } = file;
     const { conversion } = syntax;
@@ -227,7 +227,7 @@ export class Viewer implements Component {
             offBecause: conversionOffReason(file),
           }
         : null,
-      openInTabs,
+      actions,
     });
     if (settings.stickyHeaderLines > 0) {
       const headers = new StickyHeaders(this.#tree, toolbar.element, settings, this.#lifetime.signal);

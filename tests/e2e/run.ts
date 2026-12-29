@@ -33,6 +33,7 @@ import { createFormats } from "./formats.ts";
 import { OUT_DIR, SAMPLES_DIR } from "./paths.ts";
 import { Report } from "./report.ts";
 import { testSample } from "./sample/sample.ts";
+import { testAllowedSites } from "./suites/allowed-sites.ts";
 import { testComparisons } from "./suites/comparisons.ts";
 import { testCopyText } from "./suites/copy-text.ts";
 import { testLog } from "./suites/log.ts";
@@ -86,6 +87,7 @@ try {
   if ("comparisons".includes(filter)) await testComparisons(browser, report);
   if ("open in tabs".includes(filter)) await testOpenInTabs(browser, report);
   if ("responses".includes(filter)) await testResponses(browser, browserName, report);
+  if ("allowed sites".includes(filter)) await testAllowedSites(browserName, report);
   if ("log".includes(filter)) await testLog(browser, report);
   // Loads the extension again, so it comes last
   if ("manifest".includes(filter)) await testManifest(browser, browserName, report);

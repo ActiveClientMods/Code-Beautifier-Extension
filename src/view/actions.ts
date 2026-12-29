@@ -23,6 +23,7 @@ export const ACTION = {
   wrap: "wrap",
   hideLongValues: "hide-long-values",
   openInTabs: "open-in-tabs",
+  alwaysFormat: "always-format",
   // The status bar and the error banner
   copyText: "copy-text",
   copyConverted: "copy-converted",
@@ -83,6 +84,9 @@ export const ACTION = {
   // A file's page when the file moved to the page of tabs
   goToWorkspace: "go-to-workspace",
   // The settings page
+  siteToAllow: "site-to-allow",
+  allowSite: "allow-site",
+  removeSite: "remove-site",
   longValueLength: "long-value-length",
   searchesPerFile: "searches-per-file",
   language: "language",
@@ -101,6 +105,7 @@ export const CHOICE_ROW = {
   pinnedTags: "pinned-tags",
   openFilesIn: "open-files-in",
   openDepth: "open-depth",
+  formatResponses: "format-responses",
   hideLongValues: "hide-long-values",
   manyTabs: "many-tabs",
   keepFileCopies: "keep-file-copies",

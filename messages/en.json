@@ -586,5 +586,19 @@
   "diffTruncated": "The files differ too much to compare line by line. Everything between their first and last difference is shown as removed and added.",
   "compareSideProblem": "{name} can't be read, so the files can't be compared.",
   "showTab": "Show its tab",
-  "filesDifferInLineEndings": "The files differ only in their line endings."
+  "filesDifferInLineEndings": "The files differ only in their line endings.",
+  "groupWebsites": "Websites",
+  "formatResponses": "Format responses",
+  "formatResponsesDescription": "Where JSON, XML and YAML from a web server are formatted as they open. The extension's button does it anywhere. For every website, the browser asks for access to all of them. It is only used to check the type of each page and to format responses.",
+  "onAllowedSites": "On allowed sites",
+  "onEverySite": "On every website",
+  "allowedSites": "Allowed sites",
+  "allowedSitesDescription": "Such as api.example.com, localhost, or *.example.com for all sites under it. The browser asks once for each. Reset to defaults keeps them.",
+  "siteToAllow": "Site to allow",
+  "allowSite": "Allow",
+  "removeSite": "Remove {site}",
+  "siteNotReadable": "Type the name of a site, such as api.example.com",
+  "siteNotAllowed": "Not allowed",
+  "alwaysFormat": "Always format this site",
+  "alwaysFormatTitle": "Always format this site: opens the settings, where you allow it"
 }
