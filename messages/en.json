@@ -218,6 +218,7 @@
   "errorTitleJson": "This file is not valid JSON",
   "errorAt": "Line {line}, column {column}: {message}",
   "jumpToError": "Jump to where reading stopped",
+  "errorWithoutReason": "Firefox gives no reason here. Its console may name the line, open it with F12.",
   "nothingRead": "Nothing before the error could be read.",
   "nothingReadSourceHasAll": "Nothing before the error could be read. Source view shows the whole text of the file.",
   "readingStops": "Reading stops at the first error, so only the part before it is shown below.",

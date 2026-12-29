@@ -318,6 +318,12 @@ describe("reading a file again as the page", () => {
     expect(readFileAsPage("file:///C:/a.xml")).toBe("<a>€</a>");
   });
 
+  test("asks no web server, which could do something again", () => {
+    const asked = answerWith([0x3c]);
+    expect(readFileAsPage("https://api.example.com/orders")).toBeNull();
+    expect(asked).toEqual([]);
+  });
+
   test("gives null when the file can't be read", () => {
     answerWith(null);
     expect(readFileAsPage("file:///C:/gone.xml")).toBeNull();
