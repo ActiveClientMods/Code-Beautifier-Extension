@@ -128,11 +128,20 @@ export async function closeBrowser(browser: Browser): Promise<void> {
  *
  * @param name - Which browser.
  * @param viewport - The size of the window.
+ * @param allowedSites - The patterns of the websites the extension may format responses on from
+ *   the start, as no test can answer the question of the browser.
  * @returns The running browser.
  * @throws When file access cannot be switched on.
  */
-export async function launch(name: BrowserName, viewport = { width: 1100, height: 800 }): Promise<Browser> {
-  const browser = name === "firefox" ? await launchFirefox(viewport) : await launchChromium(name, viewport);
+export async function launch(
+  name: BrowserName,
+  viewport = { width: 1100, height: 800 },
+  allowedSites: readonly string[] = [],
+): Promise<Browser> {
+  const browser =
+    name === "firefox"
+      ? await launchFirefox(viewport, allowedSites)
+      : await launchChromium(name, viewport, allowedSites);
   console.log(`${await browser.version()} · extension ${extensionPage(browser, "")}\n`);
   return browser;
 }
@@ -143,10 +152,15 @@ export async function launch(name: BrowserName, viewport = { width: 1100, height
  *
  * @param name - Which browser.
  * @param viewport - The size of the window.
+ * @param allowedSites - The patterns of the websites that are allowed from the start.
  * @returns The running browser.
  * @throws When file access cannot be switched on.
  */
-async function launchChromium(name: Exclude<BrowserName, "firefox">, viewport: Viewport): Promise<Browser> {
+async function launchChromium(
+  name: Exclude<BrowserName, "firefox">,
+  viewport: Viewport,
+  allowedSites: readonly string[],
+): Promise<Browser> {
   const browser = await puppeteer.launch({
     executablePath: findBrowser(name),
     headless: true,
@@ -155,7 +169,9 @@ async function launchChromium(name: Exclude<BrowserName, "firefox">, viewport: V
     defaultViewport: viewport,
     args: ["--lang=en-US", `--host-resolver-rules=MAP ${INSECURE_HOST} 127.0.0.1`],
   });
-  const { id: extensionId } = await browser.installExtension(EXTENSION_DIR);
+  const extensionDir = allowedSites.length > 0 ? copyWithSites(allowedSites) : EXTENSION_DIR;
+  if (extensionDir !== EXTENSION_DIR) removeAfter(browser, extensionDir);
+  const { id: extensionId } = await browser.installExtension(extensionDir);
   EXTENSION_ORIGINS.set(browser, `chrome-extension://${extensionId}`);
   const page = await browser.newPage();
   await page.goto(BROWSERS[name].extensionsPage);
@@ -181,6 +197,33 @@ async function launchChromium(name: Exclude<BrowserName, "firefox">, viewport: V
       console.log(`(clipboard permission override failed: ${String(error)})`);
     });
   return browser;
+}
+
+/**
+ * Copies the extension for Edge and Chrome with permission for some websites from the start.
+ *
+ * @param allowedSites - The patterns of the websites.
+ * @returns The folder of the copy.
+ */
+function copyWithSites(allowedSites: readonly string[]): string {
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), "xb-extension-"));
+  fs.cpSync(EXTENSION_DIR, folder, { recursive: true });
+  const file = path.join(folder, "manifest.json");
+  const built = JSON.parse(fs.readFileSync(file, "utf8")) as { readonly host_permissions: readonly string[] };
+  fs.writeFileSync(file, JSON.stringify({ ...built, host_permissions: [...built.host_permissions, ...allowedSites] }));
+  return folder;
+}
+
+/**
+ * Deletes a temporary folder once the browser that uses it has ended.
+ *
+ * @param browser - The browser.
+ * @param folder - The folder.
+ */
+function removeAfter(browser: Browser, folder: string): void {
+  browser.process()?.once("exit", () => {
+    fs.rmSync(folder, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+  });
 }
 
 /**
@@ -226,12 +269,13 @@ export async function readManifestProblems(browser: Browser, name: Exclude<Brows
  * WebDriver BiDi. Pages ask for English, so the view shows the texts the test expects.
  *
  * @param viewport - The size of the window.
+ * @param allowedSites - The patterns of the websites that are allowed from the start.
  * @returns The running browser.
  */
-async function launchFirefox(viewport: Viewport): Promise<Browser> {
+async function launchFirefox(viewport: Viewport, allowedSites: readonly string[]): Promise<Browser> {
   const { id } = manifest.browser_specific_settings.gecko;
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), "xb-firefox-"));
-  const permissions = { [id]: { permissions: ["internal:fileSchemeAllowed"], origins: [] } };
+  const permissions = { [id]: { permissions: ["internal:fileSchemeAllowed"], origins: allowedSites } };
   fs.writeFileSync(path.join(profile, "extension-preferences.json"), JSON.stringify(permissions));
   const browser = await puppeteer.launch({
     browser: "firefox",
@@ -243,15 +287,14 @@ async function launchFirefox(viewport: Viewport): Promise<Browser> {
       "devtools.jsonview.enabled": false,
       "intl.accept_languages": "en-US",
       "intl.locale.requested": "en-US",
+      "network.dns.localDomains": INSECURE_HOST,
       "dom.events.testing.asyncClipboard": true,
       "layout.css.prefers-color-scheme.content-override": 1,
       "ui.prefersReducedMotion": 1,
       "extensions.webextensions.uuids": JSON.stringify({ [id]: FIREFOX_EXTENSION_UUID }),
     },
   });
-  browser.process()?.once("exit", () => {
-    fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
-  });
+  removeAfter(browser, profile);
   await browser.installExtension(FIREFOX_EXTENSION_DIR);
   EXTENSION_ORIGINS.set(browser, `moz-extension://${FIREFOX_EXTENSION_UUID}`);
   CLOSE_WHEN_ASKED.add(browser);

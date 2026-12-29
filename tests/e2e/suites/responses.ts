@@ -6,10 +6,19 @@
 import path from "node:path";
 import type { Browser, Page } from "puppeteer-core";
 import type { BrowserName } from "../../../scripts/browsers.ts";
+import { ACTION } from "../../../src/view/actions.ts";
 import type { WORKSPACE_STARTED } from "../../../src/shared/messages.ts";
 import { clickExtensionButton, openExtensionPage } from "../../tools/browser.ts";
 import { EXACT_JSON, INSECURE_HOST, ResponseServer } from "../../tools/response-server.ts";
-import { ACTION_SELECTOR, SELECTOR, switchView, waitForElement, waitForStored, waitUntil } from "../page.ts";
+import {
+  ACTION_SELECTOR,
+  clickAction,
+  SELECTOR,
+  switchView,
+  waitForElement,
+  waitForStored,
+  waitUntil,
+} from "../page.ts";
 import { OUT_DIR } from "../paths.ts";
 import type { Check, Report } from "../report.ts";
 
@@ -126,6 +135,7 @@ export async function testResponses(browser: Browser, browserName: BrowserName, 
     await checkBroken(pages, check);
     await checkForm(pages, check);
     await checkInsecurePages(pages, check);
+    await checkOfferedSite(browser, pages, check);
     await checkOthers(pages, check);
     await checkHistory(browser, pages, check);
     check("no script errors", pages.errors.length === 0, pages.errors.join(" | "));
@@ -253,6 +263,43 @@ async function checkInsecurePages(pages: ResponsePages, check: Check): Promise<v
     await page.close();
   }
   await reader.close();
+}
+
+/**
+ * Checks that Always format this site opens the settings page with the website filled in, and
+ * that the field there says when a text names no website.
+ *
+ * @param browser - The browser with the extension.
+ * @param pages - Opens the responses.
+ * @param check - Records the checks.
+ */
+async function checkOfferedSite(browser: Browser, pages: ResponsePages, check: Check): Promise<void> {
+  const page = await pages.show("/v1/order", INSECURE_HOST);
+  const opened = browser.waitForTarget((target) => target.url().includes("/options.html?allow="), { timeout: 5000 });
+  await page.click(ACTION_SELECTOR.alwaysFormat);
+  const options = await (await opened).page();
+  await page.close();
+  if (!options) return;
+  const isFilledIn = await waitUntil(
+    options,
+    (field, button, host) =>
+      document.querySelector<HTMLInputElement>(field)?.value === host && document.activeElement?.matches(button),
+    ACTION_SELECTOR.siteToAllow,
+    ACTION_SELECTOR.allowSite,
+    INSECURE_HOST,
+  );
+  check("Always format this site offers the website on the settings page", isFilledIn);
+  check("the address of the settings page is as usual again", !options.url().includes("?"), options.url());
+  await options.$eval(ACTION_SELECTOR.siteToAllow, (field) => {
+    (field as HTMLInputElement).value = "no site";
+  });
+  await clickAction(options, ACTION.allowSite);
+  const message = await options.$eval(
+    ACTION_SELECTOR.siteToAllow,
+    (field) => (field as HTMLInputElement).validationMessage,
+  );
+  check("a text that names no website is not asked for", message.includes("api.example.com"), message);
+  await options.close();
 }
 
 /**

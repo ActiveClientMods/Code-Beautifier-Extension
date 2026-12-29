@@ -40,6 +40,14 @@ const ANSWERS: Readonly<Record<string, Answer>> = {
   "/v1/problem": { type: "application/problem+json", body: '{"title":"Out of credit","status":403}' },
   "/v1/invoice": { type: "text/xml", body: "<invoice><total>1.50</total></invoice>" },
   "/v1/order": { type: "application/xml", body: '<?xml version="1.0"?><order><id>007</id></order>' },
+  "/v1/styled": {
+    type: "application/xml",
+    body: '<?xml version="1.0"?><?xml-stylesheet type="text/css" href="data:text/css,a{color:red}"?><a>styled</a>',
+  },
+  "/v1/page": {
+    type: "application/xml",
+    body: '<html xmlns="http://www.w3.org/1999/xhtml"><head><title>Page</title></head><body>page</body></html>',
+  },
   "/v1/broken-order": { type: "application/xml", body: "<order><id>007</order>" },
   "/v1/settings": { type: "text/yaml", body: "retries: 3\n" },
   "/raw/config.yaml": {
