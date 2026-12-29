@@ -589,5 +589,19 @@
   "diffTruncated": "Die Dateien unterscheiden sich zu stark für einen Vergleich Zeile für Zeile. Alles zwischen ihrem ersten und letzten Unterschied wird als entfernt und hinzugefügt gezeigt.",
   "compareSideProblem": "{name} kann nicht gelesen werden, daher können die Dateien nicht verglichen werden.",
   "showTab": "Seinen Tab zeigen",
-  "filesDifferInLineEndings": "Die Dateien unterscheiden sich nur in ihren Zeilenenden."
+  "filesDifferInLineEndings": "Die Dateien unterscheiden sich nur in ihren Zeilenenden.",
+  "groupWebsites": "Websites",
+  "formatResponses": "Antworten formatieren",
+  "formatResponsesDescription": "Wo JSON, XML und YAML von einem Webserver beim Öffnen formatiert werden. Der Button der Erweiterung macht das überall. Für alle Websites fragt der Browser nach Zugriff auf alle. Er dient nur dazu, den Typ jeder Seite zu prüfen und Antworten zu formatieren.",
+  "onAllowedSites": "Auf erlaubten Websites",
+  "onEverySite": "Auf allen Websites",
+  "allowedSites": "Erlaubte Websites",
+  "allowedSitesDescription": "Zum Beispiel api.example.com, localhost oder *.example.com für alle Websites darunter. Der Browser fragt bei jeder einmal. „Auf Standard zurücksetzen“ behält sie.",
+  "siteToAllow": "Website, die erlaubt werden soll",
+  "allowSite": "Erlauben",
+  "removeSite": "{site} entfernen",
+  "siteNotReadable": "Gib den Namen einer Website ein, zum Beispiel api.example.com",
+  "siteNotAllowed": "Nicht erlaubt",
+  "alwaysFormat": "Diese Website immer formatieren",
+  "alwaysFormatTitle": "Diese Website immer formatieren: öffnet die Einstellungen, wo du sie erlaubst"
 }

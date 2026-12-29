@@ -12,6 +12,11 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{ group: NonNullable<unknown> }} Addtogroup2Inputs */
 /** @typedef {{}} Addtonewgroup3Inputs */
 /** @typedef {{}} Allowreading1Inputs */
+/** @typedef {{}} Allowsite1Inputs */
+/** @typedef {{}} Allowedsites1Inputs */
+/** @typedef {{}} Allowedsitesdescription2Inputs */
+/** @typedef {{}} Alwaysformat1Inputs */
+/** @typedef {{}} Alwaysformattitle2Inputs */
 /** @typedef {{}} Attachmentfilename2Inputs */
 /** @typedef {{}} Attachmentinvalid1Inputs */
 /** @typedef {{ count: NonNullable<unknown> }} Changecount1Inputs */
@@ -103,6 +108,8 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{ count: NonNullable<unknown> }} Foldedotherlines2Inputs */
 /** @typedef {{ children: NonNullable<unknown> }} Foldedsummary1Inputs */
 /** @typedef {{ children: NonNullable<unknown>, others: NonNullable<unknown> }} Foldedsummarywithothers3Inputs */
+/** @typedef {{}} Formatresponses1Inputs */
+/** @typedef {{}} Formatresponsesdescription2Inputs */
 /** @typedef {{}} FoundInputs */
 /** @typedef {{ count: NonNullable<unknown> }} Foundcount1Inputs */
 /** @typedef {{}} Gotosum2Inputs */
@@ -116,6 +123,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Groupsearch1Inputs */
 /** @typedef {{ group: NonNullable<unknown> }} Groupsettings1Inputs */
 /** @typedef {{}} Grouptabs1Inputs */
+/** @typedef {{}} Groupwebsites1Inputs */
 /** @typedef {{ count: NonNullable<unknown> }} Hiddencharacters1Inputs */
 /** @typedef {{ size: NonNullable<unknown> }} Hiddenkilobytes1Inputs */
 /** @typedef {{ size: NonNullable<unknown> }} Hiddenmegabytes1Inputs */
@@ -188,6 +196,8 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Nothingreadsourcehasall4Inputs */
 /** @typedef {{}} OffInputs */
 /** @typedef {{}} OnInputs */
+/** @typedef {{}} Onallowedsites2Inputs */
+/** @typedef {{}} Oneverysite2Inputs */
 /** @typedef {{}} Openattachment1Inputs */
 /** @typedef {{}} Openattachmenttitle2Inputs */
 /** @typedef {{}} Openfilenowinnewtab5Inputs */
@@ -227,6 +237,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Removefromgroup2Inputs */
 /** @typedef {{}} Removeownsearch2Inputs */
 /** @typedef {{}} Removesearcheverywhere2Inputs */
+/** @typedef {{ site: NonNullable<unknown> }} Removesite1Inputs */
 /** @typedef {{}} Renamegroup1Inputs */
 /** @typedef {{}} Renametab1Inputs */
 /** @typedef {{}} Resetdefaults1Inputs */
@@ -255,6 +266,9 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Showtab1Inputs */
 /** @typedef {{ count: NonNullable<unknown> }} Showunchangedlines2Inputs */
 /** @typedef {{}} Showsstoredcopy2Inputs */
+/** @typedef {{}} Sitenotallowed2Inputs */
+/** @typedef {{}} Sitenotreadable2Inputs */
+/** @typedef {{}} Sitetoallow2Inputs */
 /** @typedef {{ size: NonNullable<unknown> }} Sizekilobytes1Inputs */
 /** @typedef {{ size: NonNullable<unknown> }} Sizemegabytes1Inputs */
 /** @typedef {{}} Sourcerebuilt1Inputs */
@@ -470,6 +484,81 @@ const allowreading1 = /** @type {((inputs?: Allowreading1Inputs, options?: { loc
 	return __en.allowreading1(inputs)
 });
 export { allowreading1 as "allowReading" }
+/**
+* | output |
+* | --- |
+* | "Allow" |
+*
+* @param {Allowsite1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const allowsite1 = /** @type {((inputs?: Allowsite1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Allowsite1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.allowsite1(inputs)
+	return __en.allowsite1(inputs)
+});
+export { allowsite1 as "allowSite" }
+/**
+* | output |
+* | --- |
+* | "Allowed sites" |
+*
+* @param {Allowedsites1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const allowedsites1 = /** @type {((inputs?: Allowedsites1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Allowedsites1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.allowedsites1(inputs)
+	return __en.allowedsites1(inputs)
+});
+export { allowedsites1 as "allowedSites" }
+/**
+* | output |
+* | --- |
+* | "Such as api.example.com, localhost, or *.example.com for all sites under it. The browser asks once for each. Reset to defaults keeps them." |
+*
+* @param {Allowedsitesdescription2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const allowedsitesdescription2 = /** @type {((inputs?: Allowedsitesdescription2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Allowedsitesdescription2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.allowedsitesdescription2(inputs)
+	return __en.allowedsitesdescription2(inputs)
+});
+export { allowedsitesdescription2 as "allowedSitesDescription" }
+/**
+* | output |
+* | --- |
+* | "Always format this site" |
+*
+* @param {Alwaysformat1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const alwaysformat1 = /** @type {((inputs?: Alwaysformat1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Alwaysformat1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.alwaysformat1(inputs)
+	return __en.alwaysformat1(inputs)
+});
+export { alwaysformat1 as "alwaysFormat" }
+/**
+* | output |
+* | --- |
+* | "Always format this site: opens the settings, where you allow it" |
+*
+* @param {Alwaysformattitle2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const alwaysformattitle2 = /** @type {((inputs?: Alwaysformattitle2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Alwaysformattitle2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.alwaysformattitle2(inputs)
+	return __en.alwaysformattitle2(inputs)
+});
+export { alwaysformattitle2 as "alwaysFormatTitle" }
 /**
 * | output |
 * | --- |
@@ -1858,6 +1947,36 @@ export { foldedsummarywithothers3 as "foldedSummaryWithOthers" }
 /**
 * | output |
 * | --- |
+* | "Format responses" |
+*
+* @param {Formatresponses1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const formatresponses1 = /** @type {((inputs?: Formatresponses1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Formatresponses1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.formatresponses1(inputs)
+	return __en.formatresponses1(inputs)
+});
+export { formatresponses1 as "formatResponses" }
+/**
+* | output |
+* | --- |
+* | "Where JSON, XML and YAML from a web server are formatted as they open. The extension's button does it anywhere. For every website, the browser asks for acces..." |
+*
+* @param {Formatresponsesdescription2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const formatresponsesdescription2 = /** @type {((inputs?: Formatresponsesdescription2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Formatresponsesdescription2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.formatresponsesdescription2(inputs)
+	return __en.formatresponsesdescription2(inputs)
+});
+export { formatresponsesdescription2 as "formatResponsesDescription" }
+/**
+* | output |
+* | --- |
 * | "Found" |
 *
 * @param {FoundInputs} inputs
@@ -2049,6 +2168,21 @@ const grouptabs1 = /** @type {((inputs?: Grouptabs1Inputs, options?: { locale?: 
 	return __en.grouptabs1(inputs)
 });
 export { grouptabs1 as "groupTabs" }
+/**
+* | output |
+* | --- |
+* | "Websites" |
+*
+* @param {Groupwebsites1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const groupwebsites1 = /** @type {((inputs?: Groupwebsites1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Groupwebsites1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.groupwebsites1(inputs)
+	return __en.groupwebsites1(inputs)
+});
+export { groupwebsites1 as "groupWebsites" }
 /**
 * | countPlural | output |
 * | --- | --- |
@@ -3135,6 +3269,36 @@ export const on = /** @type {((inputs?: OnInputs, options?: { locale?: "en" | "d
 /**
 * | output |
 * | --- |
+* | "On allowed sites" |
+*
+* @param {Onallowedsites2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const onallowedsites2 = /** @type {((inputs?: Onallowedsites2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Onallowedsites2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.onallowedsites2(inputs)
+	return __en.onallowedsites2(inputs)
+});
+export { onallowedsites2 as "onAllowedSites" }
+/**
+* | output |
+* | --- |
+* | "On every website" |
+*
+* @param {Oneverysite2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const oneverysite2 = /** @type {((inputs?: Oneverysite2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Oneverysite2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.oneverysite2(inputs)
+	return __en.oneverysite2(inputs)
+});
+export { oneverysite2 as "onEverySite" }
+/**
+* | output |
+* | --- |
 * | "Open" |
 *
 * @param {Openattachment1Inputs} inputs
@@ -3722,6 +3886,21 @@ export { removesearcheverywhere2 as "removeSearchEverywhere" }
 /**
 * | output |
 * | --- |
+* | "Remove {site}" |
+*
+* @param {Removesite1Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const removesite1 = /** @type {((inputs: Removesite1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Removesite1Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.removesite1(inputs)
+	return __en.removesite1(inputs)
+});
+export { removesite1 as "removeSite" }
+/**
+* | output |
+* | --- |
 * | "Rename group" |
 *
 * @param {Renamegroup1Inputs} inputs
@@ -4146,6 +4325,51 @@ const showsstoredcopy2 = /** @type {((inputs?: Showsstoredcopy2Inputs, options?:
 	return __en.showsstoredcopy2(inputs)
 });
 export { showsstoredcopy2 as "showsStoredCopy" }
+/**
+* | output |
+* | --- |
+* | "Not allowed" |
+*
+* @param {Sitenotallowed2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const sitenotallowed2 = /** @type {((inputs?: Sitenotallowed2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Sitenotallowed2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.sitenotallowed2(inputs)
+	return __en.sitenotallowed2(inputs)
+});
+export { sitenotallowed2 as "siteNotAllowed" }
+/**
+* | output |
+* | --- |
+* | "Type the name of a site, such as api.example.com" |
+*
+* @param {Sitenotreadable2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const sitenotreadable2 = /** @type {((inputs?: Sitenotreadable2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Sitenotreadable2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.sitenotreadable2(inputs)
+	return __en.sitenotreadable2(inputs)
+});
+export { sitenotreadable2 as "siteNotReadable" }
+/**
+* | output |
+* | --- |
+* | "Site to allow" |
+*
+* @param {Sitetoallow2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const sitetoallow2 = /** @type {((inputs?: Sitetoallow2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Sitetoallow2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.sitetoallow2(inputs)
+	return __en.sitetoallow2(inputs)
+});
+export { sitetoallow2 as "siteToAllow" }
 /**
 * | output |
 * | --- |

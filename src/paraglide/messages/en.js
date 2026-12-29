@@ -10,6 +10,11 @@
 /** @typedef {{ group: NonNullable<unknown> }} Addtogroup2Inputs */
 /** @typedef {{}} Addtonewgroup3Inputs */
 /** @typedef {{}} Allowreading1Inputs */
+/** @typedef {{}} Allowsite1Inputs */
+/** @typedef {{}} Allowedsites1Inputs */
+/** @typedef {{}} Allowedsitesdescription2Inputs */
+/** @typedef {{}} Alwaysformat1Inputs */
+/** @typedef {{}} Alwaysformattitle2Inputs */
 /** @typedef {{}} Attachmentfilename2Inputs */
 /** @typedef {{}} Attachmentinvalid1Inputs */
 /** @typedef {{ count: NonNullable<unknown> }} Changecount1Inputs */
@@ -101,6 +106,8 @@
 /** @typedef {{ count: NonNullable<unknown> }} Foldedotherlines2Inputs */
 /** @typedef {{ children: NonNullable<unknown> }} Foldedsummary1Inputs */
 /** @typedef {{ children: NonNullable<unknown>, others: NonNullable<unknown> }} Foldedsummarywithothers3Inputs */
+/** @typedef {{}} Formatresponses1Inputs */
+/** @typedef {{}} Formatresponsesdescription2Inputs */
 /** @typedef {{}} FoundInputs */
 /** @typedef {{ count: NonNullable<unknown> }} Foundcount1Inputs */
 /** @typedef {{}} Gotosum2Inputs */
@@ -114,6 +121,7 @@
 /** @typedef {{}} Groupsearch1Inputs */
 /** @typedef {{ group: NonNullable<unknown> }} Groupsettings1Inputs */
 /** @typedef {{}} Grouptabs1Inputs */
+/** @typedef {{}} Groupwebsites1Inputs */
 /** @typedef {{ count: NonNullable<unknown> }} Hiddencharacters1Inputs */
 /** @typedef {{ size: NonNullable<unknown> }} Hiddenkilobytes1Inputs */
 /** @typedef {{ size: NonNullable<unknown> }} Hiddenmegabytes1Inputs */
@@ -186,6 +194,8 @@
 /** @typedef {{}} Nothingreadsourcehasall4Inputs */
 /** @typedef {{}} OffInputs */
 /** @typedef {{}} OnInputs */
+/** @typedef {{}} Onallowedsites2Inputs */
+/** @typedef {{}} Oneverysite2Inputs */
 /** @typedef {{}} Openattachment1Inputs */
 /** @typedef {{}} Openattachmenttitle2Inputs */
 /** @typedef {{}} Openfilenowinnewtab5Inputs */
@@ -225,6 +235,7 @@
 /** @typedef {{}} Removefromgroup2Inputs */
 /** @typedef {{}} Removeownsearch2Inputs */
 /** @typedef {{}} Removesearcheverywhere2Inputs */
+/** @typedef {{ site: NonNullable<unknown> }} Removesite1Inputs */
 /** @typedef {{}} Renamegroup1Inputs */
 /** @typedef {{}} Renametab1Inputs */
 /** @typedef {{}} Resetdefaults1Inputs */
@@ -253,6 +264,9 @@
 /** @typedef {{}} Showtab1Inputs */
 /** @typedef {{ count: NonNullable<unknown> }} Showunchangedlines2Inputs */
 /** @typedef {{}} Showsstoredcopy2Inputs */
+/** @typedef {{}} Sitenotallowed2Inputs */
+/** @typedef {{}} Sitenotreadable2Inputs */
+/** @typedef {{}} Sitetoallow2Inputs */
 /** @typedef {{ size: NonNullable<unknown> }} Sizekilobytes1Inputs */
 /** @typedef {{ size: NonNullable<unknown> }} Sizemegabytes1Inputs */
 /** @typedef {{}} Sourcerebuilt1Inputs */
@@ -358,6 +372,26 @@ export const addtonewgroup3 = /** @type {(inputs: Addtonewgroup3Inputs) => Local
 
 export const allowreading1 = /** @type {(inputs: Allowreading1Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Allow`)
+};
+
+export const allowsite1 = /** @type {(inputs: Allowsite1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Allow`)
+};
+
+export const allowedsites1 = /** @type {(inputs: Allowedsites1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Allowed sites`)
+};
+
+export const allowedsitesdescription2 = /** @type {(inputs: Allowedsitesdescription2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Such as api.example.com, localhost, or *.example.com for all sites under it. The browser asks once for each. Reset to defaults keeps them.`)
+};
+
+export const alwaysformat1 = /** @type {(inputs: Alwaysformat1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Always format this site`)
+};
+
+export const alwaysformattitle2 = /** @type {(inputs: Alwaysformattitle2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Always format this site: opens the settings, where you allow it`)
 };
 
 export const attachmentfilename2 = /** @type {(inputs: Attachmentfilename2Inputs) => LocalizedString} */ () => {
@@ -751,6 +785,14 @@ export const foldedsummarywithothers3 = /** @type {(inputs: Foldedsummarywithoth
 	return /** @type {LocalizedString} */ (`${i?.children}, ${i?.others} (click to unfold)`)
 };
 
+export const formatresponses1 = /** @type {(inputs: Formatresponses1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Format responses`)
+};
+
+export const formatresponsesdescription2 = /** @type {(inputs: Formatresponsesdescription2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Where JSON, XML and YAML from a web server are formatted as they open. The extension's button does it anywhere. For every website, the browser asks for access to all of them. It is only used to check the type of each page and to format responses.`)
+};
+
 export const found = /** @type {(inputs: FoundInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Found`)
 };
@@ -801,6 +843,10 @@ export const groupsettings1 = /** @type {(inputs: Groupsettings1Inputs) => Local
 
 export const grouptabs1 = /** @type {(inputs: Grouptabs1Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Tabs`)
+};
+
+export const groupwebsites1 = /** @type {(inputs: Groupwebsites1Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Websites`)
 };
 
 export const hiddencharacters1 = /** @type {(inputs: Hiddencharacters1Inputs) => LocalizedString} */ (i) => {
@@ -1101,6 +1147,14 @@ export const on = /** @type {(inputs: OnInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`On`)
 };
 
+export const onallowedsites2 = /** @type {(inputs: Onallowedsites2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`On allowed sites`)
+};
+
+export const oneverysite2 = /** @type {(inputs: Oneverysite2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`On every website`)
+};
+
 export const openattachment1 = /** @type {(inputs: Openattachment1Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Open`)
 };
@@ -1259,6 +1313,10 @@ export const removesearcheverywhere2 = /** @type {(inputs: Removesearcheverywher
 	return /** @type {LocalizedString} */ (`Remove from the history of every file`)
 };
 
+export const removesite1 = /** @type {(inputs: Removesite1Inputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Remove ${i?.site}`)
+};
+
 export const renamegroup1 = /** @type {(inputs: Renamegroup1Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Rename group`)
 };
@@ -1382,6 +1440,18 @@ export const showunchangedlines2 = /** @type {(inputs: Showunchangedlines2Inputs
 
 export const showsstoredcopy2 = /** @type {(inputs: Showsstoredcopy2Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Shows a stored copy`)
+};
+
+export const sitenotallowed2 = /** @type {(inputs: Sitenotallowed2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Not allowed`)
+};
+
+export const sitenotreadable2 = /** @type {(inputs: Sitenotreadable2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Type the name of a site, such as api.example.com`)
+};
+
+export const sitetoallow2 = /** @type {(inputs: Sitetoallow2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Site to allow`)
 };
 
 export const sizekilobytes1 = /** @type {(inputs: Sizekilobytes1Inputs) => LocalizedString} */ (i) => {

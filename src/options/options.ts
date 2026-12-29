@@ -63,6 +63,8 @@ import { SCRIPT } from "../log/entry";
 import { LOG_LEVEL_CHOICES } from "../log/levels";
 import { clearLog, countLog, downloadLog } from "../log/log-file";
 import { getLog, startLogging } from "../log/logging";
+import { ALLOW_PARAMETER } from "../shared/response-messages";
+import { WebsitesGroup } from "./websites";
 
 /** The logger of the settings page. */
 const log = getLog("options");
@@ -80,6 +82,8 @@ class OptionsPage {
   readonly #note = createElement("span", CLASS.savedNote);
   /** The last cell of the header's stamp, which holds the note. */
   readonly #saveState = createStampValue(CLASS.saveState);
+  /** The group of settings for websites, made anew with the page. */
+  #websites: WebsitesGroup | undefined;
   #timer: ReturnType<typeof setTimeout> | undefined;
   /** The settings in use, with the changes made on the page. */
   #settings: Settings = DEFAULT_SETTINGS;
@@ -141,6 +145,7 @@ class OptionsPage {
     list.append(
       this.#createAppearance(settings),
       this.#createOpening(settings),
+      this.#createWebsites(),
       this.#createTabs(settings),
       this.#createCopying(settings),
       this.#createSearching(settings),
@@ -250,6 +255,34 @@ class OptionsPage {
         },
       }),
     ]);
+  }
+
+  /**
+   * Creates the group of settings for websites, which fills in once the browser said which are allowed.
+   *
+   * @returns The group.
+   */
+  #createWebsites(): HTMLElement {
+    this.#websites = new WebsitesGroup((text) => {
+      this.#confirm(text);
+    });
+    void this.#websites.refresh();
+    return this.#websites.element;
+  }
+
+  /** Shows which websites are allowed again, as the browser's own settings can change them too. */
+  refreshWebsites(): void {
+    void this.#websites?.refresh();
+  }
+
+  /**
+   * Offers to allow a website that a response's page asked for.
+   *
+   * @param site - The website.
+   */
+  async offerSite(site: string): Promise<void> {
+    await this.#websites?.refresh();
+    this.#websites?.offer(site);
   }
 
   /**
@@ -540,4 +573,15 @@ document.body.append(page.element);
 void loadSettings().then((settings) => {
   startLogging({ script: SCRIPT.options, settings, keeping: "store" });
   page.show(settings);
+  const site = new URLSearchParams(location.search).get(ALLOW_PARAMETER);
+  if (site === null) return;
+  // A reload shows the page as usual
+  history.replaceState(null, "", location.pathname);
+  void page.offerSite(site);
+});
+chrome.permissions.onAdded.addListener(() => {
+  page.refreshWebsites();
+});
+chrome.permissions.onRemoved.addListener(() => {
+  page.refreshWebsites();
 });

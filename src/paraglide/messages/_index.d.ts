@@ -81,6 +81,46 @@ export { allowreading1 as "allowReading" };
 /**
 * | output |
 * | --- |
+* | "Allow" |
+*
+*/
+declare const allowsite1: ((inputs?: Allowsite1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Allowsite1Inputs, { locale?: "en" | "de" }, {}>;
+export { allowsite1 as "allowSite" };
+/**
+* | output |
+* | --- |
+* | "Allowed sites" |
+*
+*/
+declare const allowedsites1: ((inputs?: Allowedsites1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Allowedsites1Inputs, { locale?: "en" | "de" }, {}>;
+export { allowedsites1 as "allowedSites" };
+/**
+* | output |
+* | --- |
+* | "Such as api.example.com, localhost, or *.example.com for all sites under it. The browser asks once for each. Reset to defaults keeps them." |
+*
+*/
+declare const allowedsitesdescription2: ((inputs?: Allowedsitesdescription2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Allowedsitesdescription2Inputs, { locale?: "en" | "de" }, {}>;
+export { allowedsitesdescription2 as "allowedSitesDescription" };
+/**
+* | output |
+* | --- |
+* | "Always format this site" |
+*
+*/
+declare const alwaysformat1: ((inputs?: Alwaysformat1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Alwaysformat1Inputs, { locale?: "en" | "de" }, {}>;
+export { alwaysformat1 as "alwaysFormat" };
+/**
+* | output |
+* | --- |
+* | "Always format this site: opens the settings, where you allow it" |
+*
+*/
+declare const alwaysformattitle2: ((inputs?: Alwaysformattitle2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Alwaysformattitle2Inputs, { locale?: "en" | "de" }, {}>;
+export { alwaysformattitle2 as "alwaysFormatTitle" };
+/**
+* | output |
+* | --- |
 * | "attachment" |
 *
 */
@@ -829,6 +869,22 @@ export { foldedsummarywithothers3 as "foldedSummaryWithOthers" };
 /**
 * | output |
 * | --- |
+* | "Format responses" |
+*
+*/
+declare const formatresponses1: ((inputs?: Formatresponses1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Formatresponses1Inputs, { locale?: "en" | "de" }, {}>;
+export { formatresponses1 as "formatResponses" };
+/**
+* | output |
+* | --- |
+* | "Where JSON, XML and YAML from a web server are formatted as they open. The extension's button does it anywhere. For every website, the browser asks for acces..." |
+*
+*/
+declare const formatresponsesdescription2: ((inputs?: Formatresponsesdescription2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Formatresponsesdescription2Inputs, { locale?: "en" | "de" }, {}>;
+export { formatresponsesdescription2 as "formatResponsesDescription" };
+/**
+* | output |
+* | --- |
 * | "Found" |
 *
 */
@@ -929,6 +985,14 @@ export { groupsettings1 as "groupSettings" };
 */
 declare const grouptabs1: ((inputs?: Grouptabs1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Grouptabs1Inputs, { locale?: "en" | "de" }, {}>;
 export { grouptabs1 as "groupTabs" };
+/**
+* | output |
+* | --- |
+* | "Websites" |
+*
+*/
+declare const groupwebsites1: ((inputs?: Groupwebsites1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Groupwebsites1Inputs, { locale?: "en" | "de" }, {}>;
+export { groupwebsites1 as "groupWebsites" };
 /**
 * | countPlural | output |
 * | --- | --- |
@@ -1511,6 +1575,22 @@ export const on: ((inputs?: OnInputs, options?: { locale?: "en" | "de" }) => Loc
 /**
 * | output |
 * | --- |
+* | "On allowed sites" |
+*
+*/
+declare const onallowedsites2: ((inputs?: Onallowedsites2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Onallowedsites2Inputs, { locale?: "en" | "de" }, {}>;
+export { onallowedsites2 as "onAllowedSites" };
+/**
+* | output |
+* | --- |
+* | "On every website" |
+*
+*/
+declare const oneverysite2: ((inputs?: Oneverysite2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Oneverysite2Inputs, { locale?: "en" | "de" }, {}>;
+export { oneverysite2 as "onEverySite" };
+/**
+* | output |
+* | --- |
 * | "Open" |
 *
 */
@@ -1825,6 +1905,14 @@ export { removesearcheverywhere2 as "removeSearchEverywhere" };
 /**
 * | output |
 * | --- |
+* | "Remove {site}" |
+*
+*/
+declare const removesite1: ((inputs: Removesite1Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Removesite1Inputs, { locale?: "en" | "de" }, {}>;
+export { removesite1 as "removeSite" };
+/**
+* | output |
+* | --- |
 * | "Rename group" |
 *
 */
@@ -2053,6 +2141,30 @@ export { showunchangedlines2 as "showUnchangedLines" };
 */
 declare const showsstoredcopy2: ((inputs?: Showsstoredcopy2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Showsstoredcopy2Inputs, { locale?: "en" | "de" }, {}>;
 export { showsstoredcopy2 as "showsStoredCopy" };
+/**
+* | output |
+* | --- |
+* | "Not allowed" |
+*
+*/
+declare const sitenotallowed2: ((inputs?: Sitenotallowed2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Sitenotallowed2Inputs, { locale?: "en" | "de" }, {}>;
+export { sitenotallowed2 as "siteNotAllowed" };
+/**
+* | output |
+* | --- |
+* | "Type the name of a site, such as api.example.com" |
+*
+*/
+declare const sitenotreadable2: ((inputs?: Sitenotreadable2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Sitenotreadable2Inputs, { locale?: "en" | "de" }, {}>;
+export { sitenotreadable2 as "siteNotReadable" };
+/**
+* | output |
+* | --- |
+* | "Site to allow" |
+*
+*/
+declare const sitetoallow2: ((inputs?: Sitetoallow2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Sitetoallow2Inputs, { locale?: "en" | "de" }, {}>;
+export { sitetoallow2 as "siteToAllow" };
 /**
 * | output |
 * | --- |
@@ -2579,6 +2691,11 @@ export type Accentviolet1Inputs = {};
 export type Addtogroup2Inputs = { group: NonNullable<unknown> };
 export type Addtonewgroup3Inputs = {};
 export type Allowreading1Inputs = {};
+export type Allowsite1Inputs = {};
+export type Allowedsites1Inputs = {};
+export type Allowedsitesdescription2Inputs = {};
+export type Alwaysformat1Inputs = {};
+export type Alwaysformattitle2Inputs = {};
 export type Attachmentfilename2Inputs = {};
 export type Attachmentinvalid1Inputs = {};
 export type Changecount1Inputs = { count: NonNullable<unknown> };
@@ -2670,6 +2787,8 @@ export type Foldedchildren1Inputs = { count: NonNullable<unknown>, kind: NonNull
 export type Foldedotherlines2Inputs = { count: NonNullable<unknown> };
 export type Foldedsummary1Inputs = { children: NonNullable<unknown> };
 export type Foldedsummarywithothers3Inputs = { children: NonNullable<unknown>, others: NonNullable<unknown> };
+export type Formatresponses1Inputs = {};
+export type Formatresponsesdescription2Inputs = {};
 export type FoundInputs = {};
 export type Foundcount1Inputs = { count: NonNullable<unknown> };
 export type Gotosum2Inputs = {};
@@ -2683,6 +2802,7 @@ export type Groupopening1Inputs = {};
 export type Groupsearch1Inputs = {};
 export type Groupsettings1Inputs = { group: NonNullable<unknown> };
 export type Grouptabs1Inputs = {};
+export type Groupwebsites1Inputs = {};
 export type Hiddencharacters1Inputs = { count: NonNullable<unknown> };
 export type Hiddenkilobytes1Inputs = { size: NonNullable<unknown> };
 export type Hiddenmegabytes1Inputs = { size: NonNullable<unknown> };
@@ -2755,6 +2875,8 @@ export type Nothingread1Inputs = {};
 export type Nothingreadsourcehasall4Inputs = {};
 export type OffInputs = {};
 export type OnInputs = {};
+export type Onallowedsites2Inputs = {};
+export type Oneverysite2Inputs = {};
 export type Openattachment1Inputs = {};
 export type Openattachmenttitle2Inputs = {};
 export type Openfilenowinnewtab5Inputs = {};
@@ -2794,6 +2916,7 @@ export type Remembersearchesoff2Inputs = {};
 export type Removefromgroup2Inputs = {};
 export type Removeownsearch2Inputs = {};
 export type Removesearcheverywhere2Inputs = {};
+export type Removesite1Inputs = { site: NonNullable<unknown> };
 export type Renamegroup1Inputs = {};
 export type Renametab1Inputs = {};
 export type Resetdefaults1Inputs = {};
@@ -2822,6 +2945,9 @@ export type Showremaining1Inputs = { count: NonNullable<unknown> };
 export type Showtab1Inputs = {};
 export type Showunchangedlines2Inputs = { count: NonNullable<unknown> };
 export type Showsstoredcopy2Inputs = {};
+export type Sitenotallowed2Inputs = {};
+export type Sitenotreadable2Inputs = {};
+export type Sitetoallow2Inputs = {};
 export type Sizekilobytes1Inputs = { size: NonNullable<unknown> };
 export type Sizemegabytes1Inputs = { size: NonNullable<unknown> };
 export type Sourcerebuilt1Inputs = {};
