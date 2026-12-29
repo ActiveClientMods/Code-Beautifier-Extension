@@ -2,7 +2,8 @@
  * The part of the extension API the extension uses: local storage, for the settings, the search
  * history and the tabs of the workspace, whether a page is in a private window, the language the
  * browser is shown in, what the workspace needs to open and find its browser tab, the new browser
- * tabs that open local files, and running the view in the page of a response.
+ * tabs that open local files, running the view in the page of a response, and the websites the
+ * extension has permission for.
  *
  * @remarks
  * Declared here instead of adding the whole `@types/chrome` package for a few members.
@@ -66,10 +67,53 @@ declare namespace chrome.runtime {
    */
   function getURL(path: string): string;
 
+  /** The extension was installed or updated, or the browser was. */
+  const onInstalled: Event<() => void>;
+
+  /** The browser started. */
+  const onStartup: Event<() => void>;
+
   /** Messages from the extension's other pages and scripts. Return true to answer later. */
   const onMessage: Event<
     (message: unknown, sender: MessageSender, sendResponse: (response?: unknown) => void) => boolean | undefined
   >;
+}
+
+declare namespace chrome.permissions {
+  /** What the extension has permission for, or asks for. */
+  interface Permissions {
+    /** The patterns of the addresses, such as `*://api.example.com/*`. */
+    readonly origins?: readonly string[];
+  }
+
+  /**
+   * Returns every permission the extension has now.
+   *
+   * @returns The permissions.
+   */
+  function getAll(): Promise<Permissions>;
+
+  /**
+   * Asks the user for permissions. Only while a click in a page of the extension is handled.
+   *
+   * @param permissions - What to ask for, among the optional ones of the manifest.
+   * @returns Whether the user allowed it.
+   */
+  function request(permissions: Permissions): Promise<boolean>;
+
+  /**
+   * Gives up optional permissions.
+   *
+   * @param permissions - Which ones.
+   * @returns Whether they were given up.
+   */
+  function remove(permissions: Permissions): Promise<boolean>;
+
+  /** Permissions the user allowed, here or in the browser's settings. */
+  const onAdded: chrome.runtime.Event<() => void>;
+
+  /** Permissions that were given up or taken away. */
+  const onRemoved: chrome.runtime.Event<() => void>;
 }
 
 declare namespace chrome.tabs {
@@ -162,6 +206,40 @@ declare namespace chrome.scripting {
       { func: () => Result } | { files: readonly string[] }
     ),
   ): Promise<{ readonly result?: Result }[]>;
+
+  /** A script that runs on every page of some websites, like those in the manifest. */
+  interface RegisteredScript {
+    /** Tells it apart from the others. */
+    readonly id: string;
+    /** The patterns of the websites. */
+    readonly matches: readonly string[];
+    /** Its files. */
+    readonly js: readonly string[];
+    /** When it runs. */
+    readonly runAt: "document_start" | "document_end" | "document_idle";
+  }
+
+  /**
+   * Registers scripts, which stay registered until the extension is updated.
+   *
+   * @param scripts - The scripts, whose ids must be new.
+   */
+  function registerContentScripts(scripts: readonly RegisteredScript[]): Promise<void>;
+
+  /**
+   * Returns the registered scripts.
+   *
+   * @param filter - The ids to look for.
+   * @returns The scripts.
+   */
+  function getRegisteredContentScripts(filter: { ids: readonly string[] }): Promise<RegisteredScript[]>;
+
+  /**
+   * Removes registered scripts. Rejects when one is not registered.
+   *
+   * @param filter - The ids of the scripts.
+   */
+  function unregisterContentScripts(filter: { ids: readonly string[] }): Promise<void>;
 
   /**
    * Adds stylesheets of the extension to a page.
