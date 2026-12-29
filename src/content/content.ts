@@ -24,10 +24,12 @@ import type { OpenedFile } from "../formats/core/language";
 import { SearchHistory } from "../view/search/search-history";
 import { loadSettings } from "../settings/stored-settings";
 import { CLASS } from "../view/classes";
+import type { PageActions } from "../view/components/toolbar";
 import { showAsPage } from "../view/page";
 import { Viewer } from "../view/viewer";
 import { readFileAsPage } from "../formats/xml/page-reader";
 import { NEEDS_TEXT, OPEN_IN_WORKSPACE, type OpenRequest, opensInWorkspace } from "../shared/messages";
+import { ALLOW_SITE, type AllowSiteMessage, SITE_ALLOWED } from "../shared/response-messages";
 import { getLog, startLogging } from "../log/logging";
 import { SCRIPT } from "../log/entry";
 import { type PageSource, readPageSource } from "./page-source";
@@ -41,7 +43,7 @@ const log = getLog("content");
  * @param request - The request.
  * @returns The answer, or false if none came.
  */
-async function send(request: OpenRequest): Promise<unknown> {
+async function send(request: OpenRequest | AllowSiteMessage): Promise<unknown> {
   try {
     return await chrome.runtime.sendMessage(request);
   } catch (error) {
@@ -116,6 +118,35 @@ function whenRead(): Promise<void> {
 }
 
 /**
+ * Returns what the toolbar offers for a local file.
+ *
+ * @param url - The file's address.
+ * @param file - The file.
+ * @returns The actions.
+ */
+function fileActions(url: string, file: OpenedFile<object>): PageActions {
+  return {
+    openInTabs: () => {
+      void moveToWorkspace(url, file);
+    },
+  };
+}
+
+/**
+ * Returns what the toolbar offers for a response: allowing its website, unless it is allowed already.
+ *
+ * @returns The actions.
+ */
+function responseActions(): PageActions {
+  if (Object.hasOwn(globalThis, SITE_ALLOWED)) return {};
+  return {
+    alwaysFormat: () => {
+      void send({ type: ALLOW_SITE, site: location.hostname });
+    },
+  };
+}
+
+/**
  * Shows the file or response in this tab, or moves a file to the workspace when the settings say
  * files open there.
  *
@@ -144,13 +175,8 @@ async function start(source: PageSource): Promise<void> {
   });
   if (moves && (await moveToWorkspace(url, file))) return;
   const history = settings.rememberSearches && !isPrivate ? new SearchHistory(url, settings.searchesPerFile) : null;
-  const openInTabs =
-    isPrivate || !isLocalFile
-      ? null
-      : (): void => {
-          void moveToWorkspace(url, file);
-        };
-  showAsPage(new Viewer(file, settings, history, openInTabs).element, file.fileName, settings);
+  const actions = isPrivate ? {} : isLocalFile ? fileActions(url, file) : responseActions();
+  showAsPage(new Viewer(file, settings, history, actions).element, file.fileName, settings);
   log.debug("Showed {name} in its own tab", { name: file.fileName, ms: Math.round(performance.now() - started) });
 }
 
@@ -165,4 +191,7 @@ if (source) {
     });
     throw error;
   });
+} else if (!isAlreadyShown) {
+  // The tab went on to another page before the view arrived, which viewer.css must not hide
+  document.documentElement.setAttribute("data-xb-failed", "");
 }

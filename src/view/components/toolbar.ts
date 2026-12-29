@@ -41,8 +41,16 @@ export interface ToolbarOptions {
   readonly copyFeedbackMs: number;
   /** Copies the whole file in another language, or null in languages that have none. */
   readonly copyConverted: ConvertedCopy | null;
-  /** Moves the file to the workspace, or null where the toolbar has no button for it. */
-  readonly openInTabs: (() => void) | null;
+  /** What the toolbar offers besides the view itself. */
+  readonly actions: PageActions;
+}
+
+/** What a page offers in the toolbar besides the view itself. Missing ones get no button. */
+export interface PageActions {
+  /** Moves the file to the workspace. */
+  readonly openInTabs?: () => void;
+  /** Leads to where the website of the response can be allowed. */
+  readonly alwaysFormat?: () => void;
 }
 
 /** Copies the whole file in another language. */
@@ -61,8 +69,8 @@ export interface ConvertedCopy {
  * @remarks
  * The stamp on the left: the file name, how many entries it has and how deeply they nest, in
  * ruled cells, and in an e-invoice whether its sums add up. On the right: search, then the switch between the formatted view and the
- * source, folding to a depth, line wrapping, hiding long values, Open in tabs where the file's
- * page has it, and Copy, in YAML and JSON also Copy as JSON or YAML. Controls that only apply to
+ * source, folding to a depth, line wrapping, hiding long values, Always format this site and Open
+ * in tabs where the page has them, and Copy, in YAML and JSON also Copy as JSON or YAML. Controls that only apply to
  * the formatted view are hidden in Source view. In a narrow window the buttons move to a second
  * row together, below the stamp and search.
  */
@@ -87,7 +95,7 @@ export class Toolbar implements Component {
     copyText,
     copyFeedbackMs,
     copyConverted,
-    openInTabs,
+    actions: { openInTabs, alwaysFormat },
   }: ToolbarOptions) {
     const name = createStampValue(CLASS.fileName, fileName);
     name.title = fileName;
@@ -108,6 +116,7 @@ export class Toolbar implements Component {
       createDivider(),
       createWrapButton(wrap),
       createHideLongButton(hideLong),
+      ...(alwaysFormat ? [createAlwaysFormatButton(alwaysFormat)] : []),
       ...(openInTabs ? [createOpenInTabsButton(openInTabs)] : []),
       createCopyButtons(copyText, copyConverted, copyFeedbackMs),
     );
@@ -298,6 +307,23 @@ function createHideLongButton(hideLong: Observable<boolean>): HTMLButtonElement 
     setPressed(button, hiding);
   });
   return button;
+}
+
+/**
+ * Creates the button that leads to where the website of the response can be allowed.
+ *
+ * @param alwaysFormat - Leads there.
+ * @returns The button.
+ */
+function createAlwaysFormatButton(alwaysFormat: () => void): HTMLButtonElement {
+  return createButton({
+    label: m.alwaysFormat(),
+    action: ACTION.alwaysFormat,
+    icon: "globe",
+    title: m.alwaysFormatTitle(),
+    iconOnly: true,
+    onClick: alwaysFormat,
+  });
 }
 
 /**
