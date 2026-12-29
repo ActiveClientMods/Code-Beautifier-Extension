@@ -43,6 +43,7 @@ Everything here works the same in XML, YAML and JSON files, and in [responses of
 | Formatted / Source | Switches between the formatted view and the unformatted file |
 | Wrap (the button left of Copy) | Switches line wrapping on or off in this file until it is reloaded. Whether files open wrapped is set on the settings page. |
 | Hide long values (the eye left of Copy) | Shows long values only as a badge with their size, and folds lines that long in Source view, in this file until it is reloaded. A click on a badge shows that value. Whether files open with long values hidden is set on the settings page. |
+| Always format this site (the globe left of Copy) | Opens the settings page with the website of a response filled in, to allow it, see [Websites](#websites). Only on responses of websites that aren't allowed yet. |
 | Open in tabs (the window left of Copy) | Moves the file to [Tabs](#tabs). Its own browser tab closes, or becomes Tabs if that page isn't open yet. Private windows don't have it. |
 | Copy | Copies the whole file, formatted (in Source view: as the browser read it) |
 | Copy element, Copy entry, Copy value | Copies the selected entry, formatted |
@@ -92,9 +93,12 @@ Click the extension's button in the browser's toolbar to open **Tabs**, a page t
 
 ## Websites
 
-An address that answers with data instead of a page, such as an API or a raw file on GitHub, shows as plain text in the browser. Click the extension's button in the browser's toolbar and it looks like a local file, with folding, search, paths and Copy. After a reload the browser shows its own view again.
+An address that answers with data instead of a page, such as an API or a raw file on GitHub, shows as plain text in the browser. Click the extension's button in the browser's toolbar and it looks like a local file, with folding, search, paths and Copy. After a reload the browser shows its own view again, unless you allow the website.
 
-- **What it formats:** JSON (`application/json`, `text/json` and every type that ends in `+json`), XML (`application/xml` and `text/xml`) and YAML (`text/yaml` and `text/x-yaml`). Plain text counts when its address ends in `.json`, `.xml`, `.yaml` or `.yml`. Web pages are never touched: there the button opens [Tabs](#tabs).
+- **Always format a website:** click the globe in the toolbar of a response, then **Allow** on the settings page, where the website is filled in. The browser asks you to confirm. From then on its responses are formatted as they open.
+- **Allowed sites:** the settings page lists them under **Websites**. Type a name such as `api.example.com`, or `*.example.com` for every website under it, and remove one with **×**. `localhost:8080` works too, but the browser's permission covers every port of a host.
+- **On every website:** a switch above the list. The browser asks for access to all websites then. The extension only looks at the type of each page, and touches none that is not a response.
+- **What it formats:** JSON (`application/json`, `text/json` and every type that ends in `+json`), XML (`application/xml` and `text/xml`) and YAML (`text/yaml` and `text/x-yaml`). Plain text counts when its address ends in `.json`, `.xml`, `.yaml` or `.yml`. Web pages are never touched: there the button opens [Tabs](#tabs). On allowed websites, XML with a stylesheet of its own stays as the website intended until you click the button.
 - **Values stay as they were sent:** large numbers, `1.50`, repeated keys and the order of keys are not changed, in the view and in what Copy gives. For XML the browser gives extensions only what it parsed, see [XML](xml.md#limitations).
 - **Nothing is requested again:** the extension formats what the browser has already loaded. That matters for the answer to a form, which a second request would send again.
 - **Errors too:** a response with an error status, such as 404 or 500, is formatted when it holds data.
@@ -129,6 +133,7 @@ Right-click the extension's icon and choose **Options**, or open **Details** on 
 
 - **Appearance:** the language (the browser's, English or Deutsch), the theme (System, Light or Dark), the accent colour that marks what is selected, focused, switched on or in front (Violet, Blue, Teal, Green or Pink), whether long lines wrap when a file opens, and how many opening lines stay pinned under the toolbar (Off, 3, 5 or 8).
 - **Opening files:** whether local files open in their own tab or in [Tabs](#tabs), how far files unfold when they open (as much as fits in about 3,000 lines, levels 1 to 3, or everything), from how many characters values are shortened, and whether shortened values start hidden.
+- **Websites:** the websites whose responses are formatted as they open, or every website, see [Websites](#websites).
 - **Copy:** the copy indentation (2 spaces, 4 spaces or a tab).
 - **Tabs:** what tabs do when they don't fit in one row (Shrink, Scroll or Wrap), and whether copies of the files in [Tabs](#tabs) are stored. It also shows how many copies are stored and their size, and clears them.
 - **Search:** whether searches are remembered and how many per file. It also shows how many searches are stored and clears them.
