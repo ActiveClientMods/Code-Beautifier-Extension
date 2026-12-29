@@ -64,6 +64,12 @@ describe("JSON Copy", () => {
     expect(format(text)).toBe('[\n  1.50,\n  1e3,\n  -0,\n  9007199254740993,\n  "caf\\u00e9"\n]\n');
   });
 
+  test("reads a string of any length, such as a large attachment", () => {
+    const file = open(JSON.stringify({ data: "x".repeat(12_000_000) }));
+    expect(file.error).toBeNull();
+    expect(file.stats.entries).toBe(2);
+  });
+
   test("shows a value alone at the top on one line", () => {
     expect(format(' "just text" ')).toBe('"just text"\n');
   });
