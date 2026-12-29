@@ -83,6 +83,23 @@ const FILE_URL = /\bfile:\/\/[^\s"'<>]*/gi;
 /** Paths of Windows, such as `C:\Users\anna\invoice.xml` or `\\server\share\invoice.xml`. */
 const WINDOWS_PATH = /(?:\b[A-Za-z]:|\\\\[^\s"'<>\\]+)\\[^\s"'<>]*/g;
 
+/** The addresses of web pages, such as `https://api.example.com/users?key=abc`, in their parts. */
+const WEB_URL = /\b(https?:\/\/)([^\s"'<>/?#]*)([^\s"'<>?#]*)[^\s"'<>]*/gi;
+
+/**
+ * Takes out of the web addresses in a text what can hold a password or a key: the part before
+ * an `@`, and everything from `?` or `#` on.
+ *
+ * @param text - The text.
+ * @returns The text, with `https://api.example.com/users?key=abc` written as `https://api.example.com/users`.
+ */
+export function withoutSecrets(text: string): string {
+  return text.replace(
+    WEB_URL,
+    (_url, scheme: string, host: string, path: string) => `${scheme}${lastPart(host, "@")}${path}`,
+  );
+}
+
 /**
  * Returns what follows the last separator of an address or a path: the file's name.
  *
@@ -95,16 +112,17 @@ function lastPart(address: string, separator: string): string {
 }
 
 /**
- * Shortens the addresses and paths of local files in a text to the file's name, so the folders
- * they are in, which may name the user, stay out of the log.
+ * Shortens the addresses and paths in a text to the name at their end, so the folders of local
+ * files, which may name the user, and the hosts of web addresses stay out of the log.
  *
- * @param text - The text.
- * @returns The text, with `file:///C:/Users/anna/invoice.xml` written as `file:///…/invoice.xml`
- *   and `C:\Users\anna\invoice.xml` as `…\invoice.xml`.
+ * @param text - The text, without secrets, see {@link withoutSecrets}.
+ * @returns The text, with `file:///C:/Users/anna/invoice.xml` written as `file:///…/invoice.xml`,
+ *   `C:\Users\anna\invoice.xml` as `…\invoice.xml` and `https://api.example.com/v1/users` as `https://…/users`.
  */
 export function shortenAddresses(text: string): string {
   return text
     .replace(FILE_URL, (url) => `file:///…/${lastPart(url, "/")}`)
+    .replace(WEB_URL, (_url, scheme: string, _host, path: string) => `${scheme}…/${lastPart(path, "/")}`)
     .replace(WINDOWS_PATH, (path) => `…\\${lastPart(path, "\\")}`);
 }
 
@@ -112,17 +130,9 @@ export function shortenAddresses(text: string): string {
 export interface EntryOptions {
   /** The first part of every category of the extension, which the entry leaves out. */
   readonly root: string;
-  /** Whether addresses and paths of local files are shortened to the file's name, see {@link shortenAddresses}. */
+  /** Whether addresses and paths are shortened to the name at their end, see {@link shortenAddresses}. */
   readonly shortenAddresses: boolean;
 }
-
-/**
- * Writes a text as it is, but cut to {@link MAX_TEXT_LENGTH} characters.
- *
- * @param text - The text.
- * @returns The cut text.
- */
-const AS_THEY_ARE = (text: string): string => cut(text);
 
 /**
  * Turns a value into plain JSON values that can be stored and sent: errors become their name,
@@ -133,7 +143,7 @@ const AS_THEY_ARE = (text: string): string => cut(text);
  * @param depth - How deep the value is within the properties.
  * @returns The plain value, or undefined to leave it out.
  */
-export function toPlain(value: unknown, write: (text: string) => string = AS_THEY_ARE, depth = 0): unknown {
+export function toPlain(value: unknown, write: (text: string) => string = cut, depth = 0): unknown {
   if (value === null || typeof value === "boolean") return value;
   if (typeof value === "number") return Number.isFinite(value) ? value : String(value);
   if (typeof value === "string") return write(value);
@@ -186,7 +196,10 @@ function messageText(parts: readonly unknown[], write: (text: string) => string)
  */
 export function toEntry(record: LogRecord, source: LogSource, options: EntryOptions): LogEntry {
   const category = record.category[0] === options.root ? record.category.slice(1) : record.category;
-  const write = options.shortenAddresses ? (text: string) => cut(shortenAddresses(text)) : AS_THEY_ARE;
+  const write = (text: string): string => {
+    const safe = withoutSecrets(text);
+    return cut(options.shortenAddresses ? shortenAddresses(safe) : safe);
+  };
   const properties = toPlain(record.properties, write);
   return {
     time: record.timestamp,

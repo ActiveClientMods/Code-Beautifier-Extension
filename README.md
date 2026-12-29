@@ -23,12 +23,13 @@
   <img alt="An XRechnung e-invoice in the extension, with an invoice line selected by an XPath query" src="docs/images/xml-light.png">
 </picture>
 
-Open an `.xml`, `.yaml`, `.yml` or `.json` file from your disk and the extension replaces the browser's plain view with one that reads like a code editor. Several files can share one page of tabs, and two of them can be compared like a diff. It runs in Edge, Chrome and Firefox, and never touches the network.
+Open an `.xml`, `.yaml`, `.yml` or `.json` file from your disk and the extension replaces the browser's plain view with one that reads like a code editor. API responses get the same view with a click on the extension's button. Several files can share one page of tabs, and two of them can be compared like a diff. It runs in Edge, Chrome and Firefox, and never touches the network.
 
 ## Highlights
 
 - <img src="docs/images/icons/palette.svg" width="18" height="18" align="absmiddle" alt=""> **Highlighting and indent guides** in light and dark mode, with line numbers that match the copied text
 - <img src="docs/images/icons/app-window.svg" width="18" height="18" align="absmiddle" alt=""> **Tabs:** move files onto one page as they open, pin, rename and group them, and find them again after a restart, with a stored copy if the file moved or changed
+- <img src="docs/images/icons/globe.svg" width="18" height="18" align="absmiddle" alt=""> **API responses:** format JSON, XML and YAML from a web server with a click, with every number as it was sent and without a second request
 - <img src="docs/images/icons/git-compare-arrows.svg" width="18" height="18" align="absmiddle" alt=""> **Compare:** see how two open files differ, side by side or inline, with the changed words marked and F7 to go from change to change
 - <img src="docs/images/icons/list-tree.svg" width="18" height="18" align="absmiddle" alt=""> **Folding** of any entry, everything inside it, or the whole file to a depth, smooth even with tens of thousands of entries
 - <img src="docs/images/icons/search.svg" width="18" height="18" align="absmiddle" alt=""> **Search** that also finds matches in folded parts, with marks next to the scrollbar and a history per file
@@ -128,14 +129,14 @@ Right-click the extension's button and choose **Options** to pick the language, 
 
 ## Privacy
 
-The extension only runs on local `.xml`, `.yaml`, `.yml` and `.json` files and on its own page of tabs. It makes no network requests and doesn't store the contents of your files, unless you switch on stored copies for tabs. Its permissions show no warning when you install: `storage` keeps the settings, your searches and your tabs on this device, and in Edge and Chrome access to local files lets it move a file to the tabs as soon as its browser tab opens. Private windows keep no searches at all. The log stays on this device too, names files without their folders unless you choose otherwise, and never holds their contents or what you type. [Privacy](docs/privacy.md) has the details.
+The extension only runs on local `.xml`, `.yaml`, `.yml` and `.json` files, on its own page of tabs, and on an API response when you click its button there. It makes no network requests and doesn't store the contents of your files, unless you switch on stored copies for tabs. Its permissions show no warning when you install: `storage` keeps the settings, your searches and your tabs on this device, and in Edge and Chrome access to local files lets it move a file to the tabs as soon as its browser tab opens. `activeTab` and `scripting` let it format the response in front when you click its button. Private windows keep no searches at all. The log stays on this device too, names files without their folders unless you choose otherwise, and never holds their contents or what you type. [Privacy](docs/privacy.md) has the details.
 
 ## Documentation
 
 | Page | What it covers |
 | --- | --- |
 | [Install](docs/install.md) | Building, loading it in Edge, Chrome and Firefox, browser support, troubleshooting |
-| [Using it](docs/usage.md) | Every feature, mouse and keyboard, tabs, comparing files, the settings page |
+| [Using it](docs/usage.md) | Every feature, mouse and keyboard, tabs, API responses, comparing files, the settings page |
 | [XML](docs/xml.md), [YAML](docs/yaml.md), [JSON](docs/json.md) | What each language adds, its paths and queries, limitations and samples |
 | [Privacy](docs/privacy.md) | Permissions, the search history, the tabs, stored copies, the log and what the code does |
 | [Logging](docs/logging.md) | The log levels, what is logged and never logged, the format, timings, and logging from new code |

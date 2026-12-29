@@ -1,5 +1,6 @@
 import { type LogEntry, readEntry } from "../log/entry";
 import type { OpenFilesIn } from "../settings/settings";
+import { nameOfAddress } from "./address";
 import { isObject, isString } from "./guards";
 
 /** The page of the workspace, within the extension. */
@@ -117,7 +118,7 @@ export function readFileAddress(address: string, matches: readonly string[]): Fi
     (match) => match.startsWith(ANY_LOCAL_FILE) && url.endsWith(match.slice(ANY_LOCAL_FILE.length)),
   );
   if (!isShown || !URL.canParse(url)) return undefined;
-  const name = decodeURIComponent(new URL(url).pathname.split("/").pop() ?? "");
+  const name = nameOfAddress(new URL(url));
   const request = readOpenRequest({ type: OPEN_IN_WORKSPACE, url, name });
   return request && { request, hash: address.slice(hashStart) };
 }

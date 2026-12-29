@@ -24,9 +24,11 @@ export function createErrorBanner(
   const title = createElement("div", CLASS.errorTitle);
   title.append(createIcon("alert"), createElement("strong", undefined, file.errorTitle));
 
+  // Firefox says nothing about a broken response, which is not read a second time
+  const reason = error.message || m.errorWithoutReason();
   const message = error.position
-    ? m.errorAt({ line: error.position.line, column: error.position.column, message: error.message })
-    : error.message;
+    ? m.errorAt({ line: error.position.line, column: error.position.column, message: reason })
+    : reason;
   banner.append(title, createElement("p", CLASS.errorMessage, message));
 
   const excerpt = brokenLineExcerpt(error, file.isSourceRebuilt ? null : file.sourceText);

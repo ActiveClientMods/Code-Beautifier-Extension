@@ -136,7 +136,8 @@ Settings such as `copyIndent` are passed in when the language needs them. YAML n
 
 1. Add the language to `LANGUAGES` in `src/formats/languages.ts`.
 2. Add `file:///*.ext` and `file:///*.EXT` for each extension to the `matches` in `src/manifest.json`. The unit test in `tests/unit/formats/languages.test.ts` fails when the two lists differ.
-3. A library for the parser goes in `dependencies` with `bun add`. It is bundled into the content script, which runs on every file the manifest matches. The `yaml` library grew the script from about 80 KB to about 300 KB, which still loads in a few milliseconds. A much larger parser would be a reason to build one content script per language instead.
+3. Add its content types to `src/formats/response.ts`, and its file extensions to the ones plain text is recognised by there. The unit test in `tests/unit/formats/response.test.ts` fails when an extension is missing.
+4. A library for the parser goes in `dependencies` with `bun add`. It is bundled into the content script, which runs on every file the manifest matches. The `yaml` library grew the script from about 80 KB to about 300 KB, which still loads in a few milliseconds. A much larger parser would be a reason to build one content script per language instead.
 
 ## 7. Test it
 

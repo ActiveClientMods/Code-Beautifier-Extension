@@ -218,6 +218,7 @@
   "errorTitleJson": "Diese Datei ist kein gültiges JSON",
   "errorAt": "Zeile {line}, Spalte {column}: {message}",
   "jumpToError": "Zur Stelle springen, an der das Lesen endete",
+  "errorWithoutReason": "Firefox nennt hier keinen Grund. In seiner Konsole kann die Zeile stehen, F12 öffnet sie.",
   "nothingRead": "Vor dem Fehler konnte nichts gelesen werden.",
   "nothingReadSourceHasAll": "Vor dem Fehler konnte nichts gelesen werden. Die Quelltextansicht zeigt den ganzen Text der Datei.",
   "readingStops": "Das Lesen endet beim ersten Fehler, daher ist unten nur der Teil davor zu sehen.",

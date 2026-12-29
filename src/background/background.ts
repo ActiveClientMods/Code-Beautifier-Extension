@@ -2,12 +2,12 @@
  * Code Language Beautifier background script.
  *
  * @remarks
- * It listens to the extension's button in the browser's toolbar, which brings the workspace to
- * the front, or opens it when it is not open. It also moves a local file to the workspace when
+ * It listens to the extension's button in the browser's toolbar. On the response of a web
+ * server the button shows it in the view, see `responses.ts`. Everywhere else it brings the
+ * workspace to the front, or opens it when it is not open. It also moves a local file to the workspace when
  * the file's page asks: it keeps the request in session storage, where the workspace takes it,
  * and closes the file's own browser tab, or opens the workspace in it when none is open. It
- * keeps the log of the content scripts, which can't
- * open the extension's IndexedDB. It reads no files and makes no network requests.
+ * keeps the log of the content scripts, which can't open the extension's IndexedDB. It reads no files and makes no network requests.
  *
  * In Edge and Chrome the permission for local files lets it see the address of a browser tab
  * that opens a local file, so it moves the file as soon as the tab is created, before the
@@ -31,6 +31,7 @@ import {
   WORKSPACE_PAGE,
   WORKSPACE_STARTED,
 } from "../shared/messages";
+import { showResponse } from "./responses";
 
 /** The logger of the background script. */
 const log = getLog("background");
@@ -203,9 +204,20 @@ chrome.tabs.onRemoved.addListener((tabId) => {
   earlyMoves.delete(tabId);
 });
 
-chrome.action.onClicked.addListener(() => {
+/**
+ * Answers a click on the extension's button: shows the page in front if it is a response, or
+ * else brings the workspace to the front.
+ *
+ * @param tab - The browser tab in front.
+ */
+async function answerClick(tab: chrome.tabs.Tab): Promise<void> {
   log.debug("The button in the toolbar was clicked");
-  void focusWorkspace().then((isOpen) => (isOpen ? undefined : openWorkspace()));
+  if (await showResponse(tab)) return;
+  if (!(await focusWorkspace())) await openWorkspace();
+}
+
+chrome.action.onClicked.addListener((tab) => {
+  void answerClick(tab);
 });
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {

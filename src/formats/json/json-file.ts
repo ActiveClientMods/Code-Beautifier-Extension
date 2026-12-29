@@ -1,6 +1,7 @@
 import { m } from "../../paraglide/messages";
 import type { FileStats, Language, OpenedFile, ParseError } from "../core/language";
 import type { OutlineNode } from "../core/outline-node";
+import { nameOfAddress } from "../../shared/address";
 import { buildOutline } from "./json-outline";
 import { JsonSyntax } from "./json-syntax";
 
@@ -56,7 +57,7 @@ export class JsonFile implements OpenedFile<OutlineNode> {
   static fromPage(page: Document): JsonFile {
     const text = (page.querySelector("body > pre") ?? page.body).textContent;
     page.replaceChildren();
-    const fileName = decodeURIComponent(page.location.pathname.split("/").pop() ?? "");
+    const fileName = nameOfAddress(page.location);
     return new JsonFile(text, fileName);
   }
 }

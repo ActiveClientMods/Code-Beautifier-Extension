@@ -85,6 +85,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Errortitlejson2Inputs */
 /** @typedef {{}} Errortitlexml2Inputs */
 /** @typedef {{}} Errortitleyaml2Inputs */
+/** @typedef {{}} Errorwithoutreason2Inputs */
 /** @typedef {{}} Everythingshown1Inputs */
 /** @typedef {{}} Expandall1Inputs */
 /** @typedef {{}} Expandgroup1Inputs */
@@ -1578,6 +1579,21 @@ const errortitleyaml2 = /** @type {((inputs?: Errortitleyaml2Inputs, options?: {
 	return __en.errortitleyaml2(inputs)
 });
 export { errortitleyaml2 as "errorTitleYaml" }
+/**
+* | output |
+* | --- |
+* | "Firefox gives no reason here. Its console may name the line, open it with F12." |
+*
+* @param {Errorwithoutreason2Inputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+const errorwithoutreason2 = /** @type {((inputs?: Errorwithoutreason2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Errorwithoutreason2Inputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return __de.errorwithoutreason2(inputs)
+	return __en.errorwithoutreason2(inputs)
+});
+export { errorwithoutreason2 as "errorWithoutReason" }
 /**
 * | output |
 * | --- |

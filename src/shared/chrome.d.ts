@@ -1,8 +1,8 @@
 /**
  * The part of the extension API the extension uses: local storage, for the settings, the search
  * history and the tabs of the workspace, whether a page is in a private window, the language the
- * browser is shown in, what the workspace needs to open and find its browser tab, and the new
- * browser tabs that open local files.
+ * browser is shown in, what the workspace needs to open and find its browser tab, the new browser
+ * tabs that open local files, and running the view in the page of a response.
  *
  * @remarks
  * Declared here instead of adding the whole `@types/chrome` package for a few members.
@@ -140,8 +140,42 @@ declare namespace chrome.windows {
 }
 
 declare namespace chrome.action {
-  /** Clicks on the extension's button in the browser's toolbar. */
-  const onClicked: chrome.runtime.Event<() => void>;
+  /** Clicks on the extension's button in the browser's toolbar, with the browser tab in front. */
+  const onClicked: chrome.runtime.Event<(tab: chrome.tabs.Tab) => void>;
+}
+
+declare namespace chrome.scripting {
+  /** The page of a browser tab. */
+  interface Target {
+    /** The browser tab's id. */
+    readonly tabId: number;
+  }
+
+  /**
+   * Runs a function, or files of the extension, in a page the extension has access to.
+   *
+   * @param injection - The page, and what runs there. With `injectImmediately` it doesn't wait until the page is read.
+   * @returns What the function returned. Rejects when the extension has no access to the page.
+   */
+  function executeScript<Result>(
+    injection: { target: Target; injectImmediately?: boolean } & (
+      { func: () => Result } | { files: readonly string[] }
+    ),
+  ): Promise<{ readonly result?: Result }[]>;
+
+  /**
+   * Adds stylesheets of the extension to a page.
+   *
+   * @param injection - The page and the files.
+   */
+  function insertCSS(injection: { target: Target; files: readonly string[] }): Promise<void>;
+
+  /**
+   * Takes stylesheets out of a page again.
+   *
+   * @param injection - The page and the files, as they were added.
+   */
+  function removeCSS(injection: { target: Target; files: readonly string[] }): Promise<void>;
 }
 
 declare namespace chrome.storage {

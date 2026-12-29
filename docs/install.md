@@ -25,7 +25,7 @@ Firefox only keeps extensions that Mozilla has signed. Newer versions also ask b
 
 - **To try it:** open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on…** and choose `dist-firefox/manifest.json`. Firefox removes it again when it closes.
 - **To keep it:** sign `release/code-language-beautifier-<version>-firefox.zip` (from `bun run package`, or attached to each [release](https://github.com/ActiveClientMods/Code-Beautifier-Extension/releases)) as an unlisted add-on on [addons.mozilla.org](https://addons.mozilla.org/developers/). Signing is free, the add-on is not listed publicly, and you get an `.xpi` file that installs for good. Firefox Developer Edition and Nightly can also install the zip unsigned once `xpinstall.signatures.required` is `false` in `about:config`.
-- **For JSON files:** set `devtools.jsonview.enabled` to `false` in `about:config`. Firefox shows JSON in its own viewer and runs no extensions there. With it off, Firefox shows the plain text and the extension takes over.
+- **For JSON files and responses:** set `devtools.jsonview.enabled` to `false` in `about:config`. Firefox shows JSON in its own viewer and runs no extensions there. With it off, Firefox shows the plain text and the extension takes over.
 
 ## Packages for the stores
 

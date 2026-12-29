@@ -9,6 +9,7 @@ import os from "node:os";
 import path from "node:path";
 import puppeteer, { type Browser, type Page } from "puppeteer-core";
 import { BROWSERS, type BrowserName, findBrowser } from "../../scripts/browsers.ts";
+import { INSECURE_HOST } from "./response-server.ts";
 import manifest from "../../src/manifest.json" with { type: "json" };
 
 /** The extension for Edge and Chrome. */
@@ -84,6 +85,20 @@ export async function openExtensionPage(tab: Page, file: string): Promise<boolea
 }
 
 /**
+ * Clicks the extension's button in the browser's toolbar while a page is in front.
+ *
+ * @param page - The page, in Edge or Chrome that {@link launch} started.
+ * @throws When the extension is not installed.
+ */
+export async function clickExtensionButton(page: Page): Promise<void> {
+  const browser = page.browser();
+  const extension = (await browser.extensions()).get(new URL(extensionPage(browser, "")).host);
+  if (!extension) throw new Error("The extension is not installed");
+  await page.bringToFront();
+  await page.triggerExtensionAction(extension);
+}
+
+/**
  * Ends a browser that {@link launch} started and waits until its process has exited, which
  * also removes its profile.
  *
@@ -138,7 +153,7 @@ async function launchChromium(name: Exclude<BrowserName, "firefox">, viewport: V
     pipe: true,
     enableExtensions: true,
     defaultViewport: viewport,
-    args: ["--lang=en-US"],
+    args: ["--lang=en-US", `--host-resolver-rules=MAP ${INSECURE_HOST} 127.0.0.1`],
   });
   const { id: extensionId } = await browser.installExtension(EXTENSION_DIR);
   EXTENSION_ORIGINS.set(browser, `chrome-extension://${extensionId}`);

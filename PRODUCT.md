@@ -14,13 +14,13 @@ Secondary: developers who read YAML configs (Kubernetes, GitHub Actions) and JSO
 
 ## Product Purpose
 
-A browser extension for Edge, Chrome and Firefox that replaces the browser's plain view of local `.xml`, `.yaml`, `.yml` and `.json` files with one that reads like a code editor: highlighted, indented, foldable and searchable, with paths and queries, tabs for several files, and a comparison of two files.
+A browser extension for Edge, Chrome and Firefox that replaces the browser's plain view of local `.xml`, `.yaml`, `.yml` and `.json` files, and of JSON, XML and YAML responses of web servers, with one that reads like a code editor: highlighted, indented, foldable and searchable, with paths and queries, tabs for several files, and a comparison of two files.
 
 Success: someone with an e-invoice and a validator report goes from the report's path to the element, reads it in context and copies it, faster and with more confidence than in a text editor (inferred from the features and samples).
 
 ## Positioning
 
-It works on the file where it already is, the browser's own view of a local file, with no network access and no permission the browser warns about. It knows e-invoices: validator paths go straight to the element, embedded PDF and CSV attachments get Open and Save, and long base64 values hide behind a badge, so an invoice with an embedded PDF reads like one without.
+It works on the file or response where it already is, the browser's own view of it, with no network access and no permission the browser warns about. It knows e-invoices: validator paths go straight to the element, embedded PDF and CSV attachments get Open and Save, and long base64 values hide behind a badge, so an invoice with an embedded PDF reads like one without.
 
 ## Operating Context
 
@@ -32,7 +32,7 @@ Files are opened from the file system by double-click, by dragging into a tab or
 - Manifest V3 for Edge and Chrome 123+ and Firefox 140+, with a manifest for each.
 - No network access: every font, icon and image ships inside the extension.
 - Large files (24,000 elements and more) must stay smooth. Styles must not add layout or paint cost per line.
-- The view's styles are injected into local file pages, scoped under `.xb-root` and in cascade layers.
+- The view's styles are injected into the pages of local files and responses, scoped under `.xb-root` and in cascade layers.
 - Terms used in the interface: file, tab, group, entry, element, value, path, XPath, query, Formatted, Source, Copy, fold, pinned lines, stored copy.
 
 ## Brand Commitments

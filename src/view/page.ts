@@ -1,5 +1,6 @@
 import type { Settings } from "../settings/settings";
 import { CLASS } from "./classes";
+import { prepareCopying } from "./clipboard";
 import { createElement } from "./dom";
 import { applyAccent, applyTheme } from "./theme";
 
@@ -22,6 +23,7 @@ export function showAsPage(view: HTMLElement, title: string, look: Pick<Settings
   head.appendChild(createElement("title", undefined, title));
   const body = createElement("body");
   body.appendChild(view);
+  prepareCopying(body);
   root.append(head, body);
   document.appendChild(root);
 }

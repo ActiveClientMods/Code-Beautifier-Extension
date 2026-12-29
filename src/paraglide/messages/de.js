@@ -83,6 +83,7 @@
 /** @typedef {{}} Errortitlejson2Inputs */
 /** @typedef {{}} Errortitlexml2Inputs */
 /** @typedef {{}} Errortitleyaml2Inputs */
+/** @typedef {{}} Errorwithoutreason2Inputs */
 /** @typedef {{}} Everythingshown1Inputs */
 /** @typedef {{}} Expandall1Inputs */
 /** @typedef {{}} Expandgroup1Inputs */
@@ -668,6 +669,10 @@ export const errortitlexml2 = /** @type {(inputs: Errortitlexml2Inputs) => Local
 
 export const errortitleyaml2 = /** @type {(inputs: Errortitleyaml2Inputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Diese Datei ist kein gültiges YAML`)
+};
+
+export const errorwithoutreason2 = /** @type {(inputs: Errorwithoutreason2Inputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Firefox nennt hier keinen Grund. In seiner Konsole kann die Zeile stehen, F12 öffnet sie.`)
 };
 
 export const everythingshown1 = /** @type {(inputs: Everythingshown1Inputs) => LocalizedString} */ () => {

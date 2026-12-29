@@ -679,6 +679,14 @@ export { errortitleyaml2 as "errorTitleYaml" };
 /**
 * | output |
 * | --- |
+* | "Firefox gives no reason here. Its console may name the line, open it with F12." |
+*
+*/
+declare const errorwithoutreason2: ((inputs?: Errorwithoutreason2Inputs, options?: { locale?: "en" | "de" }) => LocalizedString) & __ParaglideMessageMetadata<Errorwithoutreason2Inputs, { locale?: "en" | "de" }, {}>;
+export { errorwithoutreason2 as "errorWithoutReason" };
+/**
+* | output |
+* | --- |
 * | "Everything that could be read is shown below." |
 *
 */
@@ -2644,6 +2652,7 @@ export type Errorat1Inputs = { line: NonNullable<unknown>, column: NonNullable<u
 export type Errortitlejson2Inputs = {};
 export type Errortitlexml2Inputs = {};
 export type Errortitleyaml2Inputs = {};
+export type Errorwithoutreason2Inputs = {};
 export type Everythingshown1Inputs = {};
 export type Expandall1Inputs = {};
 export type Expandgroup1Inputs = {};

@@ -21,7 +21,7 @@ Every entry is also written to the console of its page, so with DevTools open yo
 
 ## What it never holds
 
-The log holds the names of files, their whole addresses only with **Full file addresses** on, the names of buttons and the numbers that describe what happened. It never holds the contents of files or what you type: of a text field only the length of its text, of a search only its length and its switches, and of a key only named keys and shortcuts. In private windows the log stays in the page's console and is never stored. See [Privacy](privacy.md).
+The log holds the names of files, their whole addresses only with **Full file addresses** on, the names of buttons and the numbers that describe what happened. It never holds the contents of files, what follows `?` or `#` in a web address, or what you type: of a text field only the length of its text, of a search only its length and its switches, and of a key only named keys and shortcuts. In private windows the log stays in the page's console and is never stored. See [Privacy](privacy.md).
 
 ## The format
 
@@ -99,6 +99,6 @@ import { timed } from "../log/timing";
 const tree = timed(log, "Drew the tree", () => new TreeView(nodes, options), { entries });
 ```
 
-Addresses of local files in messages and properties, such as `file:///C:/Users/anna/invoice.xml`, and Windows paths are shortened to the file's name when the entry is made, unless **Full file addresses** is on. Log the address as it is, the log takes care of it.
+Addresses of local files in messages and properties, such as `file:///C:/Users/anna/invoice.xml`, and Windows paths are shortened to the file's name when the entry is made, unless **Full file addresses** is on. A web address such as `https://api.example.com/v1/users?key=abc` is shortened to `https://…/users`. With **Full file addresses** on it keeps its host and path, but never a user name, a password, or what follows `?` or `#`. Log the address as it is, the log takes care of it.
 
 To send entries somewhere else, add a LogTape sink in `createSinks` in `logging.ts`. The limits of the stored log are `MAX_ENTRIES` and `MAX_AGE_MS` in `log-store.ts`, the limit per minute is `MAX_ENTRIES_PER_MINUTE` in `batch.ts`, and the defaults are `logLevel` and `logFullAddresses` in `src/settings/settings.ts`.

@@ -78,6 +78,7 @@ class PlainTextReader implements PageReader {
  * file before the error and without the message, which only goes to the console. So the text
  * of the file is read again and parsed, which gives a report with the message and where the
  * error is. The part before the error is parsed on its own, so the view shows it as in Chromium.
+ * The response of a server is not read again, so there only the report is left.
  */
 class FirefoxErrorReader implements PageReader {
   /**
@@ -98,7 +99,7 @@ class FirefoxErrorReader implements PageReader {
    *   could be read.
    */
   read(page: Document): PageContent {
-    const rawText = textOfFile(page.location.href);
+    const rawText = requestAsPage(page.location.href, "utf-8");
     if (rawText === null) {
       const report = page.documentElement;
       page.replaceChildren();
@@ -192,7 +193,8 @@ function parseXml(text: string): Document {
 }
 
 /**
- * Reads the text of a local file the page shows, as the page itself would.
+ * Reads a local file as the page that shows it would. Only local files are read: a response
+ * would be asked of its server a second time, which could do something there again.
  *
  * @remarks
  * In Firefox a content script's own requests are made for the extension, which may not read
@@ -200,14 +202,16 @@ function parseXml(text: string): Document {
  * answer, which is quick for a local file and keeps opening a file in one step.
  *
  * @param url - The address of the file.
- * @returns The text, or null if the file could not be read.
+ * @param charset - How the bytes become text.
+ * @returns The text, or null if the address is no local file or could not be read.
  */
-function textOfFile(url: string): string | null {
+function requestAsPage(url: string, charset: string): string | null {
+  if (!url.startsWith("file:")) return null;
   try {
     const Request = (globalThis as FirefoxContentScope).content?.XMLHttpRequest ?? XMLHttpRequest;
     const request = new Request();
     request.open("GET", url, false);
-    request.overrideMimeType("text/plain; charset=utf-8");
+    request.overrideMimeType(`text/plain; charset=${charset}`);
     request.send();
     return request.responseText;
   } catch {
@@ -228,15 +232,7 @@ function textOfFile(url: string): string | null {
  * @returns The text, or null if the file could not be read.
  */
 export function readFileAsPage(url: string): string | null {
-  try {
-    const Request = (globalThis as FirefoxContentScope).content?.XMLHttpRequest ?? XMLHttpRequest;
-    const request = new Request();
-    request.open("GET", url, false);
-    // Each byte becomes one character, U+0000 to U+007F or U+F780 to U+F7FF
-    request.overrideMimeType("text/plain; charset=x-user-defined");
-    request.send();
-    return decodeFile(Uint8Array.from(request.responseText, (char) => char.charCodeAt(0) & 0xff));
-  } catch {
-    return null;
-  }
+  // Each byte becomes one character, U+0000 to U+007F or U+F780 to U+F7FF
+  const bytes = requestAsPage(url, "x-user-defined");
+  return bytes === null ? null : decodeFile(Uint8Array.from(bytes, (char) => char.charCodeAt(0) & 0xff));
 }
