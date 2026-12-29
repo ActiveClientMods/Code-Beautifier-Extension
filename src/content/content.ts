@@ -19,12 +19,14 @@
  *
  * @packageDocumentation
  */
+import { m } from "../paraglide/messages";
 import { useLanguage } from "../shared/i18n";
 import type { OpenedFile } from "../formats/core/language";
 import { SearchHistory } from "../view/search/search-history";
 import { loadSettings } from "../settings/stored-settings";
 import { CLASS } from "../view/classes";
 import type { PageActions } from "../view/components/toolbar";
+import { createElement } from "../view/dom";
 import { showAsPage } from "../view/page";
 import { Viewer } from "../view/viewer";
 import { readFileAsPage } from "../formats/xml/page-reader";
@@ -90,6 +92,23 @@ async function moveToWorkspace(url: string, file: OpenedFile<object>): Promise<b
 }
 
 /**
+ * Sends a copy of the response to the workspace, while this tab stays open. Its text goes along,
+ * so nothing asks the server again.
+ *
+ * @param source - The response.
+ * @param file - The response as its language read it.
+ * @returns Whether the workspace takes it. It takes none above the about 10 MB the browser keeps for it.
+ */
+async function copyToWorkspace({ url, name, language }: PageSource, file: OpenedFile<object>): Promise<boolean> {
+  const response = {
+    language: language.name,
+    takenAt: Math.round(performance.timeOrigin),
+    isRebuilt: file.isSourceRebuilt,
+  };
+  return (await send({ type: OPEN_IN_WORKSPACE, url, name, text: file.sourceText, response })) === true;
+}
+
+/**
  * Tells whether the page was reached with the browser's Back or Forward button.
  *
  * @returns Whether it was.
@@ -133,16 +152,35 @@ function fileActions(url: string, file: OpenedFile<object>): PageActions {
 }
 
 /**
- * Returns what the toolbar offers for a response: allowing its website, unless it is allowed already.
+ * Returns what the toolbar offers for a response: opening a copy of it in the workspace, and
+ * allowing its website, unless it is allowed already.
  *
+ * @remarks
+ * Of broken XML most browsers give only the part before the error. A copy of that would look
+ * like a whole response, so there is none.
+ *
+ * @param source - The response.
+ * @param file - The response as its language read it.
+ * @param showNotice - Shows a note over the view.
  * @returns The actions.
  */
-function responseActions(): PageActions {
-  if (Object.hasOwn(globalThis, SITE_ALLOWED)) return {};
+function responseActions(
+  source: PageSource,
+  file: OpenedFile<object>,
+  showNotice: (notice: HTMLElement | null) => void,
+): PageActions {
+  const takeSnapshot = async (): Promise<void> => {
+    const isTaken = await copyToWorkspace(source, file);
+    const notice = isTaken ? null : createElement("p", CLASS.fileNote, m.snapshotFailed());
+    notice?.setAttribute("role", "alert");
+    showNotice(notice);
+  };
+  const alwaysFormat = (): void => {
+    void send({ type: ALLOW_SITE, site: location.hostname });
+  };
   return {
-    alwaysFormat: () => {
-      void send({ type: ALLOW_SITE, site: location.hostname });
-    },
+    ...(file.error && file.isSourceRebuilt ? {} : { takeSnapshot: () => void takeSnapshot() }),
+    ...(Object.hasOwn(globalThis, SITE_ALLOWED) ? {} : { alwaysFormat }),
   };
 }
 
@@ -175,8 +213,12 @@ async function start(source: PageSource): Promise<void> {
   });
   if (moves && (await moveToWorkspace(url, file))) return;
   const history = settings.rememberSearches && !isPrivate ? new SearchHistory(url, settings.searchesPerFile) : null;
-  const actions = isPrivate ? {} : isLocalFile ? fileActions(url, file) : responseActions();
-  showAsPage(new Viewer(file, settings, history, actions).element, file.fileName, settings);
+  const showNotice = (notice: HTMLElement | null): void => {
+    viewer.setNotice(notice);
+  };
+  const actions = isPrivate ? {} : isLocalFile ? fileActions(url, file) : responseActions(source, file, showNotice);
+  const viewer = new Viewer(file, settings, history, actions);
+  showAsPage(viewer.element, file.fileName, settings);
   log.debug("Showed {name} in its own tab", { name: file.fileName, ms: Math.round(performance.now() - started) });
 }
 
