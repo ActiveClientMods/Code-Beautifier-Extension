@@ -7,6 +7,7 @@
 export const CLASS = {
   root: "xb-root",
   view: "xb-view",
+  copyFrame: "xb-copy-frame",
   hidden: "xb-hidden",
   noWrap: "xb-no-wrap",
   icon: "xb-icon",

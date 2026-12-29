@@ -120,6 +120,17 @@
     display: none;
   }
 
+  /* Texts are copied from it on plain http, which only works while it is laid out */
+  .xb-copy-frame {
+    position: fixed;
+    inset: 0 auto auto 0;
+    width: 1px;
+    height: 1px;
+    border: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
   /* Hidden in place, so the controls around them don't move */
   .xb-in-source .xb-formatted-only {
     visibility: hidden;

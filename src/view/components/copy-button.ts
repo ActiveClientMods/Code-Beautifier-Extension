@@ -1,4 +1,5 @@
 import { m } from "../../paraglide/messages";
+import { copyText } from "../clipboard";
 import type { Component } from "../component";
 import { createButton, setButtonContent } from "../dom";
 import type { Action } from "../actions";
@@ -66,7 +67,7 @@ export class CopyButton implements Component {
     try {
       const text = this.#getText();
       if (text === null) return;
-      await navigator.clipboard.writeText(text);
+      await copyText(text);
       this.#showFeedback(true);
     } catch {
       this.#showFeedback(false);
